@@ -858,7 +858,7 @@
       info(lista.length+(lista.length===1?' e-mail autorizado.':' e-mails autorizados.'));
     }
     function salva(nova,ok){
-      if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda não está ligado neste site.',true); return; }
+      if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
       info('Salvando...');
       window.colaboraGravaLista(nova).then(function(){ lista=nova; desenha(); info(ok); }).catch(function(){ info('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
     }
@@ -869,8 +869,14 @@
       var nova=lista.concat([m]); inp.value=''; salva(nova,'Adicionado.');
     });
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
-    if(typeof window.colaboraLeLista==='function'){ window.colaboraLeLista().then(function(l){ lista=l; desenha(); }).catch(function(){ info('Não consegui ler a lista.',true); }); }
-    else info('O Firebase ainda não está ligado neste site.',true);
+    var tent=0;
+    function carrega(){
+      if(typeof window.colaboraLeLista==='function'){ info('Carregando a lista...'); window.colaboraLeLista().then(function(l){ lista=l; desenha(); }).catch(function(){ info('Não consegui ler a lista.',true); }); return; }
+      tent++;
+      if(tent<=40){ info('Conectando ao Firebase...'); setTimeout(carrega,500); }
+      else info('O Firebase ainda não está ligado neste site.',true);
+    }
+    carrega();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
   window.addEventListener('load',function(){ setTimeout(monta,300); });
