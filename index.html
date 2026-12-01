@@ -79,6 +79,13 @@
   .lg-sec{display:block;width:100%;min-height:42px;margin-top:8px;padding:8px 14px;background:none;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;color:#0f6b6d;cursor:pointer;font:600 .92rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
   .lg-sec:active{background:rgba(15,139,141,.12)}
   .lg-nota{margin:14px 4px 0;font:400 .82rem/1.4 system-ui,sans-serif;color:#7a6a55}
+  .lg-conta-ok{border:1.5px solid rgba(15,139,141,.35);background:#fff}
+  .lg-conta-ok .lg-conta-foto{width:54px;height:54px}
+  .lg-fav{display:flex;align-items:center;justify-content:center;gap:8px}
+  .lg-fav svg{width:20px;height:20px;flex:0 0 auto}
+  .lg-sair{color:#b71c1c;border-color:rgba(198,40,40,.4)}
+  .lg-sair:active{background:rgba(198,40,40,.1)}
+  .lg-fim-link{display:block;margin:10px auto 0;padding:8px 14px;background:none;border:0;color:#6b5a45;cursor:pointer;font:600 .9rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-decoration:underline}
   /* foto da conta no lugar do bonequinho do topo */
   .ic-foto{width:32px;height:32px;display:block;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff}
   .ic-inicial{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#0f8b8d;font:700 1rem/1 "Fredoka",system-ui,sans-serif}
@@ -105,15 +112,21 @@
   /* Tela travada: sem rolagem, sem arrastar, sem puxar para atualizar, sem zoom de pinça */
   html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-overflow-scrolling:auto}
   body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--creme);position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-  .topo{position:relative;z-index:12;flex:0 0 auto;display:flex;justify-content:flex-end;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 4px}
+  .topo{position:relative;z-index:12;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 4px}
   .btn-menu{display:inline-flex;align-items:center;gap:2px;background:#0f8b8d;border-radius:999px;padding:4px 8px;box-shadow:0 3px 10px rgba(15,139,141,.35)}
   .ic-b{width:44px;height:44px;display:grid;place-items:center;padding:0;background:none;border:0;border-radius:50%;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .ic-b svg{width:24px;height:24px;display:block}
   .ic-b:active{background:rgba(255,255,255,.22)}
   /* Faixa verde do topo entra deslizando pela borda direita da tela até a posição final */
   @keyframes topoEntra{from{transform:translateX(calc(100% + 28px))}to{transform:translateX(0)}}
-  .btn-menu{animation:topoEntra .9s cubic-bezier(.22,.8,.3,1) .35s backwards}
+  @keyframes topoEntraEsq{from{transform:translateX(calc(-100% - 28px))}to{transform:translateX(0)}}
+  .btn-menu{animation:topoEntraEsq .9s cubic-bezier(.22,.8,.3,1) .35s backwards}
   @media (prefers-reduced-motion:reduce){.btn-menu{animation:none}}
+  .topo{gap:10px}
+  .conta-solta{flex:0 0 auto;display:grid;place-items:center;animation:topoEntra .9s cubic-bezier(.22,.8,.3,1) .45s backwards}
+  .conta-solta .ic-b{background:#0f8b8d;color:#fff;box-shadow:0 3px 10px rgba(15,139,141,.35)}
+  .conta-solta .ic-b:active{background:#0c7476}
+  @media (prefers-reduced-motion:reduce){.conta-solta{animation:none}}
   .palco{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;margin-top:auto}
   .texto-inicial{flex:0 0 auto;text-align:center;padding:clamp(4px,3dvh,28px) 24px 0;position:relative;z-index:auto}
   /* v28: o título "Colabora, Prof" fica ACIMA do aviãozinho (avião 43, título 44); a frase e os botões mantêm a camada de antes */
@@ -129,6 +142,15 @@
   .texto-inicial h1{animation:heroIn 1.2s cubic-bezier(.22,.8,.3,1) .08s backwards}
   .texto-inicial p{animation:heroIn 1.2s cubic-bezier(.22,.8,.3,1) .27s backwards}
   @media (prefers-reduced-motion:reduce){.texto-inicial h1,.texto-inicial p,.texto-inicial h1 b{animation:none}}
+  /* no carregamento: enquanto a introdução cobre a tela, o título espera; a entrada só começa quando ela sai */
+  html.intro-on .texto-inicial h1,html.intro-on .texto-inicial h1 b,html.intro-on .texto-inicial p{animation:none;opacity:0}
+  /* ao voltar para o Início (vindo de Favoritos, Sobre ou Gerenciar): o título some e refaz a MESMA entrada do carregamento */
+  .texto-inicial h1.titulo-espera{opacity:0}
+  .texto-inicial h1.titulo-espera b{opacity:0}
+  @keyframes heroInVolta{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes pacaVolta{0%{transform:scale(.6) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:none}}
+  .texto-inicial h1.titulo-volta{animation:heroInVolta 1.2s cubic-bezier(.22,.8,.3,1) .08s backwards}
+  .texto-inicial h1.titulo-volta b{animation:pacaVolta 2.6s cubic-bezier(.3,1.5,.5,1) .9s 1 backwards}
   .texto-inicial p{color:#3a3a3a;font-size:clamp(.9rem,min(3.4vw,2.3dvh),1.25rem);max-width:520px;margin:0 auto}
   /* Dois botões da tela inicial: empilhados, laranja em cima e verde-água embaixo */
   .duo{position:relative;z-index:10;width:min(86%,330px);display:flex;flex-direction:column;gap:clamp(6px,1.5dvh,12px);margin:clamp(8px,2dvh,18px) auto 0;padding:0;line-height:normal}
@@ -843,9 +865,35 @@
 .pt-prof,.pt-adms{padding:16px 16px 14px;background:#ffffff;border:1.5px solid rgba(15,139,141,.28);border-radius:18px;box-shadow:0 3px 10px rgba(80,50,10,.08)}
 .pt-prof h3,.pt-adms h3{margin:0 0 6px;font:700 1.25rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
 .pt-prof p,.pt-adms p{margin:0 0 12px;font:400 .92rem/1.45 system-ui,sans-serif;color:#3f3427}
-.pt-adms{margin:0 0 22px}
-.pt-adms[hidden]{display:none}
+.pt-box .pt-admin .pt-ad-linha{display:flex;align-items:center;gap:12px;margin-top:10px}
+.pt-box .pt-admin .pt-ad-linha .pt-ad-nota{margin:0;flex:1 1 auto}
+.pt-ad-mais{flex:0 0 auto;width:46px;height:46px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#ffd166;color:#3b2800;font:700 1.9rem/1 "Fredoka",system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .25s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pt-ad-mais.aberto{transform:rotate(45deg)}
+.pt-ad-mais[hidden],.pt-ad-novo[hidden],.pt-ad-lista[hidden]{display:none}
+.pt-ad-novo{margin-top:14px}
+.pt-add-adm{background:#ffd166;color:#3b2800}
+.pt-ad-info{margin-top:10px;font:700 .92rem/1.35 system-ui,sans-serif;color:#fff3cf}
+.pt-ad-info:empty{display:none}
+.pt-ad-info.erro{color:#ffc2b8}
+.pt-ad-lista{list-style:none;margin:12px 0 0;padding:0}
+.pt-ad-lista:empty{display:none}
+.pt-ad-lista li{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:10px 12px;background:rgba(255,255,255,.16);border-radius:12px;color:#fff;font:700 .98rem/1.3 system-ui,sans-serif;overflow-wrap:anywhere}
+.pt-ad-lista li small{display:block;margin-top:2px;font:700 .72rem/1.1 system-ui,sans-serif;color:#ffd166;text-transform:uppercase;letter-spacing:.04em}
+.pt-ad-lista button{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:1.2rem;cursor:pointer}
 .pt-quem small.fixo{color:#0a5a5c}
+.pt-resumo-linha{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:8px 0 10px}
+.pt-resumo-linha .pt-info,.pt-resumo-linha .pt-status{margin:0;min-height:0}
+.pt-lista li.pt-conf{background:rgba(214,72,58,.08);border-radius:10px;padding:10px}
+.pt-lista .pt-conf-q{flex:1 1 auto;color:#7a2a20;font:700 .92rem/1.3 system-ui,sans-serif}
+.pt-conf-q small{display:block;margin-top:2px;font:600 .8rem/1.2 system-ui,sans-serif;opacity:.85;overflow-wrap:anywhere}
+.pt-conf-b{flex:0 0 auto;display:flex;gap:8px}
+.pt-lista .pt-conf-b button,.pt-ad-lista .pt-conf-b button{width:auto;min-width:58px;height:38px;padding:0 14px;border:0;border-radius:999px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.pt-lista .pt-conf-b .sim{background:#c0392b;color:#fff}
+.pt-lista .pt-conf-b .nao{background:rgba(15,139,141,.14);color:#0a5a5c}
+.pt-ad-lista li.pt-conf{background:rgba(255,255,255,.22)}
+.pt-ad-lista .pt-conf-q{flex:1 1 auto;color:#fff;font:700 .92rem/1.3 system-ui,sans-serif}
+.pt-ad-lista .pt-conf-b .sim{background:#ffd166;color:#3b2800}
+.pt-ad-lista .pt-conf-b .nao{background:rgba(255,255,255,.25);color:#fff}
 .pt-status{display:flex;align-items:center;gap:8px;min-height:24px;margin:0 0 10px;font:700 .9rem/1.2 system-ui,sans-serif;color:#0a5a5c}
 .pt-status .pt-spin{width:16px;height:16px;border-width:2.5px}
 .pt-status.ok{color:#1d7a45}
@@ -868,17 +916,32 @@
   function monta(){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('pt-box')) return;
     var d=document.createElement('div'); d.className='pt-box'; d.id='pt-box';
-    d.innerHTML='<div class="pt-admin" id="pt-admin"><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail" id="pt-ad-mail">dhuardogrdb@gmail.com</p><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p></div>'
-      +'<div class="pt-adms" id="pt-adms" hidden><h3>Administradores</h3><p>Quem você adicionar aqui entra como administrador com o próprio Google, sem precisar do seu e-mail nem da sua senha.</p><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="orientadora@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-adm-add" type="button">Adicionar</button></div><div class="pt-info" id="pt-adm-info" role="status" aria-live="polite"></div><ul class="pt-lista" id="pt-adm-lista"></ul></div>'
+    d.innerHTML='<div class="pt-admin" id="pt-admin"><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail" id="pt-ad-mail">dhuardogrdb@gmail.com</p>'
+      +'<div class="pt-ad-linha"><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p><button class="pt-ad-mais" id="pt-adm-mais" type="button" hidden aria-expanded="false" aria-label="Adicionar outro administrador">+</button></div>'
+      +'<div class="pt-ad-novo" id="pt-adm-novo" hidden><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="e-mail do outro administrador" autocomplete="off" autocapitalize="none"><button class="pt-add pt-add-adm" id="pt-adm-add" type="button">Adicionar</button></div></div>'
+      +'<div class="pt-ad-info" id="pt-adm-info" role="status" aria-live="polite"></div>'
+      +'<ul class="pt-ad-lista" id="pt-adm-lista"></ul></div>'
       +'<div class="pt-prof" id="pt-prof"><h3>Professores participantes</h3>'
       +'<p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
       +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div>'
-      +'<div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" role="status" aria-live="polite"></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div>';
+      +'<div class="pt-resumo-linha"><div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" role="status" aria-live="polite"></div></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div>';
     c.insertBefore(d,c.firstChild);
     var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
     var ADMIN_EMAIL='dhuardogrdb@gmail.com';
     function info(t,e){ inf.textContent=t; inf.className='pt-info'+(e?' erro':''); }
     function carregando(t){ ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span></span></li>'; ul.querySelector('li span:last-child').textContent=t; }
+    /* pergunta "Quer mesmo apagar?" dentro da própria linha; enquanto ela está aberta a lista não se redesenha sozinha */
+    function confirmar(li,texto,detalhe,sim){
+      var ant=[].slice.call(li.childNodes); confirmando=true; li.innerHTML=''; li.classList.add('pt-conf');
+      var q=document.createElement('span'); q.className='pt-conf-q'; q.appendChild(document.createTextNode(texto));
+      var sm=document.createElement('small'); sm.textContent=detalhe; q.appendChild(sm);
+      var bs=document.createElement('span'); bs.className='pt-conf-b';
+      var s=document.createElement('button'); s.type='button'; s.className='sim'; s.textContent='Sim';
+      var n=document.createElement('button'); n.type='button'; n.className='nao'; n.textContent='Não';
+      n.addEventListener('click',function(){ confirmando=false; li.innerHTML=''; li.classList.remove('pt-conf'); ant.forEach(function(x){ li.appendChild(x); }); });
+      s.addEventListener('click',function(){ confirmando=false; sim(); });
+      bs.appendChild(s); bs.appendChild(n); li.appendChild(q); li.appendChild(bs);
+    }
     function estaOnline(m){ var t=presenca[m]; return !!t&&(Date.now()-t)<ONLINE_MS; }
     function desenha(){
       ul.innerHTML='';
@@ -892,10 +955,10 @@
         var sm=document.createElement('small'); sm.className=on?'on':''; sm.textContent=on?'Online agora':'Não está online';
         tx.appendChild(em); tx.appendChild(sm); quem.appendChild(bola); quem.appendChild(tx);
         var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
-        b.addEventListener('click',function(){ var nova=lista.slice(); nova.splice(i,1); salva(nova,'Removido.'); });
+        b.addEventListener('click',function(){ confirmar(li,'Quer mesmo apagar este participante?',m,function(){ salva(lista.filter(function(x){return x!==m;}),'Removido.'); }); });
         li.appendChild(quem); li.appendChild(b); ul.appendChild(li); });
       var np=ordem.length, on=ordem.filter(function(x){return estaOnline(x.m);}).length;
-      info(np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante':' professores participantes')+' · '+on+' online agora');
+      info(np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante':' professores participantes')+'');
     }
     function salva(nova,ok){
       if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
@@ -912,29 +975,31 @@
     });
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
     /* ---- administradores extras (só o administrador principal vê e mexe neste cartão) ---- */
-    var admBox=d.querySelector('#pt-adms'), admUl=d.querySelector('#pt-adm-lista'), admInf=d.querySelector('#pt-adm-info'), admInp=d.querySelector('#pt-adm-email'), admMailEl=d.querySelector('#pt-ad-mail');
+    var admBox=d.querySelector('#pt-adm-mais'), novoBox=d.querySelector('#pt-adm-novo'), admUl=d.querySelector('#pt-adm-lista'), admInf=d.querySelector('#pt-adm-info'), admInp=d.querySelector('#pt-adm-email'), admMailEl=d.querySelector('#pt-ad-mail');
     var admins=[];
-    function admInfo(t,e){ admInf.textContent=t; admInf.className='pt-info'+(e?' erro':''); }
+    function admInfo(t,e){ admInf.textContent=t; admInf.className='pt-ad-info'+(e?' erro':''); }
     function ehAdm(m){ return m===ADMIN_EMAIL||admins.indexOf(m)>=0; }
     function desenhaAdm(){
       admUl.innerHTML='';
-      [ADMIN_EMAIL].concat(admins).forEach(function(m){
-        var li=document.createElement('li'), quem=document.createElement('span'); quem.className='pt-quem';
-        var tx=document.createElement('span'), em=document.createElement('span'); em.textContent=m;
-        var sm=document.createElement('small'); sm.className='fixo'; sm.textContent=(m===ADMIN_EMAIL)?'Principal · não pode ser removido':'Administrador';
-        tx.appendChild(em); tx.appendChild(sm); quem.appendChild(tx); li.appendChild(quem);
-        if(m!==ADMIN_EMAIL){
-          var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover administrador '+m); b.textContent='×';
-          b.addEventListener('click',function(){
-            if(typeof window.colaboraRemoveAdmin!=='function'){ admInfo('O Firebase ainda está conectando. Tente de novo.',true); return; }
+      admins.forEach(function(m){
+        var li=document.createElement('li'), tx=document.createElement('span'), em=document.createElement('span'), sm=document.createElement('small');
+        em.textContent=m; sm.textContent='Administrador'; tx.appendChild(em); tx.appendChild(sm); li.appendChild(tx);
+        var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover administrador '+m); b.textContent='×';
+        b.addEventListener('click',function(){
+          if(typeof window.colaboraRemoveAdmin!=='function'){ admInfo('O Firebase ainda está conectando. Tente de novo.',true); return; }
+          confirmar(li,'Quer mesmo apagar este administrador?',m,function(){
             admInfo('Removendo...');
-            window.colaboraRemoveAdmin(m).then(function(){ admins=admins.filter(function(x){return x!==m;}); desenhaAdm(); admInfo('Removido.'); }).catch(function(){ admInfo('Não consegui remover. Confira a internet.',true); });
+            window.colaboraRemoveAdmin(m).then(function(){ admins=admins.filter(function(x){return x!==m;}); desenhaAdm(); desenha(); admInfo('Removido.'); }).catch(function(){ admInfo('Não consegui remover. Confira a internet.',true); desenhaAdm(); });
           });
-          li.appendChild(b);
-        }
-        admUl.appendChild(li);
+        });
+        li.appendChild(b); admUl.appendChild(li);
       });
     }
+    function fechaNovo(){ novoBox.hidden=true; admBox.classList.remove('aberto'); admBox.setAttribute('aria-expanded','false'); }
+    admBox.addEventListener('click',function(){
+      var abre=novoBox.hidden; novoBox.hidden=!abre; admBox.classList.toggle('aberto',abre); admBox.setAttribute('aria-expanded',abre?'true':'false');
+      if(abre){ admInfo(''); admInp.focus(); } else admInfo('');
+    });
     d.querySelector('#pt-adm-add').addEventListener('click',function(){
       var m=admInp.value.trim().toLowerCase();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ admInfo('Esse e-mail não parece certo.',true); return; }
@@ -942,7 +1007,7 @@
       if(lista.indexOf(m)>=0){ admInfo('Esse e-mail está na lista de professores. Remova de lá primeiro.',true); return; }
       if(typeof window.colaboraAdicionaAdmin!=='function'){ admInfo('O Firebase ainda está conectando. Tente de novo.',true); return; }
       admInfo('Salvando...');
-      window.colaboraAdicionaAdmin(m).then(function(){ admins=admins.concat([m]).sort(); admInp.value=''; desenhaAdm(); desenha(); admInfo('Adicionado. Essa pessoa já pode entrar como administradora.'); }).catch(function(){ admInfo('Não consegui salvar. Confira a internet e se você está logado como administrador principal.',true); });
+      window.colaboraAdicionaAdmin(m).then(function(){ admins=admins.concat([m]).sort(); admInp.value=''; fechaNovo(); desenhaAdm(); desenha(); admInfo('Adicionado. Essa pessoa já pode entrar como administradora.'); }).catch(function(){ admInfo('Não consegui salvar. Confira a internet e se você está logado como administrador principal.',true); });
     });
     admInp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-adm-add').click(); } });
     desenhaAdm();
@@ -957,7 +1022,7 @@
       else st.innerHTML='<span class="pt-spin" aria-hidden="true"></span><span>Atualizando...</span>';
     }
     status('carregando');
-    var jaLeu=false, lendo=false, ocupadoGravando=false, timer=null, tent=0, INTERVALO=5000;
+    var confirmando=false, jaLeu=false, lendo=false, ocupadoGravando=false, timer=null, tent=0, INTERVALO=5000;
     function agenda(ms){ clearTimeout(timer); timer=setTimeout(carrega,ms||INTERVALO); }
     function carrega(){
       clearTimeout(timer);
@@ -976,8 +1041,8 @@
       var pAdm=(principal&&window.colaboraLeAdmins)?window.colaboraLeAdmins().catch(function(){ return admins; }):Promise.resolve(admins);
       Promise.all([window.colaboraLeLista(),pPres,pAdm]).then(function(r){
         lendo=false; jaLeu=true; tent=0;
-        if(!ocupadoGravando){ admins=(r[2]||[]).filter(function(x){return x!==ADMIN_EMAIL;}); lista=r[0]; presenca=r[1]||{}; desenhaAdm(); desenha(); }
-        admBox.hidden=!principal;
+        if(!ocupadoGravando&&!confirmando){ admins=(r[2]||[]).filter(function(x){return x!==ADMIN_EMAIL;}); lista=r[0]; presenca=r[1]||{}; desenhaAdm(); desenha(); }
+        admBox.hidden=!principal; admUl.hidden=!principal; if(!principal) fechaNovo();
         if(window.colaboraEmailAtual&&admMailEl){ var em=window.colaboraEmailAtual(); if(em) admMailEl.textContent=em; }
         status('ok');
         agenda(INTERVALO);
@@ -1150,7 +1215,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   <div id="aviao" role="img" aria-label="Aviãozinho de papel"><img id="aviao-giro" alt="" draggable="false"></div>
   </svg>
 
-  <header class="topo"><div class="btn-menu solido" role="toolbar" aria-label="Atalhos"><button class="ic-b" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button class="ic-b" type="button" aria-label="Entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-4.2 3.6-6.4 7.5-6.4s6.9 2.2 7.5 6.4"/></svg></button><button class="ic-b" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div></header>
+  <header class="topo"><div class="btn-menu solido" role="toolbar" aria-label="Atalhos"><button class="ic-b" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h15"/></svg></button><button class="ic-b" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></div><div class="conta-solta"><button class="ic-b" type="button" aria-label="Entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-4.2 3.6-6.4 7.5-6.4s6.9 2.2 7.5 6.4"/></svg></button></div></header>
   <div class="texto-inicial">
     <h1 class="solido">Colabora,<br><b>Prof</b></h1>
     <p>Um facilitador do planejamento do(a) professor(a) de <b>Educação Física da Educação Infantil</b></p>
@@ -1191,11 +1256,12 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
         <button class="lg-sec" id="lg-troca" type="button">Usar outra conta</button>
       </div>
       <div class="lg-passo" id="lg-p3">
-        <div class="lg-bolha" id="lg-bolha3" aria-hidden="true">✓</div>
-        <h2>Conta conectada</h2>
-        <p id="lg-msg3">Pronto! A sua foto agora aparece no topo, no lugar do bonequinho.</p>
-        <button class="lg-ok" id="lg-fim" type="button">Fechar</button>
-        <button class="lg-sec" id="lg-sair" type="button">Sair da conta</button>
+        <h2>Sua conta</h2>
+        <div class="lg-conta lg-conta-ok"><span class="lg-conta-foto" id="lg-conta3-foto" aria-hidden="true">?</span><div><b id="lg-conta3-nome">Conta Google</b><span class="lg-mail" id="lg-conta3-mail"></span></div></div>
+        <p id="lg-msg3" hidden></p>
+        <button class="lg-ok lg-fav" id="lg-fav" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg>Meus favoritos</button>
+        <button class="lg-sec lg-sair" id="lg-sair" type="button">Sair da conta</button>
+        <button class="lg-fim-link" id="lg-fim" type="button">Fechar</button>
       </div>
     </div>
   </div>
@@ -3036,9 +3102,9 @@ function qrMatriz(texto){
   .bc.on{display:flex}
   .bc.aberta{background:#fff;box-shadow:0 0 0 2.5px #0f8b8d}
   .bc.fechando{transition:left .95s cubic-bezier(.45,.05,.2,1),width .95s cubic-bezier(.45,.05,.2,1),background-color .7s ease .1s,box-shadow .8s ease}
-  .bc-lupa{flex:0 0 auto;width:44px;height:44px;margin-left:8px;display:grid;place-items:center;color:#fff;transition:color .6s ease .1s}
+  .bc-lupa{flex:0 0 auto;width:44px;height:44px;margin-left:2px;display:grid;place-items:center;color:#fff;transition:color .6s ease .1s}
   .bc-lupa svg{width:24px;height:24px;display:block}
-  .bc.aberta .bc-lupa{color:#0f8b8d}
+  .bc.aberta .bc-lupa{color:#0f8b8d;margin-left:8px;transition:color .6s ease .1s,margin .85s ease}
   .bc-in{flex:1 1 auto;min-width:0;height:44px;padding:0 6px;border:0;outline:0;background:transparent;color:#2b1d12;font:500 1.05rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:0;transition:opacity .35s ease;-webkit-appearance:none;appearance:none}
   .bc-in::placeholder{color:#6b7f7f}
   .bc-in::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
@@ -3046,11 +3112,13 @@ function qrMatriz(texto){
   .bc-x{flex:0 0 auto;width:36px;height:36px;margin-right:8px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(15,139,141,.12);color:#0f8b8d;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .bc-x svg{width:18px;height:18px;display:block}
   .bc.aberta .bc-x{opacity:1;pointer-events:auto;transition:opacity .45s ease .4s}
-  .bc-resto{position:absolute;right:8px;top:0;bottom:0;display:flex;align-items:center;gap:2px;color:#fff;pointer-events:none;transition:opacity .55s ease .3s}
+  .bc-resto{flex:0 0 auto;display:flex;align-items:center;gap:2px;margin-left:6px;color:#fff;pointer-events:none;transition:opacity .55s ease .3s,width .85s ease,margin .85s ease}
   .bc-resto span{width:44px;height:44px;display:grid;place-items:center}
   .bc-resto svg{width:24px;height:24px;display:block}
-  .bc.aberta .bc-resto{opacity:0;transition:opacity .3s ease}
+  .bc.aberta .bc-resto{opacity:0;width:0;margin-left:0;overflow:hidden;transition:opacity .3s ease,width .85s ease,margin .85s ease}
   body.busca-aberta .btn-menu{opacity:0;pointer-events:none;transition:opacity .2s ease}
+  body.busca-aberta .conta-solta{opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .conta-solta{transition:opacity .45s ease}
   .btn-menu.volta-suave{transition:opacity .45s ease}
   @media (prefers-reduced-motion:reduce){.bc,.bc.fechando,.bc-lupa,.bc-in,.bc-x,.bc-resto,.btn-menu.volta-suave{transition:none}}
 /* v34: "Monte sua rotina" entra na animação do dia; botão "Sem aula" em destaque; dia sem aula riscado com X de canto a canto no calendário grande */
@@ -3067,13 +3135,13 @@ function qrMatriz(texto){
 <script>
 (function(){
   var pill=document.querySelector('.btn-menu'); if(!pill) return;
-  var btns=pill.querySelectorAll('.ic-b'), lupaBtn=btns[0]; if(!lupaBtn) return;
-  var rest=''; for(var i=1;i<btns.length;i++) rest+='<span>'+btns[i].innerHTML+'</span>';
+  var lupaBtn=pill.querySelector('.ic-b[aria-label="Buscar"]'), menuBtn=pill.querySelector('.ic-b[aria-label="Menu"]'); if(!lupaBtn) return;
+  var rest=menuBtn?'<span>'+menuBtn.innerHTML+'</span>':'';
   var bc=document.createElement('div'); bc.className='bc'; bc.setAttribute('role','search');
-  bc.innerHTML='<span class="bc-lupa" aria-hidden="true">'+lupaBtn.innerHTML+'</span>'
+  bc.innerHTML='<span class="bc-resto" aria-hidden="true">'+rest+'</span>'
+    +'<span class="bc-lupa" aria-hidden="true">'+lupaBtn.innerHTML+'</span>'
     +'<input class="bc-in" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar atividade…" aria-label="Buscar atividade">'
-    +'<button class="bc-x" type="button" aria-label="Fechar busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-    +'<span class="bc-resto" aria-hidden="true">'+rest+'</span>';
+    +'<button class="bc-x" type="button" aria-label="Fechar busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   document.body.appendChild(bc);
   var inp=bc.querySelector('.bc-in'), x=bc.querySelector('.bc-x'), vv=window.visualViewport;
   var aberto=false, tFecha=0, tecladoSubiu=false;
@@ -3281,14 +3349,18 @@ function qrMatriz(texto){
   function iconeTopo(c){
     var h = !c ? iconeOriginal : (c.foto ? '<img class="ic-foto" alt="" src="'+esc(c.foto)+'" referrerpolicy="no-referrer">' : '<span class="ic-inicial">'+esc(inicialDe(c))+'</span>');
     botao.innerHTML=h; botao.setAttribute('aria-label', c?'Conta Google conectada':rotuloOriginal);
-    var cp=document.querySelectorAll('.bc-resto span'); if(cp[0]) cp[0].innerHTML=h;
+  }
+  function cartaoConta(c){
+    var f=$('lg-conta3-foto'); if(!f) return;
+    if(c.foto){ f.innerHTML='<img alt="" src="'+esc(c.foto)+'" referrerpolicy="no-referrer">'; } else { f.textContent=inicialDe(c); }
+    $('lg-conta3-nome').textContent=c.nome||'Conta Google'; $('lg-conta3-mail').textContent=c.email||'';
   }
   function fotoConta(c){
     var el=$('lg-conta-foto'); if(c.foto){ el.innerHTML='<img alt="" src="'+esc(c.foto)+'" referrerpolicy="no-referrer">'; } else { el.textContent=inicialDe(c); }
     $('lg-conta-nome').textContent=c.nome||'Conta Google'; $('lg-conta-mail').textContent=c.email||'';
     $('lg-exemplo').style.display=DEMO?'inline-block':'none';
   }
-  window.colaboraMostraConta=function(c){ conta=c||null; iconeTopo(conta); };
+  window.colaboraMostraConta=function(c){ conta=c||null; iconeTopo(conta); if(conta) cartaoConta(conta); };
 
   botao.addEventListener('click',abre);
   $('lg-fechar').addEventListener('click',fecha); $('lg-fim').addEventListener('click',fecha);
@@ -3299,9 +3371,12 @@ function qrMatriz(texto){
   $('lg-entrar').addEventListener('click',pedeConta);
   $('lg-troca').addEventListener('click',pedeConta);
   $('lg-confirma').addEventListener('click',function(){
-    conta=window._lgPendente; iconeTopo(conta);
-    $('lg-msg3').textContent = 'Pronto! A sua foto agora aparece no topo, no lugar do bonequinho.';
+    conta=window._lgPendente; iconeTopo(conta); cartaoConta(conta);
     passo(3);
+  });
+  $('lg-fav').addEventListener('click',function(){
+    fecha();
+    setTimeout(function(){ var b=document.getElementById('nav-favoritos'); if(b&&!b.hidden) b.click(); else location.href='index.html#favoritos'; },180);
   });
   $('lg-sair').addEventListener('click',function(){
     window.colaboraSair().then(function(){ conta=null; window._lgPendente=null; iconeTopo(null); fecha(); });
@@ -3798,6 +3873,34 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     aplica(liberada);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',montaPainel); else montaPainel();
+})();
+</script>
+<script>
+/* ===== Título "Colabora, Prof": refaz o efeito de entrada ao VOLTAR para o Início =====
+   Quando o professor sai de Favoritos / Sobre / Gerenciar e volta ao Início, só o título
+   some por um instante e aparece de novo com a mesma animação do começo (o "Prof" dá o pulinho).
+   Para ajustar a espera, mude ATRASO_MS (1000 = 1 segundo). */
+(function(){
+  var ATRASO_MS=450;
+  var h1=document.querySelector('.texto-inicial h1'); if(!h1) return;
+  var calmo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var estavaFora=document.body.classList.contains('fora-inicio'), t=0;
+  function refaz(){
+    clearTimeout(t);
+    h1.classList.remove('titulo-volta');
+    h1.classList.add('titulo-espera');
+    t=setTimeout(function(){
+      h1.classList.remove('titulo-espera');
+      void h1.offsetWidth;                 /* força o navegador a reiniciar a animação */
+      h1.classList.add('titulo-volta');
+    },ATRASO_MS);
+  }
+  new MutationObserver(function(){
+    var fora=document.body.classList.contains('fora-inicio');
+    if(estavaFora&&!fora&&!calmo) refaz();
+    if(fora){ clearTimeout(t); h1.classList.remove('titulo-espera'); h1.classList.remove('titulo-volta'); }
+    estavaFora=fora;
+  }).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 <script type="module">
