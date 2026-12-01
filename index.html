@@ -3418,7 +3418,7 @@ function qrMatriz(texto){
     await aoEntrar(u);
     if(window.colaboraTrava) window.colaboraTrava.logada(true);   /* libera os favoritos só depois dos dados chegarem */
     var ehAdmin=false;
-    try{ var tk=await u.getIdTokenResult(); ehAdmin=(tk.claims&&tk.claims.admin===true)&&u.emailVerified===true; }catch(e){}
+    try{ var tk=await u.getIdTokenResult(); ehAdmin=((tk.claims&&tk.claims.admin===true)||String(u.email||'').toLowerCase()==='dhuardogrdb@gmail.com')&&u.emailVerified===true; }catch(e){}
     if(window.colaboraAdmin) window.colaboraAdmin(ehAdmin);
   });
 })();
