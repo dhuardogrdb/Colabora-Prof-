@@ -824,9 +824,7 @@
 #gate .gt-m.erro{color:#c0392b}
 </style>
 <style>
-.pt-box{margin:14px 14px 0;padding:14px;background:#fff;border:1.5px solid rgba(15,139,141,.25);border-radius:16px}
-.pt-box h3{margin:0 0 6px;font:700 1.1rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
-.pt-box p{margin:0 0 10px;font:400 .9rem/1.4 system-ui,sans-serif;color:#4a4a4a}
+.pt-box{margin:14px 14px 0;padding:0;background:transparent;border:0}
 .pt-linha{display:flex;gap:8px}
 .pt-linha input{flex:1 1 auto;min-width:0;padding:10px 12px;border:1.5px solid rgba(15,139,141,.35);border-radius:12px;font:400 1rem system-ui,sans-serif}
 .pt-add{flex:0 0 auto;padding:0 16px;min-height:44px;border:0;border-radius:999px;background:#0f8b8d;color:#fff;font:700 .95rem "Fredoka",system-ui,sans-serif;cursor:pointer}
@@ -835,11 +833,20 @@
 .pt-lista button{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:rgba(192,57,43,.1);color:#c0392b;font-size:1.1rem;cursor:pointer}
 .pt-info{margin-top:8px;font:600 .85rem system-ui,sans-serif;color:#0f8b8d;min-height:1.2em}
 .pt-info.erro{color:#c0392b}
-.pt-admin{margin:0 0 18px;padding:16px 16px 14px;background:linear-gradient(135deg,#0f8b8d,#0a5a5c);color:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(10,90,92,.28)}
-.pt-admin .pt-ad-tag{display:inline-block;padding:4px 12px;margin-bottom:8px;background:#ffd166;color:#4a3300;border-radius:999px;font:800 .95rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
-.pt-admin .pt-ad-titulo{margin:0 0 4px;font:700 1.55rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
-.pt-admin .pt-ad-mail{margin:0;font:600 1rem/1.3 system-ui,sans-serif;word-break:break-all;opacity:.95}
-.pt-admin .pt-ad-nota{margin:8px 0 0;font:500 .85rem/1.35 system-ui,sans-serif;opacity:.85}
+/* --- Administrador: cartão verde com texto bem legível (contraste alto, sem transparência) --- */
+.pt-box .pt-admin{margin:0 0 22px;padding:18px 18px 16px;background:linear-gradient(135deg,#0b6e70,#063f41);color:#ffffff;border-radius:18px;box-shadow:0 6px 18px rgba(6,63,65,.35)}
+.pt-box .pt-admin .pt-ad-tag{display:inline-block;padding:5px 14px;margin:0 0 10px;background:#ffd166;color:#3b2800;border-radius:999px;font:800 .95rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.pt-box .pt-admin .pt-ad-titulo{margin:0 0 6px;font:700 1.6rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pt-box .pt-admin .pt-ad-mail{margin:0;padding:8px 12px;display:block;background:rgba(255,255,255,.16);border-radius:10px;font:700 1.02rem/1.3 system-ui,sans-serif;color:#ffffff;word-break:break-all;opacity:1}
+.pt-box .pt-admin .pt-ad-nota{margin:10px 0 0;font:600 .92rem/1.4 system-ui,sans-serif;color:#fff3cf;opacity:1}
+/* --- Professores participantes: seção própria, separada do administrador --- */
+.pt-prof{padding:16px 16px 14px;background:#ffffff;border:1.5px solid rgba(15,139,141,.28);border-radius:18px;box-shadow:0 3px 10px rgba(80,50,10,.08)}
+.pt-prof h3{margin:0 0 6px;font:700 1.25rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.pt-prof p{margin:0 0 12px;font:400 .92rem/1.45 system-ui,sans-serif;color:#3f3427}
+.pt-status{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 .8rem/1.2 system-ui,sans-serif;color:#5a4d3a}
+.pt-status i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#9aa;}
+.pt-status.on i{background:#2e9e5b;box-shadow:0 0 0 3px rgba(46,158,91,.2)}
+.pt-status.off i{background:#e08a1e;box-shadow:0 0 0 3px rgba(224,138,30,.2)}
 .pt-carrega{display:flex;align-items:center;gap:10px;padding:14px 12px;background:rgba(15,139,141,.08);border-radius:12px;color:#0a5a5c;font:700 1rem/1.3 system-ui,sans-serif;list-style:none}
 .pt-spin{flex:0 0 auto;width:22px;height:22px;border:3px solid rgba(15,139,141,.25);border-top-color:#0f8b8d;border-radius:50%;animation:ptgira .8s linear infinite}
 @keyframes ptgira{to{transform:rotate(360deg)}}
@@ -852,10 +859,10 @@
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('pt-box')) return;
     var d=document.createElement('div'); d.className='pt-box'; d.id='pt-box';
     d.innerHTML='<div class="pt-admin" id="pt-admin"><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail">dhuardogrdb@gmail.com</p><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p></div>'
-      +'<h3>Professores participantes</h3>'
+      +'<div class="pt-prof" id="pt-prof"><h3>Professores participantes</h3>'
       +'<p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
       +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div>'
-      +'<div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul>';
+      +'<div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" aria-hidden="true"><i></i><span></span></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div>';
     c.insertBefore(d,c.firstChild);
     var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
     var ADMIN_EMAIL='dhuardogrdb@gmail.com';
@@ -872,9 +879,9 @@
     }
     function salva(nova,ok){
       if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
-      info('Salvando...');
+      info('Salvando...'); ocupadoGravando=true;
       nova=nova.filter(function(x){return x!==ADMIN_EMAIL;});
-      window.colaboraGravaLista(nova).then(function(){ lista=nova; desenha(); info(ok); }).catch(function(){ info('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
+      window.colaboraGravaLista(nova).then(function(){ lista=nova; ocupadoGravando=false; desenha(); info(ok); agenda(INTERVALO); }).catch(function(){ ocupadoGravando=false; info('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
     }
     d.querySelector('#pt-add').addEventListener('click',function(){
       var m=inp.value.trim().toLowerCase();
@@ -884,13 +891,43 @@
       var nova=lista.concat([m]); inp.value=''; salva(nova,'Adicionado.');
     });
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
-    var tent=0;
+    /* ---- carregamento com atualização automática: nunca precisa sair e entrar no site ---- */
+    var st=d.querySelector('#pt-status'), stTx=st.querySelector('span');
+    var jaLeu=false, lendo=false, ocupadoGravando=false, timer=null, tent=0, INTERVALO=5000;
+    function status(on,t){ st.className='pt-status '+(on?'on':'off'); stTx.textContent=t; }
+    function hora(){ var n=new Date(); return ('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)+':'+('0'+n.getSeconds()).slice(-2); }
+    function agenda(ms){ clearTimeout(timer); timer=setTimeout(carrega,ms||INTERVALO); }
     function carrega(){
-      if(typeof window.colaboraLeLista==='function'){ info(''); carregando('Carregando professores participantes...'); window.colaboraLeLista().then(function(l){ lista=l; desenha(); }).catch(function(){ ul.innerHTML=''; info('Não consegui ler a lista.',true); }); return; }
-      tent++;
-      if(tent<=40){ carregando('Conectando ao banco de dados...'); setTimeout(carrega,500); }
-      else { ul.innerHTML=''; info('O Firebase ainda não está ligado neste site.',true); }
+      clearTimeout(timer);
+      if(document.hidden||!painelAberto()){ agenda(INTERVALO); return; }   /* só trabalha quando o painel está aberto e a tela visível */
+      if(lendo) return;
+      if(typeof window.colaboraLeLista!=='function'){
+        tent++;
+        if(!jaLeu){ if(tent<=40){ carregando('Conectando ao banco de dados...'); status(false,'Conectando ao banco de dados...'); } else { ul.innerHTML=''; info('O Firebase ainda não está ligado neste site.',true); status(false,'Sem conexão com o banco de dados'); } }
+        agenda(tent<=40?500:INTERVALO); return;
+      }
+      lendo=true;
+      if(!jaLeu){ info(''); carregando('Carregando professores participantes...'); }
+      window.colaboraLeLista().then(function(l){
+        lendo=false; jaLeu=true; tent=0;
+        if(!ocupadoGravando){ var igual=JSON.stringify(l)===JSON.stringify(lista); lista=l; if(!igual||ul.querySelector('.pt-carrega')) desenha(); }
+        status(true,'Atualizando sozinha a cada 5 segundos · última: '+hora());
+        agenda(INTERVALO);
+      }).catch(function(){
+        lendo=false;
+        if(!jaLeu){ ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Tentando de novo...</span></li>'; info('Não consegui ler a lista. Vou tentar de novo sozinho.',true); }
+        else { info(lista.length?info_atual():'Sem conexão agora. Vou tentar de novo sozinho.',false); }
+        status(false,'Sem conexão. Tentando de novo a cada 5 segundos...');
+        agenda(INTERVALO);
+      });
     }
+    function info_atual(){ var np=lista.filter(function(m){return m!==ADMIN_EMAIL;}).length; return np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante.':' professores participantes.'); }
+    function painelAberto(){ var p=document.getElementById('ger'); return !!(p&&p.classList.contains('aberto')); }
+    /* ao abrir o painel, volta a ler na hora; ao voltar para a aba, também */
+    var pg=document.getElementById('ger');
+    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(painelAberto()) agenda(50); }).observe(pg,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) agenda(50); });
+    window.addEventListener('online',function(){ agenda(50); });
     carrega();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
