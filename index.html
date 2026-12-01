@@ -835,6 +835,15 @@
 .pt-lista button{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:rgba(192,57,43,.1);color:#c0392b;font-size:1.1rem;cursor:pointer}
 .pt-info{margin-top:8px;font:600 .85rem system-ui,sans-serif;color:#0f8b8d;min-height:1.2em}
 .pt-info.erro{color:#c0392b}
+.pt-admin{margin:0 0 18px;padding:16px 16px 14px;background:linear-gradient(135deg,#0f8b8d,#0a5a5c);color:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(10,90,92,.28)}
+.pt-admin .pt-ad-tag{display:inline-block;padding:4px 12px;margin-bottom:8px;background:#ffd166;color:#4a3300;border-radius:999px;font:800 .95rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.pt-admin .pt-ad-titulo{margin:0 0 4px;font:700 1.55rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.pt-admin .pt-ad-mail{margin:0;font:600 1rem/1.3 system-ui,sans-serif;word-break:break-all;opacity:.95}
+.pt-admin .pt-ad-nota{margin:8px 0 0;font:500 .85rem/1.35 system-ui,sans-serif;opacity:.85}
+.pt-carrega{display:flex;align-items:center;gap:10px;padding:14px 12px;background:rgba(15,139,141,.08);border-radius:12px;color:#0a5a5c;font:700 1rem/1.3 system-ui,sans-serif;list-style:none}
+.pt-spin{flex:0 0 auto;width:22px;height:22px;border:3px solid rgba(15,139,141,.25);border-top-color:#0f8b8d;border-radius:50%;animation:ptgira .8s linear infinite}
+@keyframes ptgira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.pt-spin{animation-duration:2.4s}}
 </style>
 <script>
 /* ===== GERENCIAR: lista de e-mails dos professores participantes (só o administrador vê esta área) ===== */
@@ -842,19 +851,18 @@
   function monta(){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('pt-box')) return;
     var d=document.createElement('div'); d.className='pt-box'; d.id='pt-box';
-    d.innerHTML='<h3>Professores participantes</h3>'
+    d.innerHTML='<div class="pt-admin" id="pt-admin"><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail">dhuardogrdb@gmail.com</p><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p></div>'
+      +'<h3>Professores participantes</h3>'
       +'<p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
       +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div>'
-      +'<div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><ul class="pt-lista" id="pt-lista"></ul>';
+      +'<div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul>';
     c.insertBefore(d,c.firstChild);
     var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
     var ADMIN_EMAIL='dhuardogrdb@gmail.com';
     function info(t,e){ inf.textContent=t; inf.className='pt-info'+(e?' erro':''); }
+    function carregando(t){ ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span></span></li>'; ul.querySelector('li span:last-child').textContent=t; }
     function desenha(){
       ul.innerHTML='';
-      var la=document.createElement('li'); la.style.background='rgba(15,139,141,.08)'; la.style.borderRadius='10px'; la.style.padding='8px 10px';
-      var sa=document.createElement('span'); sa.innerHTML='<b>'+ADMIN_EMAIL+'</b> &nbsp;<small style="color:#0f8b8d;font-weight:700">Administrador</small>';
-      la.appendChild(sa); ul.appendChild(la);
       lista.forEach(function(m,i){ if(m===ADMIN_EMAIL) return; var li=document.createElement('li'); var sp=document.createElement('span'); sp.textContent=m;
         var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
         b.addEventListener('click',function(){ var nova=lista.slice(); nova.splice(i,1); salva(nova,'Removido.'); });
@@ -878,10 +886,10 @@
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
     var tent=0;
     function carrega(){
-      if(typeof window.colaboraLeLista==='function'){ info('Carregando a lista...'); window.colaboraLeLista().then(function(l){ lista=l; desenha(); }).catch(function(){ info('Não consegui ler a lista.',true); }); return; }
+      if(typeof window.colaboraLeLista==='function'){ info(''); carregando('Carregando professores participantes...'); window.colaboraLeLista().then(function(l){ lista=l; desenha(); }).catch(function(){ ul.innerHTML=''; info('Não consegui ler a lista.',true); }); return; }
       tent++;
-      if(tent<=40){ info('Conectando ao Firebase...'); setTimeout(carrega,500); }
-      else info('O Firebase ainda não está ligado neste site.',true);
+      if(tent<=40){ carregando('Conectando ao banco de dados...'); setTimeout(carrega,500); }
+      else { ul.innerHTML=''; info('O Firebase ainda não está ligado neste site.',true); }
     }
     carrega();
   }
