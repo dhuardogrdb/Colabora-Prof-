@@ -840,13 +840,23 @@
 .pt-box .pt-admin .pt-ad-mail{margin:0;padding:8px 12px;display:block;background:rgba(255,255,255,.16);border-radius:10px;font:700 1.02rem/1.3 system-ui,sans-serif;color:#ffffff;word-break:break-all;opacity:1}
 .pt-box .pt-admin .pt-ad-nota{margin:10px 0 0;font:600 .92rem/1.4 system-ui,sans-serif;color:#fff3cf;opacity:1}
 /* --- Professores participantes: seção própria, separada do administrador --- */
-.pt-prof{padding:16px 16px 14px;background:#ffffff;border:1.5px solid rgba(15,139,141,.28);border-radius:18px;box-shadow:0 3px 10px rgba(80,50,10,.08)}
-.pt-prof h3{margin:0 0 6px;font:700 1.25rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
-.pt-prof p{margin:0 0 12px;font:400 .92rem/1.45 system-ui,sans-serif;color:#3f3427}
-.pt-status{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 .8rem/1.2 system-ui,sans-serif;color:#5a4d3a}
-.pt-status i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#9aa;}
-.pt-status.on i{background:#2e9e5b;box-shadow:0 0 0 3px rgba(46,158,91,.2)}
-.pt-status.off i{background:#e08a1e;box-shadow:0 0 0 3px rgba(224,138,30,.2)}
+.pt-prof,.pt-adms{padding:16px 16px 14px;background:#ffffff;border:1.5px solid rgba(15,139,141,.28);border-radius:18px;box-shadow:0 3px 10px rgba(80,50,10,.08)}
+.pt-prof h3,.pt-adms h3{margin:0 0 6px;font:700 1.25rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.pt-prof p,.pt-adms p{margin:0 0 12px;font:400 .92rem/1.45 system-ui,sans-serif;color:#3f3427}
+.pt-adms{margin:0 0 22px}
+.pt-adms[hidden]{display:none}
+.pt-quem small.fixo{color:#0a5a5c}
+.pt-status{display:flex;align-items:center;gap:8px;min-height:24px;margin:0 0 10px;font:700 .9rem/1.2 system-ui,sans-serif;color:#0a5a5c}
+.pt-status .pt-spin{width:16px;height:16px;border-width:2.5px}
+.pt-status.ok{color:#1d7a45}
+.pt-status.erro{color:#b3501a}
+.pt-status .pt-check{flex:0 0 auto;font-size:1rem;line-height:1}
+.pt-bola{flex:0 0 auto;width:12px;height:12px;margin-right:2px;border-radius:50%;background:#d6483a;box-shadow:0 0 0 3px rgba(214,72,58,.18)}
+.pt-bola.on{background:#2e9e5b;box-shadow:0 0 0 3px rgba(46,158,91,.25)}
+.pt-quem{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.pt-quem small{display:block;font:700 .72rem/1.1 system-ui,sans-serif;color:#d6483a}
+.pt-quem small.on{color:#1d7a45}
+.pt-resumo{margin:0 0 6px;font:700 .85rem/1.3 system-ui,sans-serif;color:#1d7a45}
 .pt-carrega{display:flex;align-items:center;gap:10px;padding:14px 12px;background:rgba(15,139,141,.08);border-radius:12px;color:#0a5a5c;font:700 1rem/1.3 system-ui,sans-serif;list-style:none}
 .pt-spin{flex:0 0 auto;width:22px;height:22px;border:3px solid rgba(15,139,141,.25);border-top-color:#0f8b8d;border-radius:50%;animation:ptgira .8s linear infinite}
 @keyframes ptgira{to{transform:rotate(360deg)}}
@@ -858,70 +868,126 @@
   function monta(){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('pt-box')) return;
     var d=document.createElement('div'); d.className='pt-box'; d.id='pt-box';
-    d.innerHTML='<div class="pt-admin" id="pt-admin"><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail">dhuardogrdb@gmail.com</p><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p></div>'
+    d.innerHTML='<div class="pt-admin" id="pt-admin"><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail" id="pt-ad-mail">dhuardogrdb@gmail.com</p><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p></div>'
+      +'<div class="pt-adms" id="pt-adms" hidden><h3>Administradores</h3><p>Quem você adicionar aqui entra como administrador com o próprio Google, sem precisar do seu e-mail nem da sua senha.</p><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="orientadora@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-adm-add" type="button">Adicionar</button></div><div class="pt-info" id="pt-adm-info" role="status" aria-live="polite"></div><ul class="pt-lista" id="pt-adm-lista"></ul></div>'
       +'<div class="pt-prof" id="pt-prof"><h3>Professores participantes</h3>'
       +'<p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
       +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div>'
-      +'<div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" aria-hidden="true"><i></i><span></span></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div>';
+      +'<div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" role="status" aria-live="polite"></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div>';
     c.insertBefore(d,c.firstChild);
     var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
     var ADMIN_EMAIL='dhuardogrdb@gmail.com';
     function info(t,e){ inf.textContent=t; inf.className='pt-info'+(e?' erro':''); }
     function carregando(t){ ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span></span></li>'; ul.querySelector('li span:last-child').textContent=t; }
+    function estaOnline(m){ var t=presenca[m]; return !!t&&(Date.now()-t)<ONLINE_MS; }
     function desenha(){
       ul.innerHTML='';
-      lista.forEach(function(m,i){ if(m===ADMIN_EMAIL) return; var li=document.createElement('li'); var sp=document.createElement('span'); sp.textContent=m;
+      var ordem=lista.map(function(m,i){return {m:m,i:i};}).filter(function(x){return !ehAdm(x.m);});
+      ordem.sort(function(a,b){ return (estaOnline(b.m)?1:0)-(estaOnline(a.m)?1:0); });
+      ordem.forEach(function(x){ var m=x.m, i=x.i, on=estaOnline(m);
+        var li=document.createElement('li');
+        var quem=document.createElement('span'); quem.className='pt-quem';
+        var bola=document.createElement('i'); bola.className='pt-bola'+(on?' on':''); bola.setAttribute('aria-hidden','true');
+        var tx=document.createElement('span'); var em=document.createElement('span'); em.textContent=m;
+        var sm=document.createElement('small'); sm.className=on?'on':''; sm.textContent=on?'Online agora':'Não está online';
+        tx.appendChild(em); tx.appendChild(sm); quem.appendChild(bola); quem.appendChild(tx);
         var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
         b.addEventListener('click',function(){ var nova=lista.slice(); nova.splice(i,1); salva(nova,'Removido.'); });
-        li.appendChild(sp); li.appendChild(b); ul.appendChild(li); });
-      var np=lista.filter(function(m){return m!==ADMIN_EMAIL;}).length;
-      info(np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante.':' professores participantes.'));
+        li.appendChild(quem); li.appendChild(b); ul.appendChild(li); });
+      var np=ordem.length, on=ordem.filter(function(x){return estaOnline(x.m);}).length;
+      info(np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante':' professores participantes')+' · '+on+' online agora');
     }
     function salva(nova,ok){
       if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
       info('Salvando...'); ocupadoGravando=true;
-      nova=nova.filter(function(x){return x!==ADMIN_EMAIL;});
+      nova=nova.filter(function(x){return !ehAdm(x);});
       window.colaboraGravaLista(nova).then(function(){ lista=nova; ocupadoGravando=false; desenha(); info(ok); agenda(INTERVALO); }).catch(function(){ ocupadoGravando=false; info('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
     }
     d.querySelector('#pt-add').addEventListener('click',function(){
       var m=inp.value.trim().toLowerCase();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ info('Esse e-mail não parece certo.',true); return; }
-      if(m==='dhuardogrdb@gmail.com'){ info('Esse é o e-mail do administrador, que não entra como participante.',true); return; }
+      if(ehAdm(m)){ info('Esse e-mail é de administrador, que não entra como participante.',true); return; }
       if(lista.indexOf(m)>=0){ info('Esse e-mail já está na lista.',true); return; }
       var nova=lista.concat([m]); inp.value=''; salva(nova,'Adicionado.');
     });
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
+    /* ---- administradores extras (só o administrador principal vê e mexe neste cartão) ---- */
+    var admBox=d.querySelector('#pt-adms'), admUl=d.querySelector('#pt-adm-lista'), admInf=d.querySelector('#pt-adm-info'), admInp=d.querySelector('#pt-adm-email'), admMailEl=d.querySelector('#pt-ad-mail');
+    var admins=[];
+    function admInfo(t,e){ admInf.textContent=t; admInf.className='pt-info'+(e?' erro':''); }
+    function ehAdm(m){ return m===ADMIN_EMAIL||admins.indexOf(m)>=0; }
+    function desenhaAdm(){
+      admUl.innerHTML='';
+      [ADMIN_EMAIL].concat(admins).forEach(function(m){
+        var li=document.createElement('li'), quem=document.createElement('span'); quem.className='pt-quem';
+        var tx=document.createElement('span'), em=document.createElement('span'); em.textContent=m;
+        var sm=document.createElement('small'); sm.className='fixo'; sm.textContent=(m===ADMIN_EMAIL)?'Principal · não pode ser removido':'Administrador';
+        tx.appendChild(em); tx.appendChild(sm); quem.appendChild(tx); li.appendChild(quem);
+        if(m!==ADMIN_EMAIL){
+          var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover administrador '+m); b.textContent='×';
+          b.addEventListener('click',function(){
+            if(typeof window.colaboraRemoveAdmin!=='function'){ admInfo('O Firebase ainda está conectando. Tente de novo.',true); return; }
+            admInfo('Removendo...');
+            window.colaboraRemoveAdmin(m).then(function(){ admins=admins.filter(function(x){return x!==m;}); desenhaAdm(); admInfo('Removido.'); }).catch(function(){ admInfo('Não consegui remover. Confira a internet.',true); });
+          });
+          li.appendChild(b);
+        }
+        admUl.appendChild(li);
+      });
+    }
+    d.querySelector('#pt-adm-add').addEventListener('click',function(){
+      var m=admInp.value.trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ admInfo('Esse e-mail não parece certo.',true); return; }
+      if(ehAdm(m)){ admInfo('Esse e-mail já é de administrador.',true); return; }
+      if(lista.indexOf(m)>=0){ admInfo('Esse e-mail está na lista de professores. Remova de lá primeiro.',true); return; }
+      if(typeof window.colaboraAdicionaAdmin!=='function'){ admInfo('O Firebase ainda está conectando. Tente de novo.',true); return; }
+      admInfo('Salvando...');
+      window.colaboraAdicionaAdmin(m).then(function(){ admins=admins.concat([m]).sort(); admInp.value=''; desenhaAdm(); desenha(); admInfo('Adicionado. Essa pessoa já pode entrar como administradora.'); }).catch(function(){ admInfo('Não consegui salvar. Confira a internet e se você está logado como administrador principal.',true); });
+    });
+    admInp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-adm-add').click(); } });
+    desenhaAdm();
+
     /* ---- carregamento com atualização automática: nunca precisa sair e entrar no site ---- */
-    var st=d.querySelector('#pt-status'), stTx=st.querySelector('span');
+    var st=d.querySelector('#pt-status'), presenca={}, ONLINE_MS=60000;
+    /* três estados só: atualizando (girozinho) · lista atualizada · não encontrou o Firebase */
+    function status(tipo){
+      st.className='pt-status'+(tipo==='ok'?' ok':tipo==='erro'?' erro':'');
+      if(tipo==='ok') st.innerHTML='<span class="pt-check" aria-hidden="true">✓</span><span>Lista atualizada</span>';
+      else if(tipo==='erro') st.innerHTML='<span class="pt-spin" aria-hidden="true"></span><span>Não encontrou o Firebase. Ainda atualizando...</span>';
+      else st.innerHTML='<span class="pt-spin" aria-hidden="true"></span><span>Atualizando...</span>';
+    }
+    status('carregando');
     var jaLeu=false, lendo=false, ocupadoGravando=false, timer=null, tent=0, INTERVALO=5000;
-    function status(on,t){ st.className='pt-status '+(on?'on':'off'); stTx.textContent=t; }
-    function hora(){ var n=new Date(); return ('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)+':'+('0'+n.getSeconds()).slice(-2); }
     function agenda(ms){ clearTimeout(timer); timer=setTimeout(carrega,ms||INTERVALO); }
     function carrega(){
       clearTimeout(timer);
-      if(document.hidden||!painelAberto()){ agenda(INTERVALO); return; }   /* só trabalha quando o painel está aberto e a tela visível */
+      if(document.hidden||!painelAberto()){ agenda(INTERVALO); return; }   /* só trabalha com o painel aberto e a tela visível */
       if(lendo) return;
       if(typeof window.colaboraLeLista!=='function'){
         tent++;
-        if(!jaLeu){ if(tent<=40){ carregando('Conectando ao banco de dados...'); status(false,'Conectando ao banco de dados...'); } else { ul.innerHTML=''; info('O Firebase ainda não está ligado neste site.',true); status(false,'Sem conexão com o banco de dados'); } }
+        if(!jaLeu){ status(tent<=6?'carregando':'erro'); if(tent>40){ ul.innerHTML=''; } else if(!ul.children.length) carregando('Conectando ao banco de dados...'); }
+        else status('erro');
         agenda(tent<=40?500:INTERVALO); return;
       }
       lendo=true;
-      if(!jaLeu){ info(''); carregando('Carregando professores participantes...'); }
-      window.colaboraLeLista().then(function(l){
+      if(!jaLeu){ info(''); carregando('Carregando professores participantes...'); status('carregando'); }
+      var pPres=(typeof window.colaboraLePresenca==='function')?window.colaboraLePresenca().catch(function(){ return presenca; }):Promise.resolve(presenca);
+      var principal=!!(window.colaboraEhPrincipal&&window.colaboraEhPrincipal());
+      var pAdm=(principal&&window.colaboraLeAdmins)?window.colaboraLeAdmins().catch(function(){ return admins; }):Promise.resolve(admins);
+      Promise.all([window.colaboraLeLista(),pPres,pAdm]).then(function(r){
         lendo=false; jaLeu=true; tent=0;
-        if(!ocupadoGravando){ var igual=JSON.stringify(l)===JSON.stringify(lista); lista=l; if(!igual||ul.querySelector('.pt-carrega')) desenha(); }
-        status(true,'Atualizando sozinha a cada 5 segundos · última: '+hora());
+        if(!ocupadoGravando){ admins=(r[2]||[]).filter(function(x){return x!==ADMIN_EMAIL;}); lista=r[0]; presenca=r[1]||{}; desenhaAdm(); desenha(); }
+        admBox.hidden=!principal;
+        if(window.colaboraEmailAtual&&admMailEl){ var em=window.colaboraEmailAtual(); if(em) admMailEl.textContent=em; }
+        status('ok');
         agenda(INTERVALO);
       }).catch(function(){
         lendo=false;
-        if(!jaLeu){ ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Tentando de novo...</span></li>'; info('Não consegui ler a lista. Vou tentar de novo sozinho.',true); }
-        else { info(lista.length?info_atual():'Sem conexão agora. Vou tentar de novo sozinho.',false); }
-        status(false,'Sem conexão. Tentando de novo a cada 5 segundos...');
+        if(!jaLeu) ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Tentando de novo...</span></li>';
+        status('erro');
         agenda(INTERVALO);
       });
     }
-    function info_atual(){ var np=lista.filter(function(m){return m!==ADMIN_EMAIL;}).length; return np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante.':' professores participantes.'); }
     function painelAberto(){ var p=document.getElementById('ger'); return !!(p&&p.classList.contains('aberto')); }
     /* ao abrir o painel, volta a ler na hora; ao voltar para a aba, também */
     var pg=document.getElementById('ger');
@@ -964,7 +1030,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     bt.disabled=true; msg('Abrindo o Google...');
     window.colaboraLoginGoogle().then(function(c){
       var mail=String(c.email||'').toLowerCase();
-      var checa=mail==='dhuardogrdb@gmail.com'?Promise.resolve(true):window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):Promise.resolve((function(){ var L=window.COLABORA_PARTICIPANTES; return !(L&&L.length)||L.indexOf(mail)>=0; })());
+      var checa=mail==='dhuardogrdb@gmail.com'?Promise.resolve(true):window.colaboraEhAdmin?window.colaboraEhAdmin(mail).then(function(a){ return a||(window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):false); }):window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):Promise.resolve((function(){ var L=window.COLABORA_PARTICIPANTES; return !(L&&L.length)||L.indexOf(mail)>=0; })());
       return checa.then(function(ok){
         if(!ok){
           msg('Esta plataforma está disponível apenas para os participantes da pesquisa.',true);
@@ -3452,16 +3518,52 @@ function qrMatriz(texto){
   };
   window.colaboraLeLista=function(){ return fsMod.getDoc(refLista).then(function(sn){ return (sn.exists()&&sn.data().emails)||[]; }); };
   window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
+  /* ---- PRESENÇA: cada professor logado grava "presenca/{e-mail}" com a hora, a cada 20 s. O administrador lê. ---- */
+  var ADM_MAIL='dhuardogrdb@gmail.com', timerPres=null, mailPres=null;
+  function batePresenca(){
+    if(!mailPres||document.hidden) return;
+    fsMod.setDoc(fsMod.doc(db,'presenca',mailPres),{email:mailPres,visto:fsMod.serverTimestamp()}).catch(function(){});
+  }
+  window.colaboraPresencaLiga=function(mail){
+    mail=String(mail||'').toLowerCase(); if(!mail||mail===ADM_MAIL) return;
+    mailPres=mail; clearInterval(timerPres); batePresenca(); timerPres=setInterval(batePresenca,20000);
+  };
+  window.colaboraPresencaDesliga=function(){
+    var m=mailPres; mailPres=null; clearInterval(timerPres);
+    if(m) fsMod.setDoc(fsMod.doc(db,'presenca',m),{email:m,visto:fsMod.Timestamp.fromMillis(0)}).catch(function(){});
+  };
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) batePresenca(); });
+  window.addEventListener('online',batePresenca);
+  /* administrador: devolve {e-mail: milissegundos da última vez visto} */
+  window.colaboraLePresenca=function(){
+    return fsMod.getDocs(fsMod.collection(db,'presenca')).then(function(q){
+      var o={}; q.forEach(function(d){ var v=d.data().visto; o[d.id]=(v&&v.toMillis)?v.toMillis():0; }); return o;
+    });
+  };
+  /* ---- ADMINISTRADORES EXTRAS: documento "administradores/{e-mail}". O principal (no código) é o único que adiciona e remove. ---- */
+  function admRef(m){ return fsMod.doc(db,'administradores',m); }
+  window.colaboraEmailAtual=function(){ var u=auth.currentUser; return u?String(u.email||'').toLowerCase():''; };
+  window.colaboraEhPrincipal=function(){ return window.colaboraEmailAtual()===ADM_MAIL; };
+  window.colaboraEhAdmin=function(mail){
+    mail=String(mail||'').toLowerCase(); if(!mail) return Promise.resolve(false);
+    if(mail===ADM_MAIL) return Promise.resolve(true);
+    return fsMod.getDoc(admRef(mail)).then(function(s){ return s.exists(); }).catch(function(){ return false; });
+  };
+  window.colaboraLeAdmins=function(){ return fsMod.getDocs(fsMod.collection(db,'administradores')).then(function(q){ var a=[]; q.forEach(function(d){ a.push(d.id); }); return a.sort(); }); };
+  window.colaboraAdicionaAdmin=function(m){ m=String(m||'').toLowerCase(); return fsMod.setDoc(admRef(m),{email:m,criadoEm:new Date().toISOString()}); };
+  window.colaboraRemoveAdmin=function(m){ return fsMod.deleteDoc(admRef(String(m||'').toLowerCase())); };
   window.colaboraRegistraParticipante=function(c){
     var u=auth.currentUser; if(!u) return Promise.resolve(null);
     /* o administrador não é participante da pesquisa: não recebe código P1, P2... e não conta */
-    if(String((c&&c.email)||u.email||'').toLowerCase()==='dhuardogrdb@gmail.com') return Promise.resolve('ADM');
+    return window.colaboraEhAdmin(String((c&&c.email)||u.email||'')).then(function(adm){
+    if(adm) return 'ADM';
     var rp=fsMod.doc(db,'participantes',u.uid), rc=fsMod.doc(db,'config','contador');
     return fsMod.runTransaction(db,async function(t){
       var s=await t.get(rp); if(s.exists()) return s.data().codigo;
       var n=await t.get(rc), k=(n.exists()?n.data().ultimo:0)+1, cod='P'+k;
       t.set(rc,{ultimo:k}); t.set(rp,{codigo:cod,email:c.email||'',nome:c.nome||'',aceiteEm:new Date().toISOString()});
       return cod;
+    });
     });
   };
 
@@ -3471,6 +3573,7 @@ function qrMatriz(texto){
       if(window.colaboraTrava) window.colaboraTrava.logada(false);
       if(window.colaboraMostraConta) window.colaboraMostraConta(null);
       if(window.colaboraAdmin) window.colaboraAdmin(false);
+      if(window.colaboraPresencaDesliga) window.colaboraPresencaDesliga();
       await aoSair();
       return;
     }
@@ -3479,7 +3582,9 @@ function qrMatriz(texto){
     if(window.colaboraTrava) window.colaboraTrava.logada(true);   /* libera os favoritos só depois dos dados chegarem */
     var ehAdmin=false;
     try{ var tk=await u.getIdTokenResult(); ehAdmin=((tk.claims&&tk.claims.admin===true)||String(u.email||'').toLowerCase()==='dhuardogrdb@gmail.com')&&u.emailVerified===true; }catch(e){}
+    if(!ehAdmin&&u.emailVerified===true){ try{ ehAdmin=await window.colaboraEhAdmin(u.email); }catch(e){} }
     if(window.colaboraAdmin) window.colaboraAdmin(ehAdmin);
+    if(!ehAdmin&&window.colaboraPresencaLiga) window.colaboraPresencaLiga(u.email);
   });
 })();
 </script>
