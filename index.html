@@ -848,23 +848,30 @@
       +'<div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><ul class="pt-lista" id="pt-lista"></ul>';
     c.insertBefore(d,c.firstChild);
     var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
+    var ADMIN_EMAIL='dhuardogrdb@gmail.com';
     function info(t,e){ inf.textContent=t; inf.className='pt-info'+(e?' erro':''); }
     function desenha(){
       ul.innerHTML='';
-      lista.forEach(function(m,i){ var li=document.createElement('li'); var sp=document.createElement('span'); sp.textContent=m;
+      var la=document.createElement('li'); la.style.background='rgba(15,139,141,.08)'; la.style.borderRadius='10px'; la.style.padding='8px 10px';
+      var sa=document.createElement('span'); sa.innerHTML='<b>'+ADMIN_EMAIL+'</b> &nbsp;<small style="color:#0f8b8d;font-weight:700">Administrador</small>';
+      la.appendChild(sa); ul.appendChild(la);
+      lista.forEach(function(m,i){ if(m===ADMIN_EMAIL) return; var li=document.createElement('li'); var sp=document.createElement('span'); sp.textContent=m;
         var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
         b.addEventListener('click',function(){ var nova=lista.slice(); nova.splice(i,1); salva(nova,'Removido.'); });
         li.appendChild(sp); li.appendChild(b); ul.appendChild(li); });
-      info(lista.length+(lista.length===1?' e-mail autorizado.':' e-mails autorizados.'));
+      var np=lista.filter(function(m){return m!==ADMIN_EMAIL;}).length;
+      info(np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante.':' professores participantes.'));
     }
     function salva(nova,ok){
       if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
       info('Salvando...');
+      nova=nova.filter(function(x){return x!==ADMIN_EMAIL;});
       window.colaboraGravaLista(nova).then(function(){ lista=nova; desenha(); info(ok); }).catch(function(){ info('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
     }
     d.querySelector('#pt-add').addEventListener('click',function(){
       var m=inp.value.trim().toLowerCase();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ info('Esse e-mail não parece certo.',true); return; }
+      if(m==='dhuardogrdb@gmail.com'){ info('Esse é o e-mail do administrador, que não entra como participante.',true); return; }
       if(lista.indexOf(m)>=0){ info('Esse e-mail já está na lista.',true); return; }
       var nova=lista.concat([m]); inp.value=''; salva(nova,'Adicionado.');
     });
@@ -912,7 +919,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     bt.disabled=true; msg('Abrindo o Google...');
     window.colaboraLoginGoogle().then(function(c){
       var mail=String(c.email||'').toLowerCase();
-      var checa=window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):Promise.resolve((function(){ var L=window.COLABORA_PARTICIPANTES; return !(L&&L.length)||L.indexOf(mail)>=0; })());
+      var checa=mail==='dhuardogrdb@gmail.com'?Promise.resolve(true):window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):Promise.resolve((function(){ var L=window.COLABORA_PARTICIPANTES; return !(L&&L.length)||L.indexOf(mail)>=0; })());
       return checa.then(function(ok){
         if(!ok){
           msg('Esta plataforma está disponível apenas para os participantes da pesquisa.',true);
@@ -3402,6 +3409,8 @@ function qrMatriz(texto){
   window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
   window.colaboraRegistraParticipante=function(c){
     var u=auth.currentUser; if(!u) return Promise.resolve(null);
+    /* o administrador não é participante da pesquisa: não recebe código P1, P2... e não conta */
+    if(String((c&&c.email)||u.email||'').toLowerCase()==='dhuardogrdb@gmail.com') return Promise.resolve('ADM');
     var rp=fsMod.doc(db,'participantes',u.uid), rc=fsMod.doc(db,'config','contador');
     return fsMod.runTransaction(db,async function(t){
       var s=await t.get(rp); if(s.exists()) return s.data().codigo;
