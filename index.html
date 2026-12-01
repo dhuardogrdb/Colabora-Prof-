@@ -787,9 +787,211 @@
 .tv-voltar:active{background:rgba(15,139,141,.12)}
 @media (max-height:520px){.tv-bolha{display:none}.tv-caixa{padding:14px 18px 14px}.tv-caixa h2{font-size:1.2rem;margin-bottom:4px}.tv-caixa p{margin-bottom:10px;font-size:.9rem;line-height:1.35}.tv-entrar{min-height:44px}.tv-voltar{min-height:40px;margin-top:6px}}
 @media (prefers-reduced-motion:reduce){.tv-fundo,.tv-caixa{transition:none}}
+
+/* ===== Abertura (splash) ===== */
+#intro{position:fixed;inset:0;z-index:100000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .7s ease,visibility .7s}
+#intro.sai{opacity:0;visibility:hidden;pointer-events:none}
+#intro .ib{font:700 clamp(2.4rem,13vw,4.6rem)/.95 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-align:center;transition:transform .8s cubic-bezier(.6,0,.2,1),opacity .7s ease}
+#intro.sai .ib{transform:translateY(-8vh) scale(.92)}
+#intro .ib span{display:block;opacity:0;transform:translateY(14px)}
+#intro .ib .a{color:#0f8b8d;animation:introIn .6s ease .3s forwards}
+#intro .ib .b{color:#e8590c;animation:introIn .6s ease 1s forwards}
+@keyframes introIn{to{opacity:1;transform:none}}
+#intro .ibx{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;transition:opacity .4s ease}
+#intro.sai .ibx{opacity:0}
+#intro .scene{width:min(360px,92vw);height:auto;display:block;opacity:0;animation:introIn .5s ease 1.3s forwards}
+#intro .ibar{width:min(240px,62vw);opacity:0;animation:introIn .4s ease 1.5s forwards}
+#intro .ibar i{display:block;height:8px;border-radius:999px;background:#f1e6d8;overflow:hidden}
+#intro .ibar i b{display:block;height:100%;width:0;border-radius:999px;background:#e8590c}
+#intro .ibar small{display:block;margin-top:6px;text-align:center;font:700 .85rem system-ui,sans-serif;color:#8a6a4a}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 </head>
 <body>
+  <style>
+#gate{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:16px;background:#fff8ee;overflow:auto;transition:opacity .4s ease,visibility .4s}
+#gate.sai{opacity:0;visibility:hidden;pointer-events:none}
+#gate .gt-c{width:min(100%,440px);max-height:calc(100dvh - 32px);overflow:auto;padding:24px 20px 20px;background:#fff;border-radius:24px;box-shadow:0 18px 44px rgba(40,25,5,.22);font:400 .98rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a4a4a}
+#gate h2{margin:0 0 8px;font:700 1.5rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+#gate p{margin:0 0 12px}
+#gate ul{margin:0 0 14px;padding-left:20px;font-size:.92rem}
+#gate li{margin-bottom:5px}
+#gate label{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font-size:.92rem;cursor:pointer}
+#gate input[type=checkbox]{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:#0f8b8d}
+#gate .gt-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:6px;padding:10px 16px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);border:0;border-radius:999px;color:#fff;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 8px 18px rgba(15,139,141,.28)}
+#gate .gt-b:disabled{opacity:.45;box-shadow:none;cursor:default}
+#gate .gt-m{min-height:1.2em;margin:10px 2px 0;text-align:center;font-weight:600;font-size:.92rem;color:#0f8b8d}
+#gate .gt-m.erro{color:#c0392b}
+</style>
+<style>
+.pt-box{margin:14px 14px 0;padding:14px;background:#fff;border:1.5px solid rgba(15,139,141,.25);border-radius:16px}
+.pt-box h3{margin:0 0 6px;font:700 1.1rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.pt-box p{margin:0 0 10px;font:400 .9rem/1.4 system-ui,sans-serif;color:#4a4a4a}
+.pt-linha{display:flex;gap:8px}
+.pt-linha input{flex:1 1 auto;min-width:0;padding:10px 12px;border:1.5px solid rgba(15,139,141,.35);border-radius:12px;font:400 1rem system-ui,sans-serif}
+.pt-add{flex:0 0 auto;padding:0 16px;min-height:44px;border:0;border-radius:999px;background:#0f8b8d;color:#fff;font:700 .95rem "Fredoka",system-ui,sans-serif;cursor:pointer}
+.pt-lista{list-style:none;margin:12px 0 0;padding:0}
+.pt-lista li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;border-top:1px solid rgba(15,139,141,.15);font:400 .92rem system-ui,sans-serif;overflow-wrap:anywhere}
+.pt-lista button{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:rgba(192,57,43,.1);color:#c0392b;font-size:1.1rem;cursor:pointer}
+.pt-info{margin-top:8px;font:600 .85rem system-ui,sans-serif;color:#0f8b8d;min-height:1.2em}
+.pt-info.erro{color:#c0392b}
+</style>
+<script>
+/* ===== GERENCIAR: lista de e-mails dos professores participantes (só o administrador vê esta área) ===== */
+(function(){
+  function monta(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('pt-box')) return;
+    var d=document.createElement('div'); d.className='pt-box'; d.id='pt-box';
+    d.innerHTML='<h3>Professores participantes</h3>'
+      +'<p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
+      +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div>'
+      +'<div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><ul class="pt-lista" id="pt-lista"></ul>';
+    c.insertBefore(d,c.firstChild);
+    var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
+    function info(t,e){ inf.textContent=t; inf.className='pt-info'+(e?' erro':''); }
+    function desenha(){
+      ul.innerHTML='';
+      lista.forEach(function(m,i){ var li=document.createElement('li'); var sp=document.createElement('span'); sp.textContent=m;
+        var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
+        b.addEventListener('click',function(){ var nova=lista.slice(); nova.splice(i,1); salva(nova,'Removido.'); });
+        li.appendChild(sp); li.appendChild(b); ul.appendChild(li); });
+      info(lista.length+(lista.length===1?' e-mail autorizado.':' e-mails autorizados.'));
+    }
+    function salva(nova,ok){
+      if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda não está ligado neste site.',true); return; }
+      info('Salvando...');
+      window.colaboraGravaLista(nova).then(function(){ lista=nova; desenha(); info(ok); }).catch(function(){ info('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
+    }
+    d.querySelector('#pt-add').addEventListener('click',function(){
+      var m=inp.value.trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ info('Esse e-mail não parece certo.',true); return; }
+      if(lista.indexOf(m)>=0){ info('Esse e-mail já está na lista.',true); return; }
+      var nova=lista.concat([m]); inp.value=''; salva(nova,'Adicionado.');
+    });
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
+    if(typeof window.colaboraLeLista==='function'){ window.colaboraLeLista().then(function(l){ lista=l; desenha(); }).catch(function(){ info('Não consegui ler a lista.',true); }); }
+    else info('O Firebase ainda não está ligado neste site.',true);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+  window.addEventListener('load',function(){ setTimeout(monta,300); });
+})();
+</script>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt-t"><div class="gt-c">
+<h2 id="gt-t">Olá, professor participante da pesquisa!</h2>
+<p>O <b>Colabora, Prof</b> é um espaço para compartilhar e ressignificar práticas pedagógicas de Educação Física na Educação Infantil. Esta etapa é de teste e o acesso é só para os participantes da pesquisa (ProEF, IFCE).</p>
+<ul>
+<li>Seus dados são tratados por um código (P1, P2...) e não pelo seu nome, conforme a LGPD (Lei nº 13.709/2018).</li>
+<li>Não envie foto nem nome de criança (ECA, Lei nº 8.069/1990).</li>
+<li>Você pode pedir a exclusão dos seus dados pessoais e cadastrais ao pesquisador a qualquer momento (em Mais, aba "Fale comigo").</li>
+<li>A inteligência artificial, quando usada, apoia o planejamento e não substitui a sua autoria.</li>
+</ul>
+<label><input type="checkbox" class="gt-ck"><span>Li o aviso de privacidade e concordo em participar da pesquisa.</span></label>
+<label><input type="checkbox" class="gt-ck"><span>Entendi que não devo enviar foto nem nome de criança.</span></label>
+<label><input type="checkbox" class="gt-ck"><span>Confirmo que vou alimentar a plataforma durante o período de uso.</span></label>
+<button class="gt-b" id="gt-entrar" type="button" disabled>Entrar com o Google</button>
+<div class="gt-m" id="gt-msg" role="status" aria-live="polite"></div>
+</div></div>
+<script>
+/* ===== PORTA DE ENTRADA DOS PARTICIPANTES (fase de teste) =====
+   Coloque aqui, em minúsculas, os e-mails dos 12 participantes. Lista vazia = sem conferência (modo demonstração). */
+window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com" */];
+(function(){
+  var g=document.getElementById('gate'), CH='colabora-participante';
+  try{ if(localStorage.getItem(CH)){ g.remove(); return; } }catch(e){}
+  var cks=[].slice.call(g.querySelectorAll('.gt-ck')), bt=document.getElementById('gt-entrar'), ms=document.getElementById('gt-msg');
+  function msg(t,erro){ ms.textContent=t; ms.className='gt-m'+(erro?' erro':''); }
+  function confere(){ bt.disabled=!cks.every(function(c){return c.checked;}); }
+  cks.forEach(function(c){ c.addEventListener('change',confere); });
+  bt.addEventListener('click',function(){
+    bt.disabled=true; msg('Abrindo o Google...');
+    window.colaboraLoginGoogle().then(function(c){
+      var mail=String(c.email||'').toLowerCase();
+      var checa=window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):Promise.resolve((function(){ var L=window.COLABORA_PARTICIPANTES; return !(L&&L.length)||L.indexOf(mail)>=0; })());
+      return checa.then(function(ok){
+        if(!ok){
+          msg('Esta plataforma está disponível apenas para os participantes da pesquisa.',true);
+          return Promise.resolve(window.colaboraSair&&window.colaboraSair()).then(function(){ confere(); });
+        }
+        return Promise.resolve(window.colaboraRegistraParticipante?window.colaboraRegistraParticipante(c):null).then(function(cod){
+        try{ localStorage.setItem(CH,JSON.stringify({codigo:cod||null,aceiteEm:new Date().toISOString()})); }catch(e){}
+        g.classList.add('sai'); setTimeout(function(){ g.remove(); },500);
+        });
+      });
+    }).catch(function(){ msg('Não consegui entrar. Confira a internet e tente de novo.',true); confere(); });
+  });
+})();
+</script>
+<div id="intro" aria-hidden="true"><div class="ib"><span class="a">Colabora,</span><span class="b">Prof</span></div><div class="ibx"><svg class="scene" viewBox="0 0 360 190" role="img" aria-label="Uma professora envia uma atividade para um professor"><line x1="10" x2="350" y1="171" y2="171" stroke="#eadfcf" stroke-width="2"/><path d="M100 88C130 28 200 28 190 76C183 108 148 92 168 60C190 26 240 48 266 82" fill="none" stroke="#f0d3bd" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/><path id="rotaProg" d="M100 88C130 28 200 28 190 76C183 108 148 92 168 60C190 26 240 48 266 82" fill="none" stroke="#e8590c" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><g id="w" transform="translate(62,170) scale(1,1)"><path d="M-7 -26V-6M7 -26V-6" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><ellipse cx="-8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><ellipse cx="8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><rect x="-16" y="-46" width="32" height="22" rx="6" fill="#2d3a4a"/><rect x="-17" y="-79" width="34" height="38" rx="11" fill="#e8590c"/><g id="wA" transform="translate(16,-70) rotate(10)"><line y2="26" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="27" r="4.5" fill="#ffd9b3"/><line y2="9" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g><g id="wB" transform="translate(-16,-70) rotate(-10)"><line y2="26" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="27" r="4.5" fill="#ffd9b3"/><line y2="9" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g><path d="M-6 -79L0 -62L6 -79" stroke="#444" stroke-width="1.6" fill="none"/><rect x="-3.5" y="-62" width="7" height="5" rx="2" fill="#f5c518" stroke="#444"/><ellipse cx="-25" cy="-90" rx="6" ry="12" transform="rotate(12 -25 -90)" fill="#5a3a22"/><circle cx="-21" cy="-99" r="3" fill="#e8590c"/><circle cy="-98" r="21" fill="#ffd9b3"/><path d="M-21 -100 A21 21 0 0 1 21 -100 Q8 -113 -21 -100Z" fill="#5a3a22"/><circle cx="-7" cy="-98" r="2.6" fill="#222"/><circle cx="7" cy="-98" r="2.6" fill="#222"/><circle cx="-13" cy="-91" r="3.5" fill="#ff9aa2" opacity=".55"/><circle cx="13" cy="-91" r="3.5" fill="#ff9aa2" opacity=".55"/><path id="wMs" d="M-6 -90Q0 -84 6 -90" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><path id="wMo" d="M-7 -91Q0 -79 7 -91Z" fill="#7a2230" style="display:none"/></g><g id="m" transform="translate(298,170) scale(-1,1)"><path d="M-7 -26V-6M7 -26V-6" stroke="#e0ac7a" stroke-width="7" stroke-linecap="round"/><ellipse cx="-8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><ellipse cx="8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><rect x="-16" y="-46" width="32" height="22" rx="6" fill="#2d3a4a"/><rect x="-17" y="-79" width="34" height="38" rx="11" fill="#0f8b8d"/><g id="mA" transform="translate(16,-70) rotate(10)"><line y2="26" stroke="#e0ac7a" stroke-width="7" stroke-linecap="round"/><circle cy="27" r="4.5" fill="#e0ac7a"/><line y2="9" stroke="#0f8b8d" stroke-width="10" stroke-linecap="round"/></g><g id="mB" transform="translate(-16,-70) rotate(-10)"><line y2="26" stroke="#e0ac7a" stroke-width="7" stroke-linecap="round"/><circle cy="27" r="4.5" fill="#e0ac7a"/><line y2="9" stroke="#0f8b8d" stroke-width="10" stroke-linecap="round"/></g><path d="M-6 -79L0 -62L6 -79" stroke="#444" stroke-width="1.6" fill="none"/><rect x="-3.5" y="-62" width="7" height="5" rx="2" fill="#f5c518" stroke="#444"/><circle cy="-98" r="21" fill="#e0ac7a"/><path d="M-21 -100 A21 21 0 0 1 21 -100 Q8 -113 -21 -100Z" fill="#2b2118"/><circle cx="-7" cy="-98" r="2.6" fill="#222"/><circle cx="7" cy="-98" r="2.6" fill="#222"/><circle cx="-13" cy="-91" r="3.5" fill="#ff9aa2" opacity=".55"/><circle cx="13" cy="-91" r="3.5" fill="#ff9aa2" opacity=".55"/><path id="mMs" d="M-6 -90Q0 -84 6 -90" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><path id="mMo" d="M-7 -91Q0 -79 7 -91Z" fill="#7a2230" style="display:none"/></g><g id="aviaoIntro" opacity="0"><polygon points="13,0 -10,-8 -5,0 -10,8" fill="#e8590c"/><polygon points="13,0 -5,0 -10,8" fill="#b8460a"/></g><g id="fagulhas" opacity="0" font-size="16"><text x="262" y="48">✨</text><text x="318" y="60">✨</text><text x="290" y="28">✨</text></g></svg><div class="ibar"><i><b id="introFill"></b></i><small id="introPct">0%</small></div></div></div>
+  <script>
+(function(){
+  var el=document.getElementById("intro"); if(!el) return;
+  var hoje=new Date().toISOString().slice(0,10), KEY="colabora_intro_dia", ja=false;
+  var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(reduz){ el.remove(); window.__introAcabou=true; return; }
+  var root=document.documentElement; root.classList.add("intro-on");
+  var $=function(i){return document.getElementById(i)};
+  var fill=$("introFill"), pct=$("introPct"), fim=false;
+  var rota=$("rota")||document.querySelector("#intro svg path[stroke-dasharray]"), prog=$("rotaProg");
+  var L=prog.getTotalLength(); prog.setAttribute("stroke-dasharray",L); prog.setAttribute("stroke-dashoffset",L);
+  var av=$("aviaoIntro"), wA=$("wA"), wB=$("wB"), mA=$("mA"), mB=$("mB"), W=$("w"), M=$("m");
+  function sair(){
+    if(fim) return; fim=true;
+    el.classList.add("sai"); root.classList.remove("intro-on");
+    setTimeout(function(){ el.remove(); window.__introAcabou=true; window.dispatchEvent(new Event("intro-fim")); },900);
+  }
+  function lerp(a,b,u){return a+(b-a)*u}
+  function cl(u){return Math.max(0,Math.min(1,u))}
+  function suave(u){return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2}
+  function bracoA(g,a){g.setAttribute("transform","translate(16,-70) rotate("+a+")")}
+  function bracoB(g,a){g.setAttribute("transform","translate(-16,-70) rotate("+a+")")}
+  var TW=300, TH=150, FL=1500, JP=600, FIM=250;
+  var tIni=null, ATRASO=1600, vAnt=-1, fAnt=null;
+  function quadro(t){
+    if(fim) return;
+    if(tIni===null) tIni=t;
+    var e=t-tIni, aW=10, k=0, jump=0, feliz=false;
+    if(e<TW) aW=lerp(10,135,suave(e/TW));
+    else if(e<TW+TH) aW=lerp(135,-120,cl((e-TW)/TH));
+    else aW=-120;
+    var fly=e-(TW+TH);
+    if(fly>=0){ k=suave(cl(fly/FL)); }
+    var ponta=k>0 || fly>=-TH*.4;
+    av.setAttribute("opacity", ponta?1:0);
+    var pt=rota_pt(k);
+    av.setAttribute("transform","translate("+pt[0]+","+pt[1]+") rotate("+pt[2]+")");
+    prog.setAttribute("stroke-dashoffset", L*(1-k));
+    var v=Math.round(k*100); if(v!==vAnt){ vAnt=v; fill.style.width=v+"%"; pct.textContent=v+"%"; }
+    var m=cl((k-.55)/.45), aMA=lerp(10,-140,m), aMB=lerp(-10,140,m), aWB=-10;
+    var apos=fly-FL;
+    if(apos>=0){
+      feliz=true; var u=cl(apos/JP);
+      jump=34*Math.sin(Math.PI*u);
+      aW=-165; aWB=165; aMA=-165; aMB=165;
+      $("fagulhas").setAttribute("opacity", 1);
+      av.setAttribute("opacity", 0);
+    }
+    bracoA(wA,aW); bracoB(wB,aWB); bracoA(mA,aMA); bracoB(mB,aMB);
+    W.setAttribute("transform","translate(62,"+(170-(feliz?jump*.6:0))+") scale(1,1)");
+    M.setAttribute("transform","translate(298,"+(170-jump)+") scale(-1,1)");
+    if(feliz!==fAnt){ fAnt=feliz;
+      $("mMs").style.display=feliz?"none":""; $("mMo").style.display=feliz?"":"none";
+      $("wMs").style.display=feliz?"none":""; $("wMo").style.display=feliz?"":"none";
+    }
+    if(apos>=JP+FIM){ sair(); return; }
+    requestAnimationFrame(quadro);
+  }
+  var NT=240, tbl=null;
+  function rota_pt(k){
+    if(!tbl){ tbl=[]; for(var i=0;i<=NT;i++){ var l=i/NT*L, a=prog.getPointAtLength(l), b=prog.getPointAtLength(Math.min(L,l+2)); tbl.push([a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI]); } }
+    var f=Math.max(0,Math.min(NT,k*NT)), i0=Math.floor(f), i1=Math.min(NT,i0+1), u=f-i0, A=tbl[i0], B=tbl[i1];
+    return [A[0]+(B[0]-A[0])*u, A[1]+(B[1]-A[1])*u, A[2]+(B[2]-A[2])*u];
+  }
+  setTimeout(function(){ requestAnimationFrame(quadro); },ATRASO);
+  el.addEventListener("click",sair);
+  setTimeout(sair,7500);
+})();
+</script>
+
   <!-- Sombra do avião no chão (não gira) -->
   <canvas id="rastro"></canvas>
 
@@ -3179,6 +3381,29 @@ function qrMatriz(texto){
     return authMod.signInWithPopup(auth,provedor).then(function(r){ return dados(r.user); });
   };
   window.colaboraSair=function(){ return authMod.signOut(auth); };
+  /* participante: código P1, P2... gravado em "participantes/{uid}" (a tabela que liga código, nome e e-mail fica só no Firestore) */
+  /* lista de e-mails autorizados: documento config/participantes {emails:[...]}. Sem lista cadastrada = ninguém barrado (modo de montagem). */
+  var refLista=fsMod.doc(db,'config','participantes');
+  window.colaboraEmailAutorizado=function(mail){
+    var u=auth.currentUser;
+    return fsMod.getDoc(refLista).then(function(sn){
+      var L=(sn.exists()&&sn.data().emails)||[];
+      if(!L.length) return true;
+      return L.indexOf(String(mail||'').toLowerCase())>=0;
+    }).catch(function(){ return false; });
+  };
+  window.colaboraLeLista=function(){ return fsMod.getDoc(refLista).then(function(sn){ return (sn.exists()&&sn.data().emails)||[]; }); };
+  window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
+  window.colaboraRegistraParticipante=function(c){
+    var u=auth.currentUser; if(!u) return Promise.resolve(null);
+    var rp=fsMod.doc(db,'participantes',u.uid), rc=fsMod.doc(db,'config','contador');
+    return fsMod.runTransaction(db,async function(t){
+      var s=await t.get(rp); if(s.exists()) return s.data().codigo;
+      var n=await t.get(rc), k=(n.exists()?n.data().ultimo:0)+1, cod='P'+k;
+      t.set(rc,{ultimo:k}); t.set(rp,{codigo:cod,email:c.email||'',nome:c.nome||'',aceiteEm:new Date().toISOString()});
+      return cod;
+    });
+  };
 
   /* ---- vale para entrada, saída e para quem volta ao site já logado ---- */
   authMod.onAuthStateChanged(auth,async function(u){
