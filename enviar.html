@@ -1329,9 +1329,9 @@ body{background:#fdf7ee}
 .cp-leg .cp-ic{width:34px;height:30px}
 .cp-leg .cp-ic svg{width:34px;height:30px}
 .cp-leg small{display:block;font-weight:500;font-size:.8rem;color:#6b6275}
-#tchk.chips{gap:8px;padding-left:44px;flex-wrap:wrap}
-#tchk .chip{background:#e3f3f2;border:2px solid #0f8b8d;color:#0b6f71;font-weight:700;font-size:.9rem;padding:7px 14px;border-radius:999px}
-#tchk .chip.on{background:#0f8b8d;border-color:#0f8b8d;color:#fff;box-shadow:0 3px 8px rgba(15,139,141,.3)}
+#tchk.chips,#tmp.chips,#loc.chips,#esp.chips{gap:8px;padding-left:44px;flex-wrap:wrap}
+#tchk .chip,#tmp .chip,#loc .chip,#esp .chip{background:#e3f3f2;border:2px solid #0f8b8d;color:#0b6f71;font-weight:700;font-size:.9rem;padding:7px 14px;border-radius:999px}
+#tchk .chip.on,#tmp .chip.on,#loc .chip.on,#esp .chip.on{background:#0f8b8d;border-color:#0f8b8d;color:#fff;box-shadow:0 3px 8px rgba(15,139,141,.3)}
 .chips .chip.on{background:#0f8b8d;border-color:#0f8b8d;box-shadow:0 3px 8px rgba(15,139,141,.3)}
 
 /* botões de IA opcionais (Melhorar / Sugerir categorias): mesmo formato arredondado */
@@ -1371,8 +1371,8 @@ body{background:#fdf7ee}
 #gerar{padding:12px 10px;font-size:.95rem;line-height:1.2;text-align:center}
 #gerar svg{display:none}
 .cp-ilus-nota{font-size:.82rem}
-#tchk.chips{padding-left:0;gap:7px}
-#tchk .chip{padding:7px 12px;font-size:.88rem}
+#tchk.chips,#tmp.chips,#loc.chips,#esp.chips{padding-left:0;gap:7px}
+#tchk .chip,#tmp .chip,#loc .chip,#esp .chip{padding:7px 12px;font-size:.88rem}
 .cp-leg{margin-bottom:10px}
 .cp-leg small{display:inline;margin-left:4px}
 
@@ -1472,6 +1472,30 @@ a.cp-marca:focus-visible{outline:3px solid #0f8b8d;outline-offset:3px;border-rad
 </style>
 <style>
 .cp-topo .cp-menu-b{margin-left:auto}
+/* Cabeçalho padronizado com a ficha de avaliação: logo pequeno + separador + título + barra de progresso + menu */
+.cp-topo{display:block;height:auto;padding:0 16px 10px;padding-top:calc(env(safe-area-inset-top,0px) + 10px);background:#fdf1e0;border-bottom:1.5px solid rgba(15,139,141,.22)}
+.cp-topo .cp-linha{display:flex;align-items:center;gap:8px;max-width:640px;margin:0 auto}
+.cp-topo .cp-voltar{display:none!important}
+.cp-topo .cp-marca{flex:none;display:inline-flex;align-items:baseline;gap:.28em;padding:6px 4px;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:0;text-decoration:none;white-space:nowrap}
+.cp-topo .cp-marca .cm-v{color:#0f8b8d;font-weight:inherit}
+.cp-topo .cp-marca .cm-l{color:#e8590c;font-weight:inherit}
+.cp-topo .cp-sep{flex:none;width:1.5px;height:22px;margin:0 6px;border-radius:2px;background:rgba(15,139,141,.22)}
+.cp-topo .cp-ttl{margin:0;min-width:0;font:600 1rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-topo .cp-menu-b{border-radius:50%}
+.cp-topo .cp-menu-b:active{background:rgba(15,139,141,.12)}
+.cp-topo .cp-menu-b svg{width:24px;height:24px}
+.cp-prog{max-width:640px;height:8px;margin:8px auto 0;border-radius:999px;background:rgba(15,139,141,.14);overflow:hidden}
+.cp-prog i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#15a3a5,#0f8b8d);transition:width 2.2s cubic-bezier(.22,.61,.36,1)}
+@media (max-width:360px){.cp-topo .cp-marca{font-size:.95rem}.cp-topo .cp-sep{margin:0 3px}.cp-topo .cp-ttl{font-size:.92rem}}
+/* Cabeçalho fixo: o corte horizontal da página não pode criar uma rolagem própria, senão o "sticky" não gruda no topo */
+html,body{overflow-x:clip!important;overflow-y:visible!important}
+/* Tempo e local: mesmo visual das turmas */
+#tfsTempo,#tfsLocal{border:0;padding:0;margin:0;min-width:0}
+#fichaSlide>#tfsTempo,#fichaSlide>#tfsLocal{margin-top:var(--e2)!important}
+#tmp .chip,#loc .chip,#esp .chip{cursor:pointer}
+#esp{margin-top:10px}
+#esp[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.cp-prog i{transition:none}}
 </style>
 </head>
 <body>
@@ -1491,7 +1515,8 @@ a.cp-marca:focus-visible{outline:3px solid #0f8b8d;outline-offset:3px;border-rad
       <p class="aj">Escreva do seu jeito, com frases completas, sem abreviações, e use vírgulas para separar os itens.</p>
       <p><b>Nome:</b> Tartaruguinha 1, 2, 3</p>
       <p><b>Descrição:</b> As crianças caminham pela sala enquanto toca a música da tartaruga. Quando a música para, o professor diz o comando “Tartaruga, 1, 2, 3!” e todos se abaixam, com a cabeça baixa, formando uma tartaruga. Então o professor cobre um colega com um pano grande e convida os outros a descobrir quem está embaixo do pano. Quando acertarem, a música volta e todos retomam a caminhada.</p>
-      <p><b>Informações complementares:</b> 15 minutos, na sala de aula.</p>
+      <p><b>Informações complementares:</b> se alguma criança não quiser se esconder, ela pode ajudar a dar o comando.</p>
+      <p><b>Tempo:</b> 15 min · <b>Espaço:</b> Dentro da sala de referência</p>
       <p><b>Materiais:</b> pano, caixa de som</p>
       <p><b>Turmas:</b> Infantil 3, Infantil 4</p>
       <p><b>Unidade temática:</b> Brincadeiras e jogos · <b>Campo:</b> Corpo, gestos e movimentos</p>
@@ -1512,9 +1537,14 @@ a.cp-marca:focus-visible{outline:3px solid #0f8b8d;outline-offset:3px;border-rad
   </div>
 </dialog>
 <header class="cp-topo" id="cpTopo">
-  <button type="button" class="cp-voltar" id="cpVoltarBtn" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <a class="cp-marca" id="cpMarca" href="index.html" aria-label="Colabora, Prof: ir para a tela inicial">Colabora, <b>Prof</b></a>
-<button type="button" class="cp-menu-b" aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  <button type="button" class="cp-voltar" id="cpVoltarBtn" hidden tabindex="-1" aria-hidden="true" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="cp-linha">
+    <a class="cp-marca" id="cpMarca" href="index.html" aria-label="Colabora, Prof: voltar"><b class="cm-v">Colabora,</b> <b class="cm-l">Prof</b></a>
+    <span class="cp-sep" aria-hidden="true"></span>
+    <h1 class="cp-ttl">Ficha da atividade</h1>
+    <button type="button" class="cp-menu-b" aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  </div>
+  <div class="cp-prog" id="cpProg" role="progressbar" aria-label="Progresso da ficha" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="cpBarra"></i></div>
 </header>
 <main id="dlg" class="pagina-form">
 <div id="genOv" hidden role="status" aria-live="polite"><div aria-hidden="true" style="font-size:3.4rem;line-height:1"><span class="amp">⏳</span></div><div id="genOvT"></div><div id="genOvS"></div><div id="genBar" aria-hidden="true"><i id="genBarI"></i></div></div>
@@ -1539,7 +1569,7 @@ a.cp-marca:focus-visible{outline:3px solid #0f8b8d;outline-offset:3px;border-rad
   <div class="cats camposIA" id="camposIA">
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.3V21h3.7L18 9.7 14.3 6 3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></span><span class="cp-r">Nome da atividade</span><input id="t" maxlength="80" required placeholder="Ex.: Corrida do saco"></label>
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 12h8v1.8H8V12zm0 3.6h8v1.8H8v-1.8zM8 9h3v1.8H8V9z"/></svg></span><span class="cp-r">Descrição breve da atividade</span><textarea id="d" maxlength="500" required placeholder="Ex.: As crianças ficam em fila, cada uma dentro de um saco, e pulam até a linha de chegada. Quem cair volta ao início e tenta de novo. A brincadeira termina quando todas chegam."></textarea><span class="aj cnt" id="dCnt"></span></label>
-  <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></span><span class="cp-r">Informações complementares <small>(opcional)</small></span><textarea id="c" maxlength="500" placeholder="Ex.: 15 minutos, pátio ou quadra, crianças que ainda não pulam bem podem andar dentro do saco."></textarea></label>
+  <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></span><span class="cp-r">Informações complementares <small>(opcional)</small></span><textarea id="c" maxlength="500" placeholder="Ex.: crianças que ainda não pulam bem podem andar dentro do saco."></textarea></label>
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h8a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4.6 4.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 17a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 0 0 12 17zm4.6 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm0-4.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></span><span class="cp-r">Materiais <small>(opcional)</small></span><input id="mat" maxlength="200" placeholder="Ex.: sacos de pano ou de estopa, cones, giz"></label>
     <div class="veu" id="veuCampos" aria-hidden="true"></div>
   </div>
@@ -1549,6 +1579,8 @@ a.cp-marca:focus-visible{outline:3px solid #0f8b8d;outline-offset:3px;border-rad
     <legend class="cp-leg"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><circle cx="4.6" cy="9" r="2.8"/><circle cx="19.4" cy="9" r="2.8"/><path d="M5.5 20c0-3.8 2.9-6 6.5-6s6.5 2.2 6.5 6v.5h-13V20zM0.5 19c0-2.8 1.8-4.6 4.3-4.8-.7 1.1-1.1 2.4-1.1 4.3v.8H.5V19zm23 0c0-2.8-1.8-4.6-4.3-4.8.7 1.1 1.1 2.4 1.1 4.3v.8h3.2V19z"/></svg></span><span>Onde a atividade foi realizada? <small>(marque uma ou mais turmas)</small></span></legend>
     <div class="chips" id="tchk"></div>
   </fieldset>
+<fieldset id="tfsTempo"><legend class="cp-leg"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 2.5V12l4.2 2.5.9-1.5-3.6-2.1V6.5H11z"/></svg></span><span>Quanto tempo durou a atividade? <small>(opcional, marque um)</small></span></legend><div class="chips" id="tmp" role="group" aria-label="Tempo da atividade"></div></fieldset>
+<fieldset id="tfsLocal"><legend class="cp-leg"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3L2 12h3v8h5v-5h4v5h5v-8h3L12 3z"/></svg></span><span>Em que espaço foi realizada? <small>(opcional, marque um)</small></span></legend><div class="chips" id="loc" role="group" aria-label="Espaço da atividade"></div><div class="chips" id="esp" role="group" aria-label="Qual espaço fora da sala" hidden></div></fieldset>
   <div class="cats" id="cats">
   <label class="cp-card cp-meio"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5.5C4.2 4.4 7 4.2 12 6.2c5-2 7.8-1.8 10-.7V19c-2.2-1.1-5-1.3-10 .7-5-2-7.8-1.8-10-.7V5.5zm10.9 2.2v10.4c3.2-1.2 5.3-1.3 7.1-.8V6.6c-1.8-.5-3.9-.4-7.1 1.1z"/></svg></span><span class="cp-r">Unidade temática</span><select id="un"></select><span class="aj dc" id="unH"></span></label>
   <label class="cp-card cp-meio"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></span><span class="cp-r">Campo de experiência</span><select id="ca"></select><span class="aj dc" id="caH"></span></label>
@@ -1702,11 +1734,18 @@ $("#novo").onclick=()=>$("#dlg").showModal();
 var SEQ={on:false,id:null,n:1,cur:0,enc:[]};
 const ORD=["Primeiro","Segundo","Terceiro","Quarto","Quinto","Sexto","Sétimo","Oitavo","Nono","Décimo"];
 const G0=()=>({n:0,aprovada:false,img:null,busy:false,publicada:false,semImg:false});
-function encCap(){return{t:$("#t").value,d:$("#d").value,c:$("#c").value,mat:$("#mat").value,un:$("#un").value,ca:$("#ca").value,turmas:[...document.querySelectorAll("#tchk .chip.on")].map(c=>c.dataset.t),G:G,conf:((SEQ.on&&SEQ.enc[SEQ.cur])||{}).conf||null}}
+const TEMPOS=["10 min","15 min","20 min","25 min","30 min","Mais de 30 min"],LOCAIS=["Dentro da sala de referência","Fora da sala de referência"],ESPACOS=["Pátio","Quadra","Área externa","Outro espaço"];
+function cpChips(id,L){$(id).innerHTML=L.map(t=>'<button type="button" class="chip" data-v="'+esc(t)+'" aria-pressed="false" style="opacity:1;animation:none">'+esc(t)+'</button>').join("")}
+function cpVal(id){const c=document.querySelector(id+" .chip.on");return c?c.dataset.v:""}
+function cpSet(id,v){document.querySelectorAll(id+" .chip").forEach(c=>{const on=!!v&&c.dataset.v===v;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on?"true":"false")})}
+function cpEspUi(){const fora=cpVal("#loc")===LOCAIS[1];$("#esp").hidden=!fora;if(!fora)cpSet("#esp","")}
+cpChips("#tmp",TEMPOS);cpChips("#loc",LOCAIS);cpChips("#esp",ESPACOS);
+["#tmp","#loc","#esp"].forEach(id=>{$(id).onclick=e=>{const c=e.target.closest("[data-v]");if(!c)return;cpSet(id,c.classList.contains("on")?"":c.dataset.v);if(id==="#loc")cpEspUi()}});
+function encCap(){return{tempo:cpVal("#tmp"),local:cpVal("#loc"),espaco:cpVal("#esp"),t:$("#t").value,d:$("#d").value,c:$("#c").value,mat:$("#mat").value,un:$("#un").value,ca:$("#ca").value,turmas:[...document.querySelectorAll("#tchk .chip.on")].map(c=>c.dataset.t),G:G,conf:((SEQ.on&&SEQ.enc[SEQ.cur])||{}).conf||null}}
 function encAplica(e){
   resetGen();
   $("#t").value=e.t;$("#d").value=e.d;$("#c").value=e.c;$("#mat").value=e.mat;$("#un").value=e.un;$("#ca").value=e.ca;
-  document.querySelectorAll("#tchk .chip").forEach(c=>c.classList.toggle("on",e.turmas.includes(c.dataset.t)));
+  document.querySelectorAll("#tchk .chip").forEach(c=>c.classList.toggle("on",e.turmas.includes(c.dataset.t)));cpSet("#tmp",e.tempo);cpSet("#loc",e.local);cpSet("#esp",e.espaco);cpEspUi();
   if(typeof dica==="function")dica();
   $("#d").dispatchEvent(new Event("input"));
   G=e.G;
@@ -1720,7 +1759,7 @@ function encPronto(e){return !!(e.t.trim()&&e.d.trim().length>=40&&e.turmas.leng
 function seqProntos(){const c=encCap();return SEQ.enc.map((e,i)=>encPronto({t:c.t,turmas:c.turmas,d:i===SEQ.cur?c.d:e.d,G:i===SEQ.cur?G:e.G}))}
 var _dkSig="";
 var seqBusyC=false;
-function seqSigs(){const c=encCap();return SEQ.enc.map((e,i)=>{const x=i===SEQ.cur?c:e;return JSON.stringify([c.t,c.turmas,c.un,c.ca,x.d,x.c,x.mat,x.G.n,x.G.aprovada,x.G.semImg])})}
+function seqSigs(){const c=encCap();return SEQ.enc.map((e,i)=>{const x=i===SEQ.cur?c:e;return JSON.stringify([c.t,c.turmas,c.un,c.ca,x.d,x.c,x.mat,x.tempo,x.local,x.espaco,x.G.n,x.G.aprovada,x.G.semImg])})}
 function seqNome(i){return"Publicar "+(ORD[i]?ORD[i].toLowerCase():(i+1)+"º")+" encontro"}
 function seqDock(){
   if(!SEQ.on)return;
@@ -1812,7 +1851,7 @@ function seqPublica(){
     else if(!e.turmas.length)m="marque ao menos uma turma.";
     else if(!encOk(e))m="aprove a ilustração.";
     if(m){seqGo(i);toast("Encontro "+(i+1)+": "+m);return}
-    L.push({turmas:e.turmas,titulo:t,descricao:d,como:e.c.trim(),materiais:matNorm(e.mat).join(", "),autor:au,unidade:e.un,campo:e.ca,imagem:e.G.semImg?"":(e.G.img||""),imagemAprovada:!e.G.semImg,geracoes:e.G.n,t:Date.now()+i,seq:SEQ.id,seqN:i+1});
+    L.push({turmas:e.turmas,titulo:t,descricao:d,como:e.c.trim(),materiais:matNorm(e.mat).join(", "),autor:au,unidade:e.un,campo:e.ca,tempo:e.tempo||"",local:e.local||"",espaco:e.espaco||"",imagem:e.G.semImg?"":(e.G.img||""),imagemAprovada:!e.G.semImg,geracoes:e.G.n,t:Date.now()+i,seq:SEQ.id,seqN:i+1});
   }
   _pendente=L;
   $("#cfResumo").innerHTML='<p><b>Sequência didática com '+L.length+' encontros</b></p>'+L.map(o=>'<p><b>Encontro '+o.seqN+':</b> '+esc(o.titulo)+' · '+esc(o.turmas.join(", "))+' · '+esc(o.unidade)+'</p>').join("")+'<p><b>Autoria:</b> '+esc(au||"não informada")+'</p>';
@@ -1922,7 +1961,7 @@ $("#ia").onclick=async()=>{
     veuIA(true);setTimeout(()=>veuIA(false),700);
     if(!M.open)M.showModal();
     try{
-      const r=await sample.json('Você ajuda professores de Educação Física da educação infantil a preencher corretamente o formulário de uma atividade. Às vezes o professor escreve tudo como uma história ou mistura as informações nos campos errados. Leia os quatro campos abaixo e redistribua o conteúdo, em português do Brasil, assim:\n- "t" (nome da atividade): curto, até 60 caracteres, sem pontuação final.\n- "d" (descrição breve): o que as crianças fazem, como começa e como termina, em frases simples. Até 480 caracteres.\n- "c" (informações complementares): só características, como duração, quantidade de crianças, tipo de espaço (sala, pátio), faixa etária, adaptações. Frases curtas ou itens separados por vírgula. Até 480 caracteres.\n- "mat" (materiais): SOMENTE uma lista de itens separados por vírgula, pensada para que a coordenação da escola consiga somar e comprar os materiais. Padronize assim: (1) cada item é um objeto concreto, em minúsculas, no PLURAL quando for comum haver vários (cones, bolas, bambolês, colchonetes, cordas); (2) use o nome comum e genérico, sem marca nem quantidade solta (escreva "bolas", não "3 bolas"). COR, TAMANHO e MATERIAL só podem ser removidos quando forem detalhe sem importância; MANTENHA a característica sempre que ela fizer parte da regra ou da dinâmica da brincadeira, ou mudar o objeto. Para decidir, leia a descrição da atividade: se as crianças precisam distinguir, escolher, separar, combinar ou ir até o item por causa da cor ou do tamanho (ex.: "correr até o bambolê vermelho", "pular só nos bambolês verdes", "bolas grandes para os maiores e pequenas para os menores", "um cone de cada cor", ou um semáforo de trânsito em que as cores vermelho, amarelo e verde representam parar, atenção e seguir: nesse caso a cor é essencial, e bambolês azul, laranja e roxo não serviriam para a mesma brincadeira, então liste "bambolês vermelhos, bambolês amarelos, bambolês verdes"). O TEMA da atividade também conta: se o tema ou a regra dá significado à cor, mantenha-a, mantenha a característica no item e, se houver mais de uma, liste cada uma como item separado (ex.: "bambolês vermelhos, bambolês verdes"). Se a cor ou o tamanho for só enfeite ou o professor escreveu por acaso (ex.: "fitas de cetim vermelhas" numa dança livre), remova. Mantenha também quando a característica já define outro objeto (ex.: "bola de meia", "bola de pilates", "garrafa pet", "colete reflexivo"). Se ficar em dúvida se a característica é importante, MANTENHA, porque é pior perder uma informação essencial do que deixar um adjetivo a mais; (3) use sempre o mesmo nome para a mesma coisa: "caixa de som" (nunca som, caixinha, aparelho de som), "colchonetes" (nunca tatame ou tapete, se o professor escreveu colchonete), "tecidos" (para panos, lençóis e TNT, só mantenha "lençóis" se for claramente lençol), "bambolês" (nunca arcos ou aros), "giz" (giz de lousa ou de cera), "fita adesiva" (nunca durex); (4) separe itens diferentes, nunca junte dois objetos no mesmo item ("bolas e cones" vira "bolas, cones"); (5) sem verbos, sem história, sem números, sem artigos; (6) ordene do mais importante para a atividade ao menos importante; (7) não inclua itens que não são material comprável, como "espaço", "pátio", "criança" ou "professor"; (8) NÃO invente materiais que o professor não citou. Exemplos: "3 bolas coloridas e uns cones, o som do celular" vira "bolas, cones, caixa de som"; já "bambolês vermelhos e verdes" numa brincadeira em que as crianças correm até a cor chamada vira "bambolês vermelhos, bambolês verdes". Até 190 caracteres. Se não houver materiais, devolva string vazia.\nREGRAS: preserve o sentido e todas as ideias do professor; mova cada informação para o campo certo; não invente nada que ele não escreveu; não use nomes de crianças; corrija erros de escrita. Além disso, classifique a atividade usando exatamente um item de cada lista: "un" (unidade temática) e "ca" (campo de experiência).\nUnidades: '+UN.join("; ")+'\nCampos: '+CA.join("; ")+'\nResponda só JSON no formato {"t":"...","d":"...","c":"...","mat":"...","un":"...","ca":"..."}.\nNome: '+orig.t+'\nDescrição: '+orig.d+'\nInformações complementares: '+orig.c+'\nMateriais: '+orig.mat);
+      const r=await sample.json('Você ajuda professores de Educação Física da educação infantil a preencher corretamente o formulário de uma atividade. Às vezes o professor escreve tudo como uma história ou mistura as informações nos campos errados. Leia os quatro campos abaixo e redistribua o conteúdo, em português do Brasil, assim:\n- "t" (nome da atividade): curto, até 60 caracteres, sem pontuação final.\n- "d" (descrição breve): o que as crianças fazem, como começa e como termina, em frases simples. Até 480 caracteres.\n- "c" (informações complementares): só características que não têm campo próprio, como quantidade de crianças, faixa etária e adaptações (a duração e o espaço da atividade o professor marca em campos separados, então só mantenha duração ou espaço aqui se o professor os escreveu no texto). Frases curtas ou itens separados por vírgula. Até 480 caracteres.\n- "mat" (materiais): SOMENTE uma lista de itens separados por vírgula, pensada para que a coordenação da escola consiga somar e comprar os materiais. Padronize assim: (1) cada item é um objeto concreto, em minúsculas, no PLURAL quando for comum haver vários (cones, bolas, bambolês, colchonetes, cordas); (2) use o nome comum e genérico, sem marca nem quantidade solta (escreva "bolas", não "3 bolas"). COR, TAMANHO e MATERIAL só podem ser removidos quando forem detalhe sem importância; MANTENHA a característica sempre que ela fizer parte da regra ou da dinâmica da brincadeira, ou mudar o objeto. Para decidir, leia a descrição da atividade: se as crianças precisam distinguir, escolher, separar, combinar ou ir até o item por causa da cor ou do tamanho (ex.: "correr até o bambolê vermelho", "pular só nos bambolês verdes", "bolas grandes para os maiores e pequenas para os menores", "um cone de cada cor", ou um semáforo de trânsito em que as cores vermelho, amarelo e verde representam parar, atenção e seguir: nesse caso a cor é essencial, e bambolês azul, laranja e roxo não serviriam para a mesma brincadeira, então liste "bambolês vermelhos, bambolês amarelos, bambolês verdes"). O TEMA da atividade também conta: se o tema ou a regra dá significado à cor, mantenha-a, mantenha a característica no item e, se houver mais de uma, liste cada uma como item separado (ex.: "bambolês vermelhos, bambolês verdes"). Se a cor ou o tamanho for só enfeite ou o professor escreveu por acaso (ex.: "fitas de cetim vermelhas" numa dança livre), remova. Mantenha também quando a característica já define outro objeto (ex.: "bola de meia", "bola de pilates", "garrafa pet", "colete reflexivo"). Se ficar em dúvida se a característica é importante, MANTENHA, porque é pior perder uma informação essencial do que deixar um adjetivo a mais; (3) use sempre o mesmo nome para a mesma coisa: "caixa de som" (nunca som, caixinha, aparelho de som), "colchonetes" (nunca tatame ou tapete, se o professor escreveu colchonete), "tecidos" (para panos, lençóis e TNT, só mantenha "lençóis" se for claramente lençol), "bambolês" (nunca arcos ou aros), "giz" (giz de lousa ou de cera), "fita adesiva" (nunca durex); (4) separe itens diferentes, nunca junte dois objetos no mesmo item ("bolas e cones" vira "bolas, cones"); (5) sem verbos, sem história, sem números, sem artigos; (6) ordene do mais importante para a atividade ao menos importante; (7) não inclua itens que não são material comprável, como "espaço", "pátio", "criança" ou "professor"; (8) NÃO invente materiais que o professor não citou. Exemplos: "3 bolas coloridas e uns cones, o som do celular" vira "bolas, cones, caixa de som"; já "bambolês vermelhos e verdes" numa brincadeira em que as crianças correm até a cor chamada vira "bambolês vermelhos, bambolês verdes". Até 190 caracteres. Se não houver materiais, devolva string vazia.\nREGRAS: preserve o sentido e todas as ideias do professor; mova cada informação para o campo certo; não invente nada que ele não escreveu; não use nomes de crianças; corrija erros de escrita. Além disso, classifique a atividade usando exatamente um item de cada lista: "un" (unidade temática) e "ca" (campo de experiência).\nUnidades: '+UN.join("; ")+'\nCampos: '+CA.join("; ")+'\nResponda só JSON no formato {"t":"...","d":"...","c":"...","mat":"...","un":"...","ca":"..."}.\nNome: '+orig.t+'\nDescrição: '+orig.d+'\nInformações complementares: '+orig.c+'\nMateriais: '+orig.mat);
       if(meu!==tok)return;
       const n={};CAMPOS.forEach(([id])=>{n[id]=String((r&&r[id])||"").trim()});
       n.un=UN.includes(r&&r.un)?r.un:orig.un;n.ca=CA.includes(r&&r.ca)?r.ca:orig.ca;
@@ -1947,14 +1986,14 @@ $("#enviar").onclick=()=>{
   if(!G.aprovada&&!G.semImg){toast("Aprove a ilustração para poder publicar.");return}
   const turmas=[...document.querySelectorAll("#tchk .chip.on")].map(c=>c.dataset.t);
   if(!turmas.length){toast("Marque ao menos uma turma onde a atividade foi realizada.");return}
-  _pendente={turmas:turmas,titulo:t,descricao:d,como:$("#c").value.trim(),materiais:matNorm($("#mat").value).join(", "),autor:$("#au").value.trim(),unidade:$("#un").value,campo:$("#ca").value,imagem:G.semImg?"":(G.img||""),imagemAprovada:!G.semImg,geracoes:G.n,t:Date.now()};
+  _pendente={turmas:turmas,titulo:t,descricao:d,como:$("#c").value.trim(),materiais:matNorm($("#mat").value).join(", "),autor:$("#au").value.trim(),unidade:$("#un").value,campo:$("#ca").value,tempo:cpVal("#tmp"),local:cpVal("#loc"),espaco:cpVal("#esp"),imagem:G.semImg?"":(G.img||""),imagemAprovada:!G.semImg,geracoes:G.n,t:Date.now()};
   if(SEQ.on){_pendente.seq=SEQ.id;_pendente.seqN=SEQ.n}
   const o=_pendente;
   $("#cfResumo").innerHTML=
     '<p><b>Atividade:</b> '+esc(o.titulo)+'</p>'+
     '<p><b>Descrição:</b> '+esc(o.descricao)+'</p>'+
     (o.como?'<p><b>Informações complementares:</b> '+esc(o.como)+'</p>':'')+
-    '<p><b>Materiais:</b> '+(o.materiais?esc(o.materiais):'nenhum')+'</p>'+
+    '<p><b>Materiais:</b> '+(o.materiais?esc(o.materiais):'nenhum')+'</p>'+(o.tempo?'<p><b>Tempo:</b> '+esc(o.tempo)+'</p>':'')+(o.local?'<p><b>Local:</b> '+esc(o.local)+(o.espaco?' · '+esc(o.espaco):'')+'</p>':'')+
     '<p><b>Turmas:</b> '+esc(o.turmas.join(", "))+'</p>'+
     '<p><b>Unidade temática:</b> '+esc(o.unidade)+'</p>'+
     '<p><b>Campo de experiência:</b> '+esc(o.campo)+'</p>'+
@@ -1981,7 +2020,7 @@ $("#cfPub").onclick=async()=>{
 (function(){
   const CHAVE="cp_rascunho_v1", VALIDADE=14*24*3600*1000; /* rascunhos com mais de 14 dias são descartados */
   let timer=null, restaurando=false;
-  const txt=e=>({t:e.t||"",d:e.d||"",c:e.c||"",mat:e.mat||"",un:e.un||"",ca:e.ca||"",turmas:Array.isArray(e.turmas)?e.turmas:[]});
+  const txt=e=>({t:e.t||"",d:e.d||"",c:e.c||"",mat:e.mat||"",un:e.un||"",ca:e.ca||"",tempo:e.tempo||"",local:e.local||"",espaco:e.espaco||"",turmas:Array.isArray(e.turmas)?e.turmas:[]});
   const vazio=e=>!(e.t.trim()||e.d.trim()||e.c.trim()||e.mat.trim());
   function foto(){
     const atual=encCap();
@@ -2027,7 +2066,7 @@ $("#cfPub").onclick=async()=>{
   /* Botão "Limpar ficha": aparece quando há algo escrito na ficha e pede confirmação antes de apagar tudo */
   const LB=document.getElementById("limparFicha");
   function mostraLimpar(m){if(!LB)return;LB.classList.toggle("on",!!m);LB.setAttribute("aria-hidden",m?"false":"true");LB.tabIndex=m?0:-1}
-  function temConteudo(){const e=txt(encCap());return !vazio(e)||!!SEQ.on||$("#au").value.trim()!==""||e.turmas.length>0}
+  function temConteudo(){const e=txt(encCap());return !vazio(e)||!!SEQ.on||$("#au").value.trim()!==""||e.turmas.length>0||!!e.tempo||!!e.local}
   function atualizaLimpar(){mostraLimpar(temConteudo())}
   function limpaTudo(){
     restaurando=true;
@@ -2048,7 +2087,7 @@ $("#cfPub").onclick=async()=>{
   /* Salva a cada alteração nos campos da ficha */
   const F=document.getElementById("f");
   ["input","change"].forEach(ev=>F.addEventListener(ev,agenda));
-  F.addEventListener("click",e=>{if(e.target.closest("#tchk .chip,#seqSel,#seqBtns,#seqDD"))setTimeout(agenda,0)});
+  F.addEventListener("click",e=>{if(e.target.closest("#tchk .chip,#tmp .chip,#loc .chip,#esp .chip,#seqSel,#seqBtns,#seqDD"))setTimeout(agenda,0)});
   /* Também salva ao sair/atualizar a página ou trocar de aba */
   addEventListener("pagehide",salva);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")salva()});
@@ -2086,7 +2125,7 @@ function resetGen(){
   $("#gerar").hidden=false;$("#avisoDemora").hidden=false;$("#gerar").disabled=false;$("#enviar").disabled=true;
   if($("#ct"))$("#ct").value="";
   if(typeof dica==="function")dica();
-  document.querySelectorAll("#tchk .chip.on").forEach(c=>c.classList.remove("on"));
+  document.querySelectorAll("#tchk .chip.on").forEach(c=>c.classList.remove("on"));document.querySelectorAll("#tmp .chip.on,#loc .chip.on,#esp .chip.on").forEach(c=>{c.classList.remove("on");c.setAttribute("aria-pressed","false")});if(typeof cpEspUi==="function")cpEspUi();
 }
 function atualizaRest(){
   const r=MAX_GER-G.n;
@@ -2405,6 +2444,42 @@ $("#dlg").showModal();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',inicia); else inicia();
   window.addEventListener('load',inicia);
+})();
+</script>
+<script>
+/* Cabeçalho: o logo faz o mesmo que a antiga setinha (sair da ficha) e a barra mostra o avanço de 0 a 100% */
+(function(){
+  var m=document.getElementById("cpMarca"), v=document.getElementById("cpVoltarBtn");
+  if(m&&v) m.addEventListener("click",function(e){ e.preventDefault(); v.click(); });
+
+  var barra=document.getElementById("cpBarra"), pb=document.getElementById("cpProg");
+  if(!barra) return;
+  function q(x){ return document.querySelector(x); }
+  function calcula(){
+    var p=0, t=q("#t"), d=q("#d");
+    if(t && t.value.trim().length>0) p+=15;                                   /* nome */
+    if(d){ var n=d.value.trim().length; p+= n>=40 ? 25 : Math.round(25*n/40); } /* descrição (40 letras = completa) */
+    if(q("#tchk .chip.on")) p+=15;                                            /* turma(s) */
+    if(q("#tmp .chip.on")) p+=10;                                             /* tempo */
+    if(q("#loc .chip.on")) p+=10;                                             /* espaço */
+    var gen=q("#gen"), gf=q("#genFalha"), env=q("#enviar");
+    var ilus=(gen&&!gen.hidden)||(gf&&!gf.hidden);
+    if(ilus) p+=15;                                                           /* ilustração gerada */
+    if(ilus && env && !env.disabled) p+=10;                                   /* ilustração aprovada: pronta para publicar */
+    return Math.min(100,p);
+  }
+  var ultimo=-1, agendado=false;
+  function atualiza(){
+    agendado=false;
+    var p=calcula(); if(p===ultimo) return; ultimo=p;
+    barra.style.width=p+"%"; if(pb) pb.setAttribute("aria-valuenow",String(p));
+  }
+  function agenda(){ if(agendado) return; agendado=true; requestAnimationFrame(atualiza); }
+  ["input","change","click"].forEach(function(ev){ document.addEventListener(ev,agenda,true); });
+  var f=document.getElementById("f");
+  if(f && window.MutationObserver) new MutationObserver(agenda).observe(f,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","disabled"]});
+  setInterval(agenda,700);   /* garantia: ao trocar de ficha numa sequência, o código preenche os campos sem avisar */
+  atualiza();
 })();
 </script>
 </body></html>
