@@ -4097,4 +4097,475 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 </body>
 </html>
 
+
+<!-- ===================================================================
+     CAIXA DE ENTRADA DO ADMINISTRADOR + AVISOS DO ADMINISTRADOR PARA OS PROFESSORES   (v34)
+     Bloco único, antes de </body>. Usa o mesmo Firebase do site (config/firebase-config.js).
+
+     1) ADMINISTRADOR (dentro de "Gerenciar"): seção fechadinha "Caixa de entrada" com as opiniões que os
+        professores enviam em Mais > Opinião. Mostra bolinha com o número de novas, abre ao tocar,
+        marca como lida e apaga. Também tem "Enviar aviso": escreve um aviso para todos os professores.
+     2) PROFESSOR: o menu (três tracinhos) ganha o item "Avisos do administrador", que fica ESCONDIDO.
+        Quando há aviso novo, aparece uma bolinha pulsando no botão do menu e no item. Ao abrir, a bolinha some.
+
+     Coleções no Firestore:  opinioes (já existe)  |  avisos  {texto, criadoEm}  |  config/leituraAdmin {ate}
+     Regras sugeridas (cole no Firestore > Regras, junto com as que já existem):
+       match /avisos/{id}   { allow read: if request.auth != null; allow write: if request.auth.token.admin == true; }
+       match /opinioes/{id} { allow create: if true;               allow read, update, delete: if request.auth.token.admin == true; }
+     =================================================================== -->
+<style>
+/* ---------- bolinha de novidade (menu + item) ---------- */
+.cx-bolinha{position:absolute;top:5px;right:5px;width:13px;height:13px;border-radius:50%;background:#e8590c;border:2px solid #fff;box-shadow:0 0 0 0 rgba(232,89,12,.55);animation:cxPulsa 1.8s ease-out infinite;pointer-events:none}
+.cx-bolinha[hidden]{display:none}
+.ic-b{position:relative}
+.cm-item .cx-num{margin-left:auto;flex:0 0 auto;min-width:22px;height:22px;padding:0 7px;display:inline-grid;place-items:center;border-radius:999px;background:#e8590c;color:#fff;font:700 .78rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;animation:cxPulsa 1.8s ease-out infinite}
+.cm-item .cx-num[hidden]{display:none}
+.cm-item[data-k="avisos"][hidden]{display:none!important}
+@keyframes cxPulsa{0%{box-shadow:0 0 0 0 rgba(232,89,12,.55)}70%{box-shadow:0 0 0 9px rgba(232,89,12,0)}100%{box-shadow:0 0 0 0 rgba(232,89,12,0)}}
+
+/* ---------- janelinha de avisos (professor) ---------- */
+.av2-fundo{position:fixed;inset:0;z-index:66;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(30,20,10,.45);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.av2-fundo.aberto{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
+.av2-caixa{position:relative;width:min(100%,460px);max-height:82dvh;display:flex;flex-direction:column;background:var(--creme,#fdf1e0);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(60,30,0,.28);transform:translateY(100%);transition:transform .45s cubic-bezier(.22,.9,.3,1)}
+.av2-fundo.aberto .av2-caixa{transform:translateY(0)}
+.av2-topo{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:16px 16px 10px 20px}
+.av2-topo h2{margin:0;flex:1;font:700 1.3rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.av2-x{width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(15,139,141,.1);color:#0f8b8d;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.av2-x svg{width:20px;height:20px}
+.av2-lista{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 24px;display:flex;flex-direction:column;gap:10px}
+.av2-card{padding:14px 16px;background:#fff;border:1.5px solid rgba(15,139,141,.2);border-radius:18px;box-shadow:0 3px 10px rgba(80,50,10,.07);opacity:0;transform:translateY(14px);animation:cxEntra .5s cubic-bezier(.22,.9,.3,1) forwards}
+.av2-card.nova{border-color:#e8590c;box-shadow:0 3px 14px rgba(232,89,12,.22)}
+.av2-card .cx-quando{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:700 .75rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#a08a6a}
+.av2-card.nova .cx-quando::before{content:"Novo";padding:3px 9px;border-radius:999px;background:#e8590c;color:#fff;letter-spacing:.04em}
+.av2-card p{margin:0;font:400 1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2f2f2f;white-space:pre-wrap;overflow-wrap:anywhere}
+.av2-vazio{margin:10px 0 20px;padding:26px 18px;text-align:center;background:rgba(255,255,255,.7);border:1.5px dashed rgba(15,139,141,.35);border-radius:18px;color:#6b5a45;font:500 .98rem/1.45 system-ui,sans-serif}
+.av2-vazio b{display:block;font-size:2rem;margin-bottom:6px}
+@keyframes cxEntra{to{opacity:1;transform:none}}
+
+/* ---------- caixa de entrada (administrador, dentro de Gerenciar) ---------- */
+.cx-box{margin:0 0 22px;background:#fff;border:1.5px solid rgba(15,139,141,.28);border-radius:18px;box-shadow:0 3px 10px rgba(80,50,10,.08);overflow:hidden}
+.cx-sec{border-top:1.5px solid rgba(15,139,141,.14)}
+.cx-sec:first-child{border-top:0}
+.cx-cab{width:100%;display:flex;align-items:center;gap:12px;padding:15px 16px;border:0;background:none;text-align:left;cursor:pointer;font:700 1.15rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cx-cab:active{background:rgba(15,139,141,.07)}
+.cx-ico{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(15,139,141,.12);color:#0f8b8d}
+.cx-ico svg{width:22px;height:22px}
+.cx-tit{flex:1 1 auto;min-width:0}
+.cx-tit small{display:block;margin-top:3px;font:500 .82rem/1.2 system-ui,sans-serif;color:#7a6850}
+.cx-contagem{flex:0 0 auto;min-width:26px;height:26px;padding:0 8px;display:inline-grid;place-items:center;border-radius:999px;background:#e8590c;color:#fff;font:700 .85rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;animation:cxPulsa 1.8s ease-out infinite}
+.cx-contagem[hidden]{display:none}
+.cx-seta{flex:0 0 auto;width:20px;height:20px;color:#0f8b8d;transition:transform .35s cubic-bezier(.22,.9,.3,1)}
+.cx-sec.aberta .cx-seta{transform:rotate(180deg)}
+.cx-corpo{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.22,.9,.3,1)}
+.cx-sec.aberta .cx-corpo{grid-template-rows:1fr}
+.cx-corpo>div{overflow:hidden;min-height:0}
+.cx-int{padding:2px 14px 16px}
+.cx-msg{position:relative;margin:0 0 10px;padding:12px 14px 10px;background:#fffaf2;border:1.5px solid rgba(15,139,141,.18);border-radius:14px;opacity:0;transform:translateY(10px);animation:cxEntra .45s cubic-bezier(.22,.9,.3,1) forwards}
+.cx-msg.nova{background:#fff4ea;border-color:#e8590c}
+.cx-msg.saindo{animation:cxSai .35s ease forwards}
+@keyframes cxSai{to{opacity:0;transform:translateX(40px) scale(.96);height:0;margin:0;padding-top:0;padding-bottom:0}}
+.cx-msg .cx-quando{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:700 .74rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#a08a6a}
+.cx-msg.nova .cx-quando::before{content:"Novo";padding:3px 9px;border-radius:999px;background:#e8590c;color:#fff}
+.cx-msg p{margin:0 0 8px;font:400 1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2f2f2f;white-space:pre-wrap;overflow-wrap:anywhere}
+.cx-acoes{display:flex;gap:8px;justify-content:flex-end}
+.cx-mini{min-height:36px;padding:6px 14px;border:0;border-radius:999px;background:rgba(15,139,141,.12);color:#0a5a5c;font:700 .85rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cx-mini.apaga{background:rgba(183,28,28,.1);color:#b71c1c}
+.cx-mini:active{transform:scale(.95)}
+.cx-barra{display:flex;gap:8px;margin:0 0 12px}
+.cx-barra .cx-mini{flex:1}
+.cx-vazio{margin:4px 0 6px;padding:20px 14px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#6b5a45;font:500 .95rem/1.45 system-ui,sans-serif}
+.cx-carrega{display:flex;align-items:center;gap:10px;padding:12px;color:#0a5a5c;font:700 .95rem/1.3 system-ui,sans-serif}
+.cx-spin{width:20px;height:20px;border:3px solid rgba(15,139,141,.25);border-top-color:#0f8b8d;border-radius:50%;animation:ptgira .8s linear infinite}
+.cx-form textarea{display:block;width:100%;box-sizing:border-box;min-height:110px;resize:vertical;padding:12px 14px;background:#fff;border:1.5px solid rgba(15,139,141,.35);border-radius:14px;color:#2f2f2f;font:400 1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.cx-form textarea:focus{outline:none;border-color:#0f8b8d;box-shadow:0 0 0 3px rgba(15,139,141,.15)}
+.cx-form .cx-cont{margin:4px 2px 10px;text-align:right;font:500 .78rem/1 system-ui,sans-serif;color:#8a7a62}
+.cx-enviar{width:100%;min-height:48px;padding:10px 18px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);border:0;border-radius:999px;color:#fff;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 4px 12px rgba(15,139,141,.3);-webkit-tap-highlight-color:transparent}
+.cx-enviar:active{transform:scale(.97)}
+.cx-enviar:disabled{opacity:.5;box-shadow:none;cursor:default}
+.cx-aviso{min-height:1.2em;margin-top:8px;text-align:center;font:600 .88rem/1.3 system-ui,sans-serif;color:#1d7a45}
+.cx-aviso.erro{color:#b71c1c}
+.cx-nota{margin:0 0 10px;font:400 .9rem/1.45 system-ui,sans-serif;color:#3f3427}
+@media (prefers-reduced-motion:reduce){.cx-bolinha,.cm-item .cx-num,.cx-contagem{animation:none}.av2-caixa,.cx-corpo,.cx-seta{transition:none}.av2-card,.cx-msg{animation-duration:.01s}}
+</style>
+
+<script type="module">
+(async function(){
+  var cfg; try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ return; }
+  if(!cfg||!cfg.apiKey||!cfg.projectId) return;
+  var G='https://www.gstatic.com/firebasejs/10.12.2/';
+  var appMod=await import(G+'firebase-app.js'), authMod=await import(G+'firebase-auth.js'), fs=await import(G+'firebase-firestore.js');
+  var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
+  var db=fs.getFirestore(app), auth=authMod.getAuth(app);
+
+  var CH_VISTO='colabora-avisos-visto';           /* hora do último aviso que este professor já abriu */
+  var SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var ICO_SINO='<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/>';
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function ms(v){ if(!v) return 0; if(v.toMillis) return v.toMillis(); if(typeof v==='string'){ var d=Date.parse(v); return isNaN(d)?0:d; } if(v.seconds) return v.seconds*1000; return 0; }
+  function quando(t){
+    if(!t) return 'agora';
+    var d=new Date(t), h=new Date(), dif=(h-d)/60000;
+    if(dif<1) return 'agora'; if(dif<60) return 'há '+Math.floor(dif)+' min';
+    var hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    if(d.toDateString()===h.toDateString()) return 'hoje, '+hm;
+    var o=new Date(h); o.setDate(h.getDate()-1); if(d.toDateString()===o.toDateString()) return 'ontem, '+hm;
+    return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()+', '+hm;
+  }
+  function lerVisto(){ try{ return Number(localStorage.getItem(CH_VISTO)||0); }catch(e){ return 0; } }
+  function gravaVisto(n){ try{ localStorage.setItem(CH_VISTO,String(n)); }catch(e){} }
+
+  /* ================= PROFESSOR: item escondido no menu + bolinha ================= */
+  var avisos=[], logado=false, ehAdm=false, itemMenu=null, numMenu=null, bolinha=null;
+  function novos(){ var v=lerVisto(); return avisos.filter(function(a){ return ms(a.criadoEm)>v; }).length; }
+
+  function achaGatilho(){ return document.querySelector('.topo .ic-b[aria-label="Menu"],button[aria-label="Menu"]'); }
+  function garanteBolinha(){
+    var g=achaGatilho(); if(!g) return;
+    if(!bolinha||!g.contains(bolinha)){ bolinha=document.createElement('span'); bolinha.className='cx-bolinha'; bolinha.hidden=true; g.appendChild(bolinha); }
+  }
+  function garanteItem(){
+    var caixa=document.querySelector('.cm-caixa'); if(!caixa) return;
+    itemMenu=caixa.querySelector('.cm-item[data-k="avisos"]');
+    if(!itemMenu){
+      itemMenu=document.createElement('button'); itemMenu.type='button'; itemMenu.className='cm-item'; itemMenu.setAttribute('role','menuitem'); itemMenu.setAttribute('data-k','avisos'); itemMenu.hidden=true;
+      itemMenu.innerHTML=SVG+ICO_SINO+'</svg><span>Avisos do administrador</span><span class="cx-num" hidden></span>';
+      itemMenu.addEventListener('click',function(){
+        caixa.classList.remove('aberto'); var g=achaGatilho(); if(g) g.setAttribute('aria-expanded','false');
+        setTimeout(abreAvisos,160);
+      });
+      var ref=caixa.querySelector('.cm-item[data-k="contato"]');
+      if(ref&&ref.nextSibling) caixa.insertBefore(itemMenu,ref.nextSibling); else caixa.appendChild(itemMenu);
+    }
+    numMenu=itemMenu.querySelector('.cx-num');
+  }
+  function atualizaProf(){
+    garanteBolinha(); garanteItem();
+    var mostrar=logado&&!ehAdm&&avisos.length>0;      /* escondido até existir algum aviso */
+    if(itemMenu) itemMenu.hidden=!mostrar;
+    var n=mostrar?novos():0;
+    if(bolinha) bolinha.hidden=!(n>0);
+    if(numMenu){ numMenu.hidden=!(n>0); numMenu.textContent=n>9?'9+':String(n); }
+  }
+
+  /* janelinha com os avisos */
+  var fundo=document.createElement('div'); fundo.className='av2-fundo'; fundo.setAttribute('aria-hidden','true');
+  fundo.innerHTML='<div class="av2-caixa" role="dialog" aria-modal="true" aria-label="Avisos do administrador"><div class="av2-topo"><h2>Avisos do administrador</h2><button class="av2-x" type="button" aria-label="Fechar">'+SVG+'<path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="av2-lista" id="av2-lista"></div></div>';
+  document.body.appendChild(fundo);
+  var listaEl=fundo.querySelector('#av2-lista');
+  function desenhaAvisos(vistoAntes){
+    if(!avisos.length){ listaEl.innerHTML='<div class="av2-vazio"><b>🔔</b>Nenhum aviso por enquanto.</div>'; return; }
+    listaEl.innerHTML=avisos.map(function(a,i){
+      var nova=ms(a.criadoEm)>vistoAntes;
+      return '<div class="av2-card'+(nova?' nova':'')+'" style="animation-delay:'+(i*70)+'ms"><div class="cx-quando">'+esc(quando(ms(a.criadoEm)))+'</div><p>'+esc(a.texto)+'</p></div>';
+    }).join('');
+  }
+  function abreAvisos(){
+    var antes=lerVisto();
+    desenhaAvisos(antes);
+    fundo.classList.add('aberto'); fundo.setAttribute('aria-hidden','false');
+    var topo=avisos.reduce(function(m,a){ return Math.max(m,ms(a.criadoEm)); },0);
+    if(topo) gravaVisto(topo);
+    atualizaProf();                                        /* a bolinha some ao abrir */
+  }
+  function fechaAvisos(){ fundo.classList.remove('aberto'); fundo.setAttribute('aria-hidden','true'); }
+  fundo.addEventListener('click',function(e){ if(e.target===fundo||e.target.closest('.av2-x')) fechaAvisos(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&fundo.classList.contains('aberto')) fechaAvisos(); });
+
+  /* ================= ADMINISTRADOR: caixa de entrada em "Gerenciar" ================= */
+  var ops=[], lidas={}, montado=false, refLeitura=fs.doc(db,'config','leituraAdmin');
+  var elNovas, elContOp, elLista, elSubOp, elAvTxt, elAvBtn, elAvMsg, elAvCont, elAvHist;
+
+  function montaAdmin(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('cx-box')) return;
+    var box=document.createElement('div'); box.className='cx-box'; box.id='cx-box';
+    box.innerHTML=
+     '<div class="cx-sec" id="cx-s-ops"><button class="cx-cab" type="button" aria-expanded="false"><span class="cx-ico">'+SVG+'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg></span><span class="cx-tit">Caixa de entrada<small id="cx-sub-op">Carregando...</small></span><span class="cx-contagem" id="cx-cont-op" hidden>0</span>'+SVG+'<path d="m6 9 6 6 6-6"/></svg></button>'
+    +'<div class="cx-corpo"><div><div class="cx-int"><div class="cx-barra"><button class="cx-mini" id="cx-lertudo" type="button">Marcar tudo como lido</button></div><div id="cx-lista"><div class="cx-carrega"><span class="cx-spin"></span><span>Buscando mensagens...</span></div></div></div></div></div></div>'
+    +'<div class="cx-sec" id="cx-s-av"><button class="cx-cab" type="button" aria-expanded="false"><span class="cx-ico" style="background:rgba(232,89,12,.12);color:#e8590c">'+SVG+ICO_SINO+'</svg></span><span class="cx-tit">Enviar aviso<small>Escreva uma mensagem para os professores</small></span>'+SVG+'<path d="m6 9 6 6 6-6"/></svg></button>'
+    +'<div class="cx-corpo"><div><div class="cx-int cx-form"><p class="cx-nota">O aviso aparece para todos os professores, no menu, com uma bolinha chamando a atenção.</p><textarea id="cx-av-txt" maxlength="600" placeholder="Escreva o aviso aqui..." aria-label="Texto do aviso"></textarea><div class="cx-cont" id="cx-av-cont">0 / 600</div><button class="cx-enviar" id="cx-av-btn" type="button" disabled>Enviar aviso</button><div class="cx-aviso" id="cx-av-msg" role="status" aria-live="polite"></div><div id="cx-av-hist" style="margin-top:14px"></div></div></div></div></div>';
+    c.insertBefore(box,c.firstChild===document.getElementById('pt-box')?c.firstChild.nextSibling:c.firstChild);
+    /* fica logo abaixo do cartão verde do administrador, se ele existir */
+    var pt=document.getElementById('pt-box'); if(pt&&pt.nextSibling!==box){ pt.parentNode.insertBefore(box,pt.nextSibling); }
+    montado=true;
+    elContOp=box.querySelector('#cx-cont-op'); elLista=box.querySelector('#cx-lista'); elSubOp=box.querySelector('#cx-sub-op');
+    elAvTxt=box.querySelector('#cx-av-txt'); elAvBtn=box.querySelector('#cx-av-btn'); elAvMsg=box.querySelector('#cx-av-msg'); elAvCont=box.querySelector('#cx-av-cont'); elAvHist=box.querySelector('#cx-av-hist');
+    [].forEach.call(box.querySelectorAll('.cx-cab'),function(b){
+      b.addEventListener('click',function(){
+        var s=b.parentNode, ab=!s.classList.contains('aberta');
+        s.classList.toggle('aberta',ab); b.setAttribute('aria-expanded',ab?'true':'false');
+      });
+    });
+    box.querySelector('#cx-lertudo').addEventListener('click',marcaTudo);
+    elAvTxt.addEventListener('input',function(){ elAvCont.textContent=elAvTxt.value.length+' / 600'; elAvBtn.disabled=elAvTxt.value.trim().length<3; });
+    elAvBtn.addEventListener('click',enviaAviso);
+    desenhaOps(); desenhaHist();
+  }
+  function ehNova(o){ return !lidas[o.id]; }
+  function totalNovas(){ return ops.filter(ehNova).length; }
+  function desenhaOps(){
+    if(!montado) return;
+    var n=totalNovas();
+    elContOp.hidden=!(n>0); elContOp.textContent=n>99?'99+':String(n);
+    elSubOp.textContent=ops.length?(n>0?(n===1?'1 nova de ':n+' novas de ')+ops.length+(ops.length===1?' mensagem':' mensagens'):ops.length+(ops.length===1?' mensagem, todas lidas':' mensagens, todas lidas')):'Nenhuma mensagem ainda';
+    if(!ops.length){ elLista.innerHTML='<div class="cx-vazio">Ainda não chegou nenhuma opinião.<br>Quando um professor escrever em <b>Mais &gt; Opinião</b>, ela aparece aqui.</div>'; return; }
+    elLista.innerHTML=ops.map(function(o,i){
+      var nova=ehNova(o);
+      return '<div class="cx-msg'+(nova?' nova':'')+'" data-id="'+esc(o.id)+'" style="animation-delay:'+Math.min(i,8)*55+'ms"><div class="cx-quando">'+esc(quando(ms(o.criadoEm)||ms(o.data)))+'</div><p>'+esc(o.texto)+'</p><div class="cx-acoes">'
+        +(nova?'<button class="cx-mini" data-a="ler" type="button">Marcar como lida</button>':'')+'<button class="cx-mini apaga" data-a="apagar" type="button">Apagar</button></div></div>';
+    }).join('');
+  }
+  elListaDelegado();
+  function elListaDelegado(){
+    document.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('#cx-lista .cx-mini'); if(!b) return;
+      var card=b.closest('.cx-msg'), id=card.getAttribute('data-id'), a=b.getAttribute('data-a');
+      if(a==='ler'){ lidas[id]=1; salvaLidas(); desenhaOps(); }
+      else if(a==='apagar'){
+        if(!b.getAttribute('data-sim')){ b.setAttribute('data-sim','1'); b.textContent='Apagar mesmo?'; setTimeout(function(){ if(b.isConnected){ b.removeAttribute('data-sim'); b.textContent='Apagar'; } },3500); return; }
+        card.classList.add('saindo');
+        fs.deleteDoc(fs.doc(db,'opinioes',id)).catch(function(){ card.classList.remove('saindo'); b.textContent='Não consegui'; });
+      }
+    });
+  }
+  function marcaTudo(){ ops.forEach(function(o){ lidas[o.id]=1; }); salvaLidas(); desenhaOps(); }
+  /* quais já foram lidas: fica guardado no Firestore (config/leituraAdmin), então vale em qualquer aparelho do administrador */
+  function salvaLidas(){ fs.setDoc(refLeitura,{lidas:Object.keys(lidas),atualizadoEm:new Date().toISOString()}).catch(function(){}); }
+
+  function enviaAviso(){
+    var t=elAvTxt.value.trim(); if(t.length<3) return;
+    elAvBtn.disabled=true; elAvBtn.textContent='Enviando...'; elAvMsg.className='cx-aviso'; elAvMsg.textContent='';
+    fs.addDoc(fs.collection(db,'avisos'),{texto:t.slice(0,600),criadoEm:fs.serverTimestamp(),de:(auth.currentUser&&auth.currentUser.email)||''})
+      .then(function(){ elAvTxt.value=''; elAvCont.textContent='0 / 600'; elAvMsg.textContent='Aviso enviado! Os professores já veem a bolinha no menu. 🎉'; })
+      .catch(function(){ elAvMsg.className='cx-aviso erro'; elAvMsg.textContent='Não consegui enviar. Confira a internet e as regras do Firebase.'; })
+      .then(function(){ elAvBtn.textContent='Enviar aviso'; elAvBtn.disabled=elAvTxt.value.trim().length<3; });
+  }
+  function desenhaHist(){
+    if(!montado) return;
+    if(!avisos.length){ elAvHist.innerHTML=''; return; }
+    elAvHist.innerHTML='<p class="cx-nota" style="font-weight:700;color:#0a5a5c;margin-bottom:8px">Avisos já enviados</p>'+avisos.slice(0,6).map(function(a){
+      return '<div class="cx-msg" data-av="'+esc(a.id)+'" style="animation-delay:0ms"><div class="cx-quando">'+esc(quando(ms(a.criadoEm)))+'</div><p>'+esc(a.texto)+'</p><div class="cx-acoes"><button class="cx-mini apaga" data-av-apagar="'+esc(a.id)+'" type="button">Apagar aviso</button></div></div>';
+    }).join('');
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-av-apagar]'); if(!b) return;
+    if(!b.getAttribute('data-sim')){ b.setAttribute('data-sim','1'); b.textContent='Apagar mesmo?'; setTimeout(function(){ if(b.isConnected){ b.removeAttribute('data-sim'); b.textContent='Apagar aviso'; } },3500); return; }
+    fs.deleteDoc(fs.doc(db,'avisos',b.getAttribute('data-av-apagar'))).catch(function(){ b.textContent='Não consegui'; });
+  });
+
+  /* ---- indicador no botão "Gerenciar" do menu do administrador ---- */
+  function marcaGerenciar(){
+    var n=ehAdm?totalNovas():0;
+    var g=achaGatilho(); garanteBolinha(); if(bolinha) bolinha.hidden=!(n>0);
+    var caixa=document.querySelector('.cm-caixa'), it=caixa&&caixa.querySelector('.cm-item[data-k="gerenciar"]');
+    if(it){ var s=it.querySelector('.cx-num'); if(!s){ s=document.createElement('span'); s.className='cx-num'; it.appendChild(s); } s.hidden=!(n>0); s.textContent=n>9?'9+':String(n); }
+  }
+
+  /* ================= LIGAÇÕES COM O FIREBASE ================= */
+  var offAv=null, offOp=null, offLe=null;
+  function ligaAvisos(){
+    if(offAv) return;
+    var q=fs.query(fs.collection(db,'avisos'),fs.orderBy('criadoEm','desc'),fs.limit(30));
+    offAv=fs.onSnapshot(q,function(sn){
+      avisos=[]; sn.forEach(function(d){ var x=d.data(); x.id=d.id; avisos.push(x); });
+      /* ainda sem hora do servidor (acabou de ser criado): conta como agora */
+      avisos.forEach(function(a){ if(!a.criadoEm) a.criadoEm={toMillis:function(){ return Date.now(); }}; });
+      atualizaProf(); desenhaHist();
+      if(fundo.classList.contains('aberto')) desenhaAvisos(lerVisto());
+    },function(){});
+  }
+  function ligaAdmin(){
+    if(offOp) return;
+    offLe=fs.onSnapshot(refLeitura,function(sn){ lidas={}; ((sn.exists()&&sn.data().lidas)||[]).forEach(function(i){ lidas[i]=1; }); desenhaOps(); marcaGerenciar(); },function(){});
+    var q=fs.query(fs.collection(db,'opinioes'),fs.orderBy('criadoEm','desc'),fs.limit(200));
+    offOp=fs.onSnapshot(q,function(sn){
+      ops=[]; sn.forEach(function(d){ var x=d.data(); x.id=d.id; ops.push(x); });
+      desenhaOps(); marcaGerenciar();
+    },function(){ if(montado){ elSubOp.textContent='Sem permissão para ler'; elLista.innerHTML='<div class="cx-vazio">Não consegui ler as mensagens. Confira as regras do Firestore para a coleção <b>opinioes</b>.</div>'; } });
+  }
+  function desligaTudo(){
+    [offAv,offOp,offLe].forEach(function(f){ if(f) f(); }); offAv=offOp=offLe=null;
+    avisos=[]; ops=[]; lidas={}; logado=false; ehAdm=false; atualizaProf(); marcaGerenciar();
+  }
+
+  /* o login do site já avisa se é administrador; aproveitamos esse aviso sem mexer no código dele */
+  var original=window.colaboraAdmin;
+  window.colaboraAdmin=function(adm){
+    var r=typeof original==='function'?original.apply(this,arguments):undefined;
+    ehAdm=!!adm;
+    if(ehAdm){ montaAdmin(); ligaAdmin(); desenhaOps(); desenhaHist(); }
+    atualizaProf(); marcaGerenciar();
+    return r;
+  };
+  authMod.onAuthStateChanged(auth,function(u){
+    if(!u){ desligaTudo(); return; }
+    logado=true; ligaAvisos(); atualizaProf();
+  });
+  /* o menu é criado depois; tenta de novo quando a página termina de carregar */
+  window.addEventListener('load',function(){ setTimeout(function(){ atualizaProf(); marcaGerenciar(); },700); });
+  setTimeout(atualizaProf,1500);
+})();
+</script>
+
+
+<!-- ===================================================================
+     DADOS DA PESQUISA (anônimos) + ESPAÇO DE DOWNLOADS NO "GERENCIAR"   (v35)
+     Bloco único, antes de </body>. Usa o mesmo Firebase do site.
+
+     1) REGISTRO ANÔNIMO: sempre que o professor salva as turmas dele (escolha de turmas / calendário / rotina),
+        o site grava em  dadosPesquisa/{código}  (ex.: P1, P2...) SÓ o código e as turmas. Nunca grava nome nem e-mail.
+        A ligação código <-> e-mail continua só em  participantes/{uid}  (a tabela que só o administrador lê).
+        Campos gravados: codigo, turmas[], nivel ('creche' | 'pre-escola' | 'toda'), qtdTurmas, atualizadoEm.
+        Creche = Berçário, Infantil 1, 2 e 3 | Pré-escola = Infantil 4 e 5 | Toda = tem turma das duas etapas.
+     2) ESPAÇO DE DOWNLOADS (dentro de Gerenciar): seção fechadinha "Downloads". Cada tabela é um cartão com botão
+        "Baixar planilha" (CSV, abre direto no Excel/Planilhas, com acentos certos). Para acrescentar outras tabelas no futuro,
+        basta incluir um item na lista  TABELAS  logo abaixo (nome, descrição, coleção e colunas).
+     Regras sugeridas no Firestore (junto com as que já existem):
+       match /dadosPesquisa/{cod} { allow read: if request.auth.token.admin == true;
+                                    allow write: if request.auth != null; }
+     =================================================================== -->
+<style>
+.dl-box{margin:0 0 22px;background:#fff;border:1.5px solid rgba(15,139,141,.28);border-radius:18px;box-shadow:0 3px 10px rgba(80,50,10,.08);overflow:hidden}
+.dl-cab{width:100%;display:flex;align-items:center;gap:12px;padding:15px 16px;border:0;background:none;text-align:left;cursor:pointer;font:700 1.15rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dl-cab:active{background:rgba(15,139,141,.07)}
+.dl-ico{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(29,122,69,.13);color:#1d7a45}
+.dl-ico svg{width:22px;height:22px}
+.dl-tit{flex:1 1 auto;min-width:0}
+.dl-tit small{display:block;margin-top:3px;font:500 .82rem/1.2 system-ui,sans-serif;color:#7a6850}
+.dl-seta{flex:0 0 auto;width:20px;height:20px;color:#0f8b8d;transition:transform .35s cubic-bezier(.22,.9,.3,1)}
+.dl-box.aberta .dl-seta{transform:rotate(180deg)}
+.dl-corpo{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.22,.9,.3,1)}
+.dl-box.aberta .dl-corpo{grid-template-rows:1fr}
+.dl-corpo>div{overflow:hidden;min-height:0}
+.dl-int{padding:2px 14px 16px}
+.dl-nota{margin:0 0 12px;font:400 .9rem/1.45 system-ui,sans-serif;color:#3f3427}
+.dl-card{margin:0 0 10px;padding:13px 14px;background:#fffaf2;border:1.5px solid rgba(15,139,141,.18);border-radius:14px;opacity:0;transform:translateY(10px)}
+.dl-box.aberta .dl-card{animation:cxEntra .45s cubic-bezier(.22,.9,.3,1) forwards}
+.dl-card h4{margin:0 0 3px;font:700 1.05rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.dl-card p{margin:0 0 10px;font:400 .88rem/1.4 system-ui,sans-serif;color:#6b5a45}
+.dl-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dl-baixar{flex:1 1 auto;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#2a9d5c,#1d7a45);color:#fff;cursor:pointer;font:700 1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 4px 12px rgba(29,122,69,.28);-webkit-tap-highlight-color:transparent}
+.dl-baixar:active{transform:scale(.97)}
+.dl-baixar:disabled{opacity:.55;box-shadow:none;cursor:default}
+.dl-estado{flex:0 0 auto;font:600 .82rem/1.2 system-ui,sans-serif;color:#1d7a45}
+.dl-estado.erro{color:#b71c1c}
+@media (prefers-reduced-motion:reduce){.dl-seta,.dl-corpo{transition:none}.dl-box.aberta .dl-card{animation-duration:.01s}}
+</style>
+
+<script type="module">
+(async function(){
+  var cfg; try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ return; }
+  if(!cfg||!cfg.apiKey||!cfg.projectId) return;
+  var G='https://www.gstatic.com/firebasejs/10.12.2/';
+  var appMod=await import(G+'firebase-app.js'), authMod=await import(G+'firebase-auth.js'), fs=await import(G+'firebase-firestore.js');
+  var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
+  var db=fs.getFirestore(app), auth=authMod.getAuth(app);
+
+  var CRECHE=['Berçário','Infantil 1','Infantil 2','Infantil 3'], PRE=['Infantil 4','Infantil 5'];
+  function mae(t){ return String(t||'').replace(/\s*[A-Z]$/,'').trim(); }      /* 'Infantil 3A' -> 'Infantil 3' */
+  function nivelDe(turmas){
+    var m={}; turmas.forEach(function(t){ m[mae(t)]=1; });
+    var c=CRECHE.some(function(x){ return m[x]; }), p=PRE.some(function(x){ return m[x]; });
+    return c&&p?'toda':(c?'creche':(p?'pre-escola':''));
+  }
+
+  /* ================= 1) REGISTRO ANÔNIMO DAS TURMAS ================= */
+  var codigo=null, ultimo='';
+  function pegaCodigo(u){
+    if(!u) return Promise.resolve(null);
+    return fs.getDoc(fs.doc(db,'participantes',u.uid)).then(function(sn){ return (sn.exists()&&sn.data().codigo)||null; }).catch(function(){ return null; });
+  }
+  function registra(){
+    var F=window.ColaboraFav; if(!codigo||!F||!F.lerTudo) return;
+    var e; try{ e=F.lerTudo(); }catch(x){ return; }
+    var turmas=(e.turmas||[]).slice().sort();
+    if(!turmas.length) return;
+    var chave=turmas.join('|'); if(chave===ultimo) return;     /* só grava quando mudou */
+    ultimo=chave;
+    var meres={}; turmas.forEach(function(t){ meres[mae(t)]=1; });
+    fs.setDoc(fs.doc(db,'dadosPesquisa',codigo),{
+      codigo:codigo, turmas:turmas, turmasMae:Object.keys(meres), nivel:nivelDe(turmas), qtdTurmas:turmas.length,
+      atualizadoEm:fs.serverTimestamp()
+    },{merge:true}).catch(function(){ ultimo=''; });
+  }
+  function ligaRegistro(){
+    var F=window.ColaboraFav; if(!F){ setTimeout(ligaRegistro,600); return; }
+    var antes=F.aoSalvar;
+    F.aoSalvar=function(){ if(typeof antes==='function'){ try{ antes.apply(this,arguments); }catch(x){} } registra(); };
+    registra();
+  }
+  authMod.onAuthStateChanged(auth,function(u){
+    codigo=null; ultimo='';
+    if(!u) return;
+    pegaCodigo(u).then(function(c){ codigo=(c&&c!=='ADM')?c:null; if(codigo) ligaRegistro(); });
+  });
+  /* o código às vezes só nasce depois do aceite: tenta de novo logo depois do login */
+  window.addEventListener('load',function(){ setTimeout(function(){ var u=auth.currentUser; if(u&&!codigo) pegaCodigo(u).then(function(c){ codigo=(c&&c!=='ADM')?c:null; if(codigo) ligaRegistro(); }); },2500); });
+
+  /* ================= 2) ESPAÇO DE DOWNLOADS (só o administrador vê) ================= */
+  /* Para acrescentar uma tabela nova no futuro, inclua mais um item aqui. */
+  var TABELAS=[
+    { id:'turmas', nome:'Turmas dos professores', desc:'Uma linha por professor (P1, P2...), só com o código e as turmas. Sem nome e sem e-mail.',
+      colecao:'dadosPesquisa', arquivo:'turmas-dos-professores',
+      colunas:[
+        {t:'Codigo',        v:function(d){ return d.codigo||d._id; }},
+        {t:'Nivel',         v:function(d){ return ({'creche':'Creche','pre-escola':'Pre-escola','toda':'Toda a educacao infantil'})[d.nivel]||''; }},
+        {t:'Qtd de turmas', v:function(d){ return d.qtdTurmas||''; }},
+        {t:'Turmas',        v:function(d){ return (d.turmas||[]).join('; '); }},
+        {t:'Turmas (sem letras)', v:function(d){ return (d.turmasMae||[]).join('; '); }},
+        {t:'Atualizado em', v:function(d){ var x=d.atualizadoEm; var ms=x&&x.toMillis?x.toMillis():0; return ms?new Date(ms).toLocaleString('pt-BR'):''; }}
+      ],
+      ordem:function(a,b){ return (parseInt(String(a.codigo||'').slice(1),10)||0)-(parseInt(String(b.codigo||'').slice(1),10)||0); } }
+  ];
+  var SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  function csvCel(v){ v=String(v==null?'':v); return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+  function baixaCSV(nome,linhas){
+    var txt='\uFEFF'+linhas.map(function(l){ return l.map(csvCel).join(';'); }).join('\r\n');
+    var blob=new Blob([txt],{type:'text/csv;charset=utf-8'}), url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url; a.download=nome+'.csv'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1500);
+  }
+  function geraTabela(tab,est){
+    est.className='dl-estado'; est.textContent='Buscando...';
+    return fs.getDocs(fs.collection(db,tab.colecao)).then(function(sn){
+      var arr=[]; sn.forEach(function(d){ var x=d.data(); x._id=d.id; arr.push(x); });
+      if(tab.ordem) arr.sort(tab.ordem);
+      if(!arr.length){ est.textContent='Ainda não há dados.'; return; }
+      var linhas=[tab.colunas.map(function(c){ return c.t; })];
+      arr.forEach(function(d){ linhas.push(tab.colunas.map(function(c){ return c.v(d); })); });
+      var hoje=new Date(), dia=hoje.getFullYear()+'-'+('0'+(hoje.getMonth()+1)).slice(-2)+'-'+('0'+hoje.getDate()).slice(-2);
+      baixaCSV(tab.arquivo+'-'+dia,linhas);
+      est.textContent=arr.length+(arr.length===1?' professor baixado':' professores baixados')+' ✓';
+    }).catch(function(){ est.className='dl-estado erro'; est.textContent='Sem permissão. Confira as regras do Firestore.'; });
+  }
+  function monta(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('dl-box')) return;
+    var box=document.createElement('div'); box.className='dl-box'; box.id='dl-box';
+    box.innerHTML='<button class="dl-cab" type="button" aria-expanded="false"><span class="dl-ico">'+SVG+'<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></span><span class="dl-tit">Downloads<small>Baixe as tabelas da pesquisa em planilha</small></span>'+SVG+'<path d="m6 9 6 6 6-6" class="dl-seta"/></svg></button>'
+      +'<div class="dl-corpo"><div><div class="dl-int"><p class="dl-nota">Os dados abaixo são anônimos: aparecem só os códigos P1, P2... A planilha abre direto no Excel ou no Google Planilhas.</p><div id="dl-lista"></div></div></div></div>';
+    /* fica logo abaixo da Caixa de entrada, se ela existir, senão logo abaixo do cartão do administrador */
+    var ref=document.getElementById('cx-box')||document.getElementById('pt-box');
+    if(ref&&ref.parentNode===c) c.insertBefore(box,ref.nextSibling); else c.insertBefore(box,c.firstChild);
+    var lista=box.querySelector('#dl-lista');
+    TABELAS.forEach(function(tab){
+      var card=document.createElement('div'); card.className='dl-card';
+      card.innerHTML='<h4></h4><p></p><div class="dl-linha"><button class="dl-baixar" type="button">Baixar planilha</button><span class="dl-estado" role="status" aria-live="polite"></span></div>';
+      card.querySelector('h4').textContent=tab.nome; card.querySelector('p').textContent=tab.desc;
+      var bt=card.querySelector('.dl-baixar'), est=card.querySelector('.dl-estado');
+      bt.addEventListener('click',function(){ bt.disabled=true; geraTabela(tab,est).then(function(){ bt.disabled=false; }); });
+      lista.appendChild(card);
+    });
+    box.querySelector('.dl-cab').addEventListener('click',function(){
+      var ab=!box.classList.contains('aberta'); box.classList.toggle('aberta',ab); this.setAttribute('aria-expanded',ab?'true':'false');
+    });
+  }
+  /* aparece só para o administrador (o login já avisa quem é) */
+  var original=window.colaboraAdmin;
+  window.colaboraAdmin=function(adm){
+    var r=typeof original==='function'?original.apply(this,arguments):undefined;
+    if(adm) setTimeout(monta,60);
+    return r;
+  };
+})();
+</script>
+
 </body></html>
