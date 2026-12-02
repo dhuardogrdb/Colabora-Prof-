@@ -3920,6 +3920,91 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 })();
 </script>
 
+<!-- ===================================================================
+     AVISO "A AVALIAÇÃO JÁ ESTÁ LIBERADA" (tela inicial, logo depois da abertura)
+     - Só aparece quando o administrador liga a chave "Avaliação da experiência" em Gerenciar
+       (ou no modo de teste, abrindo o site com #avaliacao-teste no endereço).
+     - Espera a abertura (intro) terminar e a porta de entrada (aceite/login) sumir.
+     - Só aparece com o professor na tela inicial, e uma vez a cada vez que o site é aberto.
+     - Para aparecer só UMA vez por aparelho, troque  SO_UMA_VEZ  para true.
+     =================================================================== -->
+<style>
+.av-fundo{position:fixed;inset:0;z-index:64;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(40,25,5,.45);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.av-fundo.aberto{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
+.av-caixa{position:relative;width:min(100%,400px);max-height:calc(100dvh - 36px);overflow:auto;padding:26px 22px 22px;text-align:center;background:var(--creme,#fdf1e0);border-radius:24px;box-shadow:0 18px 44px rgba(40,25,5,.35);transform:translateY(18px) scale(.97);transition:transform .3s cubic-bezier(.22,.8,.3,1)}
+.av-fundo.aberto .av-caixa{transform:none}
+.av-bolha{width:76px;height:76px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff;box-shadow:0 8px 18px rgba(126,34,206,.30)}
+.av-bolha svg{width:40px;height:40px;display:block}
+.av-caixa h2{margin:0 0 8px;font:700 1.4rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.av-caixa p{margin:0 0 12px;font:400 1rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#3a3a3a}
+.av-caixa p b{color:#7e22ce}
+.av-ok{width:100%;min-height:50px;margin-top:6px;padding:10px 18px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);border:0;border-radius:999px;color:#fff;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 8px 18px rgba(15,139,141,.28);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.av-ok:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.av-fundo,.av-caixa{transition:none}}
+</style>
+<div class="av-fundo" id="av-fundo" role="dialog" aria-modal="true" aria-labelledby="av-t" aria-hidden="true">
+  <div class="av-caixa">
+    <div class="av-bolha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg></div>
+    <h2 id="av-t">Olá, professor(a) participante da pesquisa!</h2>
+    <p>A <b>avaliação da experiência</b> já está liberada.</p>
+    <p>É só tocar no <b>botão roxo</b> da tela inicial, o <b>“Avaliar a experiência”</b>.</p>
+    <button class="av-ok" id="av-ok" type="button">Entendi</button>
+  </div>
+</div>
+<script>
+(function(){
+  var SO_UMA_VEZ=false, CH='colabora_aviso_avaliacao';
+  var fundo=document.getElementById('av-fundo'), ok=document.getElementById('av-ok');
+  if(!fundo||!ok) return;
+  var mostrado=false;
+
+  function jaViu(){ if(!SO_UMA_VEZ) return false; try{ return !!localStorage.getItem(CH); }catch(e){ return false; } }
+  function liberada(){ return !!(window.colaboraAvaliacaoLiberada&&window.colaboraAvaliacaoLiberada()); }
+  function introAcabou(){ return !document.getElementById('intro'); }
+  function portaFechada(){ return !document.getElementById('gate'); }
+  function naInicio(){ return !document.body.classList.contains('fora-inicio'); }
+
+  function abre(){
+    mostrado=true;
+    fundo.setAttribute('aria-hidden','false');
+    fundo.classList.add('aberto');
+  }
+  function fecha(){
+    fundo.classList.remove('aberto');
+    fundo.setAttribute('aria-hidden','true');
+    if(SO_UMA_VEZ){ try{ localStorage.setItem(CH,'1'); }catch(e){} }
+  }
+  ok.addEventListener('click',fecha);
+  fundo.addEventListener('click',function(e){ if(e.target===fundo) fecha(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&fundo.classList.contains('aberto')) fecha(); });
+
+  /* confere todas as condições; é chamada sempre que algo relevante muda */
+  var espera=false;
+  function pronto(){ return liberada()&&introAcabou()&&portaFechada()&&naInicio(); }
+  function tenta(){
+    if(mostrado||espera||jaViu()||!pronto()) return;
+    espera=true;
+    setTimeout(function(){ espera=false; if(!mostrado&&pronto()) abre(); },600);   /* meio segundo de calma depois da abertura */
+  }
+  setInterval(tenta,1500);   /* rede de segurança: confere de tempos em tempos */
+
+  /* 1) a abertura terminou */
+  window.addEventListener('intro-fim',tenta);
+  /* 2) o professor entrou (a porta de entrada saiu) ou voltou ao Início: observa a tela */
+  new MutationObserver(tenta).observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});
+  /* 3) o valor da liberação chegou (Firebase) ou mudou: pega carona na função que já existe */
+  var aplicaOriginal=window.colaboraAplicaAvaliacao;
+  if(typeof aplicaOriginal==='function'){
+    window.colaboraAplicaAvaliacao=function(v){
+      var r=aplicaOriginal.apply(this,arguments);
+      if(v===true) tenta(); else if(fundo.classList.contains('aberto')) fecha();
+      return r;
+    };
+  }
+  window.addEventListener('load',tenta);
+})();
+</script>
+
 </body>
 </html>
 
