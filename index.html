@@ -3929,26 +3929,115 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
      - Para aparecer só UMA vez por aparelho, troque  SO_UMA_VEZ  para true.
      =================================================================== -->
 <style>
-.av-fundo{position:fixed;inset:0;z-index:64;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(40,25,5,.45);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.av-fundo{position:fixed;inset:0;z-index:64;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(40,18,70,.55);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
 .av-fundo.aberto{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
-.av-caixa{position:relative;width:min(100%,400px);max-height:calc(100dvh - 36px);overflow:auto;padding:26px 22px 22px;text-align:center;background:var(--creme,#fdf1e0);border-radius:24px;box-shadow:0 18px 44px rgba(40,25,5,.35);transform:translateY(18px) scale(.97);transition:transform .3s cubic-bezier(.22,.8,.3,1)}
-.av-fundo.aberto .av-caixa{transform:none}
-.av-bolha{width:76px;height:76px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff;box-shadow:0 8px 18px rgba(126,34,206,.30)}
-.av-bolha svg{width:40px;height:40px;display:block}
-.av-caixa h2{margin:0 0 8px;font:700 1.4rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
-.av-caixa p{margin:0 0 12px;font:400 1rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#3a3a3a}
-.av-caixa p b{color:#7e22ce}
-.av-ok{width:100%;min-height:50px;margin-top:6px;padding:10px 18px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);border:0;border-radius:999px;color:#fff;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 8px 18px rgba(15,139,141,.28);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.av-caixa{position:relative;width:min(100%,380px);max-height:calc(100dvh - 36px);overflow:auto;padding:0;text-align:center;background:var(--creme,#fdf1e0);border-radius:28px;box-shadow:0 24px 60px rgba(40,10,80,.45);transform:translateY(18px) scale(.97)}
+.av-fundo.aberto .av-caixa{animation:avPop .6s cubic-bezier(.22,1.25,.36,1) both}
+
+/* ----- faixa roxa do topo, com raios, confetes e brilhos ----- */
+.av-topo{position:relative;height:124px;overflow:hidden;background:linear-gradient(160deg,#c084fc 0%,#9333ea 55%,#6b21a8 100%)}
+.av-topo::after{content:"";position:absolute;left:-12%;right:-12%;bottom:-40px;height:74px;background:var(--creme,#fdf1e0);border-radius:50%}
+.av-raios{position:absolute;left:50%;top:90px;width:280px;height:280px;margin:-140px 0 0 -140px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.26) 0 9deg,rgba(255,255,255,0) 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%)}
+.av-fundo.aberto .av-raios{animation:avGira 22s linear infinite}
+.av-conf{position:absolute;top:-14px;left:var(--x);width:8px;height:14px;border-radius:3px;background:var(--c);opacity:0}
+.av-fundo.aberto .av-conf{animation:avCai 2.6s ease-in var(--d) both}
+.av-faisca{position:absolute;left:var(--x);top:var(--y);font-size:var(--s,16px);line-height:1;color:#fff;opacity:0}
+.av-fundo.aberto .av-faisca{animation:avPisca 2.2s ease-in-out var(--d) infinite}
+
+/* ----- selo da estrela (novo desenho) ----- */
+.av-selo{position:absolute;z-index:2;left:50%;top:46px;width:96px;height:96px;margin-left:-48px}
+.av-fundo.aberto .av-selo{animation:avBoing .75s cubic-bezier(.3,1.6,.5,1) .25s both}
+.av-bolha{position:relative;width:100%;height:100%;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff 0%,#fff6dd 100%);box-shadow:0 0 0 6px rgba(255,255,255,.5),0 0 0 11px rgba(255,255,255,.18),0 12px 26px rgba(60,10,110,.4)}
+.av-fundo.aberto .av-bolha{animation:avBalanca 2.8s ease-in-out 1.5s infinite}
+.av-bolha svg{width:62px;height:62px;display:block;filter:drop-shadow(0 3px 3px rgba(190,100,0,.35))}
+.av-carinha,.av-joinha{position:absolute;line-height:1;filter:drop-shadow(0 3px 4px rgba(40,10,80,.3))}
+.av-carinha{left:-26px;top:-8px;font-size:30px}
+.av-joinha{right:-24px;bottom:-4px;font-size:28px}
+.av-fundo.aberto .av-carinha{animation:avPula .55s cubic-bezier(.3,1.6,.5,1) .75s both,avFlutua 2.6s ease-in-out 1.4s infinite}
+.av-fundo.aberto .av-joinha{animation:avPula .55s cubic-bezier(.3,1.6,.5,1) .95s both,avFlutua 2.6s ease-in-out 1.9s infinite reverse}
+
+/* ----- texto ----- */
+.av-corpo{padding:30px 22px 22px}
+.av-etiqueta{display:inline-block;margin-bottom:8px;padding:4px 12px;border-radius:999px;background:rgba(147,51,234,.12);color:#7e22ce;font:700 .72rem/1.3 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.av-caixa h2{margin:0 0 4px;font:700 1.85rem/1.05 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#7e22ce}
+.av-ola{margin:0 0 10px;font:600 1rem/1.3 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.av-texto{margin:0 0 14px;font:400 .98rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a4a4a}
+.av-texto b{color:#3a3a3a}
+.av-dica{margin:0 0 16px;padding:12px 12px 14px;background:#fff;border:1.5px dashed rgba(147,51,234,.4);border-radius:18px}
+.av-dica small{display:block;margin-bottom:9px;font:600 .85rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.av-mini{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 8px;border-radius:16px;color:#fff;text-align:left;background:linear-gradient(135deg,#a855f7,#7e22ce);box-shadow:0 6px 14px rgba(126,34,206,.3),0 2px 0 rgba(70,10,120,.35)}
+.av-mini i{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.22)}
+.av-mini i svg{width:20px;height:20px;display:block}
+.av-mini span{flex:1;font:700 1rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.av-mini em{flex:0 0 auto;width:18px;height:18px;opacity:.9}
+.av-mini em svg{width:100%;height:100%;display:block}
+.av-fundo.aberto .av-mini{animation:avPulsa 2.2s ease-in-out 2s infinite}
+
+/* ----- botão Entendi ----- */
+.av-ok{position:relative;overflow:hidden;width:100%;min-height:52px;padding:10px 18px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);border:0;border-radius:999px;color:#fff;cursor:pointer;font:700 1.1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 8px 18px rgba(15,139,141,.3);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.av-ok::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg)}
+.av-fundo.aberto .av-ok::after{animation:avBrilho 3.6s ease-in-out 2.6s infinite}
 .av-ok:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){.av-fundo,.av-caixa{transition:none}}
+
+/* ----- entrada escalonada dos textos e do botão ----- */
+.av-fundo.aberto .av-up{animation:avSobe .5s cubic-bezier(.22,.9,.36,1) var(--d,.6s) both}
+.av-fundo.aberto .av-ok{animation:avSurge .65s cubic-bezier(.3,1.6,.5,1) 1.25s both}
+
+@keyframes avPop{0%{opacity:0;transform:translateY(40px) scale(.86)}100%{opacity:1;transform:none}}
+@keyframes avBoing{0%{opacity:0;transform:scale(0) rotate(-40deg)}100%{opacity:1;transform:none}}
+@keyframes avBalanca{0%,55%,100%{transform:none}62%{transform:rotate(-9deg) scale(1.06)}72%{transform:rotate(8deg) scale(1.06)}82%{transform:rotate(-4deg)}90%{transform:rotate(2deg)}}
+@keyframes avPula{0%{opacity:0;transform:scale(0) translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes avFlutua{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes avGira{to{transform:rotate(360deg)}}
+@keyframes avCai{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(150px) rotate(var(--r,260deg))}}
+@keyframes avPisca{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(25deg)}}
+@keyframes avSobe{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+@keyframes avSurge{0%{opacity:0;transform:translateY(18px) scale(.8)}100%{opacity:1;transform:none}}
+@keyframes avPulsa{0%,100%{transform:none;box-shadow:0 6px 14px rgba(126,34,206,.3),0 2px 0 rgba(70,10,120,.35),0 0 0 0 rgba(192,132,252,0)}50%{transform:scale(1.03);box-shadow:0 6px 14px rgba(126,34,206,.3),0 2px 0 rgba(70,10,120,.35),0 0 0 7px rgba(192,132,252,.35)}}
+@keyframes avBrilho{0%,60%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.av-fundo,.av-fundo *{animation:none!important;transition:none!important}.av-conf{display:none}.av-faisca{opacity:.9}.av-fundo.aberto .av-caixa{transform:none}}
 </style>
 <div class="av-fundo" id="av-fundo" role="dialog" aria-modal="true" aria-labelledby="av-t" aria-hidden="true">
   <div class="av-caixa">
-    <div class="av-bolha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg></div>
-    <h2 id="av-t">Olá, professor(a) participante da pesquisa!</h2>
-    <p>A <b>avaliação da experiência</b> já está liberada.</p>
-    <p>É só tocar no <b>botão roxo</b> da tela inicial, o <b>“Avaliar a experiência”</b>.</p>
-    <button class="av-ok" id="av-ok" type="button">Entendi</button>
+    <div class="av-topo" aria-hidden="true">
+      <div class="av-raios"></div>
+      <span class="av-conf" style="--x:12%;--c:#fde047;--d:.5s;--r:300deg"></span>
+      <span class="av-conf" style="--x:26%;--c:#f472b6;--d:.8s;--r:-240deg"></span>
+      <span class="av-conf" style="--x:40%;--c:#5eead4;--d:.6s;--r:200deg"></span>
+      <span class="av-conf" style="--x:60%;--c:#fdba74;--d:.9s;--r:-280deg"></span>
+      <span class="av-conf" style="--x:74%;--c:#fde047;--d:.55s;--r:260deg"></span>
+      <span class="av-conf" style="--x:88%;--c:#f9a8d4;--d:.75s;--r:-200deg"></span>
+      <span class="av-faisca" style="--x:14%;--y:62px;--s:18px;--d:1s">✦</span>
+      <span class="av-faisca" style="--x:82%;--y:30px;--s:14px;--d:1.5s">✦</span>
+      <span class="av-faisca" style="--x:70%;--y:78px;--s:12px;--d:1.9s">✦</span>
+      <span class="av-faisca" style="--x:24%;--y:22px;--s:12px;--d:2.2s">✦</span>
+    </div>
+    <div class="av-selo" aria-hidden="true">
+      <div class="av-bolha">
+        <svg viewBox="0 0 64 64">
+          <defs><linearGradient id="av-ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs>
+          <path d="M32 6.5l7.4 15.2 16.6 2.3-12 11.7 2.9 16.5L32 44.4l-14.9 7.8L20 35.7 8 24l16.6-2.3Z" fill="url(#av-ouro)" stroke="url(#av-ouro)" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M24 20.5l5-8" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span class="av-carinha">😊</span>
+        <span class="av-joinha">👍</span>
+      </div>
+    </div>
+    <div class="av-corpo">
+      <span class="av-etiqueta av-up" style="--d:.55s">Novidade</span>
+      <h2 id="av-t" class="av-up" style="--d:.65s">Avaliação liberada!</h2>
+      <p class="av-ola av-up" style="--d:.78s">Olá, professor(a) participante da pesquisa!</p>
+      <p class="av-texto av-up" style="--d:.9s">Chegou a hora de contar como foi a sua <b>experiência</b> com o Colabora, Prof.</p>
+      <div class="av-dica av-up" style="--d:1.05s">
+        <small>É só tocar no botão roxo da tela inicial:</small>
+        <div class="av-mini" aria-hidden="true">
+          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg></i>
+          <span>Avaliar a experiência</span>
+          <em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></em>
+        </div>
+      </div>
+      <button class="av-ok" id="av-ok" type="button">Entendi</button>
+    </div>
   </div>
 </div>
 <script>
