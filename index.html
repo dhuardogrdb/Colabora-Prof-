@@ -5,6 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Colabora, Prof</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="theme-color" content="#fdf1e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Colabora Prof">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
@@ -109,8 +117,8 @@
 <style>
   :root{color-scheme:light;--verde:#00695f;--creme:#fdf1e0}
   *{box-sizing:border-box;margin:0;padding:0}
-  /* Tela travada: sem rolagem, sem arrastar, sem puxar para atualizar, sem zoom de pinça */
-  html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-overflow-scrolling:auto}
+  /* Tela travada: sem rolagem e sem zoom de pinça. O puxar para atualizar volta a ser o do navegador (overscroll normal, e o dedo pode arrastar na vertical). */
+  html,body{height:100%;overflow:hidden;overscroll-behavior-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:auto}
   body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--creme);position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
   .topo{position:relative;z-index:12;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 4px}
   .btn-menu{display:inline-flex;align-items:center;gap:2px;background:#0f8b8d;border-radius:999px;padding:4px 8px;box-shadow:0 3px 10px rgba(15,139,141,.35)}
@@ -379,47 +387,48 @@
   @media (orientation:landscape){.qr-card{width:clamp(88px,13vw,118px)}}
   @media (prefers-reduced-motion:reduce){.qr-card{animation:qrSurge 0s linear 5s backwards}@keyframes qrSurge{from{opacity:0}to{opacity:1}}}
 
-  /* Nuvenzinhas de fundo (copiadas do site principal): só na faixa de cima, da borda da tela até o nome "Prof".
-     A altura da faixa (--band) é calculada pelo script a partir do título, então vale na vertical e na horizontal.
-     As nuvens ficam sempre dentro da faixa e nunca descem até o vídeo do professor. */
-  #nuvens{position:absolute;left:0;top:0;width:100%;height:var(--band,36dvh);overflow:hidden;pointer-events:none;z-index:0}
-  .nv{position:absolute;left:0;display:block;will-change:transform}
-  .nv svg{display:block;width:100%;height:auto;fill:#fff;stroke:#2a2430;stroke-opacity:.45;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-  .nv.n1{top:calc(var(--band,36dvh)*.06);width:min(120px,17dvh);animation:nuvD 80s linear -30s infinite}
-  .nv.n2{top:calc(var(--band,36dvh)*.28);width:min(84px,12dvh);animation:nuvE 100s linear -55s infinite}
-  .nv.n3{top:calc(var(--band,36dvh)*.48);width:min(140px,20dvh);animation:nuvD 95s linear -70s infinite}
-  .nv.n4{top:calc(var(--band,36dvh)*.70);width:min(96px,13dvh);animation:nuvE 85s linear -15s infinite}
+  /* ===== CÉU DA TELA INICIAL: degradê turquesa bem clarinho que some no creme, sol discreto e nuvens brancas e fofas.
+     A faixa (#nuvens) vai do topo até perto dos botões; a altura (--band) é calculada pelo script mais abaixo. ===== */
+  #nuvens{position:absolute;left:0;top:0;width:100%;height:var(--band,36dvh);overflow:hidden;pointer-events:none;z-index:0;
+    background:linear-gradient(180deg,#bfece8 0%,#d9f4f0 30%,#eef9f4 52%,rgba(253,241,224,0) 82%)}
+  /* sol: no canto de cima, à direita, com um respiro suave */
+  .ceu-sol{position:absolute;right:max(16px,5vw);top:calc(var(--band,36dvh)*.12);width:clamp(34px,7dvh,52px);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 36% 30%,#fff6bf 0%,#ffd45e 62%,#ffbf2f 100%);
+    box-shadow:0 0 0 clamp(6px,1.2dvh,9px) rgba(255,214,102,.28),0 0 0 clamp(13px,2.6dvh,20px) rgba(255,214,102,.14);
+    animation:ceuSol 5s ease-in-out infinite}
+  @keyframes ceuSol{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  /* nuvens: brancas, sem contorno, de corpo macio e uma sombrinha azulada embaixo */
+  .nv{position:absolute;left:0;display:block;will-change:transform;filter:drop-shadow(0 4px 5px rgba(15,139,141,.16))}
+  .nv svg{display:block;width:100%;height:auto;fill:#fff;stroke:none}
+  .nv.f2 svg{opacity:.82}
+  .nv.n1{top:calc(var(--band,36dvh)*.05);width:min(124px,18dvh);animation:nuvD 80s linear -30s infinite}
+  .nv.n2{top:calc(var(--band,36dvh)*.27);width:min(88px,12.5dvh);animation:nuvE 100s linear -55s infinite}
+  .nv.n3{top:calc(var(--band,36dvh)*.47);width:min(148px,21dvh);animation:nuvD 95s linear -70s infinite}
+  .nv.n4{top:calc(var(--band,36dvh)*.69);width:min(100px,14dvh);animation:nuvE 85s linear -15s infinite}
   @keyframes nuvD{from{transform:translateX(-24vw)}to{transform:translateX(112vw)}}
   @keyframes nuvE{from{transform:translateX(112vw)}to{transform:translateX(-24vw)}}
-  @media (prefers-reduced-motion:reduce){#nuvens{display:none}}
+  @media (prefers-reduced-motion:reduce){.ceu-sol{animation:none}.nv{animation:none!important}.nv.n1{transform:translateX(8vw)}.nv.n2{transform:translateX(64vw)}.nv.n3{transform:translateX(30vw)}.nv.n4{transform:translateX(78vw)}}
   /* Nuvens extras: só na vertical. Na horizontal ficam escondidas e as 4 originais continuam como estavam. */
   .nv.n5,.nv.n6,.nv.n7,.nv.n8{display:none}
   @media (orientation:portrait){
     .nv.n5,.nv.n6,.nv.n7,.nv.n8{display:none}
-    .nv.n1{top:calc(var(--band,36dvh)*.04);width:110px}
-    .nv.n5{top:calc(var(--band,36dvh)*.13);width:76px;animation:nuvE 90s linear -10s infinite}
-    .nv.n2{top:calc(var(--band,36dvh)*.30);width:84px}
-    .nv.n6{top:calc(var(--band,36dvh)*.35);width:100px;animation:nuvD 88s linear -45s infinite}
-    .nv.n3{top:calc(var(--band,36dvh)*.54);width:130px}
-    .nv.n7{top:calc(var(--band,36dvh)*.59);width:80px;animation:nuvE 92s linear -25s infinite}
-    .nv.n4{top:calc(var(--band,36dvh)*.80);width:92px}
-    .nv.n8{top:calc(var(--band,36dvh)*.80);width:84px;animation:nuvD 105s linear -60s infinite}
+    .nv.n1{top:calc(var(--band,36dvh)*.04);width:116px}
+    .nv.n5{top:calc(var(--band,36dvh)*.13);width:78px;animation:nuvE 90s linear -10s infinite}
+    .nv.n2{top:calc(var(--band,36dvh)*.30);width:88px}
+    .nv.n6{top:calc(var(--band,36dvh)*.35);width:104px;animation:nuvD 88s linear -45s infinite}
+    .nv.n3{top:calc(var(--band,36dvh)*.54);width:136px}
+    .nv.n7{top:calc(var(--band,36dvh)*.59);width:82px;animation:nuvE 92s linear -25s infinite}
+    .nv.n4{top:calc(var(--band,36dvh)*.80);width:96px}
+    .nv.n8{top:calc(var(--band,36dvh)*.80);width:86px;animation:nuvD 105s linear -60s infinite}
   }
+  /* o título ganha um contorno branco bem fino, só para nunca se perder sobre o céu */
+  .texto-inicial h1,.texto-inicial h1 b{-webkit-text-stroke:.07em #fff;paint-order:stroke fill;text-shadow:3px 0 0 #fff,-3px 0 0 #fff,0 3px 0 #fff,0 -3px 0 #fff,2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff,0 4px 12px rgba(15,139,141,.25)}
 
   /* Sombra de contato: fica no chão, nunca gira com o avião */
   #sombra-aviao{position:fixed;left:0;top:0;width:120px;height:20px;border-radius:50%;z-index:41;pointer-events:none;will-change:transform,opacity;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.40) 0%,rgba(0,0,0,.20) 45%,rgba(0,0,0,0) 72%)}
   /* Rastro tracejado do avião: fica atrás de tudo, não recebe cliques */
   #rastro{position:fixed;left:0;top:0;width:100%;height:100%;z-index:42;pointer-events:none}
 
-  /* ===== Puxar para atualizar (próprio): bolinha laranja com seta branca. O resto da tela continua travado. ===== */
-  #ptr{position:fixed;left:50%;top:0;width:46px;height:46px;margin-left:-23px;z-index:70;display:grid;place-items:center;border-radius:50%;background:#e8590c;color:#fff;box-shadow:0 6px 16px rgba(232,89,12,.4);pointer-events:none;opacity:0;transform:translateY(-60px);will-change:transform,opacity}
-  #ptr svg{width:26px;height:26px;display:block;will-change:transform}
-  #ptr .ptr-arco{stroke-dasharray:100;stroke-dashoffset:70}
-  #ptr.girando .ptr-arco{stroke-dashoffset:0 !important}
-  #ptr.solta{transition:transform .28s cubic-bezier(.22,.8,.3,1),opacity .28s ease}
-  #ptr.girando svg{animation:ptrGira .8s linear infinite}
-  @keyframes ptrGira{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce){#ptr.girando svg{animation-duration:2s}}
 </style>
 
 <style>
@@ -489,6 +498,24 @@
 .fav-linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px}
 .fav-linha label{font:600 .8rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#6b5a45}
 .fav-linha input,.fav-linha select{min-height:36px;max-width:100%;padding:4px 8px;border:1.5px solid rgba(15,139,141,.3);border-radius:10px;background:#fff;color:#2b1d12;font:500 .9rem system-ui,sans-serif}
+  /* ===== Fichas: "Usada em" (usos da ficha, ligados ao calendário) ===== */
+  .fav-usos{display:grid;gap:6px;margin-top:4px;padding-top:8px;border-top:1.5px dashed rgba(15,139,141,.22)}
+  .fav-usos-t{font:700 .8rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#6b5a45}
+  .fav-uso{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 8px 6px 12px;border-radius:12px;background:rgba(15,139,141,.08);color:#0b5d5f;font:600 .86rem/1.25 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+  .fav-uso span{flex:1 1 auto;min-width:0}
+  .fav-uso small{display:block;font:500 .76rem/1.2 system-ui,sans-serif;color:#6b5a45}
+  .fav-uso button{flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:#6b5a45;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .fav-uso-vazio{font:500 .82rem/1.3 system-ui,sans-serif;color:#8a7a66}
+  .fav-uso-edita{align-self:start;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px;border:0;border-radius:999px;background:rgba(15,139,141,.12);color:#0f8b8d;font:700 .88rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .fav-aba{display:grid;gap:10px;margin-top:4px;padding:12px;border-radius:16px;background:#fff;border:1.5px solid rgba(15,139,141,.3)}
+  .fav-aba[hidden]{display:none}
+  .fav-aba label{display:block;margin:0 0 4px;font:700 .78rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#6b5a45}
+  .fav-aba input,.fav-aba select{width:100%;min-height:42px;padding:6px 10px;border:1.5px solid rgba(15,139,141,.3);border-radius:10px;background:#fff;color:#2b1d12;font:500 .95rem system-ui,sans-serif}
+  .fav-aba-diasem{font:600 .85rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+  .fav-aba-aviso{font:500 .8rem/1.3 system-ui,sans-serif;color:#b45309}
+  .fav-aba-aviso:empty{display:none}
+  .fav-aba-bot{display:flex;gap:8px}
+  .fav-aba-bot .fav-botao{flex:1 1 0;width:auto;padding:11px 12px}
 .fav-semana{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
 .fav-semana button{width:42px;height:42px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(15,139,141,.12);color:#0f8b8d;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .fav-semana button svg{width:22px;height:22px;display:block}
@@ -793,6 +820,256 @@
 </style>
 
 <style>
+/* ===== Favoritos v7: céu com nuvens, cenário embaixo e fichas organizadas (mesmo estilo da tela de boas-vindas) ===== */
+.fav-fundo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.fav-fundo .fv-ceu{position:absolute;left:0;right:0;top:0;height:min(52dvh,380px);background:linear-gradient(180deg,#bfece8 0%,#d9f4f0 34%,#eef9f4 58%,rgba(253,241,224,0) 100%)}
+.fv-sol{position:absolute;right:22px;top:calc(78px + env(safe-area-inset-top,0px));width:44px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6bf 0%,#ffd45e 62%,#ffbf2f 100%);box-shadow:0 0 0 8px rgba(255,214,102,.28),0 0 0 17px rgba(255,214,102,.14);animation:ceuSol 5s ease-in-out infinite}
+.fv-nv{position:absolute;left:0;display:block;will-change:transform;filter:drop-shadow(0 4px 5px rgba(15,139,141,.16))}
+.fv-nv svg{display:block;width:100%;height:auto;fill:#fff;stroke:none}
+.fv-nv.f2 svg{opacity:.8}
+.fv-nv.a{top:56px;width:112px;animation:nuvD 82s linear -30s infinite}
+.fv-nv.b{top:112px;width:84px;animation:nuvE 98s linear -55s infinite}
+.fv-nv.c{top:170px;width:138px;animation:nuvD 94s linear -70s infinite}
+.fv-nv.d{top:236px;width:96px;animation:nuvE 88s linear -15s infinite}
+.fv-nv.e{top:20px;width:76px;animation:nuvE 104s linear -40s infinite}
+.fv-balao{position:absolute;right:104px;top:calc(96px + env(safe-area-inset-top,0px));width:34px;animation:fvBalao 6s ease-in-out infinite}
+.fv-balao svg{display:block;width:100%;height:auto;overflow:visible}
+.fv-ave{position:absolute;width:22px;height:10px;overflow:visible}
+.fv-ave path{fill:none;stroke:#2f7f86;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:50% 100%;animation:fvAsa .9s ease-in-out infinite}
+.fv-ave.v1{left:30%;top:calc(104px + env(safe-area-inset-top,0px));animation:fvVoa 24s ease-in-out infinite}
+.fv-ave.v2{left:40%;top:calc(126px + env(safe-area-inset-top,0px));width:16px;animation:fvVoa 28s ease-in-out -9s infinite}
+.fv-ave.v2 path{animation-delay:-.4s}
+@keyframes fvBalao{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes fvAsa{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+@keyframes fvVoa{0%,100%{transform:translate(0,0)}50%{transform:translate(42px,-10px)}}
+/* cenário de baixo: colinas, escolinha, árvore e florzinhas balançando (só na tela das fichas) */
+.fv-cena{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(110px,19dvh,170px);display:block;transition:opacity .4s}
+.fav:has(#fav-seletor[data-modo="calendario"]) .fv-cena{opacity:0}
+.fv-flor{transform-box:fill-box;transform-origin:50% 100%;animation:gtBalanca 3.2s ease-in-out infinite}
+.fv-flor:nth-of-type(2n){animation-delay:-1.1s}.fv-flor:nth-of-type(3n){animation-delay:-2s}
+.fv-bandeira{transform-box:fill-box;transform-origin:0 50%;animation:gtBandeira 2.4s ease-in-out infinite}
+.fv-copa{transform-box:fill-box;transform-origin:50% 100%;animation:gtBalanca 5s ease-in-out infinite}
+
+/* topo transparente, deixando o céu aparecer */
+.fav-topo{background:transparent;border-bottom:0}
+.fav-topo h2{font-size:1.25rem;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.fav-topo h2{display:flex;align-items:center;gap:9px;min-width:0}
+.fav-marca{font-size:1.02rem;white-space:nowrap}
+.fav-barra{flex:0 0 auto;width:2px;height:20px;border-radius:2px;background:rgba(15,139,141,.45)}
+.fav-sec{font-size:.95rem;font-weight:600;white-space:nowrap}
+.fav-topo .fav-modo{font-size:.8rem;gap:4px}
+.fav-topo .fav-modo svg{width:14px;height:14px}
+.fav-topo .fav-seletor{width:auto;max-width:176px}
+@media (max-width:480px){.fav-topo{gap:2px;padding-right:10px}.fav-topo h2{gap:7px}.fav-marca{font-size:.92rem}.fav-sec{font-size:.85rem}.fav-topo h2{gap:6px}.fav-topo .fav-modo svg{display:none}.fav-topo .fav-modo{padding:8px 4px;font-size:.72rem}.fav-topo .fav-seletor{flex:0 0 auto;width:128px}}
+.fav-topo .fav-seletor{min-width:0;flex:1 1 auto;max-width:232px}
+.fav-modo-gat{background:rgba(255,255,255,.82);box-shadow:0 3px 10px rgba(15,139,141,.18)}
+.fav-corpo{position:relative;z-index:1}
+#fav-t-fichas{padding-top:86px;padding-bottom:clamp(96px,17dvh,150px)}
+
+/* resumo no alto da lista */
+.fav-resumo{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:8px 14px 8px 8px;width:fit-content;max-width:100%;background:rgba(255,255,255,.88);border-radius:999px;box-shadow:0 4px 12px -6px rgba(15,100,102,.4);font:600 .92rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0b5d5f}
+.fav-resumo b{min-width:30px;height:30px;padding:0 6px;display:grid;place-items:center;border-radius:999px;background:#0f8b8d;color:#fff;font-size:.98rem}
+.fav-resumo small{display:block;font:500 .74rem/1.2 system-ui,sans-serif;color:#7a6a55}
+
+/* fichas: cartão branco com tirinha colorida, ícone e etiquetas na mesma cor */
+.fav-ficha{--ac:#0f8b8d;gap:9px;margin:0 0 14px;padding:15px 14px 14px 20px;background:rgba(255,255,255,.95);border:0;border-radius:22px;box-shadow:0 10px 22px -12px rgba(15,100,102,.45),0 1px 0 rgba(15,139,141,.10)}
+.fav-ficha::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 6px 6px 0;background:var(--ac)}
+.fav-ficha:nth-of-type(4n+2){--ac:#137a85}
+.fav-ficha:nth-of-type(4n+3){--ac:#1b9aa0}
+.fav-ficha:nth-of-type(4n+4){--ac:#0d7377}
+.fav-ficha h4{display:flex;align-items:center;gap:10px;margin:0 38px 0 0;font-size:1.1rem;color:var(--ac)}
+.fav-ficha h4::before{content:"";flex:0 0 auto;width:34px;height:34px;border-radius:12px;background:var(--ac);opacity:.9;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='12' fill='%23000' opacity='.16'/%3E%3Cpath d='M11 9.5h12a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H11A1.5 1.5 0 0 1 9.5 23V11A1.5 1.5 0 0 1 11 9.5Zm2.5 5h7m-7 4h7m-7 4h4' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='12' fill='%23000' opacity='.16'/%3E%3Cpath d='M11 9.5h12a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H11A1.5 1.5 0 0 1 9.5 23V11A1.5 1.5 0 0 1 11 9.5Zm2.5 5h7m-7 4h7m-7 4h4' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.fav-ficha p{font-size:.93rem;line-height:1.45;color:#4a4036}
+.fav-tag{background:rgba(15,139,141,.12);color:#0b6e70}
+.fav-ficha.fav-ent{animation:favFichaEntra .5s cubic-bezier(.22,1.1,.36,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes favFichaEntra{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+/* sem fichas: cartão acolhedor */
+.fav-vazio{margin:18px 4px;padding:24px 18px 22px;background:rgba(255,255,255,.92);border-radius:26px;box-shadow:0 12px 26px -14px rgba(15,100,102,.45);color:#5a4a36}
+.fav-vazio svg{width:44px;height:44px;padding:16px;box-sizing:content-box;margin:0 auto 12px;border-radius:50%;background:#fff3d1;color:#f2a900;opacity:1;animation:ceuSol 3.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.fv-sol,.fv-nv,.fv-balao,.fv-ave,.fv-ave path,.fv-flor,.fv-bandeira,.fv-copa,.fav-vazio svg,.fav-ficha.fav-ent{animation:none!important}.fv-nv.a{transform:translateX(8vw)}.fv-nv.b{transform:translateX(62vw)}.fv-nv.c{transform:translateX(30vw)}.fv-nv.d{transform:translateX(76vw)}.fv-nv.e{transform:translateX(48vw)}}
+
+
+/* ===== CALENDÁRIO DO MÊS — versão limpa (substitui v30, v34 e v35) =====
+   Estrutura da tela, de cima para baixo:
+   1) cabeçalho do mês (setas + nome)  2) cartão com as semanas  3) botão "Meses e turmas"  4) vila (cenário, ocupa espaço próprio)
+   Movimento: só fumaça, bandeira e balão. Nada pula, nada compete com o toque. */
+#fav-c-mes{position:relative;display:none;flex-direction:column}
+#fav-c-mes.on{display:flex}
+.fav-corpo.fav-trava{overflow-y:hidden;touch-action:none;overscroll-behavior:none;padding-top:0;padding-bottom:0}
+
+/* 1) cabeçalho do mês */
+#fav-c-mes .fav-mes-capa{position:relative;z-index:2;flex:0 0 auto;aspect-ratio:auto;margin:0;padding:10px 0 4px;background:none}
+#fav-c-mes .fav-mes-topo{position:static;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;container-type:inline-size}
+#fav-c-mes .fav-mes-topo button[data-acao]{position:static;width:52px;height:52px;margin:0;padding:0;border:0;border-radius:50%;clip-path:none;-webkit-clip-path:none;display:grid;place-items:center;background:#0f8b8d;color:#fff;box-shadow:0 4px 0 #0a6a6c;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease}
+#fav-c-mes .fav-mes-topo button[data-acao]::before{display:none}
+#fav-c-mes .fav-mes-topo button[data-acao] svg{width:26px;height:26px;stroke-width:3;filter:none}
+#fav-c-mes .fav-mes-topo button[data-acao]:active{transform:translateY(3px);box-shadow:0 1px 0 #0a6a6c;filter:none}
+#fav-c-mes .fav-mes-topo button[data-acao]:focus-visible{outline:3px solid #e8590c;outline-offset:3px}
+#fav-c-mes .fav-mes-topo .fav-mes-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;margin:0;font:700 min(13cqw,2.6rem)/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0b6e70;text-transform:capitalize;text-align:center;white-space:nowrap;overflow:visible;text-shadow:0 2px 0 #fff}
+#fav-c-mes .fav-mes-topo .fav-mes-t em{display:block;margin:0;font-style:normal;font-weight:600;font-size:.42em;line-height:1;letter-spacing:.06em;color:#e8590c;text-shadow:none}
+
+/* 2) cartão com as semanas */
+#fav-c-mes .fav-mes-corpo{position:relative;z-index:2;flex:0 0 auto;margin:8px 0 0;padding:12px 10px 10px;border-radius:24px;background:rgba(255,255,255,.94);box-shadow:0 10px 24px -14px rgba(15,100,102,.5),0 0 0 1.5px rgba(15,139,141,.14)}
+#fav-c-mes .fav-mes-dias{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 8px;padding:0 7px;text-align:center;font:700 .84rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+#fav-c-mes .fav-mes{display:grid;gap:8px}
+#fav-c-mes .fav-sem{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;padding:6px;border:2px solid transparent;border-radius:18px;animation:none;will-change:auto;transition:transform .15s ease}
+#fav-c-mes .fav-sem:active{transform:scale(.985)}
+#fav-c-mes .fav-sem.verde{background:rgba(34,160,90,.16);border-color:#22a05a}
+#fav-c-mes .fav-sem.neutra{background:rgba(15,139,141,.07);border-color:rgba(15,139,141,.2)}
+#fav-c-mes .fav-sem.atual{border-color:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.18)}
+#fav-c-mes .fav-sem:focus-visible{outline:3px solid #0f8b8d;outline-offset:2px}
+#fav-c-mes .fav-cel{display:grid;place-items:center;min-height:50px;border-radius:12px;background:#fff;font:700 1.2rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#3d3326;box-shadow:0 2px 0 rgba(15,100,102,.12)}
+#fav-c-mes .fav-cel.fora{opacity:.3;background:transparent;box-shadow:none}
+#fav-c-mes .fav-cel.hoje{background:#e8590c;color:#fff;box-shadow:0 3px 0 #b8470a}
+#fav-c-mes .fav-cel.cancelada{background:rgba(120,120,120,.2);color:#8a8a8a;box-shadow:none}
+
+/* 3) botão principal, sobre a grama */
+#fav-c-mes .fav-grama{position:relative;z-index:3;flex:0 0 auto;margin:14px 0 0;aspect-ratio:auto;background:none;pointer-events:auto}
+#fav-c-mes .fav-grama .fav-mt{position:static;transform:none;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:10px 18px;border:0;border-radius:20px;background:#e8590c;color:#fff;font:700 1.12rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 5px 0 #b8470a,0 10px 18px rgba(232,89,12,.28);cursor:pointer;touch-action:manipulation;white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease}
+#fav-c-mes .fav-grama .fav-mt svg{width:24px;height:24px}
+#fav-c-mes .fav-grama .fav-mt:active{transform:translateY(4px);box-shadow:0 1px 0 #b8470a}
+#fav-c-mes .fav-grama .fav-mt.ativa{background:#c94a08}
+#fav-c-mes .fav-grama .fav-mt:focus-visible{outline:3px solid #0f8b8d;outline-offset:3px}
+
+
+
+/* VILA = FUNDO, igual ao céu e aos balões: camada fixa no rodapé, atrás de tudo. Só aparece no mês do calendário.
+   O calendário e o botão ficam por cima; a faixa livre embaixo (--faixa) deixa as casinhas aparecerem. */
+.fav{--faixa:clamp(96px,16dvh,150px)}
+.fv-vila{position:absolute;left:0;right:0;bottom:0;height:clamp(250px,43dvh,400px);display:block;opacity:0;pointer-events:none;line-height:0;transition:opacity .4s ease}
+.fv-vila svg{display:block;width:100%;height:100%;overflow:visible}
+.fav:has(#fav-seletor[data-modo="calendario"]):has(#fav-c-mes.on) .fv-vila{opacity:.66}
+#fav-c-mes{padding-bottom:0}
+@media (max-height:680px){.fav{--faixa:clamp(70px,13dvh,96px)}}
+/* movimento da vila: só o que conta uma história (fumaça, bandeira, balão) */
+.vl-bandeira{transform-box:fill-box;transform-origin:0 50%;animation:gtBandeira 2.8s ease-in-out infinite}
+.vl-fumaca{transform-box:fill-box;transform-origin:50% 100%;animation:vlFumaca 5s ease-in-out infinite;opacity:0}
+.vl-flor{transform-box:fill-box;transform-origin:50% 100%;animation:gtBalanca 3.2s ease-in-out infinite}
+.vl-voa{animation-duration:130s;animation-timing-function:linear;animation-iteration-count:infinite}
+.vl-v-balao{animation-name:vlRotaBalao}.vl-v-indo{animation-name:vlRotaIndo}.vl-v-volta{animation-name:vlRotaVolta}
+.vl-bob{animation:vlBoia 5.5s ease-in-out infinite}
+.vl-bob-a{animation:vlBoiaAviao 2.4s ease-in-out infinite}
+.vl-helice{transform-box:fill-box;transform-origin:50% 50%;animation:vlHelice .16s linear infinite}
+@keyframes vlRotaBalao{0%{transform:translateX(-70px)}27%{transform:translateX(490px)}54%{transform:translateX(-70px)}100%{transform:translateX(-70px)}}
+@keyframes vlRotaIndo{0%,56%{transform:translateX(-240px)}65%,100%{transform:translateX(660px)}}
+@keyframes vlRotaVolta{0%,71%{transform:translateX(660px)}80%,100%{transform:translateX(-240px)}}
+@keyframes vlBoia{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes vlBoiaAviao{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-3px) rotate(1.2deg)}}
+@keyframes vlHelice{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.18)}}
+.vl-copa,.vl-balanca,.vl-luz{animation:none}
+@keyframes vlFumaca{0%{opacity:0;transform:translate(0,6px) scale(.6)}25%{opacity:.85}100%{opacity:0;transform:translate(7px,-22px) scale(1.5)}}
+@keyframes vlBalao{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+
+/* ajuste de proporção: o calendário se comprime para a vila sempre caber inteira no rodapé */
+#fav-c-mes .fav-mes-capa{padding:6px 0 2px}
+#fav-c-mes .fav-mes-topo{grid-template-columns:44px 1fr 44px}
+#fav-c-mes .fav-mes-topo button[data-acao]{width:44px;height:44px}
+#fav-c-mes .fav-mes-topo button[data-acao] svg{width:22px;height:22px}
+#fav-c-mes .fav-mes-topo .fav-mes-t{font-size:min(11cqw,2.1rem);gap:2px}
+#fav-c-mes .fav-mes-corpo{margin-top:4px;padding:9px 8px 8px;border-radius:20px}
+#fav-c-mes .fav-mes-dias{margin:0 0 6px}
+#fav-c-mes .fav-mes{gap:5px}
+#fav-c-mes .fav-sem{padding:4px;gap:5px;border-radius:15px}
+#fav-c-mes .fav-cel{min-height:clamp(34px,5.6dvh,46px);font-size:1.08rem;border-radius:10px}
+#fav-c-mes .fav-grama{margin-top:10px}
+#fav-c-mes .fav-grama .fav-mt{min-height:50px;font-size:1.05rem;border-radius:17px}
+@media (max-height:700px){
+  #fav-c-mes .fav-cel{min-height:40px;font-size:1.05rem;border-radius:10px}
+  #fav-c-mes .fav-mes{gap:5px}#fav-c-mes .fav-sem{padding:4px;border-radius:15px}
+  #fav-c-mes .fav-mes-corpo{padding:9px 8px 8px;border-radius:20px}
+  #fav-c-mes .fav-mes-topo{grid-template-columns:44px 1fr 44px}
+  #fav-c-mes .fav-mes-topo button[data-acao]{width:44px;height:44px}
+  #fav-c-mes .fav-grama{margin-top:10px}#fav-c-mes .fav-grama .fav-mt{min-height:48px;font-size:1.02rem;border-radius:16px}
+}
+
+/* telas baixas (celulares pequenos): calendário mais enxuto para a vila continuar inteira */
+@media (max-height:680px){
+    #fav-c-mes .fav-mes-capa{padding:2px 0 0}
+  #fav-c-mes .fav-mes-topo{grid-template-columns:38px 1fr 38px}
+  #fav-c-mes .fav-mes-topo button[data-acao]{width:38px;height:38px}
+  #fav-c-mes .fav-mes-topo .fav-mes-t{font-size:min(10cqw,1.8rem)}
+  #fav-c-mes .fav-mes-corpo{padding:7px 6px 6px}
+  #fav-c-mes .fav-mes-dias{margin:0 0 4px;font-size:.78rem}
+  #fav-c-mes .fav-mes{gap:4px}
+  #fav-c-mes .fav-sem{padding:3px;gap:4px}
+  #fav-c-mes .fav-cel{min-height:32px;font-size:1rem}
+  #fav-c-mes .fav-grama{margin-top:8px}
+  #fav-c-mes .fav-grama .fav-mt{min-height:44px;font-size:.98rem;border-radius:15px}
+  }
+@media (prefers-reduced-motion:reduce){.vl-bandeira,.vl-fumaca,.vl-flor,.vl-voa,.vl-bob,.vl-bob-a,.vl-helice{animation:none!important}.vl-v-indo,.vl-v-volta{display:none}.vl-v-balao{transform:translateX(300px)}}
+
+/* ===== v37: calendário do mês mais alto e com respiro em cima =====
+   - desce tudo (setas, nome do mês, cartão, botão Meses e turmas) para longe do cabeçalho
+   - setas do mês maiores; células dos dias mais altas */
+.fav-corpo.fav-trava{padding-top:clamp(18px,3.2dvh,32px)}
+#fav-c-mes .fav-mes-capa{padding:8px 0 4px}
+#fav-c-mes .fav-mes-topo{grid-template-columns:56px 1fr 56px}
+#fav-c-mes .fav-mes-topo button[data-acao]{width:56px;height:56px}
+#fav-c-mes .fav-mes-topo button[data-acao] svg{width:28px;height:28px}
+#fav-c-mes .fav-mes-topo .fav-mes-t{font-size:min(12cqw,2.3rem)}
+#fav-c-mes .fav-mes-corpo{margin-top:8px;padding:12px 9px 10px}
+#fav-c-mes .fav-mes{gap:7px}
+#fav-c-mes .fav-sem{padding:5px}
+#fav-c-mes .fav-cel{min-height:clamp(42px,6.6dvh,58px);font-size:1.15rem}
+#fav-c-mes .fav-grama{margin-top:14px}
+@media (max-height:700px){
+  .fav-corpo.fav-trava{padding-top:16px}
+  #fav-c-mes .fav-mes-topo{grid-template-columns:50px 1fr 50px}
+  #fav-c-mes .fav-mes-topo button[data-acao]{width:50px;height:50px}
+  #fav-c-mes .fav-cel{min-height:clamp(38px,6dvh,46px);font-size:1.08rem}
+  #fav-c-mes .fav-grama{margin-top:12px}
+}
+@media (max-height:680px){
+  .fav-corpo.fav-trava{padding-top:12px}
+  #fav-c-mes .fav-mes-capa{padding:4px 0 2px}
+  #fav-c-mes .fav-mes-topo{grid-template-columns:44px 1fr 44px}
+  #fav-c-mes .fav-mes-topo button[data-acao]{width:44px;height:44px}
+  #fav-c-mes .fav-mes-topo button[data-acao] svg{width:24px;height:24px}
+  #fav-c-mes .fav-mes-corpo{padding:8px 7px 7px}
+  #fav-c-mes .fav-cel{min-height:36px;font-size:1.02rem}
+  #fav-c-mes .fav-grama{margin-top:10px}
+}
+
+/* ===== v38: cabeçalho padronizado com o formulário: sem a setinha, nome "Colabora," verde + "Prof" laranja, que também volta ===== */
+.fav-voltar{display:none!important}
+.fav-topo{padding-left:16px}
+.fav-topo .fav-marca{flex:none;display:inline-flex;align-items:baseline;gap:.28em;margin:0;padding:6px 4px;border:0;background:none;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:0;text-decoration:none;white-space:nowrap;text-shadow:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.fav-topo .fav-marca .cm-v{color:#0f8b8d;font-weight:inherit}
+.fav-topo .fav-marca .cm-l{color:#e8590c;font-weight:inherit}
+.fav-topo .fav-marca:focus-visible{outline:3px solid #0f8b8d;outline-offset:3px;border-radius:8px}
+.fav-topo .fav-barra{width:1.5px;height:22px;margin:0 6px;background:rgba(15,139,141,.22)}
+.fav-topo .fav-sec{font:600 1rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+@media (max-width:480px){.fav-topo{padding-left:14px}.fav-topo .fav-marca{font-size:1.05rem}.fav-topo .fav-barra{margin:0 3px}.fav-topo .fav-sec{font-size:1rem}}
+@media (max-width:360px){.fav-topo .fav-marca{font-size:.95rem}.fav-topo .fav-sec{font-size:.92rem}}
+
+/* ===== v39: botão "Sem aula" mais bonito: cartãozinho cinza-azulado com ícone de calendário riscado, sem vermelho berrante ===== */
+.fav-dia-cab .fav-cancela-btn{min-height:44px;padding:0 18px 0 12px;gap:9px;border:0;border-radius:14px;background:linear-gradient(180deg,#f4f7f8,#e4eaec);color:#475a60;font:600 .95rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.2px;box-shadow:0 3px 0 #c3ced2,0 6px 12px rgba(71,90,96,.14);transition:transform .15s ease,box-shadow .15s ease,background .2s ease,color .2s ease}
+.fav-dia-cab .fav-cancela-btn svg{width:22px;height:22px;padding:4px;box-sizing:content-box;border-radius:10px;background:#fff;color:#5f7880;stroke-width:2;display:block}
+.fav-dia-cab .fav-cancela-btn:hover{color:#2f4146}
+.fav-dia-cab .fav-cancela-btn:active{transform:translateY(3px);background:linear-gradient(180deg,#e4eaec,#d6dee1);box-shadow:0 0 0 #c3ced2,0 2px 6px rgba(71,90,96,.14)}
+.fav-dia-cab .fav-cancela-btn:focus-visible{outline:3px solid #0f8b8d;outline-offset:3px}
+
+/* ===== v40: aviso "Instale o Colabora, Prof no celular" ===== */
+.inst-aviso{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h,66px) + 12px);z-index:55;max-width:460px;margin:0 auto;padding:14px 14px 14px 14px;display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid rgba(15,139,141,.25);border-radius:20px;box-shadow:0 12px 30px rgba(60,40,10,.22);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.22,.8,.3,1),opacity .35s ease,visibility 0s linear .45s}
+.inst-aviso.on{transform:none;opacity:1;visibility:visible;transition:transform .45s cubic-bezier(.22,.8,.3,1),opacity .35s ease,visibility 0s}
+.inst-ico{flex:0 0 auto;width:52px;height:52px;border-radius:14px;box-shadow:0 2px 8px rgba(60,40,10,.2)}
+.inst-tx{flex:1 1 auto;min-width:0}
+.inst-tx b{display:block;margin:0 0 2px;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.inst-tx span{display:block;font:400 .84rem/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#5a4a36}
+.inst-bt{flex:0 0 auto;min-height:42px;padding:0 16px;border:0;border-radius:999px;background:#e8590c;color:#fff;font:700 .95rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #b8470a;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.inst-bt:active{transform:translateY(2px);box-shadow:0 1px 0 #b8470a}
+.inst-x{position:absolute;top:-10px;right:-6px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#fff;color:#6b5a45;box-shadow:0 2px 8px rgba(60,40,10,.25);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.inst-x svg{width:14px;height:14px;display:block}
+.inst-passos{display:none;margin:8px 0 0;padding:0;list-style:none;font:400 .84rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#5a4a36}
+.inst-aviso.ios .inst-passos{display:block}
+.inst-passos li{margin:3px 0}
+.inst-passos b{display:inline;font:700 .84rem/1.4 system-ui,sans-serif;color:#0a5a5c;margin:0}
+.inst-aviso.ios .inst-bt{display:none}
+.inst-aviso.ios{align-items:flex-start}
+@media (prefers-reduced-motion:reduce){.inst-aviso,.inst-aviso.on{transition:none}}
+</style>
+
+<style>
 /* ===== v32: tela de aviso "Entre na sua conta" (trava dos favoritos) =====
    Só aparece quando o Firebase está configurado E a pessoa não está logada. */
 .tv-fundo{position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(40,25,5,.62);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s;-webkit-overflow-scrolling:touch}
@@ -831,19 +1108,92 @@
 </head>
 <body>
   <style>
-#gate{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:16px;background:#fff8ee;overflow:auto;transition:opacity .4s ease,visibility .4s}
+/* ===== PORTA DE ENTRADA: boas-vindas ao professor participante ===== */
+#gate{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;background:radial-gradient(120% 90% at 15% 0%,#ffe9cf 0%,transparent 55%),radial-gradient(110% 90% at 100% 100%,#c9f1ee 0%,transparent 55%),#fff8ee;transition:opacity .4s ease,visibility .4s}
 #gate.sai{opacity:0;visibility:hidden;pointer-events:none}
-#gate .gt-c{width:min(100%,440px);max-height:calc(100dvh - 32px);overflow:auto;padding:24px 20px 20px;background:#fff;border-radius:24px;box-shadow:0 18px 44px rgba(40,25,5,.22);font:400 .98rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a4a4a}
-#gate h2{margin:0 0 8px;font:700 1.5rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
-#gate p{margin:0 0 12px}
-#gate ul{margin:0 0 14px;padding-left:20px;font-size:.92rem}
-#gate li{margin-bottom:5px}
-#gate label{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font-size:.92rem;cursor:pointer}
-#gate input[type=checkbox]{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:#0f8b8d}
-#gate .gt-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:6px;padding:10px 16px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);border:0;border-radius:999px;color:#fff;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 8px 18px rgba(15,139,141,.28)}
-#gate .gt-b:disabled{opacity:.45;box-shadow:none;cursor:default}
-#gate .gt-m{min-height:1.2em;margin:10px 2px 0;text-align:center;font-weight:600;font-size:.92rem;color:#0f8b8d}
+#gate .gt-c{position:relative;width:min(100%,420px);max-height:calc(100dvh - 28px);overflow:auto;background:#fff;border-radius:30px;box-shadow:0 22px 56px rgba(40,25,5,.22),0 2px 0 rgba(15,139,141,.12);font:400 .98rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a4a4a;animation:gtEntra .7s cubic-bezier(.22,1.1,.36,1) both}
+
+/* cabeçalho: céu turquesa com a professora, o caminho e o prédio da escola */
+#gate .gt-ceu{position:relative;height:170px;overflow:hidden;border-radius:30px 30px 0 0;background:linear-gradient(180deg,#0f8b8d 0%,#2bb3b0 62%,#8fe0d8 100%)}
+#gate .gt-sol{position:absolute;right:26px;top:22px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d);box-shadow:0 0 0 8px rgba(255,214,102,.28),0 0 0 18px rgba(255,214,102,.14);animation:gtSol 4.5s ease-in-out infinite}
+#gate .gt-nuvem{position:absolute;height:15px;border-radius:999px;background:rgba(255,255,255,.9);animation:gtNuvem linear infinite}
+#gate .gt-nuvem::before,#gate .gt-nuvem::after{content:"";position:absolute;bottom:6px;border-radius:50%;background:inherit}
+#gate .gt-nuvem::before{left:9px;width:18px;height:18px}
+#gate .gt-nuvem::after{left:22px;width:13px;height:13px}
+#gate .gt-n1{top:30px;width:56px;animation-duration:26s;animation-delay:-8s}
+#gate .gt-n2{top:70px;width:40px;opacity:.75;animation-duration:34s;animation-delay:-20s}
+#gate .gt-cena{position:absolute;left:0;right:0;bottom:0;width:100%;height:112px;display:block}
+#gate .gt-bandeira{transform-origin:2px 2px;animation:gtBandeira 2.4s ease-in-out infinite}
+#gate .gt-prof{transform-origin:50% 100%;animation:gtPula 2.8s ease-in-out 1.2s infinite}
+#gate .gt-aceno{transform-origin:0 0;animation:gtAceno 1.3s ease-in-out .9s infinite}
+#gate .gt-flor{transform-box:fill-box;transform-origin:50% 100%;animation:gtBalanca 3.2s ease-in-out infinite}
+#gate .gt-flor:nth-of-type(2n){animation-delay:-1.1s}
+#gate .gt-flor:nth-of-type(3n){animation-delay:-2s}
+#gate .gt-onda{position:absolute;left:0;right:0;bottom:-1px;height:22px;background:#fff;-webkit-mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x;mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x}
+
+/* texto de boas-vindas */
+#gate .gt-corpo{padding:6px 22px 22px;text-align:center}
+#gate .gt-selo{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;padding:5px 13px 5px 8px;border-radius:999px;background:#fff1e4;color:#c24a08;font:700 .84rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+#gate .gt-selo i{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#e8590c;color:#fff;font-style:normal;font-size:.7rem}
+#gate h2{margin:0 0 8px;font:700 1.75rem/1.08 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+#gate h2 span{color:#e8590c}
+#gate p{margin:0 0 14px}
+#gate .gt-texto{font-size:.97rem}
+#gate .gt-texto b{color:#2f3a3a}
+
+/* a trilha: cada confirmação é uma estação que se acende */
+#gate .gt-trilha{position:relative;margin:2px 0 12px;padding:0;text-align:left;list-style:none}
+#gate .gt-trilha::before{content:"";position:absolute;left:23px;top:26px;bottom:26px;width:4px;border-radius:4px;background:repeating-linear-gradient(180deg,#cfe6e4 0 6px,transparent 6px 12px)}
+#gate .gt-trilha::after{content:"";position:absolute;left:23px;top:26px;width:4px;height:var(--prog,0px);max-height:calc(100% - 52px);border-radius:4px;background:linear-gradient(180deg,#0f8b8d,#e8590c);transition:height .45s cubic-bezier(.3,1.2,.4,1)}
+#gate .gt-trilha li{position:relative;margin:0 0 8px;padding:0}
+#gate label{display:flex;align-items:center;gap:12px;margin:0;padding:7px 12px 7px 8px;border-radius:18px;border:1.5px solid #e3efee;background:#fbfefd;cursor:pointer;font-size:.9rem;line-height:1.3;-webkit-tap-highlight-color:transparent;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}
+#gate label:has(input:checked){background:#effbf9;border-color:#0f8b8d;box-shadow:0 5px 14px rgba(15,139,141,.16)}
+#gate label:has(input:focus-visible){outline:3px solid rgba(232,89,12,.55);outline-offset:2px}
+#gate input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+#gate .gt-no{position:relative;z-index:1;flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#fff;border:2.5px solid #bcdcd9;color:#0f8b8d;font:700 .95rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;transition:background .25s ease,border-color .25s ease,color .25s ease,transform .4s cubic-bezier(.3,1.8,.5,1)}
+#gate .gt-no svg{position:absolute;width:18px;height:18px;opacity:0;transform:scale(0) rotate(-30deg);transition:opacity .2s ease,transform .4s cubic-bezier(.3,1.8,.5,1)}
+#gate .gt-no b{transition:opacity .15s ease}
+#gate input:checked + .gt-no{background:#0f8b8d;border-color:#0f8b8d;color:#fff;transform:scale(1.12)}
+#gate input:checked + .gt-no b{opacity:0}
+#gate input:checked + .gt-no svg{opacity:1;transform:none}
+
+/* privacidade: discreta, abre e fecha */
+#gate .gt-mais{margin:0 0 14px;text-align:left;border-radius:16px;background:#fff8ee;border:1.5px dashed #f0cfa8}
+#gate .gt-mais summary{display:flex;align-items:center;gap:9px;padding:10px 12px;cursor:pointer;list-style:none;font:600 .9rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#9a4a12;-webkit-tap-highlight-color:transparent}
+#gate .gt-mais summary::-webkit-details-marker{display:none}
+#gate .gt-mais summary svg{flex:0 0 auto;width:20px;height:20px}
+#gate .gt-mais summary em{margin-left:auto;font-style:normal;transition:transform .3s ease}
+#gate .gt-mais[open] summary em{transform:rotate(180deg)}
+#gate .gt-mais ul{margin:0;padding:0 14px 6px 36px;font-size:.86rem;color:#5a4a3a}
+#gate .gt-mais li{margin:0 0 7px;line-height:1.4}
+#gate .gt-mais[open] ul{animation:gtAbre .35s ease both}
+
+/* botão */
+#gate .gt-b{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:54px;padding:10px 18px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);border:0;border-radius:999px;color:#fff;cursor:pointer;font:700 1.1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 8px 18px rgba(15,139,141,.3),0 2px 0 rgba(8,90,92,.35);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .25s ease,transform .15s ease,box-shadow .25s ease}
+#gate .gt-b:not(:disabled){animation:gtPulsa 2.4s ease-in-out infinite}
+#gate .gt-b:not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:gtBrilho 3.2s ease-in-out infinite}
+#gate .gt-b:not(:disabled):active{transform:scale(.97)}
+#gate .gt-b:disabled{opacity:.5;box-shadow:none;cursor:default}
+#gate .gt-g{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#fff}
+#gate .gt-g svg{width:16px;height:16px;display:block}
+#gate .gt-dica{min-height:1.2em;margin:9px 0 0;text-align:center;font-size:.82rem;color:#7a8a89}
+#gate .gt-m{min-height:1.2em;margin:6px 2px 0;text-align:center;font-weight:600;font-size:.92rem;color:#0f8b8d}
 #gate .gt-m.erro{color:#c0392b}
+
+#gate .gt-up{animation:gtSobe .5s cubic-bezier(.22,.9,.36,1) var(--d,.5s) both}
+
+@keyframes gtEntra{0%{opacity:0;transform:translateY(36px) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes gtSobe{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+@keyframes gtSol{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes gtNuvem{0%{transform:translateX(-90px)}100%{transform:translateX(480px)}}
+@keyframes gtBandeira{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+@keyframes gtPula{0%,62%,100%{transform:translateY(0)}72%{transform:translateY(-9px)}84%{transform:translateY(0)}92%{transform:translateY(-3px)}}
+@keyframes gtAceno{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(26deg)}}
+@keyframes gtBalanca{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes gtAbre{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}
+@keyframes gtPulsa{0%,100%{box-shadow:0 8px 18px rgba(15,139,141,.3),0 2px 0 rgba(8,90,92,.35),0 0 0 0 rgba(15,139,141,0)}50%{box-shadow:0 8px 18px rgba(15,139,141,.3),0 2px 0 rgba(8,90,92,.35),0 0 0 8px rgba(15,139,141,.16)}}
+@keyframes gtBrilho{0%,55%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){#gate,#gate *{animation:none!important;transition:none!important}}
 </style>
 <style>
 .pt-box{margin:14px 14px 0;padding:0;background:transparent;border:0}
@@ -1066,19 +1416,66 @@
 })();
 </script>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt-t"><div class="gt-c">
-<h2 id="gt-t">Olá, professor participante da pesquisa!</h2>
-<p>O <b>Colabora, Prof</b> é um espaço para compartilhar e ressignificar práticas pedagógicas de Educação Física na Educação Infantil. Esta etapa é de teste e o acesso é só para os participantes da pesquisa (ProEF, IFCE).</p>
+<div class="gt-ceu" aria-hidden="true">
+<span class="gt-sol"></span><span class="gt-nuvem gt-n1"></span><span class="gt-nuvem gt-n2"></span>
+<svg class="gt-cena" viewBox="0 0 420 112" preserveAspectRatio="xMidYMax slice">
+<path d="M0 84C60 66 120 70 190 80S330 78 420 66V112H0Z" fill="#7fd1a0"/>
+<path d="M0 96C80 84 150 90 230 96S350 92 420 84V112H0Z" fill="#5fbf88"/>
+<path d="M118 112C150 98 190 94 232 92C276 90 310 98 340 112Z" fill="#fde9c9"/>
+<g transform="translate(300,34)">
+<rect x="0" y="22" width="74" height="48" rx="4" fill="#fff"/>
+<path d="M-6 24L37 -2 80 24Z" fill="#e8590c"/>
+<rect x="29" y="40" width="16" height="30" rx="3" fill="#0f8b8d"/>
+<rect x="8" y="34" width="13" height="13" rx="2" fill="#bfeae6"/><rect x="53" y="34" width="13" height="13" rx="2" fill="#bfeae6"/>
+<path d="M37 -2V-18" stroke="#6b4a2f" stroke-width="2" stroke-linecap="round"/>
+<path class="gt-bandeira" d="M38 -18l16 5-16 5Z" fill="#ffc83d"/>
+</g>
+<g class="gt-flor"><path d="M40 98V84" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="81" r="5" fill="#ff8fa3"/><circle cx="40" cy="81" r="2" fill="#ffd43b"/></g>
+<g class="gt-flor"><path d="M66 100V90" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="66" cy="87" r="4.5" fill="#ffc83d"/><circle cx="66" cy="87" r="1.8" fill="#e8590c"/></g>
+<g class="gt-flor"><path d="M386 100V90" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="386" cy="87" r="4.5" fill="#ff8fa3"/><circle cx="386" cy="87" r="1.8" fill="#ffd43b"/></g>
+<g class="gt-prof" transform="translate(208,104)">
+<ellipse cx="0" cy="2" rx="22" ry="4" fill="rgba(20,70,60,.18)"/>
+<path d="M-7 -28V-6M7 -28V-6" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="-8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><ellipse cx="8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/>
+<rect x="-16" y="-48" width="32" height="22" rx="6" fill="#2d3a4a"/>
+<g transform="translate(-16,-70) rotate(-12)"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g>
+<rect x="-17" y="-81" width="34" height="38" rx="11" fill="#e8590c"/>
+<path d="M-6 -81L0 -64L6 -81" stroke="#444" stroke-width="1.6" fill="none"/>
+<rect x="-3.5" y="-64" width="7" height="5" rx="2" fill="#f5c518" stroke="#444"/>
+<g class="gt-aceno" transform="translate(16,-72)"><line x2="14" y2="-20" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cx="14.5" cy="-23" r="5" fill="#ffd9b3"/><line x2="4" y2="-6" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g>
+<ellipse cx="-25" cy="-92" rx="6" ry="12" transform="rotate(12 -25 -92)" fill="#5a3a22"/><circle cx="-21" cy="-101" r="3" fill="#0f8b8d"/>
+<circle cy="-100" r="21" fill="#ffd9b3"/>
+<path d="M-21 -102A21 21 0 0 1 21 -102Q8 -115 -21 -102Z" fill="#5a3a22"/>
+<circle cx="-7" cy="-100" r="2.6" fill="#222"/><circle cx="7" cy="-100" r="2.6" fill="#222"/>
+<circle cx="-13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><circle cx="13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/>
+<path d="M-7 -92Q0 -83 7 -92Z" fill="#7a2230"/>
+</g>
+</svg>
+<span class="gt-onda"></span>
+</div>
+<div class="gt-corpo">
+<div class="gt-selo gt-up" style="--d:.45s"><i>&#9733;</i>Que bom ter você aqui</div>
+<h2 id="gt-t" class="gt-up" style="--d:.55s">Seja bem-vindo(a) ao <span>Colabora, Prof</span>!</h2>
+<p class="gt-texto gt-up" style="--d:.68s">Sua participação é muito importante. Ao compartilhar suas práticas, você ajuda a fortalecer a <b>Educação Física na Educação Infantil</b> e contribui com uma pesquisa que quer melhorar a educação das nossas crianças.</p>
+<ol class="gt-trilha gt-up" style="--d:.82s">
+<li><label><input type="checkbox" class="gt-ck"><span class="gt-no"><b>1</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></span><span>Li o aviso de privacidade e concordo em participar da pesquisa.</span></label></li>
+<li><label><input type="checkbox" class="gt-ck"><span class="gt-no"><b>2</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></span><span>Entendi que não devo enviar foto nem nome de criança.</span></label></li>
+<li><label><input type="checkbox" class="gt-ck"><span class="gt-no"><b>3</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></span><span>Confirmo que vou alimentar a plataforma durante o período de uso.</span></label></li>
+</ol>
+<details class="gt-mais gt-up" style="--d:.94s">
+<summary><svg viewBox="0 0 24 24" fill="none" stroke="#e8590c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6Z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Aviso de privacidade e seus direitos<em>&#9662;</em></summary>
 <ul>
+<li>Esta etapa é de teste e o acesso é só para os participantes da pesquisa (ProEF, IFCE).</li>
 <li>Seus dados são tratados por um código (P1, P2...) e não pelo seu nome, conforme a LGPD (Lei nº 13.709/2018).</li>
 <li>Não envie foto nem nome de criança (ECA, Lei nº 8.069/1990).</li>
 <li>Você pode pedir a exclusão dos seus dados pessoais e cadastrais ao pesquisador a qualquer momento (em Mais, aba "Fale comigo").</li>
 <li>A inteligência artificial, quando usada, apoia o planejamento e não substitui a sua autoria.</li>
 </ul>
-<label><input type="checkbox" class="gt-ck"><span>Li o aviso de privacidade e concordo em participar da pesquisa.</span></label>
-<label><input type="checkbox" class="gt-ck"><span>Entendi que não devo enviar foto nem nome de criança.</span></label>
-<label><input type="checkbox" class="gt-ck"><span>Confirmo que vou alimentar a plataforma durante o período de uso.</span></label>
-<button class="gt-b" id="gt-entrar" type="button" disabled>Entrar com o Google</button>
+</details>
+<button class="gt-b gt-up" style="--d:1.04s" id="gt-entrar" type="button" disabled><span class="gt-g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span>Entrar com o Google</button>
+<p class="gt-dica gt-up" style="--d:1.12s" id="gt-dica">Marque as três confirmações para entrar.</p>
 <div class="gt-m" id="gt-msg" role="status" aria-live="polite"></div>
+</div>
 </div></div>
 <script>
 /* ===== PORTA DE ENTRADA DOS PARTICIPANTES (fase de teste) =====
@@ -1089,7 +1486,12 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   try{ if(localStorage.getItem(CH)){ g.remove(); return; } }catch(e){}
   var cks=[].slice.call(g.querySelectorAll('.gt-ck')), bt=document.getElementById('gt-entrar'), ms=document.getElementById('gt-msg');
   function msg(t,erro){ ms.textContent=t; ms.className='gt-m'+(erro?' erro':''); }
-  function confere(){ bt.disabled=!cks.every(function(c){return c.checked;}); }
+  function confere(){
+    var n=cks.filter(function(c){return c.checked;}).length, tr=g.querySelector('.gt-trilha'), dc=document.getElementById('gt-dica');
+    bt.disabled=n<cks.length;
+    if(tr){ var lis=tr.querySelectorAll('li'); var y=n?(lis[n-1].offsetTop+lis[n-1].offsetHeight/2-26):0; tr.style.setProperty('--prog',Math.max(0,y)+'px'); }
+    if(dc) dc.textContent=n<cks.length?(n?'Faltam '+(cks.length-n)+' para entrar.':'Marque as três confirmações para entrar.'):'Tudo certo! Agora é só entrar.';
+  }
   cks.forEach(function(c){ c.addEventListener('change',confere); });
   bt.addEventListener('click',function(){
     bt.disabled=true; msg('Abrindo o Google...');
@@ -1185,7 +1587,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   <canvas id="rastro"></canvas>
 
   <!-- Nuvenzinhas passando atrás do título (só até o nome Prof) -->
-  <div id="nuvens" aria-hidden="true"><span class="nv n1"><svg viewBox="0 0 120 50"><path d="M12 44 A10 10 0 0 1 14 25 A16 16 0 0 1 44 16 A20 20 0 0 1 82 18 A14 14 0 0 1 108 30 A7 7 0 0 1 108 44 Z"/></svg></span><span class="nv n2"><svg viewBox="0 0 120 50"><path d="M12 44 A10 10 0 0 1 14 25 A16 16 0 0 1 44 16 A20 20 0 0 1 82 18 A14 14 0 0 1 108 30 A7 7 0 0 1 108 44 Z"/></svg></span><span class="nv n3"><svg viewBox="0 0 120 50"><path d="M12 44 A10 10 0 0 1 14 25 A16 16 0 0 1 44 16 A20 20 0 0 1 82 18 A14 14 0 0 1 108 30 A7 7 0 0 1 108 44 Z"/></svg></span><span class="nv n4"><svg viewBox="0 0 120 50"><path d="M12 44 A10 10 0 0 1 14 25 A16 16 0 0 1 44 16 A20 20 0 0 1 82 18 A14 14 0 0 1 108 30 A7 7 0 0 1 108 44 Z"/></svg></span><span class="nv n5"><svg viewBox="0 0 120 50"><path d="M12 44 A10 10 0 0 1 14 25 A16 16 0 0 1 44 16 A20 20 0 0 1 82 18 A14 14 0 0 1 108 30 A7 7 0 0 1 108 44 Z"/></svg></span><span class="nv n6"><svg viewBox="0 0 120 50"><path d="M12 44 A10 10 0 0 1 14 25 A16 16 0 0 1 44 16 A20 20 0 0 1 82 18 A14 14 0 0 1 108 30 A7 7 0 0 1 108 44 Z"/></svg></span><span class="nv n7"><svg viewBox="0 0 120 50"><path d="M12 44 A10 10 0 0 1 14 25 A16 16 0 0 1 44 16 A20 20 0 0 1 82 18 A14 14 0 0 1 108 30 A7 7 0 0 1 108 44 Z"/></svg></span><span class="nv n8"><svg viewBox="0 0 120 50"><path d="M12 44 A10 10 0 0 1 14 25 A16 16 0 0 1 44 16 A20 20 0 0 1 82 18 A14 14 0 0 1 108 30 A7 7 0 0 1 108 44 Z"/></svg></span></div>
+  <div id="nuvens" aria-hidden="true"><span class="ceu-sol"></span><span class="nv n1"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="nv n2 f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="nv n3"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="nv n4 f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="nv n5"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="nv n6 f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="nv n7"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="nv n8 f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span></div>
   <script>
   /* Faixa das nuvens: do topo da tela até o fim do título (nome Prof). Recalcula ao girar a tela, redimensionar e quando a fonte carrega. */
   (function(){
@@ -1194,8 +1596,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
       var ti=document.querySelector('.texto-inicial'),h1=ti&&ti.querySelector('h1');
       if(!b||!h1)return;
       var v=ti.getBoundingClientRect().top+h1.offsetTop+h1.offsetHeight;
-      var duo=document.querySelector('.duo');
-      if(duo&&window.matchMedia('(orientation:portrait)').matches){var dt=duo.getBoundingClientRect().top-6; if(dt>v)v=dt;} /* na vertical a faixa desce até perto dos botões */
+      /* o céu termina no fim do título (nome Prof); não desce mais até os botões */
       var rod=document.querySelector('.rodape');
       if(rod){var rt=rod.getBoundingClientRect().top-6; if(rt>0&&rt<v)v=rt;} /* nunca passa do topo do vídeo */
       if(v>0)b.style.setProperty('--band',Math.round(v)+'px');
@@ -1563,9 +1964,11 @@ function qrMatriz(texto){
     </div>
   </section>
   <section class="fav" id="fav" role="dialog" aria-modal="true" aria-label="Favoritos" aria-hidden="true">
+    <div class="fav-fundo" aria-hidden="true"><div class="fv-ceu"></div><span class="fv-sol"></span><span class="fv-nv e f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv a"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv b f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv c"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv d f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-balao"><svg viewBox="0 0 34 48" aria-hidden="true"><path d="M17 1C8 1 2 8 2 16c0 8 7 14 11 18h8c4-4 11-10 11-18C32 8 26 1 17 1Z" fill="#ff8fa3"/><path d="M17 1c-5 5-6 20-4 33h8c2-13 1-28-4-33Z" fill="#ffc83d"/><path d="M13 34l1.5 6h5l1.5-6Z" fill="#fff"/><path d="M14.5 40v3M19.5 40v3" stroke="#6b4a2f" stroke-width="1.2"/><rect x="13.5" y="43" width="7" height="5" rx="1.5" fill="#e8590c"/></svg></span><svg class="fv-ave v1" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-ave v2" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-cena" viewBox="0 0 420 150" preserveAspectRatio="xMidYMax slice"><path d="M0 92C70 66 140 72 210 86S350 90 420 70V150H0Z" fill="#c4ebd3"/><path d="M0 112C80 92 150 100 230 110S350 104 420 94V150H0Z" fill="#8bd7a8"/><g transform="translate(318,50)"><rect x="0" y="22" width="74" height="48" rx="4" fill="#fff"/><path d="M-6 24L37 -2 80 24Z" fill="#e8590c"/><rect x="29" y="40" width="16" height="30" rx="3" fill="#0f8b8d"/><rect x="8" y="34" width="13" height="13" rx="2" fill="#bfeae6"/><rect x="53" y="34" width="13" height="13" rx="2" fill="#bfeae6"/><path d="M37 -2V-18" stroke="#6b4a2f" stroke-width="2" stroke-linecap="round"/><path class="fv-bandeira" d="M38 -18l16 5-16 5Z" fill="#ffc83d"/></g><g transform="translate(52,70)"><rect x="-3.5" y="26" width="7" height="30" rx="2" fill="#8a5a3a"/><g class="fv-copa"><circle cx="0" cy="12" r="20" fill="#3f9d68"/><circle cx="-13" cy="22" r="13" fill="#4fb37c"/><circle cx="13" cy="21" r="14" fill="#4fb37c"/></g></g><path d="M0 128C90 114 170 122 250 128S370 124 420 116V150H0Z" fill="#5fbf88"/><path d="M140 150C168 136 205 130 240 128C276 126 306 136 330 150Z" fill="#fde9c9"/><g class="fv-flor"><path d="M24 138V122" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="119" r="5" fill="#ff8fa3"/><circle cx="24" cy="119" r="2" fill="#ffd43b"/></g><g class="fv-flor"><path d="M92 144V128" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="92" cy="125" r="5" fill="#ffc83d"/><circle cx="92" cy="125" r="2" fill="#e8590c"/></g><g class="fv-flor"><path d="M118 142V126" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="118" cy="123" r="5" fill="#fff"/><circle cx="118" cy="123" r="2" fill="#ffc83d"/></g><g class="fv-flor"><path d="M352 146V130" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="352" cy="127" r="5" fill="#ff8fa3"/><circle cx="352" cy="127" r="2" fill="#ffd43b"/></g><g class="fv-flor"><path d="M392 140V124" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="392" cy="121" r="5" fill="#ffc83d"/><circle cx="392" cy="121" r="2" fill="#e8590c"/></g><g class="fv-flor"><path d="M210 156V140" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="210" cy="137" r="5" fill="#ff8fa3"/><circle cx="210" cy="137" r="2" fill="#ffd43b"/></g></svg><div class="fv-vila" aria-hidden="true"><svg viewBox="0 0 420 330" preserveAspectRatio="xMidYMax slice"><defs><g id="vlBalaoArt"><path d="M0 -26C-16 -26 -17 -4 -6 8L6 8C17 -4 16 -26 0 -26Z" fill="#ff8a3d"/><path d="M0 -26C-6 -22 -7 -6 -3 8L3 8C7 -6 6 -22 0 -26Z" fill="#fff"/><path d="M-12 -12C-8 -6 -6 0 -6 8" stroke="#ffc83d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 -12C8 -6 6 0 6 8" stroke="#ffc83d" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-6" y="7" width="12" height="3" rx="1.5" fill="#c94a08"/><path d="M-5 10L-3 19M5 10L3 19" stroke="#6b4a2f" stroke-width="1.2"/><rect x="-5" y="19" width="10" height="7" rx="2" fill="#8a5a3a"/></g><g id="vlAviao"><rect x="-14" y="3" width="30" height="3.6" rx="1.8" fill="#e8590c"/><path d="M6 7L8 12M-2 7L-4 12" stroke="#6b4a2f" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="8" cy="13" r="3" fill="#6b4a2f"/><circle cx="8" cy="13" r="1" fill="#d9c7a8"/><path d="M-22 -2L-33 -14L-27 -14L-17 -3Z" fill="#e8590c"/><path d="M-26 1L-36 2.5L-26 4Z" fill="#e8590c"/><path d="M-26 2C-24 -5 -6 -8 12 -7L26 -5C30 -4 30 4 26 5L12 7C-6 8 -24 8 -26 2Z" fill="#0f8b8d"/><path d="M-18 -2C-8 -5 8 -5 20 -3" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M22 -6L29 -5.5C31 -4 31 4 29 5.5L22 6Z" fill="#e8590c"/><circle cx="-3" cy="-9.5" r="3.4" fill="#f6cfa8"/><path d="M-6.4 -10A3.4 3.4 0 0 1 0.4 -10Z" fill="#6b4a2f"/><path d="M-9 -15V3M11 -15V3M-9 -15L11 3M11 -15L-9 3" stroke="#6b4a2f" stroke-width="1" stroke-linecap="round" fill="none"/><rect x="-16" y="-18" width="34" height="3.8" rx="1.9" fill="#e8590c"/><g class="vl-helice"><ellipse cx="33" cy="0" rx="1.6" ry="10" fill="#6b4a2f"/></g><circle cx="31.5" cy="0" r="2.2" fill="#ffc83d"/></g><g id="vlFlor"><path d="M0 0V-14" stroke="#3f9d68" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-3.2" cy="-6" rx="3.2" ry="1.5" transform="rotate(-30 -3.2 -6)" fill="#4fb37c"/><ellipse cx="3.2" cy="-8.5" rx="3.2" ry="1.5" transform="rotate(30 3.2 -8.5)" fill="#4fb37c"/><g fill="currentColor"><circle cx="0" cy="-20" r="2.8"/><circle cx="3.3" cy="-17.6" r="2.8"/><circle cx="-3.3" cy="-17.6" r="2.8"/><circle cx="2" cy="-14.4" r="2.8"/><circle cx="-2" cy="-14.4" r="2.8"/></g><circle cx="0" cy="-17.2" r="2.1" fill="#ffd43b"/></g></defs><path d="M0 220C70 204 140 212 210 218S350 208 420 196V330H0Z" fill="#cdeedb"/><g fill="#a9dcbc"><circle cx="60" cy="214" r="9"/><circle cx="76" cy="217" r="7"/><circle cx="352" cy="208" r="9"/><circle cx="368" cy="206" r="7"/><circle cx="262" cy="215" r="6"/></g><g transform="translate(0,184)"><g class="vl-voa vl-v-balao"><g class="vl-bob"><g transform="scale(.85)"><use href="#vlBalaoArt"/></g></g></g></g><g transform="translate(0,180)"><g class="vl-voa vl-v-indo"><g class="vl-bob-a"><g transform="scale(1)"><use href="#vlAviao"/><path d="M-33 2Q-43 7-52 4" stroke="#6b4a2f" stroke-width="1" fill="none"/><g transform="translate(-152,-7)"><path d="M0.0 3.2 L3.8 3.3 L7.7 3.0 L11.5 2.5 L15.4 1.7 L19.2 0.9 L23.1 0.0 L26.9 -0.8 L30.8 -1.5 L34.6 -1.9 L38.5 -2.1 L42.3 -2.1 L46.2 -1.9 L50.0 -1.5 L53.8 -1.0 L57.7 -0.5 L61.5 0.0 L65.4 0.4 L69.2 0.8 L73.1 1.0 L76.9 1.0 L80.8 1.0 L84.6 0.8 L88.5 0.6 L92.3 0.4 L96.2 0.2 L100.0 0.0 L100.0 22.0 L96.2 22.2 L92.3 22.4 L88.5 22.6 L84.6 22.8 L80.8 23.0 L76.9 23.0 L73.1 23.0 L69.2 22.8 L65.4 22.4 L61.5 22.0 L57.7 21.5 L53.8 21.0 L50.0 20.5 L46.2 20.1 L42.3 19.9 L38.5 19.9 L34.6 20.1 L30.8 20.5 L26.9 21.2 L23.1 22.0 L19.2 22.9 L15.4 23.7 L11.5 24.5 L7.7 25.0 L3.8 25.3 L0.0 25.2Z" fill="#fff" stroke="#0f8b8d" stroke-width="1.4" stroke-linejoin="round"><animate attributeName="d" dur="1.5s" repeatCount="indefinite" values="M0.0 3.2 L3.8 3.3 L7.7 3.0 L11.5 2.5 L15.4 1.7 L19.2 0.9 L23.1 0.0 L26.9 -0.8 L30.8 -1.5 L34.6 -1.9 L38.5 -2.1 L42.3 -2.1 L46.2 -1.9 L50.0 -1.5 L53.8 -1.0 L57.7 -0.5 L61.5 0.0 L65.4 0.4 L69.2 0.8 L73.1 1.0 L76.9 1.0 L80.8 1.0 L84.6 0.8 L88.5 0.6 L92.3 0.4 L96.2 0.2 L100.0 0.0 L100.0 22.0 L96.2 22.2 L92.3 22.4 L88.5 22.6 L84.6 22.8 L80.8 23.0 L76.9 23.0 L73.1 23.0 L69.2 22.8 L65.4 22.4 L61.5 22.0 L57.7 21.5 L53.8 21.0 L50.0 20.5 L46.2 20.1 L42.3 19.9 L38.5 19.9 L34.6 20.1 L30.8 20.5 L26.9 21.2 L23.1 22.0 L19.2 22.9 L15.4 23.7 L11.5 24.5 L7.7 25.0 L3.8 25.3 L0.0 25.2Z;M0.0 1.1 L3.8 0.0 L7.7 -1.0 L11.5 -1.8 L15.4 -2.4 L19.2 -2.7 L23.1 -2.7 L26.9 -2.5 L30.8 -2.0 L34.6 -1.4 L38.5 -0.7 L42.3 0.0 L46.2 0.6 L50.0 1.1 L53.8 1.4 L57.7 1.6 L61.5 1.6 L65.4 1.4 L69.2 1.1 L73.1 0.7 L76.9 0.3 L80.8 -0.0 L84.6 -0.3 L88.5 -0.4 L92.3 -0.5 L96.2 -0.5 L100.0 -0.4 L100.0 21.6 L96.2 21.5 L92.3 21.5 L88.5 21.6 L84.6 21.7 L80.8 22.0 L76.9 22.3 L73.1 22.7 L69.2 23.1 L65.4 23.4 L61.5 23.6 L57.7 23.6 L53.8 23.4 L50.0 23.1 L46.2 22.6 L42.3 22.0 L38.5 21.3 L34.6 20.6 L30.8 20.0 L26.9 19.5 L23.1 19.3 L19.2 19.3 L15.4 19.6 L11.5 20.2 L7.7 21.0 L3.8 22.0 L0.0 23.1Z;M0.0 -3.2 L3.8 -3.3 L7.7 -3.0 L11.5 -2.5 L15.4 -1.7 L19.2 -0.9 L23.1 -0.0 L26.9 0.8 L30.8 1.5 L34.6 1.9 L38.5 2.1 L42.3 2.1 L46.2 1.9 L50.0 1.5 L53.8 1.0 L57.7 0.5 L61.5 -0.0 L65.4 -0.4 L69.2 -0.8 L73.1 -1.0 L76.9 -1.0 L80.8 -1.0 L84.6 -0.8 L88.5 -0.6 L92.3 -0.4 L96.2 -0.2 L100.0 -0.0 L100.0 22.0 L96.2 21.8 L92.3 21.6 L88.5 21.4 L84.6 21.2 L80.8 21.0 L76.9 21.0 L73.1 21.0 L69.2 21.2 L65.4 21.6 L61.5 22.0 L57.7 22.5 L53.8 23.0 L50.0 23.5 L46.2 23.9 L42.3 24.1 L38.5 24.1 L34.6 23.9 L30.8 23.5 L26.9 22.8 L23.1 22.0 L19.2 21.1 L15.4 20.3 L11.5 19.5 L7.7 19.0 L3.8 18.7 L0.0 18.8Z;M0.0 -1.1 L3.8 -0.0 L7.7 1.0 L11.5 1.8 L15.4 2.4 L19.2 2.7 L23.1 2.7 L26.9 2.5 L30.8 2.0 L34.6 1.4 L38.5 0.7 L42.3 0.0 L46.2 -0.6 L50.0 -1.1 L53.8 -1.4 L57.7 -1.6 L61.5 -1.6 L65.4 -1.4 L69.2 -1.1 L73.1 -0.7 L76.9 -0.3 L80.8 -0.0 L84.6 0.3 L88.5 0.4 L92.3 0.5 L96.2 0.5 L100.0 0.4 L100.0 22.4 L96.2 22.5 L92.3 22.5 L88.5 22.4 L84.6 22.3 L80.8 22.0 L76.9 21.7 L73.1 21.3 L69.2 20.9 L65.4 20.6 L61.5 20.4 L57.7 20.4 L53.8 20.6 L50.0 20.9 L46.2 21.4 L42.3 22.0 L38.5 22.7 L34.6 23.4 L30.8 24.0 L26.9 24.5 L23.1 24.7 L19.2 24.7 L15.4 24.4 L11.5 23.8 L7.7 23.0 L3.8 22.0 L0.0 20.9Z;M0.0 3.2 L3.8 3.3 L7.7 3.0 L11.5 2.5 L15.4 1.7 L19.2 0.9 L23.1 0.0 L26.9 -0.8 L30.8 -1.5 L34.6 -1.9 L38.5 -2.1 L42.3 -2.1 L46.2 -1.9 L50.0 -1.5 L53.8 -1.0 L57.7 -0.5 L61.5 0.0 L65.4 0.4 L69.2 0.8 L73.1 1.0 L76.9 1.0 L80.8 1.0 L84.6 0.8 L88.5 0.6 L92.3 0.4 L96.2 0.2 L100.0 0.0 L100.0 22.0 L96.2 22.2 L92.3 22.4 L88.5 22.6 L84.6 22.8 L80.8 23.0 L76.9 23.0 L73.1 23.0 L69.2 22.8 L65.4 22.4 L61.5 22.0 L57.7 21.5 L53.8 21.0 L50.0 20.5 L46.2 20.1 L42.3 19.9 L38.5 19.9 L34.6 20.1 L30.8 20.5 L26.9 21.2 L23.1 22.0 L19.2 22.9 L15.4 23.7 L11.5 24.5 L7.7 25.0 L3.8 25.3 L0.0 25.2Z"/></path><text x="50" y="15" text-anchor="middle" font-family="Fredoka,'Trebuchet MS',system-ui,sans-serif" font-weight="700" font-size="11.5"><tspan fill="#0f8b8d">Colabora,</tspan><tspan fill="#e8590c" dx="3">Prof</tspan></text></g></g></g></g></g><g transform="translate(0,180)"><g class="vl-voa vl-v-volta"><g class="vl-bob-a"><g transform="scale(1)"><g transform="scale(-1,1)"><use href="#vlAviao"/></g><path d="M33 2Q43 7 52 4" stroke="#6b4a2f" stroke-width="1" fill="none"/><g transform="translate(52,-7)"><path d="M0.0 0.0 L3.8 0.2 L7.7 0.4 L11.5 0.6 L15.4 0.8 L19.2 1.0 L23.1 1.0 L26.9 1.0 L30.8 0.8 L34.6 0.4 L38.5 0.0 L42.3 -0.5 L46.2 -1.0 L50.0 -1.5 L53.8 -1.9 L57.7 -2.1 L61.5 -2.1 L65.4 -1.9 L69.2 -1.5 L73.1 -0.8 L76.9 -0.0 L80.8 0.9 L84.6 1.7 L88.5 2.5 L92.3 3.0 L96.2 3.3 L100.0 3.2 L100.0 25.2 L96.2 25.3 L92.3 25.0 L88.5 24.5 L84.6 23.7 L80.8 22.9 L76.9 22.0 L73.1 21.2 L69.2 20.5 L65.4 20.1 L61.5 19.9 L57.7 19.9 L53.8 20.1 L50.0 20.5 L46.2 21.0 L42.3 21.5 L38.5 22.0 L34.6 22.4 L30.8 22.8 L26.9 23.0 L23.1 23.0 L19.2 23.0 L15.4 22.8 L11.5 22.6 L7.7 22.4 L3.8 22.2 L0.0 22.0Z" fill="#fff" stroke="#0f8b8d" stroke-width="1.4" stroke-linejoin="round"><animate attributeName="d" dur="1.5s" repeatCount="indefinite" values="M0.0 0.0 L3.8 0.2 L7.7 0.4 L11.5 0.6 L15.4 0.8 L19.2 1.0 L23.1 1.0 L26.9 1.0 L30.8 0.8 L34.6 0.4 L38.5 0.0 L42.3 -0.5 L46.2 -1.0 L50.0 -1.5 L53.8 -1.9 L57.7 -2.1 L61.5 -2.1 L65.4 -1.9 L69.2 -1.5 L73.1 -0.8 L76.9 -0.0 L80.8 0.9 L84.6 1.7 L88.5 2.5 L92.3 3.0 L96.2 3.3 L100.0 3.2 L100.0 25.2 L96.2 25.3 L92.3 25.0 L88.5 24.5 L84.6 23.7 L80.8 22.9 L76.9 22.0 L73.1 21.2 L69.2 20.5 L65.4 20.1 L61.5 19.9 L57.7 19.9 L53.8 20.1 L50.0 20.5 L46.2 21.0 L42.3 21.5 L38.5 22.0 L34.6 22.4 L30.8 22.8 L26.9 23.0 L23.1 23.0 L19.2 23.0 L15.4 22.8 L11.5 22.6 L7.7 22.4 L3.8 22.2 L0.0 22.0Z;M0.0 -0.4 L3.8 -0.5 L7.7 -0.5 L11.5 -0.4 L15.4 -0.3 L19.2 -0.0 L23.1 0.3 L26.9 0.7 L30.8 1.1 L34.6 1.4 L38.5 1.6 L42.3 1.6 L46.2 1.4 L50.0 1.1 L53.8 0.6 L57.7 -0.0 L61.5 -0.7 L65.4 -1.4 L69.2 -2.0 L73.1 -2.5 L76.9 -2.7 L80.8 -2.7 L84.6 -2.4 L88.5 -1.8 L92.3 -1.0 L96.2 0.0 L100.0 1.1 L100.0 23.1 L96.2 22.0 L92.3 21.0 L88.5 20.2 L84.6 19.6 L80.8 19.3 L76.9 19.3 L73.1 19.5 L69.2 20.0 L65.4 20.6 L61.5 21.3 L57.7 22.0 L53.8 22.6 L50.0 23.1 L46.2 23.4 L42.3 23.6 L38.5 23.6 L34.6 23.4 L30.8 23.1 L26.9 22.7 L23.1 22.3 L19.2 22.0 L15.4 21.7 L11.5 21.6 L7.7 21.5 L3.8 21.5 L0.0 21.6Z;M0.0 -0.0 L3.8 -0.2 L7.7 -0.4 L11.5 -0.6 L15.4 -0.8 L19.2 -1.0 L23.1 -1.0 L26.9 -1.0 L30.8 -0.8 L34.6 -0.4 L38.5 -0.0 L42.3 0.5 L46.2 1.0 L50.0 1.5 L53.8 1.9 L57.7 2.1 L61.5 2.1 L65.4 1.9 L69.2 1.5 L73.1 0.8 L76.9 0.0 L80.8 -0.9 L84.6 -1.7 L88.5 -2.5 L92.3 -3.0 L96.2 -3.3 L100.0 -3.2 L100.0 18.8 L96.2 18.7 L92.3 19.0 L88.5 19.5 L84.6 20.3 L80.8 21.1 L76.9 22.0 L73.1 22.8 L69.2 23.5 L65.4 23.9 L61.5 24.1 L57.7 24.1 L53.8 23.9 L50.0 23.5 L46.2 23.0 L42.3 22.5 L38.5 22.0 L34.6 21.6 L30.8 21.2 L26.9 21.0 L23.1 21.0 L19.2 21.0 L15.4 21.2 L11.5 21.4 L7.7 21.6 L3.8 21.8 L0.0 22.0Z;M0.0 0.4 L3.8 0.5 L7.7 0.5 L11.5 0.4 L15.4 0.3 L19.2 -0.0 L23.1 -0.3 L26.9 -0.7 L30.8 -1.1 L34.6 -1.4 L38.5 -1.6 L42.3 -1.6 L46.2 -1.4 L50.0 -1.1 L53.8 -0.6 L57.7 0.0 L61.5 0.7 L65.4 1.4 L69.2 2.0 L73.1 2.5 L76.9 2.7 L80.8 2.7 L84.6 2.4 L88.5 1.8 L92.3 1.0 L96.2 -0.0 L100.0 -1.1 L100.0 20.9 L96.2 22.0 L92.3 23.0 L88.5 23.8 L84.6 24.4 L80.8 24.7 L76.9 24.7 L73.1 24.5 L69.2 24.0 L65.4 23.4 L61.5 22.7 L57.7 22.0 L53.8 21.4 L50.0 20.9 L46.2 20.6 L42.3 20.4 L38.5 20.4 L34.6 20.6 L30.8 20.9 L26.9 21.3 L23.1 21.7 L19.2 22.0 L15.4 22.3 L11.5 22.4 L7.7 22.5 L3.8 22.5 L0.0 22.4Z;M0.0 0.0 L3.8 0.2 L7.7 0.4 L11.5 0.6 L15.4 0.8 L19.2 1.0 L23.1 1.0 L26.9 1.0 L30.8 0.8 L34.6 0.4 L38.5 0.0 L42.3 -0.5 L46.2 -1.0 L50.0 -1.5 L53.8 -1.9 L57.7 -2.1 L61.5 -2.1 L65.4 -1.9 L69.2 -1.5 L73.1 -0.8 L76.9 -0.0 L80.8 0.9 L84.6 1.7 L88.5 2.5 L92.3 3.0 L96.2 3.3 L100.0 3.2 L100.0 25.2 L96.2 25.3 L92.3 25.0 L88.5 24.5 L84.6 23.7 L80.8 22.9 L76.9 22.0 L73.1 21.2 L69.2 20.5 L65.4 20.1 L61.5 19.9 L57.7 19.9 L53.8 20.1 L50.0 20.5 L46.2 21.0 L42.3 21.5 L38.5 22.0 L34.6 22.4 L30.8 22.8 L26.9 23.0 L23.1 23.0 L19.2 23.0 L15.4 22.8 L11.5 22.6 L7.7 22.4 L3.8 22.2 L0.0 22.0Z"/></path><text x="50" y="15" text-anchor="middle" font-family="Fredoka,'Trebuchet MS',system-ui,sans-serif" font-weight="700" font-size="11.5"><tspan fill="#0f8b8d">Colabora,</tspan><tspan fill="#e8590c" dx="3">Prof</tspan></text></g></g></g></g></g><path d="M0 256C80 238 150 248 230 256S350 248 420 236V330H0Z" fill="#a3dfb9"/><g transform="translate(32,286) scale(1.1)"><ellipse cx="28" cy="1.5" rx="38" ry="4" fill="#0f6466" opacity=".14"/><rect x="8" y="-56" width="8" height="20" fill="#a14a2b"/><rect x="6.5" y="-58.5" width="11" height="3.5" rx="1" fill="#7d3a22"/><rect x="0" y="-36" width="56" height="36" rx="3" fill="#fff4dc" stroke="#ecdcc2" stroke-width="1"/><path d="M-6 -34L28 -58L62 -34Z" fill="#0f8b8d"/><rect x="-6" y="-36" width="68" height="4" rx="2" fill="#0a6a6c"/><rect x="8" y="-26" width="12" height="12" rx="2" fill="#bfeae6" stroke="#fff" stroke-width="1.4"/><path d="M14 -26V-14M8 -20H20" stroke="#fff" stroke-width="1.1"/><rect x="36" y="-26" width="12" height="12" rx="2" fill="#bfeae6" stroke="#fff" stroke-width="1.4"/><path d="M42 -26V-14M36 -20H48" stroke="#fff" stroke-width="1.1"/><path d="M22 0V-20Q22 -26 28 -26Q34 -26 34 -20V0Z" fill="#e8590c"/><circle cx="31.5" cy="-11" r="1.1" fill="#ffd43b"/><circle cx="-3" cy="-3" r="6" fill="#4fb37c"/><circle cx="4" cy="-1.5" r="4.5" fill="#62c58e"/><circle class="vl-fumaca" cx="12" cy="-62" r="3.6" fill="#fff" style="animation-delay:0s"/><circle class="vl-fumaca" cx="12" cy="-62" r="2.8" fill="#fff" style="animation-delay:-2.5s"/></g><g transform="translate(122,286) scale(0.8)"><ellipse cx="0" cy="1.5" rx="15" ry="3" fill="#0f6466" opacity=".13"/><rect x="-3" y="-26" width="6" height="26" rx="2" fill="#8a5a3a"/><circle cx="0" cy="-36" r="17" fill="#4fb37c"/><circle cx="-11" cy="-27" r="11" fill="#62c58e"/><circle cx="11" cy="-28" r="12" fill="#62c58e"/></g><g transform="translate(150,286) scale(1)"><ellipse cx="60" cy="1.5" rx="76" ry="4.5" fill="#0f6466" opacity=".14"/><rect x="0" y="-54" width="120" height="54" rx="3" fill="#fff" stroke="#ecdcc2" stroke-width="1"/><path d="M-8 -52L10 -68H110L128 -52Z" fill="#e8590c"/><rect x="-8" y="-54" width="136" height="4" rx="2" fill="#c94a08"/><rect x="38" y="-76" width="44" height="76" rx="2" fill="#fff" stroke="#ecdcc2" stroke-width="1"/><path d="M32 -74L60 -96L88 -74Z" fill="#e8590c"/><rect x="32" y="-76" width="56" height="4" rx="2" fill="#c94a08"/><circle cx="60" cy="-60" r="8.5" fill="#fff" stroke="#e8590c" stroke-width="2"/><path d="M60 -66V-60L64 -57" stroke="#0f8b8d" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="10" y="-40" width="20" height="20" rx="2.5" fill="#bfeae6" stroke="#fff" stroke-width="1.6"/><path d="M20 -40V-20M10 -30H30" stroke="#fff" stroke-width="1.4"/><rect x="90" y="-40" width="20" height="20" rx="2.5" fill="#bfeae6" stroke="#fff" stroke-width="1.6"/><path d="M100 -40V-20M90 -30H110" stroke="#fff" stroke-width="1.4"/><path d="M50 0V-26Q50 -34 60 -34Q70 -34 70 -26V0Z" fill="#0f8b8d"/><circle cx="66" cy="-14" r="1.5" fill="#ffd43b"/><rect x="44" y="-3" width="32" height="3" rx="1" fill="#e9dcc4"/><path d="M60 -96V-112" stroke="#6b4a2f" stroke-width="2" stroke-linecap="round"/><path class="vl-bandeira" d="M61 -112l16 5-16 5Z" fill="#ffc83d"/><circle cx="-4" cy="-3" r="6" fill="#4fb37c"/><circle cx="124" cy="-3" r="6" fill="#4fb37c"/></g><g transform="translate(304,286) scale(0.85)"><ellipse cx="0" cy="1.5" rx="15" ry="3" fill="#0f6466" opacity=".13"/><rect x="-3" y="-26" width="6" height="26" rx="2" fill="#8a5a3a"/><circle cx="0" cy="-36" r="17" fill="#4fb37c"/><circle cx="-11" cy="-27" r="11" fill="#62c58e"/><circle cx="11" cy="-28" r="12" fill="#62c58e"/></g><g transform="translate(332,286) scale(1.1)"><ellipse cx="28" cy="1.5" rx="38" ry="4" fill="#0f6466" opacity=".14"/><rect x="40" y="-56" width="8" height="20" fill="#a14a2b"/><rect x="38.5" y="-58.5" width="11" height="3.5" rx="1" fill="#7d3a22"/><rect x="0" y="-36" width="56" height="36" rx="3" fill="#ffe7e0" stroke="#ecdcc2" stroke-width="1"/><path d="M-6 -34L28 -58L62 -34Z" fill="#e8590c"/><rect x="-6" y="-36" width="68" height="4" rx="2" fill="#c94a08"/><rect x="8" y="-26" width="12" height="12" rx="2" fill="#bfeae6" stroke="#fff" stroke-width="1.4"/><path d="M14 -26V-14M8 -20H20" stroke="#fff" stroke-width="1.1"/><rect x="36" y="-26" width="12" height="12" rx="2" fill="#bfeae6" stroke="#fff" stroke-width="1.4"/><path d="M42 -26V-14M36 -20H48" stroke="#fff" stroke-width="1.1"/><path d="M22 0V-20Q22 -26 28 -26Q34 -26 34 -20V0Z" fill="#0f8b8d"/><circle cx="31.5" cy="-11" r="1.1" fill="#ffd43b"/><circle cx="-3" cy="-3" r="6" fill="#4fb37c"/><circle cx="4" cy="-1.5" r="4.5" fill="#62c58e"/><circle class="vl-fumaca" cx="44" cy="-62" r="3.6" fill="#fff" style="animation-delay:-1.2s"/><circle class="vl-fumaca" cx="44" cy="-62" r="2.8" fill="#fff" style="animation-delay:-3.7s"/></g><path d="M0 304C90 288 170 296 250 304S370 298 420 288V330H0Z" fill="#5fbf88"/><path d="M198 288L222 288C226 304 248 318 272 330H148C172 318 194 304 198 288Z" fill="#fde9c9"/><g transform="translate(20,314)"><g class="vl-flor" style="animation-delay:-0.0s"><use href="#vlFlor" style="color:#ff8fa3"/></g></g><g transform="translate(50,324)"><g class="vl-flor" style="animation-delay:-0.7s"><use href="#vlFlor" style="color:#ffc83d"/></g></g><g transform="translate(84,316)"><g class="vl-flor" style="animation-delay:-1.4s"><use href="#vlFlor" style="color:#fff"/></g></g><g transform="translate(118,325)"><g class="vl-flor" style="animation-delay:-2.1s"><use href="#vlFlor" style="color:#ff8fa3"/></g></g><g transform="translate(144,318)"><g class="vl-flor" style="animation-delay:-2.8s"><use href="#vlFlor" style="color:#ffc83d"/></g></g><g transform="translate(282,322)"><g class="vl-flor" style="animation-delay:-0.3s"><use href="#vlFlor" style="color:#ff8fa3"/></g></g><g transform="translate(310,314)"><g class="vl-flor" style="animation-delay:-1.0s"><use href="#vlFlor" style="color:#fff"/></g></g><g transform="translate(344,325)"><g class="vl-flor" style="animation-delay:-1.7s"><use href="#vlFlor" style="color:#ffc83d"/></g></g><g transform="translate(376,316)"><g class="vl-flor" style="animation-delay:-2.4s"><use href="#vlFlor" style="color:#ff8fa3"/></g></g><g transform="translate(406,323)"><g class="vl-flor" style="animation-delay:-3.1s"><use href="#vlFlor" style="color:#fff"/></g></g></svg></div>
+    </div>
     <header class="fav-topo">
-      <button class="fav-voltar" id="fav-voltar" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <h2>Favoritos</h2>
+      <button class="fav-voltar" id="fav-voltar" type="button" aria-label="Voltar" hidden tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2><button type="button" class="fav-marca" id="fav-marca" aria-label="Colabora, Prof: voltar"><b class="cm-v">Colabora,</b> <b class="cm-l">Prof</b></button><i class="fav-barra"></i><span class="fav-sec">Favoritos</span></h2>
     <div class="fav-seletor" id="fav-seletor" data-modo="fichas">
       <span class="fav-gota" aria-hidden="true"></span>
       <button class="fav-modo ativo" id="fav-m-fichas" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Fichas</button>
@@ -1693,6 +2096,7 @@ function qrMatriz(texto){
     function curta(d){ return pad(d.getDate())+'/'+pad(d.getMonth()+1); }
 
     var ICO_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    var ICO_SEMAULA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 13.5l7 5.5" stroke-width="2.4"/></svg>';
     var ICO_ESTRELA='<svg viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg>';
 
     /* raiozinhos de sol em volta da estrela (12 raios, cada um já girado no seu ângulo) */
@@ -1712,15 +2116,91 @@ function qrMatriz(texto){
         tFichas.innerHTML='<div class="fav-vazio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg>Nenhuma ficha favoritada ainda.<br>Toque na estrela de uma atividade para ela aparecer aqui.</div>';
         return;
       }
+      var n=estado.itens.length, agora=Date.now(), anima=(agora-(desenhaFichas._t||0))>2500; desenhaFichas._t=agora;
       var h='';
-      estado.itens.slice().sort(function(a,b){ return a.quando-b.quando; }).forEach(function(f){
-        h+='<article class="fav-ficha" data-id="'+esc(f.id)+'"><button class="fav-estrela" type="button" data-acao="tirar" aria-label="Tirar dos favoritos"><span class="fav-brilho"></span><span class="fav-raios">'+RAIOS+'</span>'+ICO_ESTRELA+'</button>'
+      estado.itens.slice().sort(function(a,b){ return a.quando-b.quando; }).forEach(function(f,ix){
+        h+='<article class="fav-ficha'+(anima?' fav-ent':'')+'" style="--i:'+Math.min(ix,8)+'" data-id="'+esc(f.id)+'"><button class="fav-estrela" type="button" data-acao="tirar" aria-label="Tirar dos favoritos"><span class="fav-brilho"></span><span class="fav-raios">'+RAIOS+'</span>'+ICO_ESTRELA+'</button>'
           +'<h4>'+esc(f.nome)+'</h4>'
           +(f.tags&&f.tags.length?'<div class="fav-tags">'+f.tags.map(function(t){ return '<span class="fav-tag">'+esc(t)+'</span>'; }).join('')+'</div>':'')
           +'<p>'+esc(f.descricao)+'</p>'
-          +'<div class="fav-linha"><label for="d-'+esc(f.id)+'">Usar em</label><input type="date" id="d-'+esc(f.id)+'" data-acao="data" value="'+esc(f.data||'')+'"></div></article>';
+          +htmlUsos(f)+'</article>';
       });
       tFichas.innerHTML=h;
+    }
+
+    /* ----- FICHAS ↔ CALENDÁRIO: os usos da ficha moram em estado.agenda (o mesmo dado do calendário) -----
+       Cada uso = uma entrada 'AAAA-MM-DD(segunda)|dia|bloco' que contém o id da ficha. A ficha não guarda cópia: lê e grava ali.
+       A turma do bloco vem da ROTINA (estado.rotina), igual ao calendário. Se o bloco ainda não tem turma, a escolha da ficha grava a turma na rotina. */
+    var abaFichaAberta=null;   /* id da ficha cuja abinha de editar está aberta (só na tela, não salva) */
+    function dataDoBloco(seg,dia){ return diaDaSemana(seg,dia); }
+    function usosDaFicha(id){
+      var r=[];
+      Object.keys(estado.agenda||{}).forEach(function(k){
+        var lista=estado.agenda[k]||[]; var n=0;
+        lista.forEach(function(x,idx){ if(x===id) r.push({k:k,idx:idx,n:n++}); });
+      });
+      r=r.map(function(u){
+        var p=u.k.split('|'), s=p[0].split('-'), seg=new Date(+s[0],+s[1]-1,+s[2]), dia=parseInt(p[1],10), bl=parseInt(p[2],10);
+        var d=dataDoBloco(seg,dia), rot=rotinaDaSemana(seg);
+        return {k:u.k,idx:u.idx,seg:seg,dia:dia,bl:bl,data:d,turma:(rot[dia]&&rot[dia][bl])||''};
+      });
+      r.sort(function(a,b){ return (a.data-b.data)||(a.bl-b.bl); });
+      return r;
+    }
+    function textoUso(u){
+      var turma=u.turma?rotuloTurmas(u.turma):'sem turma definida';
+      return DIAS[u.dia]+', '+curta(u.data)+' · '+BLOCOS[u.bl]+'<small>'+esc(turma)+'</small>';
+    }
+    function htmlUsos(f){
+      var us=usosDaFicha(f.id), h='<div class="fav-usos"><div class="fav-usos-t">Usada em</div>';
+      if(!us.length) h+='<div class="fav-uso-vazio">Ainda não usada. Toque em Editar para planejar.</div>';
+      us.forEach(function(u){
+        h+='<div class="fav-uso" data-k="'+esc(u.k)+'"><span>'+textoUso(u)+'</span><button type="button" data-acao="uso-tirar" data-k="'+esc(u.k)+'" aria-label="Tirar este uso">'+ICO_X+'</button></div>';
+      });
+      h+='<button type="button" class="fav-uso-edita" data-acao="uso-editar">'+(abaFichaAberta===f.id?'Fechar':'Editar')+'</button>';
+      h+=htmlAbaUso(f);
+      return h+'</div>';
+    }
+    function htmlAbaUso(f){
+      var aberta=(abaFichaAberta===f.id);
+      var op='';
+      for(var i=0;i<BLOCOS.length;i++) op+='<option value="'+i+'">'+BLOCOS[i]+'</option>';
+      var mt=minhasTurmas().sort(function(a,b){ return ordemTurma(a)-ordemTurma(b); });
+      var ot='<option value="">Escolha a turma</option>'; mt.forEach(function(t){ ot+='<option value="'+esc(t)+'">'+esc(t)+'</option>'; });
+      return '<div class="fav-aba" data-aba="'+esc(f.id)+'"'+(aberta?'':' hidden')+'>'
+        +'<div><label for="ud-'+esc(f.id)+'">Data</label><input type="date" id="ud-'+esc(f.id)+'" data-aba-campo="data"><div class="fav-aba-diasem" data-aba-diasem></div></div>'
+        +'<div><label for="ub-'+esc(f.id)+'">Horário (bloco de aulas)</label><select id="ub-'+esc(f.id)+'" data-aba-campo="bloco">'+op+'</select></div>'
+        +'<div><label for="ut-'+esc(f.id)+'">Turma</label><select id="ut-'+esc(f.id)+'" data-aba-campo="turma">'+ot+'</select></div>'
+        +'<div class="fav-aba-aviso" data-aba-aviso></div>'
+        +'<div class="fav-aba-bot"><button type="button" class="fav-botao" data-acao="uso-salvar">Salvar uso</button><button type="button" class="fav-botao sec" data-acao="uso-cancelar">Cancelar</button></div>'
+        +'</div>';
+    }
+    /* grava um uso: mesmo caminho do calendário (agenda + rotina). Devolve texto de aviso se não gravou. */
+    function gravaUso(id,dataIso,bl,turma){
+      var p=dataIso.split('-'); if(p.length!==3) return 'Escolha a data.';
+      var d=new Date(+p[0],+p[1]-1,+p[2]), w=d.getDay();
+      if(w===0||w===6) return 'A plataforma planeja de segunda a sexta. Escolha um dia útil.';
+      var seg=segundaDe(d), dia=w-1;
+      if(diaCancelado(seg,dia)) return 'Esse dia está marcado como sem aula no calendário.';
+      var rot=rotinaDaSemana(seg), atual=(rot[dia]&&rot[dia][bl])||'';
+      if(atual){
+        /* o calendário já tem uma turma neste bloco: a ficha respeita; se a turma escolhida for outra, avisa em vez de sobrescrever */
+        if(turma && turmasDoBloco(atual).indexOf(turma)<0 && rotuloTurmas(atual)!==turma)
+          return 'Neste dia e horário o calendário já tem a turma '+rotuloTurmas(atual)+'. Escolha essa turma ou troque no calendário.';
+      } else {
+        if(!turma) return 'Escolha a turma.';
+        mudaTurmaBloco(seg,dia,bl,turma,false);
+      }
+      var k=chaveBloco(seg,dia,bl), l=(estado.agenda[k]=estado.agenda[k]||[]);
+      if(l.indexOf(id)>-1) return 'Esta ficha já está neste dia e horário.';
+      l.push(id);
+      return '';
+    }
+    function redesenhaFichaECal(){
+      var y=corpo.scrollTop;
+      desenhaFichas();
+      try{ if(modo==='calendario') redesenhaSemSalto(); }catch(x){}
+      corpo.scrollTop=y;
     }
 
     /* ----- CALENDÁRIO (v24) -----
@@ -1987,6 +2467,7 @@ function qrMatriz(texto){
       telaCal=qual;
       /* a tela que sai recupera a animação de entrada normal para a próxima vez que abrir */
       if(qual!=='mes') cMes.style.animation=''; if(qual!=='sem') cSem.style.animation='';
+      
       cPerg.classList.toggle('on',qual==='perg');
       cMes.classList.toggle('on',qual==='mes');
       cSem.classList.toggle('on',qual==='sem');
@@ -2036,7 +2517,8 @@ function qrMatriz(texto){
       return 999;
     }
 
-    /* ----- tela 2: mês grande ----- */
+    /* cenário do mês: faz parte do fluxo da tela, no rodapé, sem ficar atrás do calendário */
+        /* ----- tela 2: mês grande ----- */
     function desenhaMes(){
       var ano=mesVer.getFullYear(), mes=mesVer.getMonth();
       var hojeIso=iso(new Date()), segHoje=iso(segundaDe(new Date()));
@@ -2058,7 +2540,7 @@ function qrMatriz(texto){
         h+='</button>';
         seg=new Date(seg); seg.setDate(seg.getDate()+7);
       }
-      h+='</div>';
+      h+='</div></div>';   /* fecha .fav-mes e o cartão .fav-mes-corpo */
       /* dois grupinhos, sempre na ordem do ano: "Atividades em falta" (principal, inclui meses sem turma) e "Meses completos" */
       var gFalta=[], gOk=[];
       for(var mi=0;mi<12;mi++){ (statusMes(ano,mi)==='ok'?gOk:gFalta).push(mi); }
@@ -2080,7 +2562,6 @@ function qrMatriz(texto){
         +'<div class="fav-meses" role="group" aria-label="Calendário do ano">'+chipsMeses([0,1,2,3,4,5,6,7,8,9,10,11])+'</div>'
         +'<button type="button" class="fav-botao sec fav-mt-turmas" data-acao="editar-turmas">Minhas turmas <span class="fav-mt-n">'+minhasTurmas().length+'</span></button></div>';
 
-      h+='</div>';
       cMes.innerHTML=h;
     }
 
@@ -2117,7 +2598,7 @@ function qrMatriz(texto){
       var di=diaSel, dd=diaDaSemana(segunda,di);
       var cancDia=diaCancelado(segunda,di);
       h+='<div class="fav-dia-cab"><div class="fav-dia-t"><span>'+DIAS[di]+'</span><small>'+curta(dd)+'</small></div>'
-        +(cancDia?'':'<button type="button" class="fav-cancela-btn" data-acao="cancelar-dia" aria-label="Cancelar este dia (sem aula)">'+ICO_X+'Sem aula</button>')+'</div>';
+        +(cancDia?'':'<button type="button" class="fav-cancela-btn" data-acao="cancelar-dia" aria-label="Cancelar este dia (sem aula)">'+ICO_SEMAULA+'Sem aula</button>')+'</div>';
       if(cancDia){
         h+='<div class="fav-cancelado-box"><b>Dia sem aula</b><p>Feriado, emenda ou outro motivo. Este dia fica de fora da sua rotina desta semana.</p><button type="button" class="fav-botao sec" data-acao="reativar-dia">Voltar a ter aula neste dia</button></div>';
       } else if(!rs.total&&!rs.canceladosComTurma) h+='<p class="fav-monte">Monte sua rotina</p>';
@@ -2245,10 +2726,58 @@ function qrMatriz(texto){
       b.classList.remove('sol'); b.classList.add('apaga'); ficha.classList.add('some');
       setTimeout(tirar,650);
     });
+    /* ----- fichas: usos ligados ao calendário ----- */
+    function abaDe(el){ return el.closest('.fav-ficha'); }
+    function mostraDiaSemana(ficha){
+      var ds=ficha.querySelector('[data-aba-diasem]'), v=ficha.querySelector('[data-aba-campo="data"]').value;
+      if(!v){ ds.textContent=''; return; }
+      var p=v.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]), w=d.getDay();
+      ds.textContent=(w===0||w===6)?'Fim de semana: escolha um dia útil':(DIAS[w-1]+', '+curta(d));
+    }
+    /* ao escolher data e horário, se o calendário já tem turma ali, a turma aparece escolhida sozinha */
+    function sugereTurma(ficha){
+      var v=ficha.querySelector('[data-aba-campo="data"]').value; if(!v) return;
+      var p=v.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]), w=d.getDay(); if(w===0||w===6) return;
+      var bl=parseInt(ficha.querySelector('[data-aba-campo="bloco"]').value,10);
+      var rot=rotinaDaSemana(segundaDe(d)), atual=(rot[w-1]&&rot[w-1][bl])||'';
+      var sel=ficha.querySelector('[data-aba-campo="turma"]');
+      if(atual){ var um=turmasDoBloco(atual)[0]; if(um) sel.value=um; }
+    }
+    tFichas.addEventListener('input',function(e){
+      var c=e.target.closest('[data-aba-campo]'); if(!c) return;
+      var ficha=abaDe(c); if(!ficha) return;
+      if(c.getAttribute('data-aba-campo')==='data') mostraDiaSemana(ficha);
+      if(c.getAttribute('data-aba-campo')!=='turma') sugereTurma(ficha);
+      var av=ficha.querySelector('[data-aba-aviso]'); if(av) av.textContent='';
+    });
     tFichas.addEventListener('change',function(e){
-      var inp=e.target.closest('[data-acao="data"]'); if(!inp) return;
-      var f=achar(inp.closest('.fav-ficha').getAttribute('data-id')); if(!f) return;
-      f.data=inp.value; salvar();
+      var c=e.target.closest('[data-aba-campo]'); if(!c) return;
+      var ficha=abaDe(c); if(!ficha) return;
+      if(c.getAttribute('data-aba-campo')==='data') mostraDiaSemana(ficha);
+      if(c.getAttribute('data-aba-campo')!=='turma') sugereTurma(ficha);
+    });
+    tFichas.addEventListener('click',function(e){
+      var b=e.target.closest('[data-acao]'); if(!b) return;
+      var a=b.getAttribute('data-acao'); if(a.indexOf('uso-')!==0) return;
+      var ficha=abaDe(b); if(!ficha) return;
+      var id=ficha.getAttribute('data-id');
+      if(a==='uso-editar'){ abaFichaAberta=(abaFichaAberta===id)?null:id; desenhaFichas(); return; }
+      if(a==='uso-cancelar'){ abaFichaAberta=null; desenhaFichas(); return; }
+      if(a==='uso-tirar'){
+        var k=b.getAttribute('data-k'), l=estado.agenda[k]||[], ix=l.indexOf(id);
+        if(ix>-1) l.splice(ix,1);
+        if(!l.length) delete estado.agenda[k];
+        salvar(); redesenhaFichaECal(); return;
+      }
+      if(a==='uso-salvar'){
+        var dt=ficha.querySelector('[data-aba-campo="data"]').value,
+            bl=parseInt(ficha.querySelector('[data-aba-campo="bloco"]').value,10),
+            tm=ficha.querySelector('[data-aba-campo="turma"]').value,
+            av=ficha.querySelector('[data-aba-aviso]');
+        var erro=gravaUso(id,dt,bl,tm);
+        if(erro){ av.textContent=erro; return; }
+        abaFichaAberta=null; salvar(); redesenhaFichaECal();
+      }
     });
 
     /* pergunta das turmas */
@@ -2472,6 +3001,7 @@ function qrMatriz(texto){
     btnFav.addEventListener('click',abrir);
     btnInicio.addEventListener('click',fechar);
     if(voltar) voltar.addEventListener('click',fechar);
+    var marcaFav=document.getElementById('fav-marca'); if(marcaFav) marcaFav.addEventListener('click',fechar);
     /* abrir o "Sobre" por cima: fecha os Favoritos sem mexer no histórico */
     var fechouAgora=0;
     if(btnSobre) btnSobre.addEventListener('click',function(){
@@ -3184,67 +3714,6 @@ function qrMatriz(texto){
 })();
 </script>
 
-<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="ptr-arco" pathLength="100" d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></div>
-<script>
-/* Puxar para atualizar: só vale na tela inicial, com o dedo começando no alto da tela e arrastando para baixo.
-   Não vale com painel aberto (Sobre, Favoritos), com a caixa de busca aberta, nem se o dedo estiver no aviãozinho ou em algo que rola. */
-(function(){
-  var el=document.getElementById('ptr'); if(!el) return;
-  var seta=el.querySelector('svg'), arco=el.querySelector('.ptr-arco');
-  var LIMITE=70, MAX=110, ZONA=0.32;   /* distância para disparar, puxada máxima, e parte de cima da tela onde o gesto começa */
-  var y0=null, x0=0, dy=0, ativo=false, recarregando=false;
-  function painelAberto(){
-    return !!document.querySelector('.sobre.aberto,.fav.aberto,.bc.aberta,#sobre[aria-hidden="false"],#fav[aria-hidden="false"]');
-  }
-  function bloqueado(alvo){
-    if(recarregando||painelAberto()) return true;
-    if(alvo&&alvo.closest){
-      if(alvo.closest('#aviao,input,textarea,select,.sobre,.fav')) return true;
-    }
-    return false;
-  }
-  function pinta(d){
-    var p=Math.min(d,MAX), f=Math.min(p/LIMITE,1);
-    el.style.opacity=String(Math.min(1,f*1.3));
-    el.style.transform='translateY('+(p-10)+'px)';
-    seta.style.transform='rotate('+(f*220)+'deg)'; if(arco) arco.style.strokeDashoffset=String((1-f)*70);
-  }
-  function guarda(){
-    el.classList.add('solta'); el.style.opacity='0'; el.style.transform='translateY(-60px)';
-    setTimeout(function(){ el.classList.remove('solta'); seta.style.transform=''; },300);
-  }
-  document.addEventListener('touchstart',function(e){
-    if(e.touches.length!==1||bloqueado(e.target)){ y0=null; return; }
-    var t=e.touches[0];
-    if(t.clientY>window.innerHeight*ZONA){ y0=null; return; }
-    y0=t.clientY; x0=t.clientX; dy=0; ativo=false;
-    el.classList.remove('solta');
-  },{passive:true});
-  document.addEventListener('touchmove',function(e){
-    if(y0===null||e.touches.length!==1) return;
-    var t=e.touches[0], d=t.clientY-y0, lado=Math.abs(t.clientX-x0);
-    if(!ativo){
-      if(d<8||lado>d) { if(d<-8||lado>24) y0=null; return; }   /* só conta arrasto para baixo, mais vertical que lateral */
-      ativo=true;
-    }
-    dy=d; pinta(dy*0.6);
-  },{passive:true});
-  function fim(){
-    if(y0===null) return;
-    var disparou=ativo&&(dy*0.6)>=LIMITE*0.9;
-    y0=null;
-    if(!ativo) return;
-    ativo=false;
-    if(disparou){
-      recarregando=true;
-      el.classList.add('solta','girando'); el.style.opacity='1'; el.style.transform='translateY(48px)';
-      setTimeout(function(){ try{ location.reload(); }catch(e){ recarregando=false; guarda(); } },550);
-    } else { guarda(); }
-  }
-  document.addEventListener('touchend',fim,{passive:true});
-  document.addEventListener('touchcancel',function(){ if(y0!==null){ y0=null; ativo=false; guarda(); } },{passive:true});
-})();
-</script>
 <script>
 (function(){
   var fundo=document.getElementById('fb-fundo'), caixa=document.getElementById('fb-caixa'),
@@ -4191,4 +4660,66 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 </body>
 </html>
 
+
+<div class="inst-aviso" id="inst-aviso" role="dialog" aria-label="Instalar o Colabora, Prof no celular" aria-hidden="true">
+  <img class="inst-ico" src="icones/icone-192.png" alt="" width="52" height="52">
+  <div class="inst-tx">
+    <b>Instale o Colabora, Prof</b>
+    <span class="inst-sub">Deixe o ícone na tela do seu celular e abra o site como um aplicativo.</span>
+    <ol class="inst-passos">
+      <li>1. Toque em <b>Compartilhar</b> (o quadradinho com a seta para cima).</li>
+      <li>2. Escolha <b>Adicionar à Tela de Início</b>.</li>
+    </ol>
+  </div>
+  <button type="button" class="inst-bt" id="inst-ok">Instalar</button>
+  <button type="button" class="inst-x" id="inst-x" aria-label="Agora não"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<script>
+/* Instalar como aplicativo: Android mostra o botão "Instalar"; iPhone mostra o passo a passo.
+   Não aparece se já estiver instalado, nem em computador, e se a pessoa dispensar só volta daqui a 14 dias. */
+(function(){
+  var caixa=document.getElementById('inst-aviso'), bOk=document.getElementById('inst-ok'), bX=document.getElementById('inst-x');
+  if(!caixa) return;
+  var CH='colabora_inst_dispensado', DIAS=14, evento=null;
+  function instalado(){
+    try{ if(window.matchMedia('(display-mode: standalone)').matches) return true; }catch(e){}
+    return window.navigator.standalone===true;
+  }
+  function dispensado(){
+    try{ var t=+localStorage.getItem(CH)||0; return t && (Date.now()-t) < DIAS*864e5; }catch(e){ return false; }
+  }
+  function ehIOS(){
+    var ua=navigator.userAgent||'';
+    return /iphone|ipad|ipod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  }
+  function celular(){ return /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent||'') || (navigator.maxTouchPoints>1 && screen.width<900); }
+  function mostra(){
+    if(instalado()||dispensado()||!celular()) return;
+    var gate=document.getElementById('gate');
+    /* espera a tela de boas-vindas fechar para não ficar uma coisa em cima da outra */
+    if(gate && getComputedStyle(gate).display!=='none' && gate.offsetParent!==null){ setTimeout(mostra,2500); return; }
+    caixa.setAttribute('aria-hidden','false'); caixa.classList.add('on');
+  }
+  function esconde(guarda){
+    caixa.classList.remove('on'); caixa.setAttribute('aria-hidden','true');
+    if(guarda){ try{ localStorage.setItem(CH,String(Date.now())); }catch(e){} }
+  }
+  if(ehIOS()){
+    caixa.classList.add('ios');
+    window.addEventListener('load',function(){ setTimeout(mostra,6000); });
+  } else {
+    window.addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault(); evento=e;
+      setTimeout(mostra,6000);
+    });
+  }
+  if(bOk) bOk.addEventListener('click',function(){
+    if(!evento){ esconde(false); return; }
+    evento.prompt();
+    evento.userChoice.then(function(){ evento=null; esconde(true); }).catch(function(){ esconde(false); });
+  });
+  if(bX) bX.addEventListener('click',function(){ esconde(true); });
+  window.addEventListener('appinstalled',function(){ esconde(true); });
+})();
+</script>
 </body></html>
