@@ -3,10 +3,10 @@
   "short_name": "Colabora Prof",
   "description": "Professores de Educação Física da Educação Infantil compartilham atividades de sala.",
   "lang": "pt-BR",
+  "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#fdf1e0",
   "theme_color": "#fdf1e0",
   "icons": [
@@ -21,12 +21,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "icones/icone-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
