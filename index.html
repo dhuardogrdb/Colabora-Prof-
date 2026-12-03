@@ -4722,4 +4722,11 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   window.addEventListener('appinstalled',function(){ esconde(true); });
 })();
 </script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
 </body></html>
