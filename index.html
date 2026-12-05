@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1518,8 +1519,8 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
       var checa=mail==='dhuardogrdb@gmail.com'?Promise.resolve(true):window.colaboraEhAdmin?window.colaboraEhAdmin(mail).then(function(a){ return a||(window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):false); }):window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):Promise.resolve((function(){ var L=window.COLABORA_PARTICIPANTES; return !(L&&L.length)||L.indexOf(mail)>=0; })());
       return checa.then(function(ok){
         if(!ok){
-          msg('Esta plataforma está disponível apenas para os participantes da pesquisa.',true);
-          return Promise.resolve(window.colaboraSair&&window.colaboraSair()).then(function(){ confere(); });
+          msg('O e-mail '+mail+' não está na lista de participantes da pesquisa. O administrador será avisado desta tentativa. Se você usa outro e-mail do Google, entre com ele.',true);
+          return Promise.resolve(window.colaboraAvisaTentativa&&window.colaboraAvisaTentativa(c)).catch(function(){}).then(function(){ return window.colaboraSair&&window.colaboraSair(); }).then(function(){ confere(); });
         }
         return Promise.resolve(window.colaboraRegistraParticipante?window.colaboraRegistraParticipante(c):null).then(function(cod){
         try{ localStorage.setItem(CH,JSON.stringify({codigo:cod||null,aceiteEm:new Date().toISOString()})); }catch(e){}
@@ -4073,11 +4074,12 @@ function qrMatriz(texto){
   var refLista=fsMod.doc(db,'config','participantes');
   window.colaboraEmailAutorizado=function(mail){
     var u=auth.currentUser;
+    window.colaboraAutFalhou=false;
     return fsMod.getDoc(refLista).then(function(sn){
       var L=(sn.exists()&&sn.data().emails)||[];
       if(!L.length) return true;
       return L.indexOf(String(mail||'').toLowerCase())>=0;
-    }).catch(function(){ return false; });
+    }).catch(function(){ window.colaboraAutFalhou=true; return false; });   /* falhou ler a lista (rede): não conta como "e-mail não cadastrado" */
   };
   window.colaboraLeLista=function(){ return fsMod.getDoc(refLista).then(function(sn){ return (sn.exists()&&sn.data().emails)||[]; }); };
   window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
@@ -4125,6 +4127,41 @@ function qrMatriz(texto){
   window.colaboraLeAdmins=function(){ return fsMod.getDocs(fsMod.collection(db,'administradores')).then(function(q){ var a=[]; q.forEach(function(d){ a.push(d.id); }); return a.sort(); }); };
   window.colaboraAdicionaAdmin=function(m){ m=String(m||'').toLowerCase(); return fsMod.setDoc(admRef(m),{email:m,criadoEm:new Date().toISOString()}); };
   window.colaboraRemoveAdmin=function(m){ return fsMod.deleteDoc(admRef(String(m||'').toLowerCase())); };
+
+  /* ---- TENTATIVAS DE ENTRADA: alguém entrou com o Google, mas o e-mail NÃO está na lista de participantes.
+     O aviso vai para "tentativas/{e-mail}" (o professor ainda está logado nesse instante; depois a porta fecha e ele sai).
+     O administrador recebe na hora (onSnapshot), com bolinha no botão Gerenciar. ---- */
+  var tentVoando={};
+  window.colaboraAvisaTentativa=function(c){
+    var u=auth.currentUser, mail=String((c&&c.email)||(u&&u.email)||'').toLowerCase();
+    if(!u||!mail||window.colaboraAutFalhou) return Promise.resolve();
+    if(tentVoando[mail]) return tentVoando[mail];
+    tentVoando[mail]=fsMod.setDoc(fsMod.doc(db,'tentativas',mail),{
+      email:mail, nome:String((c&&c.nome)||u.displayName||'').slice(0,120), ultima:fsMod.serverTimestamp(), qtd:fsMod.increment(1)
+    },{merge:true}).catch(function(){}).then(function(){ setTimeout(function(){ delete tentVoando[mail]; },15000); });
+    return tentVoando[mail];
+  };
+  /* administrador: acompanha as tentativas em tempo real; devolve a função que desliga a escuta */
+  window.colaboraOuveTentativas=function(cb){
+    return fsMod.onSnapshot(fsMod.collection(db,'tentativas'),function(q){
+      var l=[]; q.forEach(function(d){
+        var x=d.data(), t=(x.ultima&&x.ultima.toMillis)?x.ultima.toMillis():Date.now();
+        l.push({email:String(x.email||d.id).toLowerCase(),nome:String(x.nome||''),qtd:Number(x.qtd)||1,quando:t});
+      });
+      l.sort(function(a,b){ return b.quando-a.quando; }); cb(l);
+    },function(){ /* sem permissão ou sem rede: nada a mostrar */ });
+  };
+  window.colaboraApagaTentativa=function(m){ return fsMod.deleteDoc(fsMod.doc(db,'tentativas',String(m||'').toLowerCase())); };
+  /* administrador: cadastra o e-mail na lista de participantes (se "troca" vier preenchido, tira esse e-mail antigo) e apaga o aviso */
+  window.colaboraPermiteTentativa=function(novo,troca){
+    novo=String(novo||'').toLowerCase(); troca=String(troca||'').toLowerCase();
+    return fsMod.getDoc(refLista).then(function(sn){
+      var L=((sn.exists()&&sn.data().emails)||[]).slice();
+      if(troca) L=L.filter(function(x){ return x!==troca; });
+      if(L.indexOf(novo)<0) L.push(novo);
+      return fsMod.setDoc(refLista,{emails:L,atualizadoEm:new Date().toISOString()});
+    }).then(function(){ return window.colaboraApagaTentativa(novo); });
+  };
   window.colaboraRegistraParticipante=function(c){
     var u=auth.currentUser; if(!u) return Promise.resolve(null);
     /* o administrador não é participante da pesquisa: não recebe código P1, P2... e não conta */
@@ -4147,6 +4184,8 @@ function qrMatriz(texto){
       if(window.colaboraTrava) window.colaboraTrava.logada(false);
       if(window.colaboraMostraConta) window.colaboraMostraConta(null);
       if(window.colaboraAdmin) window.colaboraAdmin(false);
+      if(window._colaboraOuveTent){ window._colaboraOuveTent(); window._colaboraOuveTent=null; }
+      if(window.colaboraAplicaTentativas) window.colaboraAplicaTentativas([]);
       if(window.colaboraPresencaDesliga) window.colaboraPresencaDesliga();
       await aoSair();
       return;
@@ -4158,7 +4197,12 @@ function qrMatriz(texto){
       var okAdm=(mailU==='dhuardogrdb@gmail.com')||await window.colaboraEhAdmin(mailU);
       var okPart=okAdm||await window.colaboraEmailAutorizado(mailU);
       if(okPart){ try{ localStorage.setItem('colabora-participante',localStorage.getItem('colabora-participante')||JSON.stringify({codigo:null,aceiteEm:new Date().toISOString()})); }catch(e){} if(window.colaboraPortaLibera) window.colaboraPortaLibera(); }
-      else { if(window.colaboraPortaFecha) window.colaboraPortaFecha(); try{ await authMod.signOut(auth); }catch(e){} return; }
+      else {
+        if(window.colaboraPortaFecha) window.colaboraPortaFecha();
+        try{ if(window.colaboraAvisaTentativa) await window.colaboraAvisaTentativa(dados(u)); }catch(e){}   /* avisa o administrador enquanto ainda está logado */
+        try{ await authMod.signOut(auth); }catch(e){}
+        return;
+      }
     }catch(e){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
     await aoEntrar(u);
     if(window.colaboraTrava) window.colaboraTrava.logada(true);   /* libera os favoritos só depois dos dados chegarem */
@@ -4166,6 +4210,8 @@ function qrMatriz(texto){
     try{ var tk=await u.getIdTokenResult(); ehAdmin=((tk.claims&&tk.claims.admin===true)||String(u.email||'').toLowerCase()==='dhuardogrdb@gmail.com')&&u.emailVerified===true; }catch(e){}
     if(!ehAdmin&&u.emailVerified===true){ try{ ehAdmin=await window.colaboraEhAdmin(u.email); }catch(e){} }
     if(window.colaboraAdmin) window.colaboraAdmin(ehAdmin);
+    if(window._colaboraOuveTent){ window._colaboraOuveTent(); window._colaboraOuveTent=null; }
+    if(ehAdmin&&window.colaboraOuveTentativas){ window._colaboraOuveTent=window.colaboraOuveTentativas(function(l){ if(window.colaboraAplicaTentativas) window.colaboraAplicaTentativas(l); }); }
     if(!ehAdmin&&window.colaboraPresencaLiga) window.colaboraPresencaLiga(u.email);
   });
 })();
@@ -4308,9 +4354,52 @@ function qrMatriz(texto){
 <style>
 body.sem-avaliacao #btn-avaliar{display:none!important}
 .cm-item[data-k="avaliar"][hidden]{display:none!important}
-.lib-av{margin:14px 16px;padding:14px 16px;background:#fff;border:1.5px solid rgba(15,139,141,.22);border-radius:18px;box-shadow:0 3px 10px rgba(80,50,10,.08);font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif}
-.lib-av h3{margin:0 0 4px;font-size:1.1rem;color:#0f8b8d}
-.lib-av p{margin:0 0 12px;font:400 .9rem/1.4 system-ui,sans-serif;color:#6b5a45}
+
+/* ---------- JANELA ÚNICA: Avaliação da experiência (abre e fecha) ---------- */
+.lib-av{margin:14px 16px;background:#fff;border:1.5px solid rgba(15,139,141,.22);border-radius:22px;box-shadow:0 4px 14px rgba(80,50,10,.07);overflow:hidden;font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif}
+.ger-corpo details.lib-av{margin:0;padding:0;flex:0 0 auto}
+.lib-av>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:68px;padding:14px 16px 14px 18px;-webkit-tap-highlight-color:transparent;user-select:none}
+.lib-av>summary::-webkit-details-marker{display:none}
+.lav-ico{flex:0 0 auto;width:28px;height:28px;display:block;color:#0f8b8d}
+.lav-tt{flex:1 1 auto;min-width:0}
+.lav-tit{display:block;font:700 1.2rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.lav-sub{display:block;margin-top:3px;font:600 .82rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#7a6a52}
+.lav-badge{flex:0 0 auto;max-width:42%;padding:6px 11px;border-radius:999px;background:rgba(138,138,138,.16);color:#5f5f5f;font:700 .76rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-align:center}
+.lav-badge.cont{background:rgba(15,139,141,.12);color:#0a5a5c}
+.lav-badge.pode{background:rgba(232,89,12,.15);color:#b8470a}
+.lav-badge.lib{background:rgba(46,158,91,.16);color:#1d7a45}
+.lav-seta{flex:0 0 auto;width:20px;height:20px;display:block;color:#0a5a5c;transition:transform .25s ease}
+.lib-av[open] .lav-seta{transform:rotate(180deg)}
+.lav-corpo{padding:0 12px 16px;display:flex;flex-direction:column;gap:14px}
+.lav-bloco{padding:16px;background:#fdf8ee;border-radius:18px}
+.lav-bloco h4,.lav-h4{margin:0 0 4px;font:700 1.05rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.lav-txt{margin:0 0 12px;font:400 .88rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.lav-bloco.pronto{background:rgba(232,89,12,.1)}
+.lav-bloco.pronto h4{color:#b8470a}
+
+/* contagem regressiva */
+.lav-rel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+.lav-un{padding:11px 2px 9px;text-align:center;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(80,50,10,.07)}
+.lav-un b{display:block;font:700 1.7rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;font-variant-numeric:tabular-nums}
+.lav-un span{display:block;margin-top:5px;font:700 .68rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62;text-transform:uppercase;letter-spacing:.05em}
+.lav-prog{height:10px;border-radius:999px;background:rgba(15,139,141,.15);overflow:hidden}
+.lav-prog i{display:block;height:100%;width:0;border-radius:999px;background:#0f8b8d;transition:width .6s ease}
+.lav-data{margin:9px 0 0;font:600 .84rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.lav-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.lav-bt{min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(15,139,141,.4);background:#fff;color:#0f8b8d;font:700 .9rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lav-bt:active{transform:scale(.97)}
+.lav-bt.pri{background:#0f8b8d;border-color:#0f8b8d;color:#fff}
+.lav-bt.perigo{border-color:rgba(192,57,43,.4);color:#b03a2e}
+.lav-bt.sim{background:#c0392b;border-color:#c0392b;color:#fff}
+.lav-bt:disabled{opacity:.55}
+.lav-conf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:700 .9rem/1.3 system-ui,sans-serif;color:#7a2a20}
+.lav-form{display:grid;gap:12px}
+.lav-form-l{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.lav-form label{display:grid;gap:5px;font:700 .82rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a3d2c}
+.lav-form input,.lav-form select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid rgba(15,139,141,.3);border-radius:12px;background:#fff;color:#2f2a22;font:500 1rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.lav-form input:focus,.lav-form select:focus{outline:3px solid rgba(15,139,141,.3);outline-offset:1px}
+
+/* chave de liberar */
 .lib-av-linha{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .lib-av-estado{font-weight:700;font-size:1rem;color:#8a8a8a}
 .lib-av.ligada .lib-av-estado{color:#0f8b8d}
@@ -4319,16 +4408,23 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .lib-av.ligada .lib-chave{background:#0f8b8d}
 .lib-av.ligada .lib-chave::after{transform:translateX(24px)}
 .lib-chave[disabled]{opacity:.55}
-.lib-av-msg{min-height:1.2em;margin-top:8px;font:400 .85rem/1.3 system-ui,sans-serif;color:#6b5a45}
+.lib-av-msg{min-height:1.2em;margin-top:8px;font:400 .85rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
 .lib-av-msg.erro{color:#b71c1c}
-@media (prefers-reduced-motion:reduce){.lib-chave,.lib-chave::after{transition:none}}
+.lib-av-msg:empty{display:none}
+
+/* "Quem já avaliou" dentro da janela: sem moldura própria */
+.ger-corpo .lav-corpo .ac-av{padding:16px 12px;background:#fff;border:1.5px solid rgba(15,139,141,.16);border-radius:18px;box-shadow:none}
+@media (max-width:360px){.lav-rel{gap:5px}.lav-un b{font-size:1.4rem}.lav-form-l{grid-template-columns:1fr}.lav-badge{max-width:36%}}
+@media (prefers-reduced-motion:reduce){.lib-chave,.lib-chave::after,.lav-seta,.lav-prog i{transition:none}}
 </style>
 <script>
 (function(){
   var liberada=false;           /* padrão: escondida */
   var corpo=document.body;
+  var periodo={inicio:null,semanas:null};   /* período de uso: data de início (aaaa-mm-dd) e quantas semanas */
+  var editando=false, zerando=false, faseAtual='';
 
-  /* ---- aplica o valor: mostra ou esconde o botão da tela inicial, o item do menu e acerta a chave do painel ---- */
+  /* ---------- aplica "liberada": mostra ou esconde o botão da tela inicial, o item do menu e acerta a chave ---------- */
   function aplica(v){
     liberada=(v===true);
     corpo.classList.toggle('sem-avaliacao',!liberada);
@@ -4339,6 +4435,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       var est=painel.querySelector('.lib-av-estado'); if(est) est.textContent=liberada?'Liberada para todos':'Escondida';
       var ch=painel.querySelector('.lib-chave'); if(ch){ ch.setAttribute('aria-checked',liberada?'true':'false'); }
     }
+    resumo();
   }
   corpo.classList.add('sem-avaliacao');
   window.colaboraAvaliacaoLiberada=function(){ return liberada; };
@@ -4352,20 +4449,183 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   /* ---- modo de teste, sem Firebase: #avaliacao-teste mostra a avaliação liberada ---- */
   if(location.hash==='#avaliacao-teste') aplica(true);
 
-  /* ---- painel do administrador: a chave dentro de "Gerenciar" ---- */
+  /* ---------- tempo: contas do período de uso ---------- */
+  function hojeISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function limites(){
+    if(!periodo.inicio||!periodo.semanas) return null;
+    var p=String(periodo.inicio).split('-'); if(p.length!==3) return null;
+    var ini=new Date(+p[0],+p[1]-1,+p[2],0,0,0), fim=new Date(ini); fim.setDate(fim.getDate()+periodo.semanas*7);
+    if(isNaN(ini.getTime())) return null;
+    return {ini:ini,fim:fim};
+  }
+  function fase(){
+    var L=limites(); if(!L) return 'nenhum';
+    var agora=Date.now();
+    if(agora<L.ini.getTime()) return 'antes';
+    if(agora>=L.fim.getTime()) return 'fim';
+    return 'andando';
+  }
+  function dataExt(d){ try{ return d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ return d.toDateString(); } }
+  function partes(ms){
+    ms=Math.max(0,ms);
+    return {d:Math.floor(ms/864e5),h:Math.floor(ms%864e5/36e5),m:Math.floor(ms%36e5/6e4),s:Math.floor(ms%6e4/1e3)};
+  }
+  function dois(n){ return n<10?'0'+n:String(n); }
+  function plural(n,um,varios){ return n+' '+(n===1?um:varios); }
+
+  /* ---------- resumo da janela fechada: selo + linha de baixo ---------- */
+  function resumo(){
+    var b=document.getElementById('lav-badge'), sub=document.getElementById('lav-sub'); if(!b||!sub) return;
+    var f=fase(), L=limites(), txt, cls, base;
+    if(liberada){ txt='Liberada'; cls='lib'; base='Visível para todos os professores'; }
+    else if(f==='fim'){ txt='Pode liberar'; cls='pode'; base='O período de uso terminou'; }
+    else if(f==='andando'){
+      var p=partes(L.fim.getTime()-Date.now());
+      txt=p.d>=1?(p.d===1?'Falta 1 dia':'Faltam '+p.d+' dias'):'Falta menos de 1 dia'; cls='cont'; base='Professores ainda no período de uso';
+    }
+    else if(f==='antes'){ var q=partes(L.ini.getTime()-Date.now()); txt='Começa em '+plural(q.d+1,'dia','dias'); cls='cont'; base='Período de uso ainda não começou'; }
+    else { txt='Escondida'; cls=''; base='Defina o período de uso dos professores'; }
+    b.textContent=txt; b.className='lav-badge'+(cls?' '+cls:'');
+    var extra=window._lavResumo?(' · '+window._lavResumo):'';
+    sub.textContent=base+extra;
+  }
+  window.colaboraAtualizaResumoAv=resumo;
+
+  /* ---------- bloco "Período de uso" ---------- */
+  function fala(t,erro){ var m=document.getElementById('lav-msg'); if(!m) return; m.textContent=t; m.className='lib-av-msg'+(erro?' erro':''); }
+  function mkBt(txt,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='lav-bt'+(cls?' '+cls:''); b.textContent=txt; b.addEventListener('click',fn); return b; }
+
+  function salvaPeriodo(ini,sem){
+    if(typeof window.colaboraGravaPeriodo!=='function'){
+      periodo={inicio:ini,semanas:sem}; editando=false; desenhaTempo();
+      fala('Para valer para todos, o Firebase precisa estar configurado. Por enquanto só mudou neste aparelho.',true); return;
+    }
+    fala('Salvando...');
+    window.colaboraGravaPeriodo(ini,sem).then(function(){
+      periodo={inicio:ini,semanas:sem}; editando=false; desenhaTempo(); fala('Pronto! A contagem regressiva começou.');
+    }).catch(function(){ fala('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
+  }
+  function zeraPeriodo(){
+    if(typeof window.colaboraLimpaPeriodo!=='function'){ periodo={inicio:null,semanas:null}; zerando=false; desenhaTempo(); return; }
+    fala('Salvando...');
+    window.colaboraLimpaPeriodo().then(function(){ periodo={inicio:null,semanas:null}; zerando=false; editando=false; desenhaTempo(); fala('Contagem zerada.'); })
+      .catch(function(){ zerando=false; desenhaTempo(); fala('Não consegui zerar. Confira a internet e se você está logado como administrador.',true); });
+  }
+
+  function formulario(bloco,temPeriodo){
+    var f=document.createElement('div'); f.className='lav-form';
+    var l=document.createElement('div'); l.className='lav-form-l';
+    var l1=document.createElement('label'); l1.appendChild(document.createTextNode('Começou (ou começa) em'));
+    var inp=document.createElement('input'); inp.type='date'; inp.value=periodo.inicio||hojeISO(); l1.appendChild(inp);
+    var l2=document.createElement('label'); l2.appendChild(document.createTextNode('Duração'));
+    var sel=document.createElement('select');
+    for(var k=1;k<=12;k++){ var o=document.createElement('option'); o.value=String(k); o.textContent=plural(k,'semana','semanas'); if(k===(periodo.semanas||4)) o.selected=true; sel.appendChild(o); }
+    l2.appendChild(sel); l.appendChild(l1); l.appendChild(l2); f.appendChild(l);
+    var prev=document.createElement('p'); prev.className='lav-data'; prev.style.margin='0'; f.appendChild(prev);
+    function atualizaPrev(){
+      var p=String(inp.value).split('-'); if(p.length!==3||!inp.value){ prev.textContent='Escolha a data de início.'; return; }
+      var fim=new Date(+p[0],+p[1]-1,+p[2]); fim.setDate(fim.getDate()+(+sel.value)*7);
+      prev.textContent='O período termina em '+dataExt(fim)+'.';
+    }
+    inp.addEventListener('input',atualizaPrev); sel.addEventListener('change',atualizaPrev); atualizaPrev();
+    var ac=document.createElement('div'); ac.className='lav-acoes'; ac.style.marginTop='2px';
+    ac.appendChild(mkBt(temPeriodo?'Salvar':'Iniciar contagem','pri',function(){
+      if(!inp.value){ fala('Escolha a data de início.',true); return; }
+      salvaPeriodo(inp.value,+sel.value);
+    }));
+    if(temPeriodo) ac.appendChild(mkBt('Cancelar','',function(){ editando=false; desenhaTempo(); }));
+    f.appendChild(ac); bloco.appendChild(f);
+  }
+
+  function desenhaTempo(){
+    var bloco=document.getElementById('lav-tempo'); if(!bloco) return;
+    bloco.innerHTML=''; bloco.className='lav-bloco';
+    var f=fase(), L=limites(); faseAtual=f;
+    var h=document.createElement('h4'), tx=document.createElement('p'); tx.className='lav-txt';
+    bloco.appendChild(h); bloco.appendChild(tx);
+
+    if(f==='nenhum'||editando){
+      h.textContent='Período de uso';
+      tx.textContent=f==='nenhum'
+        ?'Os professores usam a plataforma por algumas semanas antes de avaliar. Diga quando o período começa e quantas semanas ele dura: o relógio mostra quanto falta.'
+        :'Mude a data de início ou a duração.';
+      formulario(bloco,f!=='nenhum'); resumo(); return;
+    }
+
+    if(f==='fim'){
+      bloco.classList.add('pronto');
+      h.textContent='O período de uso terminou';
+      tx.textContent='Terminou em '+dataExt(new Date(L.fim.getTime()-1))+'. Já dá para liberar a avaliação, logo abaixo.';
+    } else {
+      h.textContent=f==='antes'?'O período de uso ainda vai começar':'Período de uso em andamento';
+      tx.textContent=f==='antes'?'Começa em '+dataExt(L.ini)+'.':'Termina em '+dataExt(new Date(L.fim.getTime()-1))+'.';
+      var rel=document.createElement('div'); rel.className='lav-rel'; rel.setAttribute('role','timer'); rel.setAttribute('aria-label','Contagem regressiva');
+      [['d','dias'],['h','horas'],['m','min'],['s','seg']].forEach(function(u){
+        var c=document.createElement('div'); c.className='lav-un'; var b=document.createElement('b'); b.id='lav-u-'+u[0]; b.textContent='0'; var s=document.createElement('span'); s.textContent=u[1]; c.appendChild(b); c.appendChild(s); rel.appendChild(c);
+      });
+      bloco.appendChild(rel);
+      if(f==='andando'){
+        var pr=document.createElement('div'); pr.className='lav-prog'; pr.setAttribute('aria-hidden','true'); var i=document.createElement('i'); i.id='lav-pr'; pr.appendChild(i); bloco.appendChild(pr);
+        var dt=document.createElement('p'); dt.className='lav-data'; dt.id='lav-dt'; bloco.appendChild(dt);
+      }
+    }
+    var ac=document.createElement('div'); ac.className='lav-acoes';
+    if(zerando){
+      var q=document.createElement('span'); q.className='lav-conf'; q.appendChild(document.createTextNode('Zerar a contagem?'));
+      q.appendChild(mkBt('Sim','sim',zeraPeriodo)); q.appendChild(mkBt('Não','',function(){ zerando=false; desenhaTempo(); }));
+      ac.appendChild(q);
+    } else {
+      ac.appendChild(mkBt('Mudar período','',function(){ editando=true; desenhaTempo(); }));
+      ac.appendChild(mkBt('Zerar','perigo',function(){ zerando=true; desenhaTempo(); }));
+    }
+    bloco.appendChild(ac);
+    tick(); resumo();
+  }
+
+  function tick(){
+    var f=fase(), L=limites();
+    if(f!==faseAtual){ if(!editando&&!zerando) desenhaTempo(); else { faseAtual=f; resumo(); } return; }
+    if(f==='andando'||f==='antes'){
+      var alvo=(f==='antes'?L.ini:L.fim).getTime(), p=partes(alvo-Date.now());
+      var d=document.getElementById('lav-u-d'); if(!d) return;
+      d.textContent=String(p.d); document.getElementById('lav-u-h').textContent=dois(p.h); document.getElementById('lav-u-m').textContent=dois(p.m); document.getElementById('lav-u-s').textContent=dois(p.s);
+      if(f==='andando'){
+        var tot=L.fim.getTime()-L.ini.getTime(), pct=Math.max(0,Math.min(100,(Date.now()-L.ini.getTime())/tot*100));
+        var bar=document.getElementById('lav-pr'); if(bar) bar.style.width=pct.toFixed(1)+'%';
+        var dt=document.getElementById('lav-dt'); if(dt) dt.textContent=plural(periodo.semanas,'semana','semanas')+' de uso · '+Math.floor(pct)+'% do período já passou';
+      }
+    }
+    if(typeof p==='undefined'||p.s===0) resumo();
+  }
+  setInterval(function(){ if(!document.hidden) tick(); },1000);
+
+  /* chamado quando chegam os dados do Firebase (config/avaliacao) */
+  window.colaboraAplicaPeriodo=function(dados){
+    var ini=dados&&dados.inicioUso?String(dados.inicioUso):null, sem=dados&&dados.semanas?Number(dados.semanas):null;
+    periodo=(ini&&sem)?{inicio:ini,semanas:sem}:{inicio:null,semanas:null};
+    if(!editando&&!zerando) desenhaTempo(); else resumo();
+  };
+
+  /* ---------- a janela única dentro de "Gerenciar" ---------- */
+  var ICO='<svg class="lav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 11l2 2 4-4M9 17h6"/></svg>';
+  var SETA='<svg class="lav-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   function montaPainel(){
     var conteudo=document.getElementById('ger-conteudo'); if(!conteudo||document.getElementById('lib-av')) return;
-    var d=document.createElement('div'); d.className='lib-av'; d.id='lib-av';
-    d.innerHTML='<h3>Avaliação da experiência</h3>'
-      +'<p>Deixe desligada enquanto os professores cumprem o tempo de uso. Ao ligar, o botão "Avaliar a experiência" aparece para todos, na tela inicial e no menu.</p>'
+    var d=document.createElement('details'); d.className='lib-av'; d.id='lib-av';
+    d.innerHTML='<summary>'+ICO+'<span class="lav-tt"><span class="lav-tit">Avaliação da experiência</span><span class="lav-sub" id="lav-sub"></span></span><span class="lav-badge" id="lav-badge">Escondida</span>'+SETA+'</summary>'
+      +'<div class="lav-corpo" id="lib-av-corpo">'
+      +'<div class="lav-bloco" id="lav-tempo"></div>'
+      +'<div class="lav-bloco"><h4>Liberar a avaliação</h4>'
+      +'<p class="lav-txt">Deixe desligada enquanto os professores cumprem o período de uso. Ao ligar, o botão "Avaliar a experiência" aparece para todos, na tela inicial e no menu.</p>'
       +'<div class="lib-av-linha"><span class="lib-av-estado">Escondida</span>'
       +'<button class="lib-chave" type="button" role="switch" aria-checked="false" aria-label="Liberar a avaliação da experiência"></button></div>'
-      +'<div class="lib-av-msg" role="status" aria-live="polite"></div>';
+      +'<div class="lib-av-msg" id="lav-msg" role="status" aria-live="polite"></div></div>'
+      +'</div>';
     conteudo.parentNode.insertBefore(d,conteudo);
     conteudo.style.display='none';
-    var ch=d.querySelector('.lib-chave'), msg=d.querySelector('.lib-av-msg');
-    ch.addEventListener('click',function(){
-      var novo=!liberada;
+    var ch=d.querySelector('.lib-chave'), msg=d.querySelector('#lav-msg');
+
+    function grava(novo){
       if(typeof window.colaboraGravaAvaliacao!=='function'){
         msg.classList.add('erro'); msg.textContent='Para valer para todos, o Firebase precisa estar configurado. Por enquanto só mudou neste aparelho.';
         aplica(novo); return;
@@ -4376,8 +4636,23 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       }).catch(function(){
         msg.classList.add('erro'); msg.textContent='Não consegui salvar. Confira a internet e se você está logado como administrador.';
       }).then(function(){ ch.disabled=false; });
+    }
+    ch.addEventListener('click',function(){
+      var novo=!liberada, f=fase();
+      /* ligar antes de o período acabar pede uma confirmação */
+      if(novo&&(f==='andando'||f==='antes')){
+        var L=limites(), p=partes(L.fim.getTime()-Date.now());
+        var falta=p.d>=2?('faltam '+p.d+' dias'):(p.d===1?'falta 1 dia':'falta menos de 1 dia');
+        msg.className='lib-av-msg'; msg.textContent='';
+        var q=document.createElement('span'); q.className='lav-conf';
+        q.appendChild(document.createTextNode('O período de uso ainda não terminou ('+falta+'). Liberar mesmo assim?'));
+        q.appendChild(mkBt('Sim','sim',function(){ msg.textContent=''; grava(true); }));
+        q.appendChild(mkBt('Não','',function(){ msg.textContent=''; }));
+        msg.appendChild(q); return;
+      }
+      grava(novo);
     });
-    aplica(liberada);
+    desenhaTempo(); aplica(liberada);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',montaPainel); else montaPainel();
 })();
@@ -4420,6 +4695,9 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
   var db=fs.getFirestore(app), ref=fs.doc(db,'config','avaliacao');
   window.colaboraGravaAvaliacao=function(v){ return fs.setDoc(ref,{liberada:v===true,atualizadoEm:new Date().toISOString()},{merge:true}); };
+  /* período de uso (contagem regressiva): "inicioUso" (aaaa-mm-dd) e "semanas" no mesmo documento config/avaliacao */
+  window.colaboraGravaPeriodo=function(ini,sem){ return fs.setDoc(ref,{inicioUso:String(ini),semanas:Number(sem),atualizadoEm:new Date().toISOString()},{merge:true}); };
+  window.colaboraLimpaPeriodo=function(){ return fs.setDoc(ref,{inicioUso:fs.deleteField(),semanas:fs.deleteField(),atualizadoEm:new Date().toISOString()},{merge:true}); };
   /* administrador: quem já concluiu a avaliação (só e-mail, nome se a pessoa quis e data; NENHUMA resposta) */
   window.colaboraLeConcluidos=function(){
     return fs.getDocs(fs.collection(db,'concluiram')).then(function(q){
@@ -4447,8 +4725,183 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   };
   fs.onSnapshot(ref,function(s){
     var v=!!(s.exists()&&s.data().liberada===true);
+    if(window.colaboraAplicaPeriodo) window.colaboraAplicaPeriodo(s.exists()?s.data():{});
     if(window.colaboraAplicaAvaliacao) window.colaboraAplicaAvaliacao(v);
   },function(){ /* sem permissão ou sem rede: continua escondida */ });
+})();
+</script>
+
+<!-- ===================================================================
+     GERENCIAR > "Tentaram entrar" (aviso de login com e-mail NÃO cadastrado)
+     - Quando alguém entra com o Google usando um e-mail que não está na lista de participantes, o site grava
+       "tentativas/{e-mail}" no Firestore (antes de deslogar a pessoa) e o administrador recebe o aviso na hora:
+       bolinha no botão "Gerenciar", faixa no topo da tela e este cartão dentro do painel.
+     - Permitir  = cadastra o e-mail na lista de participantes e apaga o aviso.
+     - Trocar    = o e-mail novo entra no lugar de um e-mail já cadastrado (o antigo sai da lista).
+     - Dispensar = só apaga o aviso (se a pessoa tentar de novo, ele volta).
+     =================================================================== -->
+<style>
+#nav-gerenciar{position:relative}
+.ger-bolinha{position:absolute;top:1px;left:calc(50% + 4px);min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#d64a1c;color:#fff;font:700 .72rem/19px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.ger-bolinha[hidden]{display:none}
+.tt-aviso{position:fixed;z-index:9999;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-140%);width:min(92vw,420px);display:flex;align-items:center;gap:10px;padding:12px 14px;border:0;border-radius:18px;background:#7a2e0b;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;text-align:left;font:600 .92rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
+.tt-aviso.on{transform:translate(-50%,0)}
+.tt-aviso b{display:block;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.tt-aviso span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.tt-aviso i{flex:0 0 auto;font-style:normal;padding:6px 12px;border-radius:999px;background:#ffd166;color:#3b2800;font:800 .82rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+
+.ger-corpo .tt-box{padding:18px 18px 14px;background:#fff7ef;border:1.5px solid rgba(232,89,12,.35);border-radius:22px;box-shadow:0 4px 14px rgba(80,50,10,.07)}
+.tt-box[hidden]{display:none}
+.tt-topo{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.tt-topo h3{margin:0;flex:1 1 auto;font:700 1.2rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#b8470a}
+.tt-num{flex:0 0 auto;min-width:26px;padding:3px 9px;border-radius:999px;background:#d64a1c;color:#fff;font:700 .85rem/1.4 system-ui,sans-serif;text-align:center}
+.tt-sub{margin:0 0 10px;font:400 .88rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.tt-info{min-height:1.2em;margin:0 0 4px;font:600 .85rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d7a45}
+.tt-info.erro{color:#b3261e}
+.tt-lista{list-style:none;margin:0;padding:0}
+.tt-item{margin-top:10px;padding:12px;background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(40,25,5,.08)}
+.tt-quem{display:flex;align-items:center;gap:12px}
+.tt-ini{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#e8c9a8;color:#7a4a1c;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-transform:uppercase}
+.tt-txt{flex:1 1 auto;min-width:0}
+.tt-nome{display:block;font:700 .98rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2f2a22;overflow-wrap:anywhere}
+.tt-mail{display:block;margin-top:1px;font:500 .86rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45;overflow-wrap:anywhere}
+.tt-quando{display:block;margin-top:3px;font:600 .76rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#b8470a}
+.tt-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tt-bt{flex:1 1 auto;min-height:42px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(15,139,141,.4);background:#fff;color:#0f8b8d;font:700 .92rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tt-bt:active{transform:scale(.97)}
+.tt-bt.sim{background:#0f8b8d;border-color:#0f8b8d;color:#fff}
+.tt-bt.fraco{border-color:rgba(138,122,98,.45);color:#6b5a45}
+.tt-bt:disabled{opacity:.55}
+.tt-troca{margin-top:12px;display:grid;gap:8px}
+.tt-troca label{font:700 .84rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a3d2c}
+.tt-troca select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid rgba(15,139,141,.3);border-radius:12px;background:#fff;color:#2f2a22;font:500 1rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){.tt-aviso{transition:none}}
+</style>
+<script>
+(function(){
+  var lista=[], estado={}, escolha={}, cadastrados=[], primeira=true, vistos={}, boxEl=null, ulEl=null, infoEl=null, numEl=null, tToast=0;
+  function $(i){ return document.getElementById(i); }
+  function atras(ms){
+    var s=Math.max(0,Math.round((Date.now()-ms)/1000)); if(s<60) return 'agora há pouco';
+    var m=Math.round(s/60); if(m<60) return 'há '+m+' min';
+    var h=Math.round(m/60); if(h<24) return 'há '+h+(h===1?' hora':' horas');
+    var d=Math.round(h/24); return 'há '+d+(d===1?' dia':' dias');
+  }
+  function fala(t,erro){ if(!infoEl) return; infoEl.textContent=t; infoEl.className='tt-info'+(erro?' erro':''); }
+  function bt(txt,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='tt-bt'+(cls?' '+cls:''); b.textContent=txt; b.addEventListener('click',fn); return b; }
+
+  /* ---------- bolinha no botão "Gerenciar" ---------- */
+  function bolinha(n){
+    var b=$('nav-gerenciar'); if(!b) return;
+    var o=$('ger-bolinha');
+    if(!o){ o=document.createElement('span'); o.id='ger-bolinha'; o.className='ger-bolinha'; o.setAttribute('aria-hidden','true'); b.appendChild(o); }
+    o.textContent=String(n); o.hidden=!n;
+    var base=b.getAttribute('data-rot')||'Gerenciar'; b.setAttribute('data-rot',base);
+    b.setAttribute('aria-label',n?base+' ('+n+(n===1?' pessoa tentou entrar':' pessoas tentaram entrar')+')':base);
+  }
+
+  /* ---------- faixa de aviso no topo da tela (some sozinha) ---------- */
+  function aviso(novos){
+    var el=$('tt-aviso');
+    if(!el){
+      el=document.createElement('button'); el.type='button'; el.id='tt-aviso'; el.className='tt-aviso'; el.setAttribute('role','status');
+      el.addEventListener('click',function(){ el.classList.remove('on'); var g=$('nav-gerenciar'); if(g&&!g.hidden) g.click(); setTimeout(function(){ if(boxEl&&boxEl.scrollIntoView) boxEl.scrollIntoView({block:'start',behavior:'smooth'}); },450); });
+      document.body.appendChild(el);
+    }
+    el.innerHTML='';
+    var sp=document.createElement('span'), t=document.createElement('b');
+    t.textContent=novos.length===1?'Alguém tentou entrar':novos.length+' pessoas tentaram entrar';
+    sp.appendChild(t); sp.appendChild(document.createTextNode(novos.length===1?(novos[0].nome?novos[0].nome+' · ':'')+novos[0].email:'Veja em Gerenciar'));
+    var ver=document.createElement('i'); ver.textContent='Ver'; el.appendChild(sp); el.appendChild(ver);
+    void el.offsetWidth; el.classList.add('on');
+    clearTimeout(tToast); tToast=setTimeout(function(){ el.classList.remove('on'); },9000);
+  }
+
+  /* ---------- ações ---------- */
+  function permitir(o,troca){
+    if(typeof window.colaboraPermiteTentativa!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
+    fala('Salvando...');
+    window.colaboraPermiteTentativa(o.email,troca||'').then(function(){
+      delete estado[o.email]; delete escolha[o.email];
+      fala(troca?o.email+' entrou no lugar de '+troca+'.':o.email+' agora pode entrar.');
+    }).catch(function(){ fala('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
+  }
+  function dispensar(o){
+    if(typeof window.colaboraApagaTentativa!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
+    window.colaboraApagaTentativa(o.email).then(function(){ delete estado[o.email]; fala('Aviso apagado.'); })
+      .catch(function(){ fala('Não consegui apagar. Confira a internet e as regras do Firestore para "tentativas".',true); });
+  }
+  function abreTroca(o){
+    if(typeof window.colaboraLeLista!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
+    fala('Carregando a lista...');
+    window.colaboraLeLista().then(function(L){
+      cadastrados=(L||[]).filter(function(m){ return m!=='dhuardogrdb@gmail.com'; }).sort();
+      if(!cadastrados.length){ fala('Ainda não há e-mails cadastrados para trocar. Use "Permitir".',true); return; }
+      estado[o.email]='troca'; fala(''); desenha();
+    }).catch(function(){ fala('Não consegui ler a lista agora.',true); });
+  }
+
+  /* ---------- desenho da lista ---------- */
+  function desenha(){
+    if(!boxEl) return;
+    boxEl.hidden=!lista.length; numEl.textContent=String(lista.length);
+    ulEl.innerHTML='';
+    lista.forEach(function(o){
+      var li=document.createElement('li'); li.className='tt-item';
+      var q=document.createElement('div'); q.className='tt-quem';
+      var ini=document.createElement('span'); ini.className='tt-ini'; ini.setAttribute('aria-hidden','true'); ini.textContent=String(o.nome||o.email||'?').trim().charAt(0)||'?';
+      var tx=document.createElement('span'); tx.className='tt-txt';
+      if(o.nome){ var n=document.createElement('span'); n.className='tt-nome'; n.textContent=o.nome; tx.appendChild(n); }
+      var m=document.createElement('span'); m.className=o.nome?'tt-mail':'tt-nome'; m.textContent=o.email; tx.appendChild(m);   /* textContent: nada que vem do banco vira código */
+      var w=document.createElement('span'); w.className='tt-quando'; w.textContent='Tentou entrar '+atras(o.quando)+(o.qtd>1?' · '+o.qtd+' vezes':''); tx.appendChild(w);
+      q.appendChild(ini); q.appendChild(tx); li.appendChild(q);
+      if(estado[o.email]==='troca'){
+        var t=document.createElement('div'); t.className='tt-troca';
+        var lb=document.createElement('label'); lb.textContent='Este e-mail entra no lugar de qual e-mail cadastrado?'; lb.setAttribute('for','tt-sel-'+o.email);
+        var sel=document.createElement('select'); sel.id='tt-sel-'+o.email;
+        var p0=document.createElement('option'); p0.value=''; p0.textContent='Escolha o e-mail que sai da lista'; sel.appendChild(p0);
+        cadastrados.forEach(function(c){ var op=document.createElement('option'); op.value=c; op.textContent=c; if(escolha[o.email]===c) op.selected=true; sel.appendChild(op); });
+        sel.addEventListener('change',function(){ escolha[o.email]=sel.value; });
+        var ac=document.createElement('div'); ac.className='tt-acoes'; ac.style.marginTop='2px';
+        ac.appendChild(bt('Trocar','sim',function(){ if(!sel.value){ fala('Escolha qual e-mail sai da lista.',true); return; } permitir(o,sel.value); }));
+        ac.appendChild(bt('Cancelar','fraco',function(){ delete estado[o.email]; desenha(); }));
+        t.appendChild(lb); t.appendChild(sel); t.appendChild(ac); li.appendChild(t);
+      } else {
+        var a=document.createElement('div'); a.className='tt-acoes';
+        a.appendChild(bt('Permitir','sim',function(){ permitir(o,''); }));
+        a.appendChild(bt('Trocar','',function(){ abreTroca(o); }));
+        a.appendChild(bt('Dispensar','fraco',function(){ dispensar(o); }));
+        li.appendChild(a);
+      }
+      ulEl.appendChild(li);
+    });
+  }
+
+  /* chamado pelo login do administrador a cada mudança em "tentativas" */
+  window.colaboraAplicaTentativas=function(l){
+    lista=l||[]; bolinha(lista.length);
+    var novos=lista.filter(function(o){ return !vistos[o.email+'|'+o.quando]; });
+    lista.forEach(function(o){ vistos[o.email+'|'+o.quando]=1; });
+    if(!primeira&&novos.length) aviso(novos);
+    primeira=false;
+    desenha();
+  };
+
+  /* ---------- monta o cartão (entre o cartão do administrador e a lista de professores) ---------- */
+  function monta(tent){
+    var c=$('ger-corpo'); if(!c||$('tt-box')) return;
+    var alvo=$('pt-prof');
+    if(!alvo&&tent<25){ setTimeout(function(){ monta(tent+1); },300); return; }
+    boxEl=document.createElement('section'); boxEl.className='tt-box'; boxEl.id='tt-box'; boxEl.hidden=true;
+    boxEl.innerHTML='<div class="tt-topo"><h3>Tentaram entrar</h3><span class="tt-num" id="tt-num">0</span></div>'
+      +'<p class="tt-sub">Entraram com o Google usando um e-mail que não está na lista de participantes. Pergunte de quem é. <b>Permitir</b> cadastra o e-mail; <b>Trocar</b> coloca este e-mail no lugar de outro já cadastrado; <b>Dispensar</b> só apaga o aviso.</p>'
+      +'<div class="tt-info" id="tt-info" role="status" aria-live="polite"></div><ul class="tt-lista" id="tt-lista"></ul>';
+    if(alvo&&alvo.parentNode) alvo.parentNode.insertBefore(boxEl,alvo); else c.insertBefore(boxEl,c.firstChild);
+    numEl=$('tt-num'); ulEl=$('tt-lista'); infoEl=$('tt-info');
+    desenha(); bolinha(lista.length);
+    setInterval(function(){ if(lista.length&&!document.hidden&&!Object.keys(estado).length) desenha(); },60000);   /* mantém o "há 5 min" em dia */
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ monta(0); }); else monta(0);
 })();
 </script>
 
@@ -4621,10 +5074,10 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 <script>
 (function(){
   function monta(){
-    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('ac-av')) return;
+    var c=document.getElementById('ger-corpo'), host=document.getElementById('lib-av-corpo');
+    if(!c||!host||document.getElementById('ac-av')) return;   /* espera a janela única da avaliação existir */
     var box=document.createElement('section'); box.className='ac-av'; box.id='ac-av';
-    box.innerHTML='<span class="ger-selo">Pesquisa</span>'
-      +'<h3>Quem já avaliou</h3>'
+    box.innerHTML='<h4 class="lav-h4">Quem já avaliou</h4>'
       +'<p class="ac-sub">Só aparece quem já concluiu. As respostas ficam guardadas à parte, sem nome e sem e-mail: você não vê quais foram de quem.</p>'
       +'<div class="ac-topo"><div class="ac-anel" aria-hidden="true"><svg viewBox="0 0 84 84"><circle class="f" cx="42" cy="42" r="36"/><circle class="p" id="ac-arco" cx="42" cy="42" r="36"/></svg><b id="ac-pct">0%</b></div>'
       +'<div class="ac-num"><strong id="ac-n">0<small id="ac-de"></small></strong><span id="ac-leg">avaliações concluídas</span></div></div>'
@@ -4633,11 +5086,8 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       +'<div class="ac-abas" role="tablist"><button class="ac-aba" id="ac-aba-ok" type="button" role="tab" aria-selected="true">Já avaliaram</button><button class="ac-aba" id="ac-aba-fal" type="button" role="tab" aria-selected="false">Ainda faltam</button></div>'
       +'<ul class="ac-lista" id="ac-ok" role="tabpanel"></ul><ul class="ac-lista" id="ac-fal" role="tabpanel" hidden></ul>'
       +'<p class="ac-nota">Use esta lista para saber com quem já pode combinar a entrevista. Se alguém quiser refazer (ou se foi só um teste), toque em "Apagar": a pessoa volta a poder avaliar. As respostas antigas ficam guardadas à parte, sem nome, e não são apagadas.</p>';
-    /* logo depois do cartão da chave "Avaliação da experiência" (que fica antes das mensagens) */
-    var lib=document.getElementById('lib-av'), ms=document.getElementById('ms-box');
-    if(lib&&lib.nextSibling) c.insertBefore(box,lib.nextSibling);
-    else if(ms) c.insertBefore(box,ms);
-    else c.appendChild(box);
+    /* dentro da janela única "Avaliação da experiência" */
+    host.appendChild(box);
 
     function $(i){ return document.getElementById(i); }
     var info=$('ac-info'), bt=$('ac-atualiza'), lendo=false;
@@ -4711,6 +5161,8 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       else if(!faltam.length) vazio(ulFal,'Todos os participantes já avaliaram. 🎉');
       else faltam.forEach(function(m){ ulFal.appendChild(item({email:m},true)); });
       msg(n===0?'':'Atualizado agora há pouco');
+      window._lavResumo=total?(n+' de '+total+' já avaliaram'):(n===1?'1 já avaliou':n+' já avaliaram');   /* aparece na linha de resumo da janela fechada */
+      if(window.colaboraAtualizaResumoAv) window.colaboraAtualizaResumoAv();
     }
 
     function aba(qual){
@@ -5049,4 +5501,410 @@ body:has(.lg-fundo.aberto) #atz-faixa.on{display:none!important}
   });
 })();
 </script>
+
+
+<style id="deslize-css">
+/* ===== Deslizar entre as telas: efeitos visuais =====
+   Durante o arrasto o JavaScript escreve --dz (0 a 1) no <html>; aqui só se desenha o que acompanha esse valor. */
+
+/* bolinha que desliza por baixo dos três botões da barra, acompanhando o dedo */
+.nav-baixo .nav-pilula{position:absolute;z-index:0;top:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:0;width:0;border-radius:16px;background:rgba(15,139,141,.12);pointer-events:none;opacity:0;will-change:transform}
+.nav-baixo.com-pilula .nav-pilula{opacity:1}
+.nav-baixo .nav-b{position:relative;z-index:1}
+/* com a bolinha ligada, o fundo próprio do botão ativo sai (a bolinha faz esse papel) */
+.nav-baixo.com-pilula .nav-b.ativo{background:none}
+.nav-baixo.com-pilula .nav-b:active{background:none}
+
+/* durante o arrasto: sem transições dos painéis (o dedo manda), sem seleção de texto */
+html.dz-arrasta .fav,html.dz-arrasta .sobre{transition:none!important}
+html.dz-arrasta,html.dz-arrasta body{user-select:none;-webkit-user-select:none}
+html.dz-arrasta .nav-baixo .nav-pilula{transition:none!important}
+
+/* ícone do botão cresce um pouco quando a bolinha passa por ele */
+.nav-baixo .nav-b svg{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.nav-baixo .nav-b.dz-perto svg{transform:scale(1.14)}
+
+/* setinhas laterais: só em notebook / Chromebook / computador (ponteiro de mouse ou touchpad) */
+.dz-seta{display:none}
+@media (hover:hover) and (pointer:fine){
+  .dz-seta{position:fixed;top:50%;z-index:41;display:grid;place-items:center;width:46px;height:46px;margin-top:-23px;padding:0;border:0;border-radius:50%;
+    background:rgba(255,246,229,.94);color:#0a5a5c;box-shadow:0 4px 16px rgba(80,50,10,.22),0 0 0 1.5px rgba(15,139,141,.28);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;opacity:0;visibility:hidden;transform:scale(.8);
+    transition:opacity .28s ease,transform .3s cubic-bezier(.3,1.5,.5,1),visibility 0s linear .3s,background .2s}
+  .dz-seta[hidden]{display:none}
+  .dz-seta svg{width:24px;height:24px;display:block}
+  .dz-seta.dir{right:14px}
+  .dz-seta.esq{left:14px}
+  .dz-seta.vis{opacity:1;visibility:visible;transform:scale(1);transition:opacity .28s ease,transform .3s cubic-bezier(.3,1.5,.5,1),visibility 0s,background .2s}
+  .dz-seta.vis:hover{background:#fff;transform:scale(1.1)}
+  .dz-seta.vis:active{transform:scale(.94)}
+  .dz-seta:focus-visible{outline:3px solid #0f8b8d;outline-offset:3px}
+  /* convite suave: a setinha da direita "respira" na tela inicial até o professor usá-la pela primeira vez */
+  .dz-seta.dir.convida.vis{animation:dzConvida 2.4s ease-in-out infinite}
+  @keyframes dzConvida{0%,100%{margin-right:0}50%{margin-right:-6px}}
+}
+
+/* ===== Camadas durante o deslize =====
+   Regra do site: o Início (título "Colabora, Prof", avião, botões) é a camada de BAIXO.
+   Favoritos vem por cima cobrindo tudo, e o Sobre vem por cima dos Favoritos. */
+/* o Sobre passa a ficar acima dos Favoritos (antes era 35, abaixo do 36), mas ainda abaixo da barra de baixo (40) */
+.sobre{z-index:38}
+.ger{z-index:39}
+/* enquanto os painéis estão sendo arrastados (ou animados), o que é do Início fica por baixo deles.
+   O painel que passa (36/38) fica acima do título (44), do avião (43), do rastro (42) e da sombra (41). */
+html.dz-arrasta .texto-inicial h1{z-index:1!important}
+html.dz-arrasta #aviao,html.dz-arrasta #rastro,html.dz-arrasta #sombra-aviao{z-index:1!important}
+html.dz-arrasta .fav{z-index:60}
+html.dz-arrasta .sobre{z-index:61}
+html.dz-arrasta .ger{z-index:62}
+/* a barra de baixo continua inteira por cima de tudo, para a bolinha aparecer */
+html.dz-arrasta .nav-baixo{z-index:70}
+@media (prefers-reduced-motion:reduce){
+  .dz-seta.dir.convida.vis{animation:none}
+  .nav-baixo .nav-b svg{transition:none}
+}
+</style>
+
+<button class="dz-seta esq" id="dz-esq" type="button" aria-label="Voltar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="dz-seta dir" id="dz-dir" type="button" aria-label="Avançar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<script id="deslize-js">
+/* ===== Deslizar entre as telas (celular e computador) =====
+   Ordem das telas, como folhas lado a lado:  Início  →  Favoritos  →  Sobre a plataforma
+
+   COMO FUNCIONA
+   - Arrastar da direita para a esquerda: a próxima folha entra por cima, acompanhando o dedo (Início → Favoritos → Sobre).
+   - Arrastar da esquerda para a direita: a folha de cima sai acompanhando o dedo e revela a anterior (Sobre → Favoritos → Início).
+   - No Início, arrastar para a direita não faz nada. No Sobre, arrastar para a esquerda também não.
+   - A barra de baixo acompanha: uma bolinha desliza por baixo dos botões conforme o dedo anda.
+   - Ao soltar: se passou de um terço da tela ou foi um arremesso rápido, a folha completa o caminho com suavidade;
+     senão ela volta ao lugar. No fim, o botão da barra é "apertado" de verdade, então histórico,
+     trava de login dos Favoritos e marcação do botão continuam funcionando como sempre.
+   - Computador/Chromebook: arrastar com o mouse também funciona, e aparecem setinhas nas laterais
+     (e as setas do teclado). As setinhas só aparecem com mouse/touchpad, nunca no celular.
+
+   AJUSTES (números que podem ser mexidos) */
+(function(){
+  var TODAS=['nav-inicio','nav-favoritos','nav-sobre','nav-gerenciar'];
+  var PAINEIS=[null,'fav','sobre','ger'];    /* painel de cada folha */
+  /* a ordem é montada na hora: o Gerenciar só entra se o botão existir e estiver visível (só para o administrador) */
+  function ordem(){
+    var o=TODAS.slice(0,3), g=document.getElementById('nav-gerenciar');
+    if(g&&!g.hidden) o.push('nav-gerenciar');
+    return o;
+  }
+  var ORDEM=ordem();
+  function atualizaOrdem(){ ORDEM=ordem(); }
+  var TRAVA_PX=10;          /* a partir de quantos pixels de movimento o gesto "decide" a direção */
+  var RAZAO=1.15;           /* quanto mais horizontal que vertical o movimento precisa ser para virar arrasto de página */
+  var VAI_METADE=.34;       /* passou de 34% da largura: completa ao soltar */
+  var VAI_VELOC=.45;        /* ou soltou com mais de 0,45 pixel por milissegundo (arremesso) */
+  var PARALAXE=.22;         /* a folha que fica por baixo anda só 22% do caminho (dá profundidade) */
+  var MS_FIM=420;           /* duração da animação ao soltar */
+  var BORDA_SAFE=18;        /* toques colados na borda esquerda ficam livres para o "voltar" do sistema */
+
+  var raiz=document.documentElement;
+  var barra=document.querySelector('.nav-baixo');
+  var calmo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function el(id){ return document.getElementById(id); }
+  function aberto(id){ var p=el(id); return !!(p&&p.classList.contains('aberto')); }
+  function largura(){ return window.innerWidth||raiz.clientWidth||360; }
+
+  /* qual tela está aberta agora (0 = Início, 1 = Favoritos, 2 = Sobre); -1 se for outra (ex.: Gerenciar) */
+  function atual(){
+    atualizaOrdem();
+    if(aberto('ger')&&ORDEM.length>3) return 3;
+    if(aberto('ger')) return -1;
+    if(aberto('sobre')) return 2;
+    if(aberto('fav')) return 1;
+    return 0;
+  }
+
+  /* as janelinhas por cima (login, avaliação, contato, QR, busca etc.) não devem ser atrapalhadas */
+  function temJanelaPorCima(){
+    var q=document.querySelectorAll('[aria-modal="true"].aberto, .fundo.aberto, [class*="fundo"].aberto');
+    for(var i=0;i<q.length;i++){
+      var id=q[i].id;
+      if(id==='fav'||id==='sobre'||id==='ger') continue;
+      var r=q[i].getBoundingClientRect();
+      if(r.width>0&&r.height>0&&getComputedStyle(q[i]).visibility!=='hidden') return true;
+    }
+    return false;
+  }
+
+  /* lugares onde o arrastar horizontal já tem outro uso: não roubamos o gesto */
+  function ehZonaLivre(alvo){
+    if(!alvo||!alvo.closest) return false;
+    if(alvo.closest('input,textarea,select,[contenteditable="true"],video,canvas,#aviao,.dz-seta')) return true;
+    if(alvo.closest('.fav-turmas,.fav-dias-aba,.fav-sem,.fav-mes-capa,#fav-c-mes,.fav-cal-tela.on .fav-mes,[data-no-swipe]')) return true;
+    var n=alvo;
+    while(n&&n!==document.body&&n.nodeType===1){
+      var cs=getComputedStyle(n);
+      if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&n.scrollWidth>n.clientWidth+4) return true;
+      n=n.parentElement;
+    }
+    return false;
+  }
+
+  /* ---------- a bolinha da barra de baixo ---------- */
+  var pilula=null;
+  function garantePilula(){
+    if(!barra) return null;
+    if(!pilula){ pilula=document.createElement('span'); pilula.className='nav-pilula'; pilula.setAttribute('aria-hidden','true'); barra.insertBefore(pilula,barra.firstChild); }
+    return pilula;
+  }
+  function barraVisivel(){ return !!barra&&barra.offsetWidth>0&&barra.offsetHeight>0; }
+  function caixa(i){
+    var b=el(ORDEM[i]); if(!b||b.hidden) return null;
+    var br=barra.getBoundingClientRect(), r=b.getBoundingClientRect();
+    return {x:r.left-br.left, w:r.width};
+  }
+  /* coloca a bolinha numa posição fracionada p (0 = Início, 1 = Favoritos, 2 = Sobre), misturando as duas vizinhas */
+  function poePilula(p){
+    if(!barraVisivel()) return;
+    var pl=garantePilula(); if(!pl) return;
+    var max=ORDEM.length-1;
+    p=Math.max(0,Math.min(max,p));
+    var a=Math.floor(p), b=Math.min(max,a+1), f=p-a;
+    var ca=caixa(a), cb=caixa(b); if(!ca||!cb) return;
+    pl.style.width=(ca.w+(cb.w-ca.w)*f)+'px';
+    pl.style.transform='translateX('+(ca.x+(cb.x-ca.x)*f)+'px)';
+    barra.classList.add('com-pilula');
+    /* o ícone do botão mais perto da bolinha cresce um pouco enquanto ela está entre duas telas */
+    var perto=Math.round(p), entre=(f>0.001&&f<0.999);
+    for(var i=0;i<ORDEM.length;i++){ var bt=el(ORDEM[i]); if(bt) bt.classList.toggle('dz-perto',entre&&i===perto); }
+  }
+  function soltaPilula(){
+    if(!barra) return;
+    barra.classList.remove('com-pilula');
+    for(var i=0;i<ORDEM.length;i++){ var bt=el(ORDEM[i]); if(bt) bt.classList.remove('dz-perto'); }
+  }
+
+  /* ---------- aplicar uma posição "p" (fracionada) às folhas ----------
+     p = 0 → Início inteiro;  p = 1 → Favoritos inteiro;  p = 2 → Sobre inteiro.
+     A folha que chega ou sai anda com o dedo; a que fica por baixo anda só um pouco (paralaxe). */
+  function aplica(p){
+    var W=largura();
+    for(var k=1;k<PAINEIS.length;k++){
+      var painel=el(PAINEIS[k]); if(!painel) continue;
+      var x;
+      if(k>=ORDEM.length) x=W;                               /* folha que não existe agora (ex.: Gerenciar sem ser admin) */
+      else if(p<=k-1) x=W;                                   /* ainda não chegou: fora da tela, à direita */
+      else if(p<=k) x=(k-p)*W;                               /* entrando por cima, com o dedo */
+      else x=-(p-k)*W*PARALAXE;                              /* já chegou: a de cima a cobre e ela recua um pouco */
+      prepara(painel,x,W);
+    }
+  }
+  function prepara(painel,x,W){
+    if(!painel) return;
+    painel.style.visibility=(x<W-0.5&&x>-W)?'visible':'';
+    painel.style.transform='translateX('+x.toFixed(2)+'px)';
+    /* a sombra da borda some quando a folha está encostando fora da tela */
+    painel.style.boxShadow=(x>0.5)?('-10px 0 30px rgba(80,50,10,'+(0.18*Math.min(1,((W-x)/W)*3)).toFixed(3)+')'):'';
+  }
+
+  /* ---------- estado do arrasto ---------- */
+  var ini=null;        /* {x,y,t,tipo,de,decidido,horiz,ult,p} */
+  var animando=false;
+
+  function comeca(x,y,alvo,tipo){
+    ini=null;
+    if(animando) return;
+    if(temJanelaPorCima()) return;
+    if(ehZonaLivre(alvo)) return;
+    if(tipo==='toque'&&x<BORDA_SAFE) return;
+    var de=atual(); if(de<0) return;
+    ini={x:x,y:y,t:Date.now(),tipo:tipo,de:de,decidido:false,horiz:false,ult:[{x:x,t:Date.now()}],p:de};
+  }
+
+  function anda(x,y,e){
+    if(!ini) return;
+    var dx=x-ini.x, dy=y-ini.y;
+    if(!ini.decidido){
+      if(Math.abs(dx)<TRAVA_PX&&Math.abs(dy)<TRAVA_PX) return;
+      ini.decidido=true;
+      ini.horiz=Math.abs(dx)>=Math.abs(dy)*RAZAO;
+      if(!ini.horiz){ ini=null; return; }       /* é rolagem vertical normal: o navegador cuida */
+      raiz.classList.add('dz-arrasta');          /* a partir daqui o dedo manda */
+      PAINEIS.slice(1).forEach(function(id){ var p=el(id); if(p) p.style.transition='none'; });
+    }
+    if(!ini||!ini.horiz) return;
+    if(e&&e.cancelable) e.preventDefault();
+    var W=largura(), max=ORDEM.length-1;
+    /* dedo para a esquerda (dx<0) avança; para a direita (dx>0) volta */
+    var p=ini.de - dx/W;
+    /* nas pontas não há folha: a tela fica parada (Início não vai para a esquerda) */
+    p=Math.max(0,Math.min(max,p));
+    ini.p=p;
+    var agora=Date.now(); ini.ult.push({x:x,t:agora});
+    while(ini.ult.length>6||(ini.ult.length>2&&agora-ini.ult[0].t>120)) ini.ult.shift();
+    aplica(p); poePilula(p);
+  }
+
+  function velocidade(){
+    var u=ini.ult; if(u.length<2) return 0;
+    var a=u[0], b=u[u.length-1], dt=b.t-a.t; if(dt<=0) return 0;
+    return (b.x-a.x)/dt;     /* pixels por milissegundo; negativo = indo para a esquerda */
+  }
+
+  function solta(){
+    if(!ini) return;
+    var s=ini; ini=null;
+    if(!s.decidido||!s.horiz){ return; }
+    var max=ORDEM.length-1;
+    var v=s.ult.length>1?((s.ult[s.ult.length-1].x-s.ult[0].x)/Math.max(1,s.ult[s.ult.length-1].t-s.ult[0].t)):0;
+    var andou=s.p-s.de;                          /* positivo = avançou */
+    var alvo=s.de;
+    if(andou>=VAI_METADE||(v<-VAI_VELOC&&andou>0.04)) alvo=s.de+1;
+    else if(andou<=-VAI_METADE||(v>VAI_VELOC&&andou<-0.04)) alvo=s.de-1;
+    alvo=Math.max(0,Math.min(max,alvo));
+    termina(s.de,s.p,alvo);
+  }
+
+  /* ---------- animação de fim: da posição solta até o destino ---------- */
+  function termina(de,p0,alvo){
+    animando=true;
+    var t0=null;
+    var dist=Math.abs(alvo-p0);
+    var dur=calmo?1:Math.max(180,Math.round(MS_FIM*Math.min(1,dist*1.15+.25)));
+    function ease(t){ var c=1-t; return 1-c*c*c*c; }   /* sai rápido e pousa devagar, parecida com a curva do site */
+    function passo(ts){
+      if(t0===null) t0=ts;
+      var k=Math.min(1,(ts-t0)/dur), p=p0+(alvo-p0)*ease(k);
+      aplica(p); poePilula(p);
+      if(k<1){ requestAnimationFrame(passo); return; }
+      conclui(de,alvo);
+    }
+    requestAnimationFrame(passo);
+  }
+
+  /* No fim, deixa o site fazer o que sempre fez: aperta o botão certo da barra de baixo.
+     A transição dos painéis fica desligada nesse instante para não repetir a animação nativa. */
+  function conclui(de,alvo){
+    PAINEIS.slice(1).forEach(function(id){ var p=el(id); if(p) p.style.transition='none'; });
+    if(alvo!==de){
+      var b=el(ORDEM[alvo]);
+      if(b&&!b.hidden){ b.click(); }
+    }
+    /* se a trava de login barrou os Favoritos, o painel não abriu: a folha volta para onde estava */
+    var depois=atual(), W=largura();
+    PAINEIS.forEach(function(id,k){
+      if(k===0) return;
+      var p=el(id); if(!p) return;
+      p.style.transform=(depois===k)?'translateX(0)':'translateX('+(depois>k?(-W*PARALAXE):W)+'px)';
+    });
+    /* um quadro depois, tira os estilos temporários: a classe "aberto" assume com o mesmo visual, sem piscar */
+    requestAnimationFrame(function(){
+      PAINEIS.slice(1).forEach(function(id){
+        var p=el(id); if(!p) return;
+        p.style.transform=''; p.style.visibility=''; p.style.boxShadow='';
+        void p.offsetWidth;
+        p.style.transition='';
+      });
+      raiz.classList.remove('dz-arrasta');
+      soltaPilula();
+      animando=false;
+      atualizaSetas();
+    });
+  }
+
+  function cancela(){
+    var s=ini; ini=null;
+    if(s&&s.decidido&&s.horiz) termina(s.de,s.p,s.de);
+  }
+
+  /* ---------- dedo ---------- */
+  document.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1){ if(ini&&ini.decidido) cancela(); ini=null; return; }
+    var t=e.touches[0]; comeca(t.clientX,t.clientY,e.target,'toque');
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!ini||e.touches.length!==1) return;
+    var t=e.touches[0]; anda(t.clientX,t.clientY,e);
+  },{passive:false});
+  document.addEventListener('touchend',function(){ solta(); },{passive:true});
+  document.addEventListener('touchcancel',function(){ cancela(); },{passive:true});
+
+  /* ---------- mouse (computador) ---------- */
+  var mouseBaixo=false, houveArrasto=false;
+  document.addEventListener('mousedown',function(e){
+    if(e.button!==0) return;
+    mouseBaixo=true; houveArrasto=false;
+    comeca(e.clientX,e.clientY,e.target,'mouse');
+  });
+  document.addEventListener('mousemove',function(e){
+    if(!mouseBaixo||!ini) return;
+    anda(e.clientX,e.clientY,e);
+    if(ini&&ini.decidido&&ini.horiz) houveArrasto=true;
+  });
+  document.addEventListener('mouseup',function(){
+    if(!mouseBaixo) return; mouseBaixo=false; solta();
+  });
+  /* depois de um arrasto de mouse, engole o clique que o navegador gera ao soltar */
+  document.addEventListener('click',function(e){
+    if(houveArrasto){ houveArrasto=false; e.stopPropagation(); e.preventDefault(); }
+  },true);
+  document.addEventListener('dragstart',function(e){ if(ini&&ini.decidido) e.preventDefault(); });
+
+  /* ---------- ir de uma tela para a vizinha, com a mesma animação (setinhas e teclado) ---------- */
+  function vai(delta){
+    if(animando) return;
+    var i=atual(); if(i<0) return;
+    var j=i+delta; if(j<0||j>=ORDEM.length) return;
+    raiz.classList.add('dz-arrasta');
+    PAINEIS.slice(1).forEach(function(id){ var p=el(id); if(p) p.style.transition='none'; });
+    aplica(i);
+    termina(i,i,j);
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return;
+    var a=document.activeElement, tag=a&&a.tagName;
+    if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(a&&a.isContentEditable)) return;
+    if(temJanelaPorCima()) return;
+    if(e.key==='ArrowRight') vai(+1);
+    else if(e.key==='ArrowLeft') vai(-1);
+  });
+
+  /* ---------- setinhas laterais (só com mouse/touchpad) ---------- */
+  var sEsq=el('dz-esq'), sDir=el('dz-dir');
+  var temMouse=!!(window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches);
+  var jaUsou=false;
+  try{ jaUsou=localStorage.getItem('colaboraProf.setaUsada')==='1'; }catch(e){}
+  var NOMES=['Início','Favoritos','Sobre a plataforma','Gerenciar'];
+  function atualizaSetas(){
+    if(!sEsq||!sDir||!temMouse) return;
+    var i=atual(), livre=(i>=0)&&!temJanelaPorCima();
+    [[sEsq,livre&&i>0],[sDir,livre&&i<ORDEM.length-1]].forEach(function(par){
+      var b=par[0], v=par[1];
+      if(v){ b.hidden=false; void b.offsetWidth; b.classList.add('vis'); b.removeAttribute('tabindex'); b.removeAttribute('aria-hidden'); }
+      else { b.classList.remove('vis'); b.setAttribute('tabindex','-1'); b.setAttribute('aria-hidden','true'); }
+    });
+    if(i>=0){
+      sDir.setAttribute('aria-label','Ir para '+(NOMES[i+1]||''));
+      sEsq.setAttribute('aria-label','Voltar para '+(NOMES[i-1]||''));
+    }
+    sDir.classList.toggle('convida',!jaUsou&&i===0);
+  }
+  function usouSeta(){ if(jaUsou) return; jaUsou=true; try{ localStorage.setItem('colaboraProf.setaUsada','1'); }catch(e){} if(sDir) sDir.classList.remove('convida'); }
+  if(sDir) sDir.addEventListener('click',function(){ usouSeta(); vai(+1); });
+  if(sEsq) sEsq.addEventListener('click',function(){ usouSeta(); vai(-1); });
+
+  /* mantém as setinhas certas quando a tela muda por qualquer caminho (botão, voltar do navegador, #endereço, janelinhas...) */
+  if(temMouse){
+    var obs=new MutationObserver(function(){ if(!animando){ atualizaOrdem(); atualizaSetas(); } });
+    document.querySelectorAll('#fav,#sobre,#ger,[aria-modal="true"],.fundo,[class*="fundo"]').forEach(function(p){ obs.observe(p,{attributes:true,attributeFilter:['class']}); });
+    var gb=el('nav-gerenciar'); if(gb) new MutationObserver(function(){ atualizaOrdem(); atualizaSetas(); }).observe(gb,{attributes:true,attributeFilter:['hidden']});
+    window.addEventListener('hashchange',function(){ setTimeout(atualizaSetas,60); });
+    window.addEventListener('load',function(){ setTimeout(atualizaSetas,200); });
+    window.addEventListener('resize',atualizaSetas);
+    setTimeout(atualizaSetas,0);
+  }
+
+  /* se a janela mudar de tamanho ou perder o foco no meio de um arrasto, termina com calma */
+  window.addEventListener('resize',function(){ if(ini&&ini.decidido) cancela(); });
+  window.addEventListener('blur',function(){ mouseBaixo=false; if(ini&&ini.decidido) cancela(); });
+})();
+</script>
+
+
+</body></html>
 </body></html>
