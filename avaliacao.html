@@ -121,6 +121,16 @@ main{padding-bottom:0}
 @media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}#t-fim h2,#t-fim p,.redir,#t-fim .btn-fim{animation:none;opacity:1}#t-fim .check .anel,#t-fim .check .v{animation:none;stroke-dashoffset:0}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--creme)}
 
+/* ===== tela de login obrigatório (só participantes logados enviam a avaliação) ===== */
+.loginreq{text-align:center;padding:40px 12px}
+.loginreq h2{margin:0 0 8px;font:700 1.4rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:var(--verde)}
+.loginreq p{margin:0 auto 18px;max-width:30em;color:var(--suave)}
+.loginreq .msg{margin-top:12px}
+.conta-aval{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;background:rgba(15,139,141,.1);border-radius:14px;font-size:.86rem;color:var(--verde-esc)}
+.conta-aval[hidden]{display:none}
+.conta-aval b{font-weight:700}
+.conta-aval button{margin-left:auto;border:0;background:none;color:var(--laranja);font:700 .86rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;padding:6px 4px}
+
 /* Marca Colabora, Prof: "Colabora," em verde e "Prof" em laranja (mesmo padrao do logo) */
 .intro h2 span .mc-verde{color:var(--verde);font-weight:inherit}
 .intro h2 span .mc-laranja{color:var(--laranja);font-weight:inherit}
@@ -148,8 +158,25 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </header>
 
 <main>
+  <!-- TELA: verificando o login (é a primeira a aparecer; o formulário só abre depois do login confirmado) -->
+  <section class="tela on" id="t-verif" aria-label="Verificando">
+    <div class="loginreq"><p id="verif-texto">Verificando a sua conta...</p></div>
+  </section>
+
+  <!-- TELA 0: é preciso estar logado (Google) para avaliar -->
+  <section class="tela" id="t-login" aria-label="Entre para avaliar">
+    <div class="loginreq">
+      <h2>Entre para avaliar</h2>
+      <p id="login-texto">A avaliação é feita pelos participantes da pesquisa. Entre com a sua conta Google, a mesma que você usou para entrar no Colabora, Prof.</p>
+      <button type="button" class="btn btn-ok" id="login-entrar">Entrar com o Google</button>
+      <div class="acoes"><a class="btn btn-sec" href="index.html">Voltar ao início</a></div>
+      <div class="msg" id="login-msg" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
   <!-- TELA 1: o formulário -->
-  <section class="tela on" id="t-form" aria-label="Formulário de avaliação">
+  <section class="tela" id="t-form" aria-label="Formulário de avaliação">
+    <div class="conta-aval" id="conta-aval" hidden><span>Respondendo como <b id="conta-aval-mail"></b></span><button type="button" id="conta-aval-sair">Sair</button></div>
     <div class="intro hero">
       <div class="hero-texto">
         <span class="tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Leva de 2 a 3 minutos</span>
@@ -295,7 +322,7 @@ document.addEventListener('click',function(e){
 progresso();
 
 function tela(qual){
-  ['t-form','t-fim','t-bloqueio'].forEach(function(id){ $(id).classList.toggle('on',id===qual); });
+  ['t-verif','t-login','t-form','t-fim','t-bloqueio'].forEach(function(id){ $(id).classList.toggle('on',id===qual); });
   window.scrollTo(0,0);
 }
 
@@ -323,52 +350,154 @@ window.iniciaRedir=function(){
 </script>
 <script type="module">
 /* ============ GRAVAÇÃO E REGRAS (Firebase) ============
-   Coleções no Firestore:
-   - avaliacoes/{id}   : só as RESPOSTAS (sem nome). O id é o código deste aparelho.
-   - identAval/{id}    : só o NOME de quem escolheu se identificar, guardado à parte. O mesmo id liga as duas
-                         coleções, mas as regras do Firebase devem deixar LER identAval somente o administrador.
-   - config/avaliacao  : a chave "liberada" que o administrador liga no painel Gerenciar.
-   Sem Firebase configurado (modo de teste), as respostas ficam só no aparelho e a página abre normalmente. */
-var FORM=document.getElementById('t-form');
-var LS='colabora-aval-feita', LSDEV='colabora-aval-dev', LSPEND='colabora-aval-pendente';
-function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
-var dev=ls(LSDEV)||('d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36)); ls(LSDEV,dev);
+   Mesmo projeto Firebase do index.html (mesmo firebase-config.js, mesmo Auth, mesmo Firestore).
 
-var nuvem=null;   /* {fs, db} quando o Firebase existe */
+   ENTRAR É OBRIGATÓRIO: sem login do Google, ninguém vê o formulário nem envia a avaliação.
+   Só passa quem é administrador ou está na lista de participantes autorizados (config/participantes),
+   a mesma conferência que a porta de entrada do index faz.
+
+   Coleções no Firestore:
+   - avaliacoes/{uid}  : só as RESPOSTAS (sem nome). O id é o uid do login: uma avaliação por participante.
+   - identAval/{id}    : só o NOME de quem escolheu se identificar, guardado à parte, com id aleatório.
+                         As regras do Firebase devem deixar LER identAval somente o administrador.
+   - config/avaliacao  : a chave "liberada" que o administrador liga no painel Gerenciar.
+
+   Sem Firebase configurado ou sem conseguir carregar: a porta FICA FECHADA (igual ao index). Só o modo de teste
+   (endereço com #avaliacao-teste) abre o formulário sem Firebase, e guarda as respostas só no aparelho. */
+var FORM=document.getElementById('t-form');
+var LS='colabora-aval-feita', LSPEND='colabora-aval-pendente';
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+
+var ADM_MAIL='dhuardogrdb@gmail.com';
+var nuvem=null;      /* {fs, auth, authMod, db} quando o Firebase existe */
+var usuario=null;    /* usuário logado e autorizado; null = ninguém */
+var autorizado=false;
 var liberada=null;   /* null = ainda não sei */
+var authPronto=false;   /* o Firebase já respondeu se há alguém logado? */
+var firebaseFalhou=false;
 var teste=(location.hash==='#avaliacao-teste');
 
-function jaRespondeu(){ return ls(LS)==='1'; }
+/* o "já respondeu" agora é por CONTA (uid), não por aparelho: outro professor no mesmo celular pode responder */
+function chaveFeita(){ return usuario ? LS+':'+usuario.uid : LS; }
+function jaRespondeu(){ return ls(chaveFeita())==='1'; }
+
 function mostraFim(anonimo,quis){
   document.getElementById('fim-texto').textContent = quis
     ? 'Suas respostas foram enviadas e o pesquisador foi avisado de que você concluiu. Ele não sabe quais respostas foram suas. Em breve entra em contato para combinar a entrevista.'
     : (anonimo ? 'Suas respostas foram enviadas de forma anônima. Obrigado por contribuir com a pesquisa. Para combinar a entrevista, fale direto com o pesquisador.' : 'Suas respostas foram enviadas.');
   window.tela('t-fim'); if(window.iniciaRedir) window.iniciaRedir();
 }
+
+function loginMsg(t,erro){ var m=document.getElementById('login-msg'); m.textContent=t||''; m.classList.toggle('erro',!!erro); }
+
 function decide(){
+  /* modo de teste sem Firebase: abre o formulário só para conferir o visual; nada vai para a nuvem */
+  if(teste && !nuvem){ window.tela('t-form'); return; }
+
+  /* sem Firebase (não configurado ou não carregou): a porta continua fechada */
+  if(firebaseFalhou || !nuvem){
+    document.getElementById('login-texto').textContent='Não consegui conectar à plataforma agora. Confira a internet e tente de novo mais tarde.';
+    document.getElementById('login-entrar').hidden=true;
+    window.tela('t-login'); return;
+  }
+  /* o Firebase ainda não disse se há alguém logado: espera, para não piscar a tela errada */
+  if(!authPronto) return;
+
+  /* sem login (ou login de e-mail não autorizado): pede para entrar */
+  if(!usuario || !autorizado){
+    document.getElementById('login-entrar').hidden=false;
+    document.getElementById('login-entrar').disabled=false;
+    window.tela('t-login'); return;
+  }
+
+  /* logado e autorizado */
+  document.getElementById('conta-aval').hidden=false;
+  document.getElementById('conta-aval-mail').textContent=usuario.email||'sua conta';
   if(jaRespondeu()){ document.getElementById('fim-texto').textContent='Você já respondeu à avaliação. Muito obrigado!'; window.tela('t-fim'); return; }
-  if(nuvem && liberada===false && !teste){ window.tela('t-bloqueio'); return; }
+  if(liberada===false && !teste){ window.tela('t-bloqueio'); return; }
   window.tela('t-form');
 }
 
+/* ---------- conferência do e-mail: administrador ou participante autorizado (igual à porta do index) ---------- */
+async function conferePermissao(u){
+  var mail=String(u.email||'').toLowerCase();
+  if(!mail) return false;
+  if(mail===ADM_MAIL) return true;
+  var fs=nuvem.fs, db=nuvem.db;
+  try{ var a=await fs.getDoc(fs.doc(db,'administradores',mail)); if(a.exists()) return true; }catch(e){}
+  try{
+    var sn=await fs.getDoc(fs.doc(db,'config','participantes'));
+    var L=(sn.exists()&&sn.data().emails)||[];
+    if(!L.length) return true;   /* lista vazia = modo de montagem, ninguém é barrado (igual ao index) */
+    return L.indexOf(mail)>=0;
+  }catch(e){ return false; }
+}
+
 (async function(){
-  var cfg; try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ decide(); return; }
-  if(!cfg||!cfg.apiKey||!cfg.projectId){ decide(); return; }
+  var cfg; try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ firebaseFalhou=true; decide(); return; }
+  if(!cfg||!cfg.apiKey||!cfg.projectId){ firebaseFalhou=true; decide(); return; }
   try{
     var G='https://www.gstatic.com/firebasejs/10.12.2/';
-    var am=await import(G+'firebase-app.js'), fs=await import(G+'firebase-firestore.js');
+    var am=await import(G+'firebase-app.js'), authMod=await import(G+'firebase-auth.js'), fs=await import(G+'firebase-firestore.js');
     var app; try{ app=am.getApp(); }catch(e){ app=am.initializeApp(cfg); }
-    var db=fs.getFirestore(app); nuvem={fs:fs,db:db};
-    fs.onSnapshot(fs.doc(db,'config','avaliacao'),function(s){
-      liberada=!!(s.exists()&&s.data().liberada===true);
-      /* só troca de tela se a pessoa ainda não começou a preencher */
-      var jaMexeu=document.querySelector('.opcao.on')||document.querySelector('textarea').value;
-      if(!jaMexeu||document.getElementById('t-bloqueio').classList.contains('on')) decide();
-    },function(){ liberada=false; decide(); });
-    /* se a leitura demorar, não deixa a pessoa olhando para o nada */
-    setTimeout(function(){ if(liberada===null) decide(); },4000);
-  }catch(e){ nuvem=null; decide(); }
+    var auth=authMod.getAuth(app), db=fs.getFirestore(app);
+    var provedor=new authMod.GoogleAuthProvider(); provedor.setCustomParameters({prompt:'select_account'});
+    nuvem={fs:fs,db:db,auth:auth,authMod:authMod,provedor:provedor};
+
+    /* entrar e sair (os botões da página chamam estes dois) */
+    window.avalEntrar=function(){ return authMod.signInWithPopup(auth,provedor); };
+    window.avalSair=function(){ return authMod.signOut(auth); };
+
+    /* a chave "liberada" é escutada só depois do login (as regras do Firestore podem exigir usuário logado) */
+    var desfazLiberada=null;
+    function escutaLiberada(){
+      if(desfazLiberada) return;
+      desfazLiberada=fs.onSnapshot(fs.doc(db,'config','avaliacao'),function(s){
+        liberada=!!(s.exists()&&s.data().liberada===true);
+        var jaMexeu=document.querySelector('.opcao.on')||document.querySelector('textarea').value;
+        if(!jaMexeu||document.getElementById('t-bloqueio').classList.contains('on')) decide();
+      },function(){ liberada=false; decide(); });
+    }
+    function paraDeEscutar(){ if(desfazLiberada){ desfazLiberada(); desfazLiberada=null; } liberada=null; }
+
+    /* vale para entrada, saída e para quem volta à página já logado */
+    authMod.onAuthStateChanged(auth,async function(u){
+      authPronto=true;
+      if(!u){ usuario=null; autorizado=false; paraDeEscutar(); decide(); return; }
+      usuario=u;
+      autorizado=await conferePermissao(u);
+      if(!autorizado){
+        loginMsg('Esta avaliação está disponível apenas para os participantes da pesquisa.',true);
+        try{ await authMod.signOut(auth); }catch(e){}
+        /* o signOut dispara este mesmo ouvinte com u=null; a mensagem acima continua na tela */
+        return;
+      }
+      loginMsg('');
+      escutaLiberada();
+      decide();
+      /* se a chave "liberada" demorar, não deixa a pessoa olhando para o nada */
+      setTimeout(function(){ if(liberada===null) decide(); },4000);
+    });
+  }catch(e){ nuvem=null; firebaseFalhou=true; decide(); }
 })();
+
+
+/* se o Firebase demorar demais para dizer se há alguém logado, mostra a tela de entrar (nunca o formulário) */
+setTimeout(function(){ if(!authPronto && !(teste&&!nuvem)){ authPronto=true; decide(); } },8000);
+
+/* ---------- botões de entrar / sair ---------- */
+document.getElementById('login-entrar').addEventListener('click',async function(){
+  var b=this;
+  if(!window.avalEntrar){ loginMsg('Ainda estou conectando. Tente de novo em alguns segundos.',true); return; }
+  b.disabled=true; loginMsg('Abrindo o Google...');
+  try{ await window.avalEntrar(); loginMsg(''); }
+  catch(e){
+    if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')) loginMsg('');
+    else loginMsg('Não consegui entrar. Confira a internet e tente de novo.',true);
+  }
+  b.disabled=false;
+});
+document.getElementById('conta-aval-sair').addEventListener('click',function(){ if(window.avalSair) window.avalSair(); });
 
 /* ---------- ENVIAR ---------- */
 var enviando=false;
@@ -377,18 +506,24 @@ function aviso(t,erro){ var m=document.getElementById('msg'); m.textContent=t; m
 function idAleatorio(){ var a=new Uint8Array(10); try{ crypto.getRandomValues(a); }catch(e){ for(var i=0;i<10;i++) a[i]=Math.floor(Math.random()*256); } return 'n'+Array.prototype.map.call(a,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
 
 async function grava(resp,nome){
-  if(!nuvem){   /* modo de teste: fica no aparelho */
+  if(!nuvem){   /* só o modo de teste chega aqui: fica no aparelho */
     var l=[]; try{ l=JSON.parse(ls(LSPEND)||'[]'); }catch(e){}
     l.push({resp:resp,nome:nome||null}); ls(LSPEND,JSON.stringify(l)); return;
   }
+  /* trava de segurança no próprio envio: sem login válido, nada é gravado */
+  var u=nuvem.auth.currentUser;
+  if(!u||!usuario||!autorizado||u.uid!==usuario.uid){ var er=new Error('sem-login'); er.code='sem-login'; throw er; }
   var fs=nuvem.fs, db=nuvem.db;
-  await fs.setDoc(fs.doc(db,'avaliacoes',dev),Object.assign({},resp,{criadoEm:fs.serverTimestamp()}));
-  /* o nome é só o aviso de que a pessoa concluiu: id aleatório (sem ligação com o código do aparelho) e data sem hora, para não dar para cruzar com as respostas */
+  /* o id do documento é o uid: cada participante tem uma avaliação só (reenviar não duplica) */
+  await fs.setDoc(fs.doc(db,'avaliacoes',u.uid),Object.assign({},resp,{criadoEm:fs.serverTimestamp()}));
+  /* o nome é só o aviso de que a pessoa concluiu: id aleatório (sem ligação com o uid) e data sem hora, para não dar para cruzar com as respostas */
   if(nome){ try{ var hoje=new Date(); hoje.setHours(0,0,0,0); await fs.setDoc(fs.doc(db,'identAval',idAleatorio()),{nome:nome,criadoEm:fs.Timestamp.fromDate(hoje)}); }catch(e){ /* a resposta já foi; o nome é só um complemento */ } }
 }
 
 document.getElementById('enviar').addEventListener('click',async function(){
   if(enviando) return;
+  /* sem login, não envia (a tela de formulário nem deveria estar aberta, mas conferimos de novo) */
+  if(!(teste&&!nuvem) && (!usuario||!autorizado)){ aviso('Entre com a sua conta para enviar a avaliação.',true); decide(); return; }
   var idSel=document.querySelector('.opcoes[data-k="__id"] .opcao.on');
   var cartaoId=document.querySelector('[data-id="ident"]');
   if(!idSel){ cartaoId.classList.add('erro'); aviso('Escolha se quer se identificar ou responder de forma anônima.',true); cartaoId.scrollIntoView({behavior:'smooth',block:'center'}); return; }
@@ -410,10 +545,12 @@ document.getElementById('enviar').addEventListener('click',async function(){
   enviando=true; var btn=document.getElementById('enviar'); btn.disabled=true; btn.textContent='Enviando...'; aviso('');
   try{
     await grava(resp,nome);
-    ls(LS,'1');
+    ls(chaveFeita(),'1');
     mostraFim(!quer,quer);
   }catch(e){
-    aviso('Não consegui enviar agora. Confira a internet e tente de novo.',true);
+    if(e&&e.code==='sem-login'){ aviso('Sua sessão terminou. Entre de novo para enviar.',true); decide(); }
+    else if(e&&e.code==='permission-denied'){ aviso('Sua conta não tem permissão para enviar a avaliação agora. Fale com o pesquisador.',true); }
+    else aviso('Não consegui enviar agora. Confira a internet e tente de novo.',true);
     btn.disabled=false; btn.textContent='Enviar respostas';
   }
   enviando=false;
