@@ -145,6 +145,70 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .topo-linha{gap:8px}
 .topo h1{min-width:0;font-size:1rem;font-weight:600;color:var(--verde-esc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:360px){.marca-topo{font-size:.95rem}.sep-topo{margin:0 3px}.topo h1{font-size:.92rem}}
+
+/* ===== plaquinha "por favor, preencha com calma" (aparece depois do login confirmado, antes do formulário) ===== */
+.pedido{text-align:center;padding:18px 4px 30px}
+.pedido .placa{position:relative;max-width:430px;margin:0 auto;padding:0 18px 20px;background:linear-gradient(180deg,#fff 0%,#fffaf2 100%);border-radius:30px;box-shadow:0 14px 34px rgba(15,139,141,.22),0 0 0 2.5px rgba(15,139,141,.16);overflow:hidden}
+.pedido .palco{position:relative;margin:0 -18px 6px;padding:10px 0 0;background:linear-gradient(180deg,#bfe9e7 0%,#e4f6f3 62%,#fff4de 100%)}
+.pedido .palco svg{display:block;width:100%;max-width:330px;height:auto;margin:0 auto;overflow:visible}
+.pedido h2{margin:8px 0 10px;font:700 1.55rem/1.12 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:var(--verde-esc)}
+.pedido h2 em{font-style:normal;color:var(--laranja);display:inline-block;animation:balanca 2.6s ease-in-out infinite}
+.pedido h2 .coracao{display:inline-block;color:#e0523a;animation:bate 1.4s ease-in-out infinite}
+.pedido p{margin:0 auto 10px;max-width:30em;color:var(--suave);font-size:.98rem}
+.pedido p b{color:var(--verde-esc)}
+.pedido .recado{position:relative;margin:12px auto 12px;padding:12px 14px;max-width:30em;border-radius:18px;background:#fff1de;border:2px dashed rgba(232,89,12,.45);color:#7a3a10;font-size:.95rem}
+.pedido .recado b{color:#b94a08}
+.pedido .cafe-linha{display:inline-flex;align-items:center;gap:8px;margin:2px 0 12px;padding:8px 16px;border-radius:999px;background:rgba(232,89,12,.12);color:#9a3a06;font-weight:700;font-size:.9rem;animation:pulsinho 2.8s ease-in-out infinite}
+.pedido .acoes{margin-top:14px}
+.pedido #pedido-ok{animation:chamar 2.6s ease-in-out infinite}
+.pedido .adiar{display:flex}
+
+/* entrada: o professorzinho pula para dentro da cena, e depois fica vivo (respira, pisca, balança) */
+.prof-todo{transform-box:fill-box;transform-origin:50% 100%;animation:entraPula .9s cubic-bezier(.3,1.5,.5,1) both,respira 3s ease-in-out .9s infinite}
+@keyframes entraPula{0%{transform:translateY(60px) scale(.6,1.3);opacity:0}55%{transform:translateY(-14px) scale(1.04,.96);opacity:1}75%{transform:translateY(0) scale(1.06,.92)}100%{transform:none;opacity:1}}
+@keyframes respira{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
+.cabeca{transform-box:fill-box;transform-origin:50% 90%;animation:inclina 3.4s ease-in-out 1s infinite}
+@keyframes inclina{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+.maos{transform-box:fill-box;transform-origin:50% 100%;animation:imploraMaos 1.5s ease-in-out 1s infinite}
+@keyframes imploraMaos{0%,100%{transform:translateY(0) rotate(-3deg)}30%{transform:translateY(-7px) rotate(3deg)}60%{transform:translateY(-2px) rotate(-2deg)}}
+.olhos{transform-box:fill-box;transform-origin:50% 50%;animation:pisca 4.2s infinite 1.4s}
+@keyframes pisca{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+.brilho-olho{animation:cintila 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes cintila{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.7)}}
+.sobr{transform-box:fill-box;transform-origin:50% 100%;animation:suplica 2.4s ease-in-out 1s infinite}
+@keyframes suplica{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+
+/* fundo: sol sorridente girando devagar, nuvens passeando, confetes e coraçõezinhos */
+.sol-raios{transform-box:fill-box;transform-origin:50% 50%;animation:gira 22s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.sol-cara{transform-box:fill-box;transform-origin:50% 50%;animation:pulsinho 3s ease-in-out infinite}
+.nuvem{animation:passeia 16s ease-in-out infinite alternate}
+.nuvem.n2{animation-duration:21s;animation-delay:-8s}
+@keyframes passeia{from{transform:translateX(-14px)}to{transform:translateX(18px)}}
+.confete{transform-box:fill-box;transform-origin:center;animation:cai 4.6s linear infinite;opacity:0}
+.confete.k2{animation-delay:-.7s}.confete.k3{animation-delay:-1.5s}.confete.k4{animation-delay:-2.2s}.confete.k5{animation-delay:-3s}.confete.k6{animation-delay:-3.8s}.confete.k7{animation-delay:-1.1s}.confete.k8{animation-delay:-2.7s}
+@keyframes cai{0%{opacity:0;transform:translateY(-12px) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(135px) rotate(260deg)}}
+.cora{transform-box:fill-box;transform-origin:center;opacity:0;animation:sobeCor 3.2s ease-in infinite}
+.cora.c2{animation-delay:1.1s}.cora.c3{animation-delay:2.1s}.cora.c4{animation-delay:.5s}
+@keyframes sobeCor{0%{opacity:0;transform:translateY(10px) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-38px) scale(1.15) rotate(8deg)}}
+
+/* balão "por favor!" quica; xícara de café simpática com fumaça */
+.balao{transform-box:fill-box;transform-origin:0% 100%;animation:quica 1.6s ease-in-out 1s infinite}
+@keyframes quica{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}35%{transform:translateY(-8px) rotate(1deg) scale(1.03)}60%{transform:translateY(0) rotate(-2deg) scale(.99)}}
+.xicara{transform-box:fill-box;transform-origin:50% 100%;animation:xBalanca 2.8s ease-in-out infinite}
+@keyframes xBalanca{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.fumaca{stroke-dasharray:5 6;animation:fumo 2.2s linear infinite}
+.fumaca.f2{animation-delay:-1s}.fumaca.f3{animation-delay:-1.6s}
+@keyframes fumo{from{stroke-dashoffset:0;opacity:.95}to{stroke-dashoffset:-44;opacity:0}}
+
+@keyframes balanca{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes bate{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+@keyframes pulsinho{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes chamar{0%,100%{box-shadow:0 6px 16px rgba(15,139,141,.32)}50%{box-shadow:0 6px 24px rgba(15,139,141,.55),0 0 0 6px rgba(15,139,141,.12)}}
+@media (prefers-reduced-motion:reduce){
+  .prof-todo,.cabeca,.maos,.olhos,.brilho-olho,.sobr,.sol-raios,.sol-cara,.nuvem,.confete,.cora,.balao,.xicara,.fumaca,.pedido h2 em,.pedido h2 .coracao,.pedido .cafe-linha,.pedido #pedido-ok{animation:none}
+  .cora{opacity:.9}.confete{opacity:.9}
+}
 </style>
 
 <header class="topo">
@@ -171,6 +235,126 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button type="button" class="btn btn-ok" id="login-entrar">Entrar com o Google</button>
       <div class="acoes"><a class="btn btn-sec" href="index.html">Voltar ao início</a></div>
       <div class="msg" id="login-msg" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TELA PEDIDO: login confirmado -> um pedido carinhoso para preencher com calma (só uma vez por visita) -->
+  <section class="tela" id="t-pedido" aria-label="Um pedido antes de começar">
+    <div class="pedido">
+      <div class="placa">
+        <div class="palco" aria-hidden="true">
+          <svg viewBox="0 0 330 250" fill="none">
+            <!-- sol sorridente -->
+            <g transform="translate(272 52)">
+              <g class="sol-raios" stroke="#ffb703" stroke-width="5" stroke-linecap="round">
+                <path d="M0-40v-12M0 40v12M-40 0h-12M40 0h12M-28-28l-8-8M28 28l8 8M-28 28l-8 8M28-28l8-8"/>
+              </g>
+              <g class="sol-cara">
+                <circle r="29" fill="#ffd23f" stroke="#f4a300" stroke-width="3"/>
+                <circle cx="-10" cy="-4" r="3.4" fill="#5a3b24"/><circle cx="10" cy="-4" r="3.4" fill="#5a3b24"/>
+                <path d="M-11 8q11 11 22 0" stroke="#b5532c" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="-18" cy="6" r="4.5" fill="#ff9d86" opacity=".6"/><circle cx="18" cy="6" r="4.5" fill="#ff9d86" opacity=".6"/>
+              </g>
+            </g>
+            <!-- nuvens -->
+            <g class="nuvem"><path d="M22 66c-9 0-14-6-12-13s11-9 16-5c3-9 18-9 22-1 9-2 16 4 14 11-1 5-6 8-12 8z" fill="#fff" opacity=".95"/></g>
+            <g class="nuvem n2"><path d="M150 36c-7 0-11-5-9-10s9-7 12-4c3-7 14-7 17-1 7-1 12 3 11 8-1 4-5 7-9 7z" fill="#fff" opacity=".9"/></g>
+            <!-- confetes caindo -->
+            <rect class="confete k1" x="48" y="10" width="8" height="8" rx="2" fill="#e8590c"/>
+            <rect class="confete k2" x="92" y="6" width="7" height="12" rx="2" fill="#0f8b8d"/>
+            <circle class="confete k3" cx="128" cy="12" r="4.5" fill="#ffb703"/>
+            <rect class="confete k4" x="196" y="8" width="8" height="8" rx="2" fill="#ff7a8a"/>
+            <circle class="confete k5" cx="226" cy="14" r="4" fill="#0f8b8d"/>
+            <rect class="confete k6" x="22" y="14" width="7" height="11" rx="2" fill="#ffb703"/>
+            <circle class="confete k7" cx="166" cy="6" r="4" fill="#e8590c"/>
+            <rect class="confete k8" x="300" y="12" width="8" height="8" rx="2" fill="#7bc96f"/>
+            <!-- chão gramado -->
+            <ellipse cx="165" cy="238" rx="170" ry="22" fill="#9bd48a"/>
+            <ellipse cx="165" cy="244" rx="170" ry="20" fill="#7bc96f"/>
+            <ellipse cx="165" cy="232" rx="58" ry="7" fill="#000" opacity=".12"/>
+
+            <!-- PROFESSORZINHO COMPLETO -->
+            <g class="prof-todo">
+              <!-- pernas e sapatos -->
+              <path d="M148 196v28M182 196v28" stroke="#3b5b8c" stroke-width="15" stroke-linecap="round"/>
+              <ellipse cx="144" cy="229" rx="15" ry="7.5" fill="#e8590c"/><ellipse cx="186" cy="229" rx="15" ry="7.5" fill="#e8590c"/>
+              <!-- tronco: camiseta verde -->
+              <path d="M126 196c-4-30 0-60 14-72h50c14 12 18 42 14 72z" fill="#0f8b8d"/>
+              <path d="M144 124q21 14 42 0" fill="#fff" opacity=".35"/>
+              <circle cx="165" cy="154" r="6" fill="#fff" opacity=".9"/><path d="M160 154h10M165 149v10" stroke="#e8590c" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- braço de trás -->
+              <path d="M132 132c-12 10-14 26-6 36" stroke="#0f8b8d" stroke-width="15" stroke-linecap="round"/>
+              <!-- MÃOS JUNTAS PEDINDO "POR FAVOR" -->
+              <g class="maos">
+                <path d="M196 130c10 8 10 24 2 34" stroke="#0f8b8d" stroke-width="15" stroke-linecap="round"/>
+                <path d="M165 176c-8-2-18-14-18-24 0-6 5-9 9-5l8 9 6-16c2-5 9-5 10 0l3 16 8-8c4-3 9 1 6 5-6 10-14 21-24 23z" fill="#ffd9b0" stroke="#e0a874" stroke-width="2.4" stroke-linejoin="round" transform="translate(0 -4)"/>
+                <path d="M165 168v-26M158 150l7 8M172 148l-7 10" stroke="#e0a874" stroke-width="1.8" stroke-linecap="round" transform="translate(0 -4)"/>
+              </g>
+              <!-- CABEÇA -->
+              <g class="cabeca">
+                <rect x="156" y="108" width="18" height="14" rx="6" fill="#ffd9b0"/>
+                <circle cx="165" cy="84" r="36" fill="#ffd9b0" stroke="#e0a874" stroke-width="2.6"/>
+                <circle cx="129" cy="86" r="7" fill="#ffd9b0" stroke="#e0a874" stroke-width="2.2"/><circle cx="201" cy="86" r="7" fill="#ffd9b0" stroke="#e0a874" stroke-width="2.2"/>
+                <!-- cabelo -->
+                <path d="M130 78c-3-26 16-42 37-42s38 14 33 42c-7-9-12-16-16-22-14 12-34 18-54 22z" fill="#5a3b24"/>
+                <!-- bonezinho -->
+                <path d="M134 62c4-22 52-24 62 0z" fill="#e8590c"/><path d="M128 63h74" stroke="#c44a08" stroke-width="5" stroke-linecap="round"/>
+                <!-- sobrancelhas de súplica -->
+                <g class="sobr" stroke="#5a3b24" stroke-width="3" stroke-linecap="round" fill="none">
+                  <path d="M143 74q8-7 16-1"/><path d="M171 73q8-6 16 1"/>
+                </g>
+                <!-- olhos grandes e brilhantes -->
+                <g class="olhos">
+                  <ellipse cx="151" cy="88" rx="8.5" ry="10.5" fill="#3a2a1d"/><ellipse cx="179" cy="88" rx="8.5" ry="10.5" fill="#3a2a1d"/>
+                  <g class="brilho-olho"><circle cx="154" cy="84" r="3.6" fill="#fff"/><circle cx="182" cy="84" r="3.6" fill="#fff"/><circle cx="148.5" cy="92" r="1.8" fill="#fff"/><circle cx="176.5" cy="92" r="1.8" fill="#fff"/></g>
+                </g>
+                <!-- bochechas -->
+                <ellipse cx="140" cy="102" rx="8" ry="5.5" fill="#ff8f7a" opacity=".6"/><ellipse cx="190" cy="102" rx="8" ry="5.5" fill="#ff8f7a" opacity=".6"/>
+                <!-- boquinha de pedido (um "ó" pequeno e fofo) -->
+                <path d="M158 105q7 7 14 0q-7-4-14 0z" fill="#b5532c"/>
+              </g>
+            </g>
+
+            <!-- balão "por favor!" -->
+            <g transform="translate(-4 -6)"><g class="balao">
+              <path d="M8 84c0-12 9-21 21-21h72c12 0 21 9 21 21s-9 21-21 21H72l-14 14 2-14H29c-12 0-21-9-21-21z" fill="#e8590c"/>
+              <text x="65" y="91" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-weight="700" font-size="19" fill="#fff">por favor!</text>
+            </g></g>
+
+            <!-- coraçõezinhos subindo -->
+            <path class="cora c1" d="M232 150c-4-7-14-3-10 5 3 4 10 9 10 9s7-5 10-9c4-8-6-12-10-5z" fill="#e0523a"/>
+            <path class="cora c2" d="M96 150c-3-5-10-2-7 4 2 3 7 6 7 6s5-3 7-6c3-6-4-9-7-4z" fill="#ff7a8a"/>
+            <path class="cora c3" d="M246 112c-3-5-10-2-7 4 2 3 7 6 7 6s5-3 7-6c3-6-4-9-7-4z" fill="#ff7a8a"/>
+            <path class="cora c4" d="M112 118c-3-5-10-2-7 4 2 3 7 6 7 6s5-3 7-6c3-6-4-9-7-4z" fill="#e0523a"/>
+
+            <!-- xícara de café sorridente -->
+            <g transform="translate(244 176)">
+              <path class="fumaca" d="M16 -4c-5-7 5-10 0-18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <path class="fumaca f2" d="M30 -4c-5-7 5-10 0-18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <path class="fumaca f3" d="M44 -4c-5-7 5-10 0-18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <g class="xicara">
+                <path d="M2 2h54v22c0 15-12 26-27 26S2 39 2 24z" fill="#fff" stroke="#8a6a4a" stroke-width="3"/>
+                <path d="M56 10h6c9 0 9 20 0 20h-8" stroke="#8a6a4a" stroke-width="3" fill="none"/>
+                <path d="M5 5h48v6H5z" fill="#7a4a2a"/>
+                <circle cx="20" cy="30" r="2.8" fill="#5a3b24"/><circle cx="38" cy="30" r="2.8" fill="#5a3b24"/>
+                <path d="M23 37q6 6 12 0" stroke="#b5532c" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="14" cy="36" r="3.2" fill="#ff9d86" opacity=".7"/><circle cx="44" cy="36" r="3.2" fill="#ff9d86" opacity=".7"/>
+              </g>
+              <ellipse cx="30" cy="54" rx="34" ry="5" fill="#f1e2cc"/>
+            </g>
+          </svg>
+        </div>
+
+        <h2>Antes de começar, <em>um pedido</em> <span class="coracao" aria-hidden="true">♥</span></h2>
+        <p>A sua opinião é <b>muito importante</b> para esta pesquisa. Responda com atenção e com sinceridade, do jeito que você realmente pensa.</p>
+        <div class="recado">Responder só “para passar” faz a sua opinião <b>não aparecer como ela é</b>. E ela merece ser ouvida de verdade!</div>
+        <span class="cafe-linha">☕ Sem pressa: leva só de 2 a 3 minutos</span>
+        <p>Se agora o dia está corrido, <b>deixe para depois</b>. Volte quando estiver tranquilo, com um cafezinho na mão. A avaliação continua aqui esperando por você.</p>
+        <div class="acoes">
+          <button type="button" class="btn btn-ok" id="pedido-ok">Estou tranquilo, vou preencher agora</button>
+          <a class="btn btn-sec" id="pedido-depois" href="index.html">Prefiro preencher mais tarde</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -209,9 +393,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </div>
       <div id="caixa-nome" hidden>
         <input id="nome" type="text" maxlength="80" autocomplete="name" placeholder="Seu nome completo" aria-label="Seu nome completo">
-        <p class="nota">Seu nome serve só para avisar o pesquisador de que você concluiu. Ele fica guardado separado e não é ligado às suas respostas: o pesquisador não sabe quais respostas foram suas, e o nome não aparece em nenhuma página pública.</p>
+        <p class="nota">Seu nome serve só para o pesquisador saber quem concluiu. Ele fica guardado à parte e não é ligado às suas respostas: o pesquisador não sabe quais respostas foram suas, e o nome não aparece em nenhuma página pública.</p>
       </div>
-      <p class="nota" id="nota-anonimo" hidden>Tudo bem responder sem se identificar. Suas respostas entram na pesquisa do mesmo jeito. Para combinar a entrevista, é só falar direto com o pesquisador.</p>
+      <p class="nota" id="nota-anonimo" hidden>Tudo bem responder sem se identificar. Suas respostas entram na pesquisa do mesmo jeito e ninguém sabe quais foram as suas. O pesquisador só fica sabendo, pelo e-mail da sua conta, que você concluiu a avaliação, para poder combinar a entrevista.</p>
     </div>
 
     <div class="parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/></svg><span>Parte 1 · Sobre a plataforma</span></div>
@@ -322,7 +506,7 @@ document.addEventListener('click',function(e){
 progresso();
 
 function tela(qual){
-  ['t-verif','t-login','t-form','t-fim','t-bloqueio'].forEach(function(id){ $(id).classList.toggle('on',id===qual); });
+  ['t-verif','t-login','t-pedido','t-form','t-fim','t-bloqueio'].forEach(function(id){ $(id).classList.toggle('on',id===qual); });
   window.scrollTo(0,0);
 }
 
@@ -358,8 +542,7 @@ window.iniciaRedir=function(){
 
    Coleções no Firestore:
    - avaliacoes/{uid}  : só as RESPOSTAS (sem nome). O id é o uid do login: uma avaliação por participante.
-   - identAval/{id}    : só o NOME de quem escolheu se identificar, guardado à parte, com id aleatório.
-                         As regras do Firebase devem deixar LER identAval somente o administrador.
+   - concluiram/{uid}  : só QUEM concluiu (e-mail, nome se a pessoa quis, data). Sem nenhuma resposta. O administrador lê.
    - config/avaliacao  : a chave "liberada" que o administrador liga no painel Gerenciar.
 
    Sem Firebase configurado ou sem conseguir carregar: a porta FICA FECHADA (igual ao index). Só o modo de teste
@@ -384,7 +567,7 @@ function jaRespondeu(){ return ls(chaveFeita())==='1'; }
 function mostraFim(anonimo,quis){
   document.getElementById('fim-texto').textContent = quis
     ? 'Suas respostas foram enviadas e o pesquisador foi avisado de que você concluiu. Ele não sabe quais respostas foram suas. Em breve entra em contato para combinar a entrevista.'
-    : (anonimo ? 'Suas respostas foram enviadas de forma anônima. Obrigado por contribuir com a pesquisa. Para combinar a entrevista, fale direto com o pesquisador.' : 'Suas respostas foram enviadas.');
+    : (anonimo ? 'Suas respostas foram enviadas de forma anônima. O pesquisador sabe apenas que você concluiu, não quais foram as suas respostas. Obrigado por contribuir com a pesquisa.' : 'Suas respostas foram enviadas.');
   window.tela('t-fim'); if(window.iniciaRedir) window.iniciaRedir();
 }
 
@@ -415,8 +598,16 @@ function decide(){
   document.getElementById('conta-aval-mail').textContent=usuario.email||'sua conta';
   if(jaRespondeu()){ document.getElementById('fim-texto').textContent='Você já respondeu à avaliação. Muito obrigado!'; window.tela('t-fim'); return; }
   if(liberada===false && !teste){ window.tela('t-bloqueio'); return; }
+  /* login confirmado e pode responder: antes do formulário, um pedido carinhoso para preencher com calma.
+     Aparece uma vez por visita (o botão "vou preencher agora" guarda isso); recarregar a página mostra de novo. */
+  if(!pedidoLido){ window.tela('t-pedido'); return; }
   window.tela('t-form');
 }
+var pedidoLido=false;
+(function(){
+  var b=document.getElementById('pedido-ok');
+  if(b) b.addEventListener('click',function(){ pedidoLido=true; window.tela('t-form'); });
+})();
 
 /* ---------- conferência do e-mail: administrador ou participante autorizado (igual à porta do index) ---------- */
 async function conferePermissao(u){
@@ -516,8 +707,9 @@ async function grava(resp,nome){
   var fs=nuvem.fs, db=nuvem.db;
   /* o id do documento é o uid: cada participante tem uma avaliação só (reenviar não duplica) */
   await fs.setDoc(fs.doc(db,'avaliacoes',u.uid),Object.assign({},resp,{criadoEm:fs.serverTimestamp()}));
-  /* o nome é só o aviso de que a pessoa concluiu: id aleatório (sem ligação com o uid) e data sem hora, para não dar para cruzar com as respostas */
-  if(nome){ try{ var hoje=new Date(); hoje.setHours(0,0,0,0); await fs.setDoc(fs.doc(db,'identAval',idAleatorio()),{nome:nome,criadoEm:fs.Timestamp.fromDate(hoje)}); }catch(e){ /* a resposta já foi; o nome é só um complemento */ } }
+  /* REGISTRO DE CONCLUSÃO (para o pesquisador saber quem já pode ser entrevistado): só e-mail e data. NENHUMA resposta vai aqui.
+     A coleção "concluiram" não tem ligação com "avaliacoes": o id é o uid, mas as respostas ficam sem e-mail e sem nome. */
+  try{ await fs.setDoc(fs.doc(db,'concluiram',u.uid),{email:String(u.email||'').toLowerCase(),nome:nome||'',criadoEm:fs.serverTimestamp()}); }catch(e){ /* a resposta já foi; o registro de conclusão é só o aviso */ }
 }
 
 document.getElementById('enviar').addEventListener('click',async function(){
