@@ -1,0 +1,36 @@
+{
+  "name": "Colabora, Prof",
+  "short_name": "Colabora Prof",
+  "description": "Professores de Educação Física da Educação Infantil compartilham atividades de sala.",
+  "lang": "pt-BR",
+  "id": "/Colabora-Prof-/",
+  "start_url": "/Colabora-Prof-/index.html",
+  "scope": "/Colabora-Prof-/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdf1e0",
+  "theme_color": "#0f8b8d",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "/Colabora-Prof-/icones/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Colabora-Prof-/icones/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Colabora-Prof-/icones/icone-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

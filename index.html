@@ -1,12 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Colabora, Prof</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
 <meta name="theme-color" content="#fdf1e0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4657,8 +4657,6 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 })();
 </script>
 
-</body>
-</html>
 
 
 <div class="inst-aviso" id="inst-aviso" role="dialog" aria-label="Instalar o Colabora, Prof no celular" aria-hidden="true">
@@ -4722,11 +4720,48 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   window.addEventListener('appinstalled',function(){ esconde(true); });
 })();
 </script>
+<style>
+#atz-faixa{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:none;align-items:center;gap:12px;padding:12px 14px;background:#0f8b8d;color:#fff;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.28);font:600 .98rem/1.25 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+#atz-faixa.on{display:flex}
+#atz-faixa span{flex:1;min-width:0}
+#atz-faixa button{min-height:40px;padding:8px 16px;border:0;border-radius:999px;background:#fff;color:#0f6b6d;font:700 .98rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer}
+#atz-faixa button.sec{background:transparent;color:#fff;padding:8px 6px}
+</style>
+<div id="atz-faixa" role="status" aria-live="polite"><span>Tem uma versão nova do Colabora, Prof.</span><button type="button" id="atz-ok">Atualizar</button><button type="button" class="sec" id="atz-x" aria-label="Depois">Depois</button></div>
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js');
+/* Service worker + aviso de versão nova.
+   Quando o site é publicado de novo, o aparelho detecta o sw.js diferente, baixa em segundo plano
+   e mostra a faixa "Atualizar". Ao tocar, a versão nova assume e a página recarrega sozinha. */
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  var faixa=document.getElementById('atz-faixa'), ok=document.getElementById('atz-ok'), x=document.getElementById('atz-x');
+  var espera=null, recarregou=false;
+  function mostra(sw){ espera=sw; if(faixa) faixa.classList.add('on'); }
+  function observa(reg){
+    if(reg.waiting && navigator.serviceWorker.controller) mostra(reg.waiting);
+    reg.addEventListener('updatefound',function(){
+      var n=reg.installing; if(!n) return;
+      n.addEventListener('statechange',function(){
+        if(n.state==='installed' && navigator.serviceWorker.controller) mostra(n);
+      });
+    });
+  }
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(function(reg){
+      observa(reg);
+      reg.update().catch(function(){});
+      /* procura versão nova toda vez que o app volta para a frente e a cada 30 minutos */
+      document.addEventListener('visibilitychange',function(){ if(!document.hidden) reg.update().catch(function(){}); });
+      setInterval(function(){ reg.update().catch(function(){}); },30*60*1000);
+    }).catch(function(){});
   });
-}
+  if(ok) ok.addEventListener('click',function(){
+    if(espera){ espera.postMessage({tipo:'PULAR_ESPERA'}); } else { location.reload(); }
+  });
+  if(x) x.addEventListener('click',function(){ if(faixa) faixa.classList.remove('on'); });
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(recarregou) return; recarregou=true; location.reload();
+  });
+})();
 </script>
 </body></html>
