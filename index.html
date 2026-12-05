@@ -109,7 +109,7 @@
 .ger-voltar svg{width:26px;height:26px;display:block}
 .ger-voltar:active{background:rgba(15,139,141,.12)}
 .ger-topo h2{margin:0;font:700 1.25rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
-.ger-corpo{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 28px}
+.ger-corpo{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 28px}
 .ger-vazio{margin:20px 0;padding:22px 18px;text-align:center;background:rgba(255,255,255,.7);border:1.5px dashed rgba(15,139,141,.35);border-radius:16px;color:#6b5a45;font:500 .98rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media (prefers-reduced-motion:reduce){.ger,.ger.aberto{transition:none}}
 
@@ -119,6 +119,12 @@
   *{box-sizing:border-box;margin:0;padding:0}
   /* Tela travada: sem rolagem e sem zoom de pinça. O puxar para atualizar volta a ser o do navegador (overscroll normal, e o dedo pode arrastar na vertical). */
   html,body{height:100%;overflow:hidden;overscroll-behavior-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:auto}
+  /* Puxar para atualizar do Chrome na tela inicial: a página continua travada (nada se mexe nem rola),
+     mas o documento ganha 1px de rolagem escondida no html. Assim o Chrome enxerga a página "no topo, com rolagem"
+     e libera o gesto, igual nas outras telas. O body segue fixo, então o layout, o avião e o rodapé não mudam. */
+  html{overflow-y:auto;overflow-x:hidden;height:100%;scrollbar-width:none;overscroll-behavior-y:auto}
+  html::-webkit-scrollbar{display:none;width:0;height:0}
+  html::after{content:"";display:block;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden}
   body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--creme);position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
   .topo{position:relative;z-index:12;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 4px}
   .btn-menu{display:inline-flex;align-items:center;gap:2px;background:#0f8b8d;border-radius:999px;padding:4px 8px;box-shadow:0 3px 10px rgba(15,139,141,.35)}
@@ -282,7 +288,7 @@
   .sobre-voltar svg{width:26px;height:26px;display:block}
   .sobre-voltar:active{background:rgba(15,139,141,.12)}
   .sobre-topo h2{margin:0;font:700 1.25rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
-  .sobre-corpo{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 22px 36px}
+  .sobre-corpo{flex:1 1 auto;overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;padding:18px 22px 36px}
   .sobre-miolo{max-width:640px;margin:0 auto;font:400 1.02rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .sobre-lead{margin:0 0 22px;font:600 1.2rem/1.35 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#e8590c}
   .sobre-miolo h3{margin:26px 0 8px;font:700 1.25rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
@@ -456,7 +462,7 @@
 .fav-modo{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 6px;background:none;border:0;border-radius:999px;color:#0f8b8d;font:600 .98rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .3s}
 .fav-modo svg{width:20px;height:20px;display:block}
 .fav-modo.ativo{color:#fff}
-.fav-corpo{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:14px 16px 28px}
+.fav-corpo{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:14px 16px 28px}
 @keyframes favSaiEsq{0%{transform:translateX(0)}15%{transform:translateX(3%)}100%{transform:translateX(-106%)}}
 @keyframes favSaiDir{0%{transform:translateX(0)}15%{transform:translateX(-3%)}100%{transform:translateX(106%)}}
 @keyframes favEntraDir{0%{transform:translateX(106%)}72%{transform:translateX(-4%)}100%{transform:translateX(0)}}
@@ -1483,7 +1489,17 @@
 window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com" */];
 (function(){
   var g=document.getElementById('gate'), CH='colabora-participante';
-  try{ if(localStorage.getItem(CH)){ g.remove(); return; } }catch(e){}
+  /* A marca guardada no navegador sozinha NÃO libera mais o site: quem decide é o login de verdade (Firebase).
+     A porta fica fechada até o Firebase confirmar um usuário logado; se ninguém estiver logado, ela volta/fica. */
+  var jaTinhaMarca=false;
+  try{ jaTinhaMarca=!!localStorage.getItem(CH); }catch(e){}
+  window.colaboraPortaLibera=function(){ if(g&&g.parentNode&&!g.classList.contains('sai')){ g.classList.add('sai'); setTimeout(function(){ if(g.parentNode&&g.classList.contains('sai')) g.remove(); },500); } };
+  window.colaboraPortaFecha=function(){
+    try{ localStorage.removeItem(CH); }catch(e){}
+    if(!g) return;
+    if(!g.parentNode) document.body.appendChild(g);
+    g.classList.remove('sai');
+  };
   var cks=[].slice.call(g.querySelectorAll('.gt-ck')), bt=document.getElementById('gt-entrar'), ms=document.getElementById('gt-msg');
   function msg(t,erro){ ms.textContent=t; ms.className='gt-m'+(erro?' erro':''); }
   function confere(){
@@ -1505,7 +1521,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
         }
         return Promise.resolve(window.colaboraRegistraParticipante?window.colaboraRegistraParticipante(c):null).then(function(cod){
         try{ localStorage.setItem(CH,JSON.stringify({codigo:cod||null,aceiteEm:new Date().toISOString()})); }catch(e){}
-        g.classList.add('sai'); setTimeout(function(){ g.remove(); },500);
+        window.colaboraPortaLibera();
         });
       });
     }).catch(function(){ msg('Não consegui entrar. Confira a internet e tente de novo.',true); confere(); });
@@ -3932,8 +3948,9 @@ function qrMatriz(texto){
    - Administrador: vem da "claim" admin do usuário (sem lista de e-mails escrita no código). */
 (async function(){
   var cfg;
-  try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ return; }
-  if(!cfg||!cfg.apiKey||!cfg.projectId) return;
+  /* sem Firebase configurado ou sem conseguir carregar: a porta continua fechada (ninguém entra sem login de verdade) */
+  try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
+  if(!cfg||!cfg.apiKey||!cfg.projectId){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
 
   var V='10.12.2', G='https://www.gstatic.com/firebasejs/'+V+'/';
   var appMod=await import(G+'firebase-app.js');
@@ -4124,6 +4141,7 @@ function qrMatriz(texto){
   /* ---- vale para entrada, saída e para quem volta ao site já logado ---- */
   authMod.onAuthStateChanged(auth,async function(u){
     if(!u){
+      if(window.colaboraPortaFecha) window.colaboraPortaFecha();   /* sem login de verdade: a porta fecha */
       if(window.colaboraTrava) window.colaboraTrava.logada(false);
       if(window.colaboraMostraConta) window.colaboraMostraConta(null);
       if(window.colaboraAdmin) window.colaboraAdmin(false);
@@ -4132,6 +4150,14 @@ function qrMatriz(texto){
       return;
     }
     if(window.colaboraMostraConta) window.colaboraMostraConta(dados(u));
+    /* há um usuário logado: só libera a porta se o e-mail for administrador ou participante autorizado */
+    try{
+      var mailU=String(u.email||'').toLowerCase();
+      var okAdm=(mailU==='dhuardogrdb@gmail.com')||await window.colaboraEhAdmin(mailU);
+      var okPart=okAdm||await window.colaboraEmailAutorizado(mailU);
+      if(okPart){ try{ localStorage.setItem('colabora-participante',localStorage.getItem('colabora-participante')||JSON.stringify({codigo:null,aceiteEm:new Date().toISOString()})); }catch(e){} if(window.colaboraPortaLibera) window.colaboraPortaLibera(); }
+      else { if(window.colaboraPortaFecha) window.colaboraPortaFecha(); try{ await authMod.signOut(auth); }catch(e){} return; }
+    }catch(e){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
     await aoEntrar(u);
     if(window.colaboraTrava) window.colaboraTrava.logada(true);   /* libera os favoritos só depois dos dados chegarem */
     var ehAdmin=false;
@@ -4723,6 +4749,12 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 <style>
 #atz-faixa{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:none;align-items:center;gap:12px;padding:12px 14px;background:#0f8b8d;color:#fff;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.28);font:600 .98rem/1.25 "Fredoka","Trebuchet MS",system-ui,sans-serif}
 #atz-faixa.on{display:flex}
+/* A faixa de versão nova nunca fica por cima da abertura (bonequinhos e aviãozinho), da porta de entrada do professor nem do login do Google.
+   Enquanto uma dessas telas existir, a faixa fica escondida; quando elas saem, a faixa aparece sozinha (se ainda houver versão nova). */
+html.intro-on #atz-faixa.on,
+body:has(#intro) #atz-faixa.on,
+body:has(#gate) #atz-faixa.on,
+body:has(.lg-fundo.aberto) #atz-faixa.on{display:none!important}
 #atz-faixa span{flex:1;min-width:0}
 #atz-faixa button{min-height:40px;padding:8px 16px;border:0;border-radius:999px;background:#fff;color:#0f6b6d;font:700 .98rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer}
 #atz-faixa button.sec{background:transparent;color:#fff;padding:8px 6px}
