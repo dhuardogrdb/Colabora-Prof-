@@ -4420,6 +4420,31 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
   var db=fs.getFirestore(app), ref=fs.doc(db,'config','avaliacao');
   window.colaboraGravaAvaliacao=function(v){ return fs.setDoc(ref,{liberada:v===true,atualizadoEm:new Date().toISOString()},{merge:true}); };
+  /* administrador: quem já concluiu a avaliação (só e-mail, nome se a pessoa quis e data; NENHUMA resposta) */
+  window.colaboraLeConcluidos=function(){
+    return fs.getDocs(fs.collection(db,'concluiram')).then(function(q){
+      var l=[]; q.forEach(function(d){ var x=d.data(), t=(x.criadoEm&&x.criadoEm.toMillis)?x.criadoEm.toMillis():0;
+        l.push({id:d.id,email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t}); });
+      return l;
+    });
+  };
+  /* professor: este e-mail já concluiu a avaliação? (lê só a lista "concluiram"; nenhuma resposta) */
+  window.colaboraJaConcluiu=function(mail){
+    mail=String(mail||'').toLowerCase(); if(!mail) return Promise.resolve(false);
+    return fs.getDocs(fs.query(fs.collection(db,'concluiram'),fs.where('email','==',mail),fs.limit(1)))
+      .then(function(q){ return !q.empty; }).catch(function(){ return false; });
+  };
+  /* administrador: apaga o registro "concluiu" de uma pessoa (ela volta a poder avaliar). Não mexe nas respostas, que ficam à parte e sem nome. */
+  window.colaboraApagaConcluido=function(id,mail){
+    mail=String(mail||'').toLowerCase();
+    var apaga=[];
+    if(id) apaga.push(fs.deleteDoc(fs.doc(db,'concluiram',id)));
+    /* garante: apaga também qualquer outro registro com o mesmo e-mail */
+    if(mail) apaga.push(fs.getDocs(fs.query(fs.collection(db,'concluiram'),fs.where('email','==',mail))).then(function(q){
+      var p=[]; q.forEach(function(d){ if(d.id!==id) p.push(fs.deleteDoc(d.ref)); }); return Promise.all(p);
+    }));
+    return Promise.all(apaga);
+  };
   fs.onSnapshot(ref,function(s){
     var v=!!(s.exists()&&s.data().liberada===true);
     if(window.colaboraAplicaAvaliacao) window.colaboraAplicaAvaliacao(v);
@@ -4508,6 +4533,213 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     if(pg&&window.MutationObserver) new MutationObserver(function(){ if(pg.classList.contains('aberto')) le(); }).observe(pg,{attributes:true,attributeFilter:['class']});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+})();
+</script>
+
+
+<!-- ===================================================================
+     GERENCIAR > ACOMPANHAMENTO DA AVALIAÇÃO + VISUAL UNIFICADO DO PAINEL
+     - Lê a coleção "concluiram" (só e-mail, nome opcional e data; nenhuma resposta).
+     - Cruza com a lista de participantes para mostrar quem JÁ concluiu e quem FALTA.
+     - O mesmo visual (cartões, títulos, cores) vale para todos os blocos do painel.
+     =================================================================== -->
+<style>
+/* ---------- base comum do painel ---------- */
+.ger-corpo{padding:16px 16px 36px;display:flex;flex-direction:column;gap:16px}
+.ger-corpo>*{margin:0!important}
+.ger-corpo .pt-box{display:flex;flex-direction:column;gap:16px;margin:0;padding:0}
+.ger-corpo .pt-box .pt-admin{margin:0}
+.ger-corpo .pt-prof,.ger-corpo .lib-av,.ger-corpo .ac-av,.ger-corpo .ms-det{
+  background:#fff;border:1.5px solid rgba(15,139,141,.2);border-radius:22px;box-shadow:0 4px 14px rgba(80,50,10,.07)}
+.ger-corpo .lib-av{padding:18px 18px 14px}
+.ger-corpo .pt-prof{padding:18px 18px 14px}
+.ger-corpo .pt-prof h3,.ger-corpo .lib-av h3{margin:0 0 6px;font:700 1.2rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.ger-corpo .pt-prof>p,.ger-corpo .lib-av>p{margin:0 0 14px;font:400 .9rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.ger-corpo .ms-box{margin:0}
+.ger-corpo .ms-det>summary{font-size:1.2rem;color:#0a5a5c}
+
+/* ---------- selo de seção (pequena etiqueta acima dos títulos) ---------- */
+.ger-selo{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:4px 11px;border-radius:999px;background:rgba(232,89,12,.12);color:#c2410c;font:700 .72rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- ACOMPANHAMENTO DA AVALIAÇÃO ---------- */
+.ac-av{padding:18px 18px 16px}
+.ac-av h3{margin:0 0 4px;font:700 1.2rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.ac-av .ac-sub{margin:0 0 14px;font:400 .88rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.ac-topo{display:flex;align-items:center;gap:16px;margin:0 0 14px}
+.ac-anel{position:relative;flex:0 0 auto;width:84px;height:84px}
+.ac-anel svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.ac-anel .f{fill:none;stroke:rgba(15,139,141,.14);stroke-width:9}
+.ac-anel .p{fill:none;stroke:#0f8b8d;stroke-width:9;stroke-linecap:round;stroke-dasharray:226.2;stroke-dashoffset:226.2;transition:stroke-dashoffset .8s cubic-bezier(.22,.8,.3,1)}
+.ac-anel b{position:absolute;inset:0;display:grid;place-items:center;font:700 1.35rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.ac-num{min-width:0}
+.ac-num strong{display:block;font:700 2rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.ac-num strong small{font-size:1.05rem;color:#8a7a62;font-weight:600}
+.ac-num span{display:block;margin-top:3px;font:600 .9rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.ac-resumo{display:flex;gap:8px;margin:0 0 14px}
+.ac-chip{flex:1 1 0;min-width:0;padding:9px 6px;text-align:center;border-radius:14px;font:700 .78rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ac-chip b{display:block;font:700 1.3rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.ac-chip.ok{background:rgba(46,158,91,.12);color:#1d7a45}
+.ac-chip.fal{background:rgba(232,89,12,.11);color:#b8470a}
+.ac-chip.ide{background:rgba(15,139,141,.1);color:#0a5a5c}
+.ac-barra{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.ac-info{flex:1 1 auto;font:600 .82rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
+.ac-info.erro{color:#b3261e}
+.ac-atualiza{flex:0 0 auto;min-height:36px;padding:6px 14px;background:#fff;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;color:#0f8b8d;cursor:pointer;font:700 .88rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ac-atualiza:active{transform:scale(.96)}
+.ac-atualiza:disabled{opacity:.5;cursor:default}
+.ac-abas{display:flex;gap:4px;margin:12px 0 10px;padding:4px;background:rgba(15,139,141,.09);border-radius:999px}
+.ac-aba{flex:1 1 0;min-height:40px;padding:6px 8px;border:0;border-radius:999px;background:none;color:#0a5a5c;cursor:pointer;font:700 .9rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+.ac-aba[aria-selected="true"]{background:#0f8b8d;color:#fff;box-shadow:0 3px 8px rgba(15,139,141,.3)}
+.ac-lista{list-style:none;margin:0;padding:0}
+.ac-lista[hidden]{display:none}
+.ac-item{display:flex;align-items:center;gap:12px;margin-top:8px;padding:11px 12px;background:#fdf8ee;border-radius:16px}
+.ac-av-ini{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#0f8b8d;color:#fff;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-transform:uppercase}
+.ac-item.falta .ac-av-ini{background:#e8c9a8;color:#7a4a1c}
+.ac-quem{flex:1 1 auto;min-width:0}
+.ac-nome{display:block;font:700 .98rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2f2a22;overflow-wrap:anywhere}
+.ac-mail{display:block;margin-top:1px;font:500 .84rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45;overflow-wrap:anywhere}
+.ac-data{display:block;margin-top:3px;font:600 .76rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d7a45}
+.ac-item.falta .ac-data{color:#b8470a}
+.ac-tag{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:rgba(46,158,91,.14);color:#1d7a45;font:700 .72rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.03em}
+.ac-item.falta .ac-tag{background:rgba(232,89,12,.12);color:#b8470a}
+.ac-apaga{flex:0 0 auto;min-height:34px;padding:0 12px;border:1.5px solid rgba(192,57,43,.35);border-radius:999px;background:#fff;color:#b03a2e;font:700 .78rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ac-apaga:active{background:rgba(192,57,43,.1)}
+.ac-item.ac-conf{background:rgba(214,72,58,.09)}
+.ac-conf-q{flex:1 1 auto;min-width:0;color:#7a2a20;font:700 .92rem/1.3 system-ui,sans-serif}
+.ac-conf-q small{display:block;margin-top:2px;font:600 .8rem/1.25 system-ui,sans-serif;opacity:.9;overflow-wrap:anywhere}
+.ac-conf-b{flex:0 0 auto;display:flex;gap:8px}
+.ac-conf-b button{min-width:58px;height:38px;padding:0 14px;border:0;border-radius:999px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.ac-conf-b .sim{background:#c0392b;color:#fff}
+.ac-conf-b .nao{background:rgba(15,139,141,.14);color:#0a5a5c}
+.ac-conf-b button:disabled{opacity:.6}
+.ac-vazio{margin:10px 0 0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .92rem/1.4 system-ui,sans-serif}
+.ac-nota{margin:12px 2px 0;font:400 .8rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
+@media (max-width:360px){.ac-topo{gap:12px}.ac-anel{width:72px;height:72px}.ac-num strong{font-size:1.7rem}}
+@media (prefers-reduced-motion:reduce){.ac-anel .p,.ac-aba{transition:none}}
+</style>
+
+<script>
+(function(){
+  function monta(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('ac-av')) return;
+    var box=document.createElement('section'); box.className='ac-av'; box.id='ac-av';
+    box.innerHTML='<span class="ger-selo">Pesquisa</span>'
+      +'<h3>Quem já avaliou</h3>'
+      +'<p class="ac-sub">Só aparece quem já concluiu. As respostas ficam guardadas à parte, sem nome e sem e-mail: você não vê quais foram de quem.</p>'
+      +'<div class="ac-topo"><div class="ac-anel" aria-hidden="true"><svg viewBox="0 0 84 84"><circle class="f" cx="42" cy="42" r="36"/><circle class="p" id="ac-arco" cx="42" cy="42" r="36"/></svg><b id="ac-pct">0%</b></div>'
+      +'<div class="ac-num"><strong id="ac-n">0<small id="ac-de"></small></strong><span id="ac-leg">avaliações concluídas</span></div></div>'
+      +'<div class="ac-resumo"><div class="ac-chip ok"><b id="ac-c-ok">0</b>já avaliaram</div><div class="ac-chip fal"><b id="ac-c-fal">0</b>faltam</div><div class="ac-chip ide"><b id="ac-c-ide">0</b>se identificaram</div></div>'
+      +'<div class="ac-barra"><div class="ac-info" id="ac-info" role="status" aria-live="polite"></div><button class="ac-atualiza" id="ac-atualiza" type="button">Atualizar</button></div>'
+      +'<div class="ac-abas" role="tablist"><button class="ac-aba" id="ac-aba-ok" type="button" role="tab" aria-selected="true">Já avaliaram</button><button class="ac-aba" id="ac-aba-fal" type="button" role="tab" aria-selected="false">Ainda faltam</button></div>'
+      +'<ul class="ac-lista" id="ac-ok" role="tabpanel"></ul><ul class="ac-lista" id="ac-fal" role="tabpanel" hidden></ul>'
+      +'<p class="ac-nota">Use esta lista para saber com quem já pode combinar a entrevista. Se alguém quiser refazer (ou se foi só um teste), toque em "Apagar": a pessoa volta a poder avaliar. As respostas antigas ficam guardadas à parte, sem nome, e não são apagadas.</p>';
+    /* logo depois do cartão da chave "Avaliação da experiência" (que fica antes das mensagens) */
+    var lib=document.getElementById('lib-av'), ms=document.getElementById('ms-box');
+    if(lib&&lib.nextSibling) c.insertBefore(box,lib.nextSibling);
+    else if(ms) c.insertBefore(box,ms);
+    else c.appendChild(box);
+
+    function $(i){ return document.getElementById(i); }
+    var info=$('ac-info'), bt=$('ac-atualiza'), lendo=false;
+    function msg(t,erro){ info.textContent=t; info.className='ac-info'+(erro?' erro':''); }
+    function quando(ms){
+      if(!ms) return '';
+      try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
+    }
+    function inicial(s){ s=String(s||'').trim(); return s?s.charAt(0):'?'; }
+    function item(o,falta){
+      var li=document.createElement('li'); li.className='ac-item'+(falta?' falta':'');
+      var ini=document.createElement('span'); ini.className='ac-av-ini'; ini.setAttribute('aria-hidden','true'); ini.textContent=inicial(o.nome||o.email);
+      var q=document.createElement('span'); q.className='ac-quem';
+      if(o.nome){ var n=document.createElement('span'); n.className='ac-nome'; n.textContent=o.nome; q.appendChild(n); }
+      var m=document.createElement('span'); m.className=o.nome?'ac-mail':'ac-nome'; m.textContent=o.email; q.appendChild(m);   /* textContent: nada do que vem do banco vira código */
+      if(!falta&&o.quando){ var d=document.createElement('span'); d.className='ac-data'; d.textContent='Concluiu em '+quando(o.quando); q.appendChild(d); }
+      var tg=document.createElement('span'); tg.className='ac-tag'; tg.textContent=falta?'Falta':'Concluiu';
+      li.appendChild(ini); li.appendChild(q); li.appendChild(tg);
+      if(!falta){
+        var ap=document.createElement('button'); ap.type='button'; ap.className='ac-apaga'; ap.textContent='Apagar';
+        ap.setAttribute('aria-label','Apagar a avaliação concluída de '+(o.nome||o.email)+' para ela poder refazer');
+        ap.addEventListener('click',function(){ confirmaApaga(li,o); });
+        li.appendChild(ap);
+      }
+      return li;
+    }
+    /* troca a linha por "Apagar? Sim / Não"; o professor volta a poder avaliar e o botão roxo reaparece para ele */
+    function confirmaApaga(li,o){
+      var ant=[].slice.call(li.childNodes); li.innerHTML=''; li.classList.add('ac-conf');
+      var q=document.createElement('span'); q.className='ac-conf-q';
+      q.appendChild(document.createTextNode('Apagar esta avaliação concluída?'));
+      var sm=document.createElement('small'); sm.textContent=(o.nome?o.nome+' · ':'')+o.email+' poderá avaliar de novo.'; q.appendChild(sm);
+      var bs=document.createElement('span'); bs.className='ac-conf-b';
+      var sim=document.createElement('button'); sim.type='button'; sim.className='sim'; sim.textContent='Sim';
+      var nao=document.createElement('button'); nao.type='button'; nao.className='nao'; nao.textContent='Não';
+      nao.addEventListener('click',function(){ li.innerHTML=''; li.classList.remove('ac-conf'); ant.forEach(function(x){ li.appendChild(x); }); });
+      sim.addEventListener('click',function(){
+        if(typeof window.colaboraApagaConcluido!=='function'){ msg('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
+        sim.disabled=true; nao.disabled=true; msg('Apagando...');
+        window.colaboraApagaConcluido(o.id,o.email).then(function(){ msg('Apagado. '+o.email+' já pode avaliar de novo.'); le(); })
+          .catch(function(){ msg('Não consegui apagar. Confira a internet e se as regras do Firestore deixam o administrador apagar em "concluiram".',true); sim.disabled=false; nao.disabled=false; });
+      });
+      bs.appendChild(sim); bs.appendChild(nao); li.appendChild(q); li.appendChild(bs);
+    }
+    function vazio(ul,t){ var v=document.createElement('li'); v.className='ac-vazio'; v.textContent=t; ul.appendChild(v); }
+
+    function desenha(concluidos,participantes){
+      /* administradores não contam como participantes */
+      var ehAdm=function(m){ return m==='dhuardogrdb@gmail.com'; };
+      var feitos={}; concluidos.forEach(function(x){ if(x.email&&!ehAdm(x.email)) feitos[x.email]=x; });
+      var lista=concluidos.filter(function(x){ return x.email&&!ehAdm(x.email); }).sort(function(a,b){ return (b.quando||0)-(a.quando||0); });
+      var temLista=participantes&&participantes.length;
+      var faltam=temLista?participantes.filter(function(m){ return !ehAdm(m)&&!feitos[m]; }):[];
+      var total=temLista?participantes.filter(function(m){ return !ehAdm(m); }).length:0;
+      var n=lista.length, ide=lista.filter(function(x){ return !!x.nome; }).length;
+      var pct=total?Math.min(100,Math.round(n/total*100)):0;
+
+      $('ac-n').firstChild.nodeValue=String(n);
+      $('ac-de').textContent=total?' de '+total:'';
+      $('ac-leg').textContent=n===1?'avaliação concluída':'avaliações concluídas';
+      $('ac-pct').textContent=total?pct+'%':'';
+      $('ac-arco').style.strokeDashoffset=String(226.2*(1-(total?pct/100:0)));
+      $('ac-c-ok').textContent=String(n); $('ac-c-fal').textContent=temLista?String(faltam.length):'–'; $('ac-c-ide').textContent=String(ide);
+      $('ac-aba-ok').textContent='Já avaliaram ('+n+')';
+      $('ac-aba-fal').textContent='Ainda faltam ('+(temLista?faltam.length:0)+')';
+
+      var ulOk=$('ac-ok'), ulFal=$('ac-fal'); ulOk.innerHTML=''; ulFal.innerHTML='';
+      if(!lista.length) vazio(ulOk,'Ninguém concluiu a avaliação ainda.');
+      lista.forEach(function(o){ ulOk.appendChild(item(o,false)); });
+      if(!temLista) vazio(ulFal,'Cadastre os e-mails dos professores em "Professores participantes" para ver quem falta.');
+      else if(!faltam.length) vazio(ulFal,'Todos os participantes já avaliaram. 🎉');
+      else faltam.forEach(function(m){ ulFal.appendChild(item({email:m},true)); });
+      msg(n===0?'':'Atualizado agora há pouco');
+    }
+
+    function aba(qual){
+      var ok=qual==='ok';
+      $('ac-aba-ok').setAttribute('aria-selected',ok?'true':'false'); $('ac-aba-fal').setAttribute('aria-selected',ok?'false':'true');
+      $('ac-ok').hidden=!ok; $('ac-fal').hidden=ok;
+    }
+    $('ac-aba-ok').addEventListener('click',function(){ aba('ok'); });
+    $('ac-aba-fal').addEventListener('click',function(){ aba('fal'); });
+
+    function le(){
+      if(lendo) return;
+      if(typeof window.colaboraLeConcluidos!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
+      lendo=true; bt.disabled=true; msg('Carregando...');
+      var pLista=(typeof window.colaboraLeLista==='function')?window.colaboraLeLista().catch(function(){ return []; }):Promise.resolve([]);
+      Promise.all([window.colaboraLeConcluidos(),pLista]).then(function(r){ desenha(r[0],r[1]||[]); })
+        .catch(function(){ msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler "concluiram".',true); })
+        .then(function(){ lendo=false; bt.disabled=false; });
+    }
+    bt.addEventListener('click',le);
+    /* lê ao abrir o painel Gerenciar e se atualiza sozinho de tempos em tempos enquanto ele estiver aberto */
+    var pg=document.getElementById('ger'), tm=null;
+    function aberto(){ return !!(pg&&pg.classList.contains('aberto')); }
+    function ciclo(){ clearTimeout(tm); if(aberto()&&!document.hidden) le(); tm=setTimeout(ciclo,30000); }
+    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(aberto()) ciclo(); }).observe(pg,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden&&aberto()) le(); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+  window.addEventListener('load',function(){ setTimeout(monta,600); });
 })();
 </script>
 
@@ -4615,11 +4847,11 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       </div>
     </div>
     <div class="av-corpo">
-      <span class="av-etiqueta av-up" style="--d:.55s">Novidade</span>
+      <span class="av-etiqueta av-up" id="av-etq" style="--d:.55s">Novidade</span>
       <h2 id="av-t" class="av-up" style="--d:.65s">Avaliação liberada!</h2>
       <p class="av-ola av-up" style="--d:.78s">Olá, professor(a) participante da pesquisa!</p>
-      <p class="av-texto av-up" style="--d:.9s">Chegou a hora de contar como foi a sua <b>experiência</b> com o Colabora, Prof.</p>
-      <div class="av-dica av-up" style="--d:1.05s">
+      <p class="av-texto av-up" id="av-txt" style="--d:.9s">Chegou a hora de contar como foi a sua <b>experiência</b> com o Colabora, Prof.</p>
+      <div class="av-dica av-up" id="av-dica" style="--d:1.05s">
         <small>É só tocar no botão roxo da tela inicial:</small>
         <div class="av-mini" aria-hidden="true">
           <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg></i>
@@ -4644,10 +4876,29 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   function portaFechada(){ return !document.getElementById('gate'); }
   function naInicio(){ return !document.body.classList.contains('fora-inicio'); }
 
+  /* já avaliou? troca para o agradecimento (e esconde a dica do botão roxo); senão, mostra o convite normal */
+  var etq=document.getElementById('av-etq'), tit=document.getElementById('av-t'), txt=document.getElementById('av-txt'), dica=document.getElementById('av-dica');
+  var ORIG={etq:etq&&etq.textContent,tit:tit&&tit.textContent,txt:txt&&txt.innerHTML,dicaOculta:false};
+  function modoAgradece(sim){
+    if(!etq||!tit||!txt) return;
+    if(sim){
+      etq.textContent='Obrigado!';
+      tit.textContent='Obrigado por avaliar!';
+      txt.innerHTML='A sua avaliação já foi recebida. O administrador vai dar seguimento e <b>entrar em contato para a entrevista</b>.';
+      if(dica) dica.style.display='none';
+    }else{
+      etq.textContent=ORIG.etq; tit.textContent=ORIG.tit; txt.innerHTML=ORIG.txt;
+      if(dica) dica.style.display='';
+    }
+  }
   function abre(){
     mostrado=true;
-    fundo.setAttribute('aria-hidden','false');
-    fundo.classList.add('aberto');
+    var mail=(typeof window.colaboraEmailAtual==='function')?window.colaboraEmailAtual():'';
+    var consulta=(typeof window.colaboraJaConcluiu==='function'&&mail)?window.colaboraJaConcluiu(mail):Promise.resolve(false);
+    consulta.then(function(sim){ modoAgradece(sim); }).catch(function(){ modoAgradece(false); }).then(function(){
+      fundo.setAttribute('aria-hidden','false');
+      fundo.classList.add('aberto');
+    });
   }
   function fecha(){
     fundo.classList.remove('aberto');
