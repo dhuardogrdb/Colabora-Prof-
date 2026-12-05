@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
-<meta name="theme-color" content="#fdf1e0">
+<meta name="theme-color" content="#bfece8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Colabora Prof">
@@ -116,6 +116,8 @@
 </style>
 <style>
   :root{color-scheme:light;--verde:#00695f;--creme:#fdf1e0}
+  /* A barra de cima do celular (hora, bateria, Wi-Fi) usa a cor do céu: o azul começa já atrás dela. */
+  html{background:#bfece8}
   *{box-sizing:border-box;margin:0;padding:0}
   /* Tela travada: sem rolagem e sem zoom de pinça. O puxar para atualizar volta a ser o do navegador (overscroll normal, e o dedo pode arrastar na vertical). */
   html,body{height:100%;overflow:hidden;overscroll-behavior-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:auto}
@@ -1094,7 +1096,7 @@
 @media (prefers-reduced-motion:reduce){.tv-fundo,.tv-caixa{transition:none}}
 
 /* ===== Abertura (splash) ===== */
-#intro{position:fixed;inset:0;z-index:100000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .7s ease,visibility .7s}
+#intro{position:fixed;inset:0;z-index:100000;background:#fdf1e0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .7s ease,visibility .7s}
 #intro.sai{opacity:0;visibility:hidden;pointer-events:none}
 #intro .ib{font:700 clamp(2.4rem,13vw,4.6rem)/.95 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-align:center;transition:transform .8s cubic-bezier(.6,0,.2,1),opacity .7s ease}
 #intro.sai .ib{transform:translateY(-8vh) scale(.92)}
