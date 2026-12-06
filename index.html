@@ -4115,6 +4115,8 @@ function qrMatriz(texto){
       return l;
     });
   };
+  /* administrador: apaga uma mensagem (opinião) já lida */
+  window.colaboraApagaOpiniao=function(id){ return fsMod.deleteDoc(fsMod.doc(db,'opinioes',String(id||''))); };
   /* ---- ADMINISTRADORES EXTRAS: documento "administradores/{e-mail}". O principal (no código) é o único que adiciona e remove. ---- */
   function admRef(m){ return fsMod.doc(db,'administradores',m); }
   window.colaboraEmailAtual=function(){ var u=auth.currentUser; return u?String(u.email||'').toLowerCase():''; };
@@ -4844,8 +4846,9 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   /* ---------- desenho da lista ---------- */
   function desenha(){
     if(!boxEl) return;
-    boxEl.hidden=!lista.length; numEl.textContent=String(lista.length);
+    boxEl.hidden=false; numEl.textContent=String(lista.length);
     ulEl.innerHTML='';
+    if(!lista.length){ var vz=document.createElement('li'); vz.className='tt-item'; vz.style.textAlign='center'; vz.style.color='#6b5a45'; vz.textContent='Ninguém tentou entrar com e-mail fora da lista até agora.'; ulEl.appendChild(vz); }
     lista.forEach(function(o){
       var li=document.createElement('li'); li.className='tt-item';
       var q=document.createElement('div'); q.className='tt-quem';
@@ -4892,7 +4895,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     var c=$('ger-corpo'); if(!c||$('tt-box')) return;
     var alvo=$('pt-prof');
     if(!alvo&&tent<25){ setTimeout(function(){ monta(tent+1); },300); return; }
-    boxEl=document.createElement('section'); boxEl.className='tt-box'; boxEl.id='tt-box'; boxEl.hidden=true;
+    boxEl=document.createElement('section'); boxEl.className='tt-box'; boxEl.id='tt-box'; boxEl.hidden=false;
     boxEl.innerHTML='<div class="tt-topo"><h3>Tentaram entrar</h3><span class="tt-num" id="tt-num">0</span></div>'
       +'<p class="tt-sub">Entraram com o Google usando um e-mail que não está na lista de participantes. Pergunte de quem é. <b>Permitir</b> cadastra o e-mail; <b>Trocar</b> coloca este e-mail no lugar de outro já cadastrado; <b>Dispensar</b> só apaga o aviso.</p>'
       +'<div class="tt-info" id="tt-info" role="status" aria-live="polite"></div><ul class="tt-lista" id="tt-lista"></ul>';
@@ -4932,6 +4935,14 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .ms-item{margin-top:10px;padding:12px 14px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(40,25,5,.08)}
 .ms-data{margin:0 0 5px;font:600 .8rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
 .ms-txt{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 .98rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#333}
+.ms-rodape{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.ms-apaga{min-height:36px;padding:0 14px;border:1.5px solid rgba(192,57,43,.35);border-radius:999px;background:#fff;color:#b03a2e;font:700 .85rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ms-apaga:active{background:rgba(192,57,43,.1)}
+.ms-conf-q{flex:1 1 auto;align-self:center;color:#7a2a20;font:700 .9rem/1.3 system-ui,sans-serif}
+.ms-conf-b{min-width:58px;height:38px;padding:0 14px;border:0;border-radius:999px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.ms-conf-b.sim{background:#c0392b;color:#fff}
+.ms-conf-b.nao{background:rgba(15,139,141,.14);color:#0a5a5c}
+.ms-conf-b:disabled{opacity:.6}
 .ms-vazio{margin:12px 0 0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .95rem/1.4 system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.ms-seta{transition:none}}
 </style>
@@ -4968,7 +4979,33 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
         var li=document.createElement('li'); li.className='ms-item';
         var d=document.createElement('p'); d.className='ms-data'; d.textContent=quando(m.quando);
         var t=document.createElement('p'); t.className='ms-txt'; t.textContent=m.texto;   /* textContent: o que o professor escreve nunca vira código */
-        li.appendChild(d); li.appendChild(t); ul.appendChild(li);
+        li.appendChild(d); li.appendChild(t);
+        var rod=document.createElement('div'); rod.className='ms-rodape';
+        var ap=document.createElement('button'); ap.type='button'; ap.className='ms-apaga'; ap.textContent='Já li, apagar';
+        ap.setAttribute('aria-label','Apagar esta mensagem, já foi lida');
+        ap.addEventListener('click',function(){
+          rod.innerHTML='';
+          var q=document.createElement('span'); q.className='ms-conf-q'; q.textContent='Apagar esta mensagem?';
+          var sim=document.createElement('button'); sim.type='button'; sim.className='ms-conf-b sim'; sim.textContent='Sim';
+          var nao=document.createElement('button'); nao.type='button'; nao.className='ms-conf-b nao'; nao.textContent='Não';
+          nao.addEventListener('click',function(){ rod.innerHTML=''; rod.appendChild(ap); });
+          sim.addEventListener('click',function(){
+            if(typeof window.colaboraApagaOpiniao!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
+            sim.disabled=true; nao.disabled=true;
+            window.colaboraApagaOpiniao(m.id).then(function(){
+              li.remove();
+              var resta=ul.querySelectorAll('.ms-item').length;
+              num.textContent=String(resta); num.hidden=!resta;
+              if(!resta){ msg(''); var v=document.createElement('li'); v.className='ms-vazio'; v.textContent='Ainda não chegou nenhuma mensagem.'; ul.appendChild(v); }
+              else msg(resta===1?'1 mensagem, da mais nova para a mais antiga':resta+' mensagens, da mais nova para a mais antiga');
+            }).catch(function(){
+              msg('Não consegui apagar. Confira a internet e se as regras do Firestore deixam o administrador apagar em "opinioes".',true);
+              sim.disabled=false; nao.disabled=false;
+            });
+          });
+          rod.appendChild(q); rod.appendChild(sim); rod.appendChild(nao);
+        });
+        rod.appendChild(ap); li.appendChild(rod); ul.appendChild(li);
       });
     }
     function le(){
@@ -5906,5 +5943,121 @@ html.dz-arrasta .nav-baixo{z-index:70}
 </script>
 
 
-</body></html>
+<!-- ===================================================================
+     GERENCIAR: VISUAL UNIFICADO (camada final, só aparência; não mexe na lógica)
+     - Botão de mais desenhado com duas barrinhas (centro exato) que gira e vira "x" ao abrir
+     - Cartões entram um depois do outro, suavemente
+     - Abinhas com seta e conteúdo que desliza; botões, campos e listas no mesmo padrão
+     =================================================================== -->
+<style>
+/* ---------- fundo e ritmo do painel ---------- */
+#ger{background:linear-gradient(180deg,#fdf1e0 0%,#f8ead2 100%)}
+#ger .ger-topo{position:relative;gap:10px;box-shadow:0 2px 10px rgba(80,50,10,.06)}
+#ger .ger-topo h2{font-size:1.3rem;letter-spacing:.01em}
+#ger .ger-corpo{padding:18px 16px 44px;gap:18px;scroll-behavior:smooth}
+
+/* ---------- entrada suave dos cartões ---------- */
+@keyframes gvSobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#ger.aberto .ger-corpo>*,#ger.aberto .ger-corpo .pt-box>*{animation:gvSobe .5s cubic-bezier(.22,.8,.3,1) both}
+#ger.aberto .ger-corpo .pt-box>*:nth-child(1){animation-delay:.05s}
+#ger.aberto .ger-corpo .pt-box>*:nth-child(2){animation-delay:.12s}
+#ger.aberto .ger-corpo .pt-box>*:nth-child(3){animation-delay:.19s}
+#ger.aberto .ger-corpo .pt-box>*:nth-child(4){animation-delay:.26s}
+#ger.aberto .ger-corpo>*:nth-child(2){animation-delay:.18s}
+#ger.aberto .ger-corpo>*:nth-child(3){animation-delay:.26s}
+#ger.aberto .ger-corpo>*:nth-child(4){animation-delay:.34s}
+#ger.aberto .ger-corpo>*:nth-child(5){animation-delay:.42s}
+
+/* ---------- cartão do administrador ---------- */
+#ger .pt-box .pt-admin{position:relative;overflow:hidden;padding:20px 20px 18px;border-radius:24px;background:linear-gradient(135deg,#0f8b8d 0%,#0a6466 55%,#074b4d 100%);box-shadow:0 10px 26px rgba(7,75,77,.32)}
+#ger .pt-box .pt-admin::before{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,102,.30),rgba(255,209,102,0) 70%);pointer-events:none}
+#ger .pt-box .pt-admin::after{content:"";position:absolute;left:-30px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,0) 70%);pointer-events:none}
+#ger .pt-box .pt-admin>*{position:relative;z-index:1}
+#ger .pt-ad-titulo{font-size:1.5rem}
+#ger .pt-ad-mail{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:12px}
+
+/* linha da nota + botão de mais: tudo alinhado ao centro */
+#ger .pt-ad-linha{display:flex;align-items:center;gap:14px;margin-top:14px}
+#ger .pt-ad-linha .pt-ad-nota{flex:1 1 auto;margin:0}
+
+/* BOTÃO DE MAIS: duas barrinhas desenhadas, exatamente no centro */
+#ger .pt-ad-mais{position:relative;flex:0 0 auto;width:48px;height:48px;padding:0;display:block;border:0;border-radius:50%;
+  background:#ffd166;color:transparent;font-size:0;line-height:0;overflow:hidden;
+  box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 -2px 0 rgba(0,0,0,.08);
+  transition:transform .3s cubic-bezier(.22,.8,.3,1),background .25s ease,box-shadow .25s ease}
+#ger .pt-ad-mais::before,#ger .pt-ad-mais::after{content:"";position:absolute;left:50%;top:50%;background:#3b2800;border-radius:3px;transform:translate(-50%,-50%);transition:transform .3s cubic-bezier(.22,.8,.3,1)}
+#ger .pt-ad-mais::before{width:20px;height:3.5px}
+#ger .pt-ad-mais::after{width:3.5px;height:20px}
+#ger .pt-ad-mais:active{transform:scale(.92)}
+#ger .pt-ad-mais.aberto{transform:none;background:#fff3cf}
+#ger .pt-ad-mais.aberto::before{transform:translate(-50%,-50%) rotate(45deg)}
+#ger .pt-ad-mais.aberto::after{transform:translate(-50%,-50%) rotate(45deg)}
+#ger .pt-ad-mais.aberto:active{transform:scale(.92)}
+
+/* área de adicionar outro administrador abre deslizando */
+#ger .pt-ad-novo{margin-top:14px;animation:gvAbre .3s ease both}
+@keyframes gvAbre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#ger .pt-ad-lista li{border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.12)}
+#ger .pt-ad-lista button{display:grid;place-items:center;line-height:1}
+
+/* ---------- campos e botões de adicionar (mesmo padrão em todo o painel) ---------- */
+#ger .pt-linha{align-items:center;gap:10px}
+#ger .pt-linha input{min-height:48px;padding:10px 14px;border:1.5px solid rgba(15,139,141,.32);border-radius:14px;background:#fff;color:#2f2a22;transition:border-color .2s ease,box-shadow .2s ease}
+#ger .pt-linha input:focus{outline:none;border-color:#0f8b8d;box-shadow:0 0 0 4px rgba(15,139,141,.15)}
+#ger .pt-add{min-height:48px;padding:0 20px;border-radius:999px;box-shadow:0 3px 9px rgba(15,139,141,.28);transition:transform .15s ease,box-shadow .2s ease}
+#ger .pt-add:active{transform:scale(.95);box-shadow:0 1px 4px rgba(15,139,141,.28)}
+#ger .pt-add.pt-add-adm{box-shadow:0 3px 9px rgba(0,0,0,.25)}
+
+/* ---------- cartões brancos: mesma borda, mesma sombra, mesmo canto ---------- */
+#ger .pt-prof,#ger .lib-av,#ger .ac-av,#ger .ms-det,#ger .tt-box{border-radius:24px;box-shadow:0 6px 18px rgba(80,50,10,.08);transition:box-shadow .25s ease}
+#ger .pt-prof h3,#ger .tt-topo h3{font-size:1.25rem}
+
+/* ---------- lista de professores: linhas em "pílulas" ---------- */
+#ger .pt-lista{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+#ger .pt-lista li{padding:10px 12px;border:0;border-radius:14px;background:#fdf8ee;transition:background .2s ease}
+#ger .pt-lista li:active{background:#f8efdb}
+#ger .pt-lista li.pt-carrega{background:rgba(15,139,141,.08)}
+#ger .pt-lista button{display:grid;place-items:center;width:36px;height:36px;line-height:1;transition:transform .15s ease,background .2s ease}
+#ger .pt-lista button:active{transform:scale(.9);background:rgba(192,57,43,.2)}
+
+/* ---------- abinhas (Mensagens e Avaliação): cabeçalho maior, seta e corpo que desliza ---------- */
+#ger .ms-det>summary,#ger .lib-av>summary{min-height:64px;transition:background .2s ease}
+#ger .ms-det>summary:active,#ger .lib-av>summary:active{background:rgba(15,139,141,.07)}
+#ger .ms-seta,#ger .lav-seta{transition:transform .35s cubic-bezier(.22,.8,.3,1)}
+#ger .ms-det[open] .ms-corpo,#ger .lib-av[open] .lav-corpo{animation:gvAbre .35s ease both}
+#ger .ms-det[open],#ger .lib-av[open]{box-shadow:0 10px 26px rgba(80,50,10,.12)}
+
+/* ---------- mensagens: cada uma num cartãozinho com faixa laranja ---------- */
+#ger .ms-item{position:relative;padding:14px 14px 12px 18px;border-radius:16px;background:#fff;overflow:hidden;animation:gvSobe .4s ease both}
+#ger .ms-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#f59e0b,#e8590c)}
+#ger .ms-lista .ms-item:nth-child(2){animation-delay:.05s}
+#ger .ms-lista .ms-item:nth-child(3){animation-delay:.1s}
+#ger .ms-lista .ms-item:nth-child(4){animation-delay:.15s}
+#ger .ms-rodape{margin-top:12px;padding-top:10px;border-top:1px solid rgba(15,139,141,.12)}
+#ger .ms-apaga,#ger .ms-conf-b,#ger .tt-bt,#ger .ac-apaga,#ger .lav-bt{transition:transform .15s ease,background .2s ease}
+#ger .ms-conf-b:active,#ger .ac-conf-b button:active{transform:scale(.95)}
+
+/* ---------- tentativas e acompanhamento: itens entram suavemente ---------- */
+#ger .tt-item,#ger .ac-item{animation:gvSobe .4s ease both;transition:background .2s ease}
+#ger .tt-bt{min-height:44px}
+#ger .tt-bt.sim{box-shadow:0 3px 9px rgba(15,139,141,.28)}
+#ger .tt-num,#ger .ms-num{box-shadow:0 2px 6px rgba(0,0,0,.18)}
+
+/* ---------- abas Já avaliaram / Ainda faltam ---------- */
+#ger .ac-abas{padding:5px}
+#ger .ac-aba{min-height:42px}
+#ger .ac-aba[aria-selected="true"]{transform:scale(1.02)}
+
+/* ---------- avisos de status (carregando, salvo, erro) ---------- */
+#ger .pt-info,#ger .ms-info,#ger .ac-info,#ger .tt-info{transition:color .2s ease}
+#ger .ms-atualiza,#ger .ac-atualiza{transition:transform .15s ease,background .2s ease}
+#ger .ms-atualiza:active,#ger .ac-atualiza:active{background:rgba(15,139,141,.1)}
+
+/* ---------- respeita quem prefere menos movimento ---------- */
+@media (prefers-reduced-motion:reduce){
+  #ger.aberto .ger-corpo>*,#ger.aberto .ger-corpo .pt-box>*,#ger .ms-item,#ger .tt-item,#ger .ac-item,#ger .pt-ad-novo,
+  #ger .ms-det[open] .ms-corpo,#ger .lib-av[open] .lav-corpo{animation:none}
+  #ger .pt-ad-mais,#ger .pt-ad-mais::before,#ger .pt-ad-mais::after,#ger .ms-seta,#ger .lav-seta{transition:none}
+}
+</style>
 </body></html>
