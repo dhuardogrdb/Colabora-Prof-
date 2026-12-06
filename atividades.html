@@ -188,12 +188,209 @@ html:has(body.travado){overflow:hidden}
 body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{padding-top:12px}
 
-/* banner fininho (conteúdo ainda será definido) */
-.faixa{display:flex;align-items:center;gap:12px;min-height:56px;margin:0 0 12px;padding:10px 16px;border-radius:18px;
- background:linear-gradient(100deg,#dff3f1 0%,#eef9f7 60%,#fff4d6 100%);border:1.5px solid rgba(15,139,141,.16)}
-.faixa .ft{flex:1;min-width:0}
-.faixa strong{display:block;font:700 1.02rem/1.15 "Fredoka",system-ui,sans-serif;color:var(--teal-d)}
-.faixa span{display:block;margin-top:1px;font-size:.8rem;font-weight:700;color:#3d5560;line-height:1.3}
+/* ===== VITRINE: banner de exposição (coração, estrela, denúncia) ===== */
+.faixa{position:relative;margin:2px auto 16px;width:min(100%,520px);border-radius:28px;overflow:hidden;isolation:isolate;touch-action:pan-y;-webkit-tap-highlight-color:transparent;box-shadow:0 14px 34px rgba(40,25,5,.20),0 2px 0 rgba(255,255,255,.6) inset;-webkit-user-select:none;user-select:none}
+.fx-trilho{display:flex;transition:transform .8s cubic-bezier(.65,.05,.2,1);will-change:transform}
+.fx-slide{flex:0 0 100%;min-width:0;position:relative;height:clamp(222px,58vw,268px);padding:18px 18px 28px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;color:#fff}
+.fx-slide.cor-c{background:radial-gradient(120% 90% at 82% 18%,#ff9db5 0%,rgba(255,157,181,0) 55%),linear-gradient(135deg,#d6246e 0%,#f0476f 48%,#ff8a5c 100%)}
+.fx-slide.cor-e{background:radial-gradient(120% 90% at 82% 18%,#fff2a0 0%,rgba(255,242,160,0) 55%),linear-gradient(135deg,#f08a00 0%,#ffb21c 52%,#ffd75e 100%);color:#4a2a00}
+.fx-slide.cor-d{background:radial-gradient(120% 90% at 82% 18%,#5fd6cf 0%,rgba(95,214,207,0) 55%),linear-gradient(135deg,#0a5a5c 0%,#0f8b8d 52%,#27b3a6 100%)}
+/* brilho que passeia pelo fundo */
+.fx-slide::before{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-60%);pointer-events:none;z-index:1}
+.fx-slide.on::before{animation:fxVarre 3.4s ease-in-out .5s 1}
+@keyframes fxVarre{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+/* grão de pontinhos para dar textura de cartaz */
+.fx-slide .fx-gr{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.22) 1.4px,transparent 1.6px);background-size:16px 16px;opacity:.5;pointer-events:none;mask-image:linear-gradient(100deg,transparent 30%,#000 90%);-webkit-mask-image:linear-gradient(100deg,transparent 30%,#000 90%)}
+/* cena à direita */
+.fx-cena{position:absolute;right:-18px;top:0;bottom:0;width:46%;pointer-events:none;z-index:2}
+.fx-cena svg{position:absolute;overflow:visible}
+/* texto à esquerda */
+.fx-tx{position:relative;z-index:3;width:64%;max-width:320px}
+.fx-sel{display:inline-flex;align-items:center;gap:6px;margin:0 0 9px;padding:5px 12px 5px 9px;border-radius:99px;background:rgba(255,255,255,.24);border:1.5px solid rgba(255,255,255,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font:700 .72rem/1 "Fredoka",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.fx-sel i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:fxPisca 1.6s ease-out infinite}
+@keyframes fxPisca{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+.fx-tx h2{margin:0;font:700 clamp(1.5rem,7.4vw,2.1rem)/1.04 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:-.01em;text-shadow:0 3px 0 rgba(0,0,0,.14)}
+.fx-tx h2 em{font-style:normal;display:inline-block;text-decoration:none;color:#fff7c2;text-shadow:0 3px 0 rgba(0,0,0,.16),0 0 18px rgba(255,247,194,.55)}
+.fx-tx h2 .fx-a{font-size:.72em;opacity:.95;margin-left:1px}
+.cor-e .fx-tx h2 em{color:#fff;text-shadow:0 3px 0 rgba(150,70,0,.30),0 0 16px rgba(255,255,255,.7)}
+.cor-e .fx-tx h2{text-shadow:0 3px 0 rgba(255,255,255,.45)}
+.fx-tx p{margin:8px 0 0;font:700 .86rem/1.28 "Nunito",system-ui,sans-serif;opacity:.96;text-shadow:0 1px 0 rgba(0,0,0,.12)}
+.cor-e .fx-tx p{text-shadow:none}
+/* entrada: tudo surge em cascata quando o cartaz fica ativo */
+.fx-slide .fx-sel,.fx-slide .fx-tx h2,.fx-slide .fx-tx p{opacity:0}
+.fx-slide.on .fx-sel{animation:fxSobe .6s cubic-bezier(.2,.9,.3,1.1) .25s both}
+.fx-slide.on .fx-tx h2{animation:fxSobe .7s cubic-bezier(.2,.9,.3,1.1) .4s both}
+.fx-slide.on .fx-tx p{animation:fxSobe .7s cubic-bezier(.2,.9,.3,1.1) .62s both}
+@keyframes fxSobe{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ---- cena 1: CORAÇÃO ---- */
+.cena-c .halo{left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 68%);position:absolute;opacity:0}
+.fx-slide.on .cena-c .halo{animation:fxHalo 1.6s ease-in-out .5s infinite}
+@keyframes fxHalo{0%,100%{transform:scale(.8);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+.cena-c .big{left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;filter:drop-shadow(0 12px 14px rgba(120,0,40,.35));transform:scale(0)}
+.fx-slide.on .cena-c .big{animation:fxPop .9s cubic-bezier(.2,.9,.3,1.35) .35s both,fxBate 1.5s ease-in-out 1.4s infinite}
+@keyframes fxPop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+@keyframes fxBate{0%,100%{transform:scale(1)}12%{transform:scale(1.16)}24%{transform:scale(1)}36%{transform:scale(1.1)}48%{transform:scale(1)}}
+.cena-c .mc{width:26px;height:26px;left:50%;top:50%;margin:-13px 0 0 -13px;opacity:0;color:#fff;filter:drop-shadow(0 3px 4px rgba(120,0,40,.3))}
+.fx-slide.on .cena-c .mc{animation:fxSolta 3.2s ease-out infinite}
+.cena-c .mc:nth-of-type(3){--x:-70px;--y:-92px;--r:-24deg;animation-delay:1.0s!important}
+.cena-c .mc:nth-of-type(4){--x:62px;--y:-100px;--r:20deg;animation-delay:1.7s!important;width:20px;height:20px;margin:-10px 0 0 -10px}
+.cena-c .mc:nth-of-type(5){--x:-18px;--y:-118px;--r:8deg;animation-delay:2.4s!important;width:32px;height:32px;margin:-16px 0 0 -16px}
+.cena-c .mc:nth-of-type(6){--x:88px;--y:-44px;--r:30deg;animation-delay:.6s!important;width:18px;height:18px;margin:-9px 0 0 -9px}
+@keyframes fxSolta{0%{opacity:0;transform:translate(0,10px) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.05) rotate(var(--r))}}
+
+/* ---- cena 2: ESTRELA ---- */
+.cena-e .raios{left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;opacity:.55}
+.fx-slide.on .cena-e .raios{animation:fxGira 14s linear infinite}
+@keyframes fxGira{to{transform:rotate(360deg)}}
+.cena-e .big{left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;filter:drop-shadow(0 12px 12px rgba(150,70,0,.38));transform:scale(0)}
+.fx-slide.on .cena-e .big{animation:fxPopE 1s cubic-bezier(.2,.9,.3,1.3) .35s both,fxBalanca 3s ease-in-out 1.4s infinite}
+@keyframes fxPopE{from{transform:scale(0) rotate(-140deg)}to{transform:scale(1) rotate(0)}}
+@keyframes fxBalanca{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(9deg) scale(1.07)}}
+.cena-e .bri{width:22px;height:22px;opacity:0;color:#fff}
+.fx-slide.on .cena-e .bri{animation:fxBri 2.2s ease-in-out infinite}
+.cena-e .bri:nth-of-type(3){left:14%;top:16%;animation-delay:.9s!important}
+.cena-e .bri:nth-of-type(4){right:12%;top:24%;width:16px;height:16px;animation-delay:1.5s!important}
+.cena-e .bri:nth-of-type(5){left:22%;bottom:16%;width:14px;height:14px;animation-delay:2.0s!important}
+.cena-e .bri:nth-of-type(6){right:18%;bottom:14%;width:24px;height:24px;animation-delay:1.2s!important}
+@keyframes fxBri{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+/* cartãozinho que "guarda" a atividade */
+.cena-e .calen{right:6px;bottom:20px;width:74px;height:72px;opacity:0;filter:drop-shadow(0 8px 10px rgba(120,60,0,.28))}
+.fx-slide.on .cena-e .calen{animation:fxCal .8s cubic-bezier(.2,.9,.3,1.2) 1.1s both}
+@keyframes fxCal{from{opacity:0;transform:translateY(24px) rotate(8deg)}to{opacity:1;transform:rotate(-5deg)}}
+
+/* ---- cena 3: DENÚNCIA / COMUNIDADE ---- */
+.cena-d .escudo{left:50%;top:50%;width:132px;height:150px;margin:-78px 0 0 -66px;filter:drop-shadow(0 14px 14px rgba(0,40,40,.42));transform:scale(0)}
+.fx-slide.on .cena-d .escudo{animation:fxPopD .9s cubic-bezier(.2,.9,.3,1.3) .35s both}
+@keyframes fxPopD{from{transform:scale(0) translateY(30px)}to{transform:scale(1)}}
+.cena-d .band{left:50%;top:50%;width:62px;height:62px;margin:-42px 0 0 -29px;transform-origin:28% 92%}
+.fx-slide.on .cena-d .band{animation:fxBand 2.4s ease-in-out 1.2s infinite}
+@keyframes fxBand{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}62%{transform:rotate(6deg)}}
+.cena-d .cinco{left:50%;top:100%;width:210px;margin:-34px 0 0 -105px;display:flex;justify-content:center;gap:8px;position:absolute}
+.cena-d .cinco b{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;transform:scale(0)}
+.cena-d .cinco b svg{width:14px;height:14px;position:static}
+.fx-slide.on .cena-d .cinco b{animation:fxPopP .5s cubic-bezier(.2,.9,.3,1.4) both,fxCheio 5.4s ease-in-out 2.3s infinite}
+.fx-slide.on .cena-d .cinco b:nth-child(1){animation-delay:1.2s,2.3s}
+.fx-slide.on .cena-d .cinco b:nth-child(2){animation-delay:1.35s,2.3s}
+.fx-slide.on .cena-d .cinco b:nth-child(3){animation-delay:1.5s,2.3s}
+.fx-slide.on .cena-d .cinco b:nth-child(4){animation-delay:1.65s,2.3s}
+.fx-slide.on .cena-d .cinco b:nth-child(5){animation-delay:1.8s,2.3s}
+@keyframes fxPopP{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes fxCheio{0%,70%,100%{background:rgba(255,255,255,.22)}78%,92%{background:rgba(255,255,255,.9)}}
+.cena-d .cinco b svg{color:#0a5a5c;opacity:.0}
+.fx-slide.on .cena-d .cinco b svg{animation:fxVisto 5.4s ease-in-out 2.3s infinite}
+@keyframes fxVisto{0%,70%,100%{opacity:0}78%,92%{opacity:1}}
+.cena-d .fio{left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;opacity:.5}
+.fx-slide.on .cena-d .fio{animation:fxGira 30s linear infinite reverse}
+
+
+/* ---- cena 0: BOAS-VINDAS ---- */
+.fx-slide.cor-o{background:radial-gradient(120% 90% at 85% 15%,#ffe9a8 0%,rgba(255,233,168,0) 55%),linear-gradient(135deg,#5b3fd1 0%,#7b5cf0 50%,#a98bff 100%)}
+.cena-o .sol{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.75),rgba(255,236,170,0) 66%);opacity:0}
+.fx-slide.on .cena-o .sol{animation:fxHalo 2.4s ease-in-out .4s infinite}
+.cena-o .mao{left:50%;top:50%;width:150px;height:130px;margin:-65px 0 0 -75px;transform:scale(0);filter:drop-shadow(0 12px 12px rgba(30,10,90,.4));transform-origin:50% 85%;overflow:visible}
+.cena-o .mao .rosto{transform-box:fill-box;transform-origin:50% 90%}
+.fx-slide.on .cena-o .mao .rosto{animation:fxBalancaR 2.2s ease-in-out 1.4s infinite}
+@keyframes fxBalancaR{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.cena-o .mao .joia{transform-box:fill-box;transform-origin:15% 90%}
+.fx-slide.on .cena-o .mao .joia{animation:fxJoia 2.2s ease-in-out 1.4s infinite}
+@keyframes fxJoia{0%,100%{transform:rotate(0) translateY(0)}20%{transform:rotate(-12deg) translateY(-6px) scale(1.06)}40%{transform:rotate(4deg) translateY(1px)}60%{transform:rotate(-10deg) translateY(-5px) scale(1.05)}80%{transform:rotate(0)}}
+.fx-slide.on .cena-o .mao{animation:fxPop .9s cubic-bezier(.2,.9,.3,1.35) .35s both}
+@keyframes fxAcena{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(12deg)}80%{transform:rotate(0)}}
+.cena-o .conf{width:12px;height:12px;left:50%;top:50%;opacity:0}
+.fx-slide.on .cena-o .conf{animation:fxConf 3s ease-out infinite}
+.cena-o .conf:nth-of-type(3){--x:-84px;--y:-86px;--r:200deg;color:#ffd23f;animation-delay:.9s!important}
+.cena-o .conf:nth-of-type(4){--x:78px;--y:-96px;--r:-160deg;color:#ff8fb3;animation-delay:1.5s!important}
+.cena-o .conf:nth-of-type(5){--x:-40px;--y:-122px;--r:120deg;color:#7fe3d6;animation-delay:2.1s!important}
+.cena-o .conf:nth-of-type(6){--x:96px;--y:-40px;--r:260deg;color:#fff;animation-delay:.5s!important}
+.cena-o .conf:nth-of-type(7){--x:-96px;--y:-30px;--r:-220deg;color:#ffb36b;animation-delay:2.5s!important}
+@keyframes fxConf{0%{opacity:0;transform:translate(0,8px) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r))}}
+.fx-slide.cor-o .fx-sel{background:rgba(255,255,255,.22)}
+.fx-slide.cor-o .fx-tx p{max-width:30ch}
+
+/* ---- avisos (cartazes que o painel pode alimentar) ---- */
+.fx-slide.cor-a{background:radial-gradient(120% 90% at 82% 18%,#9fd0ff 0%,rgba(159,208,255,0) 55%),linear-gradient(135deg,#1e5fd0 0%,#2f80ed 52%,#59a6ff 100%)}
+.cena-a .sino{left:50%;top:50%;width:124px;height:124px;margin:-62px 0 0 -62px;transform:scale(0);transform-origin:50% 8%;filter:drop-shadow(0 12px 12px rgba(0,30,90,.4))}
+.fx-slide.on .cena-a .sino{animation:fxPop .9s cubic-bezier(.2,.9,.3,1.35) .35s both,fxToca 2.4s ease-in-out 1.4s infinite}
+@keyframes fxToca{0%,50%,100%{transform:rotate(0)}8%{transform:rotate(16deg)}16%{transform:rotate(-14deg)}24%{transform:rotate(10deg)}32%{transform:rotate(-8deg)}40%{transform:rotate(4deg)}}
+.cena-a .onda{left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:3px solid rgba(255,255,255,.55);opacity:0;position:absolute}
+.fx-slide.on .cena-a .onda{animation:fxOnda 2.4s ease-out 1.2s infinite}
+.fx-slide.on .cena-a .onda.o2{animation-delay:1.9s}
+@keyframes fxOnda{0%{opacity:.8;transform:scale(.45)}100%{opacity:0;transform:scale(1.15)}}
+
+/* ---- melhorias nas cenas existentes ---- */
+.cena-c .big{width:140px;height:140px;margin:-70px 0 0 -70px}
+.cena-e .alvo{left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;opacity:.5}
+.cena-d .escudo{width:138px;height:156px;margin:-82px 0 0 -69px}
+.cena-d .band{width:66px;height:66px;margin:-46px 0 0 -31px}
+.fx-slide.on .cena-e .calen{animation:fxCal .8s cubic-bezier(.2,.9,.3,1.2) 1.1s both,fxBoia 3s ease-in-out 2s infinite}
+@keyframes fxBoia{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-5px) rotate(-3deg)}}
+.faixa.tema-a .fx-pts button{background:rgba(255,255,255,.5)}
+@media(prefers-reduced-motion:reduce){.fx-slide .mao,.fx-slide .sino{transform:none!important}.fx-slide .mao .rosto,.fx-slide .mao .joia{animation:none!important}}
+
+
+/* ---- cena 6: VOCÊ SABIA? planejamento diário ---- */
+.fx-slide.cor-p{background:radial-gradient(120% 90% at 84% 14%,#ffe2b8 0%,rgba(255,226,184,0) 55%),linear-gradient(135deg,#0a5a5c 0%,#0f8b8d 46%,#18a89a 100%)}
+.fx-slide.cor-p::after{content:"";position:absolute;right:-60px;bottom:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(255,201,60,.38),rgba(255,201,60,0) 68%);pointer-events:none;z-index:1}
+/* logo do Colabora, Prof no topo do texto */
+.fx-logo{display:inline-flex;align-items:baseline;gap:.26em;margin:0 0 9px;padding:6px 13px 6px 11px;border-radius:99px;background:#fdf1e0;box-shadow:0 5px 0 rgba(0,0,0,.14),0 8px 16px rgba(0,40,40,.25);font:700 .95rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;white-space:nowrap}
+.fx-logo .cm-v{color:#0f8b8d}.fx-logo .cm-l{color:#e8590c}
+.fx-slide .fx-logo{opacity:0}
+.fx-slide.on .fx-logo{animation:fxSobe .6s cubic-bezier(.2,.9,.3,1.1) .2s both}
+.fx-slide.cor-p .fx-tx h2{font-size:clamp(1.15rem,5.4vw,1.6rem);line-height:1.08}
+.fx-slide.cor-p .fx-tx{width:60%}
+.fx-slide.cor-p .fx-logo{margin-bottom:8px;padding:8px 16px;font-size:clamp(1.12rem,5.2vw,1.45rem)}
+.fx-slide.cor-p .fx-tx p{margin-top:6px;font-size:.8rem}
+.fx-slide.cor-p .fx-tx p{max-width:27ch}
+/* cena: calendário grande + lápis + fichas voando para a estrela */
+.cena-p .cal{left:50%;top:50%;width:150px;height:150px;margin:-72px 0 0 -72px;transform:scale(0) rotate(-12deg);filter:drop-shadow(0 14px 14px rgba(0,35,35,.45))}
+.fx-slide.on .cena-p .cal{animation:fxPopCal .9s cubic-bezier(.2,.9,.3,1.3) .35s both,fxBoiaP 3.4s ease-in-out 1.4s infinite}
+@keyframes fxPopCal{from{transform:scale(0) rotate(-12deg)}to{transform:scale(1) rotate(-4deg)}}
+@keyframes fxBoiaP{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(-2deg)}}
+.cena-p .cal .ck{stroke-dasharray:30;stroke-dashoffset:30}
+.fx-slide.on .cena-p .cal .ck{animation:fxTraco .6s ease-out forwards}
+.fx-slide.on .cena-p .cal .ck1{animation-delay:1.3s}
+.fx-slide.on .cena-p .cal .ck2{animation-delay:1.9s}
+.fx-slide.on .cena-p .cal .ck3{animation-delay:2.5s}
+@keyframes fxTraco{to{stroke-dashoffset:0}}
+.cena-p .cal .hoje{transform-box:fill-box;transform-origin:50% 50%}
+.fx-slide.on .cena-p .cal .hoje{animation:fxPulsa 1.8s ease-in-out 2.6s infinite}
+@keyframes fxPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.cena-p .lap{left:50%;top:50%;width:64px;height:64px;margin:-6px 0 0 24px;transform-origin:12% 90%;opacity:0}
+.fx-slide.on .cena-p .lap{animation:fxLapIn .6s ease-out 1s both,fxEscreve 1.5s ease-in-out 1.7s infinite}
+@keyframes fxLapIn{from{opacity:0;transform:translate(14px,-16px) rotate(8deg)}to{opacity:1;transform:none}}
+@keyframes fxEscreve{0%,100%{transform:rotate(0) translate(0,0)}25%{transform:rotate(-5deg) translate(-3px,1px)}50%{transform:rotate(2deg) translate(2px,-1px)}75%{transform:rotate(-4deg) translate(-2px,2px)}}
+.cena-p .fichinha{width:34px;height:34px;left:50%;top:50%;opacity:0;margin:-17px 0 0 -17px}
+.fx-slide.on .cena-p .fichinha{animation:fxVoa 3.4s ease-in infinite}
+.cena-p .fichinha:nth-of-type(1){--x:-86px;--y:-70px;animation-delay:1.4s!important}
+.cena-p .fichinha:nth-of-type(2){--x:-96px;--y:34px;animation-delay:2.4s!important}
+@keyframes fxVoa{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(.8) rotate(-14deg)}18%{opacity:1}70%{opacity:1;transform:translate(-6px,-4px) scale(.55) rotate(0)}100%{opacity:0;transform:translate(0,0) scale(.2)}}
+.cena-p .bri2{width:18px;height:18px;opacity:0;color:#fff3b0}
+.fx-slide.on .cena-p .bri2{animation:fxBri 2.2s ease-in-out infinite}
+.cena-p .bri2:nth-of-type(3){right:10%;top:14%;animation-delay:1.0s!important}
+.cena-p .bri2:nth-of-type(4){left:12%;bottom:12%;width:13px;height:13px;animation-delay:1.8s!important}
+.cena-p .bri2:nth-of-type(5){right:16%;bottom:10%;width:21px;height:21px;animation-delay:1.4s!important}
+@media(prefers-reduced-motion:reduce){.fx-slide .cal{transform:none!important}.fx-slide .lap{opacity:1!important}.fx-slide .cal .ck{stroke-dashoffset:0!important}.fx-slide .fx-logo{opacity:1}}
+
+/* pontos e barra de tempo */
+.fx-pts{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px;z-index:6}
+.fx-pts button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.5);transition:width .35s,background .35s;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.fx-pts button.on{width:26px;background:#fff}
+.faixa.tema-e .fx-pts button{background:rgba(74,42,0,.28)}
+.faixa.tema-e .fx-pts button.on{background:#4a2a00}
+.fx-tempo{position:absolute;left:0;bottom:0;height:4px;width:0;background:rgba(255,255,255,.85);z-index:6}
+.faixa.tema-e .fx-tempo{background:rgba(74,42,0,.55)}
+.fx-tempo.corre{animation:fxTempo var(--fxd,7s) linear forwards}
+.faixa.pausa .fx-tempo{animation-play-state:paused}
+@keyframes fxTempo{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){
+  .fx-trilho{transition:none}
+  .fx-slide *,.fx-slide::before{animation:none!important}
+  .fx-slide .fx-sel,.fx-slide .fx-tx h2,.fx-slide .fx-tx p,.fx-slide .fx-logo{opacity:1}
+  .fx-slide .big,.fx-slide .escudo,.fx-slide .cinco b{transform:none!important}
+  .fx-slide .calen{opacity:1}
+  .fx-tempo{display:none}
+}
 
 /* linha única: busca + filtros + contador */
 .linha{display:flex;align-items:center;gap:8px;margin:0 0 12px}
@@ -432,8 +629,173 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 </header>
 
 <main class="wrap">
-  <section class="faixa" aria-label="Destaque">
-    <div class="ft"><strong>Ideias de quem está na sala todo dia</strong><span>Atividades compartilhadas por professores da Educação Infantil.</span></div>
+  <section class="faixa" id="faixa" aria-label="Novidades das atividades" aria-roledescription="carrossel">
+    <div class="fx-trilho" id="fxTrilho" aria-live="off">
+
+      <div class="fx-slide cor-o" role="group" aria-roledescription="slide" aria-label="1 de 6">
+        <span class="fx-gr" aria-hidden="true"></span>
+        <div class="fx-tx">
+          <span class="fx-sel"><i></i>Bem-vindo</span>
+          <h2>Olá, <em>professor<span class="fx-a">(a)</span></em>!</h2>
+          <p>Que alegria ver você por aqui. Temos alguns avisos importantes para você.</p>
+        </div>
+        <div class="fx-cena cena-o" aria-hidden="true">
+          <span class="sol"></span>
+          <svg class="conf" viewBox="0 0 12 12"><rect x="1" y="3" width="10" height="6" rx="2" fill="currentColor"/></svg>
+          <svg class="conf" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>
+          <svg class="conf" viewBox="0 0 12 12"><rect x="1" y="3" width="10" height="6" rx="2" fill="currentColor"/></svg>
+          <svg class="conf" viewBox="0 0 12 12"><path d="M6 0l1.6 4.4L12 6 7.6 7.6 6 12 4.4 7.6 0 6l4.4-1.6Z" fill="currentColor"/></svg>
+          <svg class="conf" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>
+          <svg class="mao" viewBox="0 0 150 130">
+            <defs>
+              <radialGradient id="gOb" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#ffbf3f"/></radialGradient>
+              <linearGradient id="gOm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffc24a"/></linearGradient>
+            </defs>
+            <g class="rosto">
+              <circle cx="58" cy="58" r="48" fill="url(#gOb)" stroke="#fff" stroke-width="4"/>
+              <ellipse cx="41" cy="50" rx="6" ry="8" fill="#5b3a00"/>
+              <ellipse cx="75" cy="50" rx="6" ry="8" fill="#5b3a00"/>
+              <circle cx="43" cy="47" r="2.2" fill="#fff"/><circle cx="77" cy="47" r="2.2" fill="#fff"/>
+              <ellipse cx="30" cy="68" rx="8" ry="5" fill="#ff8a7a" opacity=".55"/>
+              <ellipse cx="86" cy="68" rx="8" ry="5" fill="#ff8a7a" opacity=".55"/>
+              <path d="M37 70c6 14 36 14 42 0" fill="#7a2e00" stroke="#5b3a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M45 78c8 6 18 6 26 0" fill="#ff7a8a"/>
+              <path d="M30 26c8-12 50-12 58 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+            </g>
+            <g class="joia">
+              <path d="M96 104c10-2 18-6 24-14" fill="none" stroke="#ffc24a" stroke-width="11" stroke-linecap="round"/>
+              <path d="M96 104c10-2 18-6 24-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5" transform="translate(-1,-3)"/>
+              <g transform="translate(106 58)">
+                <path d="M6 30c-4 0-7-3-7-7v-9c0-4 3-7 7-7h6l6-12c1.4-2.8 5.5-1.6 5.3 1.6L28 4h13c4.6 0 7.4 4.6 5.5 8.6l-5 11.4c-1.2 2.7-3.8 4.4-6.7 4.4H18c-2 0-3.8-.6-5-1.8Z" fill="url(#gOm)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="-6" y="12" width="12" height="22" rx="4" fill="#ff8a5c" stroke="#fff" stroke-width="3"/>
+                <path d="M22 11h14M20 17h16M20 23h13" stroke="#e8a800" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="fx-slide cor-c" role="group" aria-roledescription="slide" aria-label="2 de 6">
+        <span class="fx-gr" aria-hidden="true"></span>
+        <div class="fx-tx">
+          <span class="fx-sel"><i></i>Coração</span>
+          <h2>Diga <em>obrigado</em> com um toque</h2>
+          <p>Gostou da ideia? Toque no coração e agradeça a quem compartilhou.</p>
+        </div>
+        <div class="fx-cena cena-c" aria-hidden="true">
+          <span class="halo"></span>
+          <svg class="big" viewBox="0 0 24 24"><defs><linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffd9e3"/><stop offset="1" stop-color="#ffa9c0"/></linearGradient></defs><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.8 4.5 6.4 4.5c2.1 0 3.7 1.1 5.6 3.2 1.9-2.1 3.5-3.2 5.6-3.2 3.6 0 5.5 3.7 4 7.2C19.5 16.4 12 21 12 21Z" fill="url(#gC)" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M5.2 8.6c.5-1.6 1.7-2.5 3.1-2.5" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".95"/><circle cx="6.1" cy="11" r=".7" fill="#fff" opacity=".9"/><path d="M12 19.2s-5.6-3.6-7.4-7.3" fill="none" stroke="#ff7a9c" stroke-width=".7" stroke-linecap="round" opacity=".35"/></svg>
+          <svg class="mc" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.8 4.5 6.4 4.5c2.1 0 3.7 1.1 5.6 3.2 1.9-2.1 3.5-3.2 5.6-3.2 3.6 0 5.5 3.7 4 7.2C19.5 16.4 12 21 12 21Z"/></svg>
+          <svg class="mc" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.8 4.5 6.4 4.5c2.1 0 3.7 1.1 5.6 3.2 1.9-2.1 3.5-3.2 5.6-3.2 3.6 0 5.5 3.7 4 7.2C19.5 16.4 12 21 12 21Z"/></svg>
+          <svg class="mc" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.8 4.5 6.4 4.5c2.1 0 3.7 1.1 5.6 3.2 1.9-2.1 3.5-3.2 5.6-3.2 3.6 0 5.5 3.7 4 7.2C19.5 16.4 12 21 12 21Z"/></svg>
+          <svg class="mc" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.8 4.5 6.4 4.5c2.1 0 3.7 1.1 5.6 3.2 1.9-2.1 3.5-3.2 5.6-3.2 3.6 0 5.5 3.7 4 7.2C19.5 16.4 12 21 12 21Z"/></svg>
+        </div>
+      </div>
+
+      <div class="fx-slide cor-e" role="group" aria-roledescription="slide" aria-label="3 de 6">
+        <span class="fx-gr" aria-hidden="true"></span>
+        <div class="fx-tx">
+          <span class="fx-sel"><i></i>Favoritos</span>
+          <h2>Guarde com a <em>estrelinha</em></h2>
+          <p>A atividade vai para os seus Favoritos, prontinha para o seu calendário.</p>
+        </div>
+        <div class="fx-cena cena-e" aria-hidden="true">
+          <svg class="raios" viewBox="-100 -100 200 200"><g stroke="#fff" stroke-linecap="round" opacity=".75"><path stroke-width="5" d="M0-96V-64M0 64V96M-96 0H-64M64 0H96M-68-68l22 22M46 46l22 22M-68 68l22-22M46-46l22-22"/><path stroke-width="3" opacity=".7" d="M0-84V-74M0 74V84M-84 0H-74M74 0H84M-37-89l5 9M32 80l5 9M-89-37l9 5M80 32l9 5M37-89l-5 9M-32 80l-5 9M89-37l-9 5M-80 32l-9 5"/></g></svg>
+          <svg class="big" viewBox="0 0 24 24"><defs><linearGradient id="gE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset=".5" stop-color="#ffe066"/><stop offset="1" stop-color="#ffb81f"/></linearGradient></defs><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z" fill="url(#gE)" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/><path d="M12 2l-.1 15.2M2 9.24l9.9 8M22 9.24l-10.1 8M5.82 21l6.08-3.8M18.18 21l-6.28-3.8" fill="none" stroke="#e89a00" stroke-width=".35" stroke-linecap="round" opacity=".45"/><path d="M9.6 7.6 12 4.2" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".95"/><circle cx="10.2" cy="11.3" r=".75" fill="#7a4300"/><circle cx="13.8" cy="11.3" r=".75" fill="#7a4300"/><path d="M10.4 13.2c.9.9 2.3.9 3.2 0" fill="none" stroke="#7a4300" stroke-width=".6" stroke-linecap="round"/><ellipse cx="9" cy="12.6" rx=".9" ry=".5" fill="#ff8a6a" opacity=".5"/><ellipse cx="15" cy="12.6" rx=".9" ry=".5" fill="#ff8a6a" opacity=".5"/></svg>
+          <svg class="bri" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>
+          <svg class="bri" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>
+          <svg class="bri" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>
+          <svg class="bri" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>
+          <svg class="calen" viewBox="0 0 74 72"><rect x="3" y="8" width="68" height="60" rx="11" fill="#fff"/><path d="M3 19a11 11 0 0 1 11-11h46a11 11 0 0 1 11 11v8H3z" fill="#e8590c"/><path d="M8 16a8 8 0 0 1 8-6h40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/><rect x="18" y="2" width="6" height="14" rx="3" fill="#7a3200"/><rect x="50" y="2" width="6" height="14" rx="3" fill="#7a3200"/><g fill="#0f8b8d"><rect x="12" y="33" width="10" height="9" rx="3"/><rect x="26" y="33" width="10" height="9" rx="3" opacity=".3"/><rect x="40" y="33" width="10" height="9" rx="3" opacity=".3"/><rect x="54" y="33" width="10" height="9" rx="3" opacity=".3"/><rect x="12" y="47" width="10" height="9" rx="3" opacity=".3"/><rect x="26" y="47" width="10" height="9" rx="3" opacity=".3"/></g><circle cx="51" cy="52" r="11" fill="#ffc83d" stroke="#fff" stroke-width="2.5"/><path d="M45.5 52.5l4 4 7.5-8.5" fill="none" stroke="#7a3200" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="fx-slide cor-d" role="group" aria-roledescription="slide" aria-label="4 de 6">
+        <span class="fx-gr" aria-hidden="true"></span>
+        <div class="fx-tx">
+          <span class="fx-sel"><i></i>Denúncia</span>
+          <h2>A vitrine é <em>de todos</em></h2>
+          <p>Com 5 denúncias de professores diferentes, a atividade sai da vitrine.</p>
+        </div>
+        <div class="fx-cena cena-d" aria-hidden="true">
+          <svg class="fio" viewBox="-100 -100 200 200"><circle r="92" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 11" stroke-linecap="round"/></svg>
+          <svg class="escudo" viewBox="0 0 132 150"><defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bdeae3"/></linearGradient><linearGradient id="gD2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13a5a7"/><stop offset="1" stop-color="#0a5a5c"/></linearGradient></defs><path d="M66 4 120 24v44c0 38-22 63-54 78C34 131 12 106 12 68V24z" fill="url(#gD)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M66 16 108 31v37c0 30-17 51-42 64-25-13-42-34-42-64V31z" fill="url(#gD2)" opacity=".92"/><path d="M66 16 108 31v37c0 30-17 51-42 64" fill="none" stroke="#fff" stroke-width="1.6" opacity=".35"/><path d="M30 40c0-4 2-6 6-7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/><g fill="#fff" opacity=".9"><circle cx="40" cy="92" r="2"/><circle cx="92" cy="92" r="2"/><circle cx="66" cy="124" r="2"/></g></svg>
+          <svg class="band" viewBox="0 0 48 48"><circle cx="13" cy="5" r="2.6" fill="#ffc83d" stroke="#fff" stroke-width="1"/><path d="M13 7V43" stroke="#fff" stroke-width="4.6" stroke-linecap="round" fill="none"/><path d="M13 7V43" stroke="#f3a712" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M15 9C22 6 27 12 34 9C37 8 39 8 42 9V25C39 24 37 24 34 25C27 28 22 22 15 25Z" fill="#e8590c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 9C22 6 27 12 34 9" fill="none" stroke="#ff9b5c" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>
+          <div class="cinco"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></b><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></b><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></b><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></b><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></b></div>
+        </div>
+      </div>
+
+      <div class="fx-slide cor-a" role="group" aria-roledescription="slide" aria-label="5 de 6">
+        <span class="fx-gr" aria-hidden="true"></span>
+        <div class="fx-tx">
+          <span class="fx-sel"><i></i>Aviso</span>
+          <h2>Novidade na <em>plataforma</em></h2>
+          <p>Aqui aparecem os avisos importantes para você, professor.</p>
+        </div>
+        <div class="fx-cena cena-a" aria-hidden="true">
+          <span class="onda"></span><span class="onda o2"></span>
+          <svg class="sino" viewBox="0 0 120 120">
+            <defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff9d6"/><stop offset="1" stop-color="#ffc83d"/></linearGradient></defs>
+            <circle cx="60" cy="14" r="7" fill="#ffc83d" stroke="#fff" stroke-width="3"/>
+            <path d="M60 18c-22 0-34 16-34 38 0 18-6 24-12 30h92c-6-6-12-12-12-30 0-22-12-38-34-38Z" fill="url(#gA)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M40 40c4-8 12-12 20-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+            <rect x="12" y="84" width="96" height="9" rx="4.5" fill="#f3a712" stroke="#fff" stroke-width="3"/>
+            <path d="M48 98a12 12 0 0 0 24 0Z" fill="#e8590c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="94" cy="30" r="14" fill="#e8590c" stroke="#fff" stroke-width="4"/>
+            <path d="M94 23v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="94" cy="37" r="2.2" fill="#fff"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="fx-slide cor-p" data-ir="index.html#favoritos" role="link" tabindex="0" style="cursor:pointer" aria-description="Abre o calendário na área Favoritos" aria-roledescription="slide" aria-label="6 de 6">
+        <span class="fx-gr" aria-hidden="true"></span>
+        <div class="fx-tx">
+          <span class="fx-logo" aria-label="Colabora, Prof"><b class="cm-v">Colabora,</b> <b class="cm-l">Prof</b></span>
+          <h2>Você sabia? Crie seu <em>planejamento diário</em></h2>
+          <p>Guarde a ficha nos Favoritos e monte o seu dia no calendário.</p>
+        </div>
+        <div class="fx-cena cena-p" aria-hidden="true">
+          <svg class="bri2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>
+          <svg class="bri2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>
+          <svg class="bri2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>
+          <svg class="fichinha" viewBox="0 0 34 34"><rect x="4" y="3" width="26" height="28" rx="6" fill="#fff" stroke="#ffc93c" stroke-width="2"/><path d="M10 12h14M10 18h14M10 24h8" stroke="#0f8b8d" stroke-width="2.6" stroke-linecap="round"/><path d="M26 2l1.6 3.4 3.4 1.6-3.4 1.6L26 12l-1.6-3.4L21 7l3.4-1.6Z" fill="#ffc93c"/></svg>
+          <svg class="fichinha" viewBox="0 0 34 34"><rect x="4" y="3" width="26" height="28" rx="6" fill="#fff" stroke="#ffc93c" stroke-width="2"/><path d="M10 12h14M10 18h14M10 24h8" stroke="#e8590c" stroke-width="2.6" stroke-linecap="round"/><path d="M26 2l1.6 3.4 3.4 1.6-3.4 1.6L26 12l-1.6-3.4L21 7l3.4-1.6Z" fill="#ffc93c"/></svg>
+          <svg class="cal" viewBox="0 0 150 150">
+            <defs>
+              <linearGradient id="gP1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff1d6"/></linearGradient>
+              <linearGradient id="gP2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2f"/><stop offset="1" stop-color="#e8590c"/></linearGradient>
+            </defs>
+            <rect x="10" y="20" width="130" height="122" rx="20" fill="url(#gP1)" stroke="#fff" stroke-width="3"/>
+            <path d="M10 42a20 20 0 0 1 20-22h90a20 20 0 0 1 20 22v14H10z" fill="url(#gP2)"/>
+            <path d="M20 36a14 14 0 0 1 12-10h50" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+            <rect x="38" y="8" width="11" height="26" rx="5.5" fill="#7a3200" stroke="#fff" stroke-width="2"/>
+            <rect x="101" y="8" width="11" height="26" rx="5.5" fill="#7a3200" stroke="#fff" stroke-width="2"/>
+            <g fill="#bfe3e0">
+              <rect x="24" y="66" width="18" height="15" rx="5"/><rect x="48" y="66" width="18" height="15" rx="5"/><rect x="72" y="66" width="18" height="15" rx="5"/><rect x="96" y="66" width="18" height="15" rx="5"/>
+              <rect x="24" y="88" width="18" height="15" rx="5"/><rect x="48" y="88" width="18" height="15" rx="5"/>
+              <rect x="24" y="110" width="18" height="15" rx="5"/>
+            </g>
+            <rect class="hoje" x="72" y="88" width="18" height="15" rx="5" fill="#ffc93c" stroke="#e8590c" stroke-width="2"/>
+            <rect x="96" y="88" width="18" height="15" rx="5" fill="#bfe3e0"/>
+            <path class="ck ck1" d="M28 74l4 4 8-9" fill="none" stroke="#0f8b8d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="ck ck2" d="M52 74l4 4 8-9" fill="none" stroke="#0f8b8d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="ck ck3" d="M76 96l4 4 8-9" fill="none" stroke="#e8590c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M52 119h56" stroke="#0f8b8d" stroke-width="3.4" stroke-linecap="round" opacity=".35"/>
+          </svg>
+          <svg class="lap" viewBox="0 0 64 64">
+            <path d="M8 56l4-14L42 12a6 6 0 0 1 8.5 0l1.5 1.5a6 6 0 0 1 0 8.5L22 52Z" fill="#ffc93c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M42 12l10 10" stroke="#fff" stroke-width="3"/>
+            <path d="M44.5 9.5l3-3a6 6 0 0 1 8.5 0l1 1a6 6 0 0 1 0 8.5l-3 3Z" fill="#ff8fb3" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M12 42l10 10-14 4Z" fill="#ffe9c9" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M8 56l4-14 4 4Z" fill="#3b2a1a"/>
+            <path d="M24 30l12 12" stroke="#e8a800" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+    <div class="fx-pts" id="fxPts"></div>
+    <i class="fx-tempo" id="fxTempo" aria-hidden="true"></i>
   </section>
 
   <div class="linha">
@@ -935,6 +1297,54 @@ $("#lista").addEventListener("click",e=>{
 });
 $("#lista").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("cartao")){e.preventDefault();abreFicha(e.target.dataset.id)}});
 
+
+/* ===== vitrine: banner rolante ===== */
+(function(){
+  const box=$("#faixa"),tr=$("#fxTrilho"),pts=$("#fxPts"),bar=$("#fxTempo");
+  if(!box||!tr)return;
+  const sl=[...tr.children],N=sl.length,DUR=7500,TEMA=["o","c","e","d","a","p"];
+  let i=0,t=null,seguro=false,x0=null,y0=null,dx=0,arrasta=false,larg=0;
+  const reduz=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  pts.innerHTML=sl.map((_,k)=>'<button type="button" aria-label="Ir para o aviso '+(k+1)+'"></button>').join("");
+  const bs=[...pts.children];
+  function mostra(k){
+    i=(k+N)%N;
+    tr.style.transform="translateX("+(-100*i)+"%)";
+    sl.forEach((e,j)=>{e.classList.toggle("on",j===i);e.setAttribute("aria-hidden",j===i?"false":"true")});
+    bs.forEach((b,j)=>b.classList.toggle("on",j===i));
+    box.classList.toggle("tema-e",TEMA[i]==="e");box.classList.toggle("tema-a",TEMA[i]==="a");
+    bar.classList.remove("corre");void bar.offsetWidth;
+    if(!reduz){bar.style.setProperty("--fxd",DUR+"ms");bar.classList.add("corre")}
+    agenda();
+  }
+  function agenda(){clearTimeout(t);if(reduz||seguro||document.hidden)return;t=setTimeout(()=>mostra(i+1),DUR)}
+  function segura(v){seguro=v;box.classList.toggle("pausa",v);if(v)clearTimeout(t);else{bar.classList.remove("corre");void bar.offsetWidth;if(!reduz)bar.classList.add("corre");agenda()}}
+  bs.forEach((b,k)=>b.addEventListener("click",()=>mostra(k)));
+  box.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;arrasta=false;larg=box.clientWidth;segura(true)},{passive:true});
+  box.addEventListener("touchmove",e=>{if(x0===null)return;const ddx=e.touches[0].clientX-x0,ddy=e.touches[0].clientY-y0;
+    if(!arrasta&&Math.abs(ddx)>8&&Math.abs(ddx)>Math.abs(ddy)*1.3){arrasta=true;tr.style.transition="none"}
+    if(arrasta){dx=ddx;tr.style.transform="translateX(calc("+(-100*i)+"% + "+dx+"px))"}},{passive:true});
+  function solta(){if(x0===null)return;tr.style.transition="";
+    if(arrasta&&Math.abs(dx)>larg*0.18)mostra(i+(dx<0?1:-1));else mostra(i);
+    x0=null;arrasta=false;dx=0;segura(false)}
+  box.addEventListener("touchend",solta,{passive:true});
+  box.addEventListener("touchcancel",solta,{passive:true});
+  box.addEventListener("mouseenter",()=>segura(true));
+  box.addEventListener("mouseleave",()=>segura(false));
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(t);else mostra(i)});
+
+  /* cartaz do planejamento: toque (sem arrastar) leva ao calendário, na área Favoritos do index */
+  sl.forEach(e=>{
+    const alvo=e.dataset.ir;if(!alvo)return;
+    let moveu=false,px=0,py=0;
+    e.addEventListener("pointerdown",ev=>{moveu=false;px=ev.clientX;py=ev.clientY});
+    e.addEventListener("pointermove",ev=>{if(Math.abs(ev.clientX-px)>8||Math.abs(ev.clientY-py)>8)moveu=true});
+    e.addEventListener("click",()=>{if(!moveu&&!arrasta)location.href=alvo});
+    e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();location.href=alvo}});
+  });
+  mostra(0);
+})();
+
 /* ===== início ===== */
 (async function(){
   $("#contador").textContent="Carregando atividades…";
@@ -943,6 +1353,118 @@ $("#lista").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.
   TODAS=TODAS.filter(f=>(+f.denuncias||0)<5);
   ITENS=agrupa(TODAS);
   desenha();
+})();
+</script>
+<!-- ===================================================================
+     MENU PRINCIPAL "COLABORA, PROF" (as três barrinhas do canto superior)
+     Bloco único: cole ANTES de </body> em CADA página do site.
+     Ele procura sozinho o botão das três barrinhas (aria-label="Menu").
+     Nomes de arquivo que você deve usar no GitHub (tudo minúsculo, sem acento):
+       index.html          -> Início (esta tela)
+       atividades.html     -> Buscar atividade
+       enviar.html         -> Enviar atividade
+       planejamento.html   -> Gerador de planejamento
+     =================================================================== -->
+<style>
+.cm-caixa{position:fixed;z-index:80;width:min(268px,calc(100vw - 24px));padding:8px;background:#fdf1e0;border:1.5px solid rgba(15,139,141,.22);border-radius:20px;box-shadow:0 14px 34px rgba(40,25,5,.28);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top right;transition:opacity .22s ease,transform .28s cubic-bezier(.22,.8,.3,1),visibility 0s linear .28s;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.cm-caixa.aberto{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .28s cubic-bezier(.22,.8,.3,1),visibility 0s}
+.cm-item{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 12px;border:0;border-radius:14px;background:none;color:#3a3a3a;font:600 1rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-decoration:none;box-sizing:border-box}
+.cm-item:active,.cm-item:focus-visible{background:rgba(15,139,141,.14);outline:none}
+.cm-item svg{flex:0 0 auto;width:22px;height:22px;color:#0f8b8d}
+.cm-item.atual{background:rgba(15,139,141,.12);color:#0a5a5c}
+.cm-item.destaque svg{color:#e8590c}
+.cm-sep{height:1.5px;margin:6px 10px;background:rgba(15,139,141,.16);border:0}
+.cm-rot{margin:6px 12px 2px;font:700 .72rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a08a6a}
+@media (prefers-reduced-motion:reduce){.cm-caixa,.cm-caixa.aberto{transition:none}}
+</style>
+<script>
+(function(){
+  /* ---------- 1) NOMES DAS PÁGINAS (mude aqui se um dia renomear no GitHub) ---------- */
+  var PAGINAS={ inicio:'index.html', buscar:'atividades.html', enviar:'enviar.html', gerador:'planejamento.html' };
+
+  /* ---------- 2) ITENS DO MENU, NA ORDEM DE USO ----------
+     botao  = id de um botão que já existe na página (se existir, o menu apenas "aperta" ele)
+     pagina = para onde ir se esse botão NÃO existir na página atual
+     acao   = ação própria (QR Code, Fale comigo...) */
+  var ICO={
+    inicio:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"/>',
+    buscar:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+    enviar:'<path d="M12 20V6"/><path d="m6 11 6-6 6 6"/><path d="M5 20h14"/>',
+    fav:'<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/>',
+    gerador:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    avaliar:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8Z"/>',
+    sobre:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/>',
+    qr:'<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h2.5v2.5H14zM18.5 14H20.5M14 19h2.5M19 18.5v2"/>',
+    contato:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
+    gerenciar:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'
+  };
+  var ITENS=[
+    {k:'inicio',   t:'Início',                 botao:'nav-inicio',     pagina:PAGINAS.inicio},
+    {k:'buscar',   t:'Buscar atividade',       botao:'btn-buscar',     pagina:PAGINAS.buscar},
+    {k:'enviar',   t:'Enviar atividade',       botao:'btn-enviar',     pagina:PAGINAS.enviar, destaque:true},
+    {k:'fav',      t:'Favoritos',              botao:'nav-favoritos',  pagina:PAGINAS.inicio+'#favoritos'},
+    {k:'gerador',  t:'Gerador de planejamento',                        pagina:PAGINAS.gerador},
+    {sep:true},
+    {k:'avaliar',  t:'Avaliar a experiência',  botao:'btn-avaliar',    pagina:PAGINAS.inicio+'#avaliar'},
+    {k:'sobre',    t:'Sobre a plataforma',     botao:'nav-sobre',      pagina:PAGINAS.inicio+'#sobre'},
+    {k:'qr',       t:'QR Code para imprimir',  botao:'btn-qr',         pagina:PAGINAS.inicio+'#qr'},
+    {k:'contato',  t:'Fale comigo',            botao:'btn-mais',       pagina:PAGINAS.inicio+'#contato'},
+    {k:'gerenciar',t:'Gerenciar o site',       botao:'nav-gerenciar',  pagina:PAGINAS.inicio+'#gerenciar', soAdmin:true}
+  ];
+
+  /* ---------- 3) ACHA O BOTÃO DAS TRÊS BARRINHAS ---------- */
+  function acha(){ return document.querySelector('.topo .ic-b[aria-label="Menu"],button[aria-label="Menu"]'); }
+  function inicia(){
+    var gatilho=acha(); if(!gatilho||gatilho.getAttribute('data-cm')) return;
+    gatilho.setAttribute('data-cm','1'); gatilho.setAttribute('aria-haspopup','menu'); gatilho.setAttribute('aria-expanded','false');
+
+    var caixa=document.createElement('div'); caixa.className='cm-caixa'; caixa.setAttribute('role','menu'); caixa.setAttribute('aria-label','Menu principal');
+    var arq=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+    function mesmaPagina(p){ return p.split('#')[0].toLowerCase()===arq; }
+
+    var feitos=[];
+    ITENS.forEach(function(it){
+      if(it.sep){ var h=document.createElement('hr'); h.className='cm-sep'; caixa.appendChild(h); return; }
+      var b=document.createElement('button'); b.type='button'; b.className='cm-item'+(it.destaque?' destaque':''); b.setAttribute('role','menuitem'); b.setAttribute('data-k',it.k);
+      b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[it.k]+'</svg><span>'+it.t+'</span>';
+      if(!it.botao && mesmaPagina(it.pagina)){ b.classList.add('atual'); b.setAttribute('aria-current','page'); }
+      b.addEventListener('click',function(){ fecha(); setTimeout(function(){ vai(it); },160); });
+      if(it.soAdmin) b.hidden=true;
+      caixa.appendChild(b); feitos.push({it:it,el:b});
+    });
+    document.body.appendChild(caixa);
+
+    /* clica no botão que já existe na página; se não existir, abre a outra página */
+    function vai(it){
+      var alvo=it.botao&&document.getElementById(it.botao);
+      if(alvo&&!alvo.hidden){ alvo.click(); return; }
+      if(mesmaPagina(it.pagina)&&it.pagina.indexOf('#')<0){ window.scrollTo(0,0); return; }
+      location.href=it.pagina;
+    }
+    /* "Gerenciar" só aparece para o administrador (o mesmo botão escondido do site decide) */
+    function atualizaAdmin(){
+      feitos.forEach(function(f){ if(f.it.soAdmin){ var o=document.getElementById(f.it.botao); f.el.hidden=!(o&&!o.hidden); } });
+    }
+    function posiciona(){
+      var r=gatilho.getBoundingClientRect(), w=caixa.offsetWidth||268;
+      var esq=Math.min(Math.max(12,r.right-w),window.innerWidth-w-12);
+      caixa.style.left=esq+'px'; caixa.style.top=(r.bottom+10)+'px';
+      caixa.style.transformOrigin='top '+((r.right-esq>w/2)?'right':'left');
+    }
+    function abre(){ atualizaAdmin(); posiciona(); caixa.classList.add('aberto'); gatilho.setAttribute('aria-expanded','true'); }
+    function fecha(){ caixa.classList.remove('aberto'); gatilho.setAttribute('aria-expanded','false'); }
+    gatilho.addEventListener('click',function(e){ e.stopPropagation(); caixa.classList.contains('aberto')?fecha():abre(); });
+    document.addEventListener('click',function(e){ if(caixa.classList.contains('aberto')&&!caixa.contains(e.target)&&!gatilho.contains(e.target)) fecha(); },true);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') fecha(); });
+    window.addEventListener('resize',function(){ if(caixa.classList.contains('aberto')) posiciona(); });
+
+    /* quem chega por um endereço com # (vindo de outra página) já abre a tela certa */
+    var h=(location.hash||'').replace('#','');
+    var ALVO={sobre:'nav-sobre',favoritos:'nav-favoritos',avaliar:'btn-avaliar',qr:'btn-qr',contato:'btn-mais',gerenciar:'nav-gerenciar'};
+    if(h&&ALVO[h]){ window.addEventListener('load',function(){ setTimeout(function(){ var o=document.getElementById(ALVO[h]); if(o&&!o.hidden&&h!=='favoritos'){ o.click(); } },500); }); }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',inicia); else inicia();
+  window.addEventListener('load',inicia);
 })();
 </script>
 </body></html>
