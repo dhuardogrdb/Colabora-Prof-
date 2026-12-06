@@ -170,7 +170,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cabeca{transform-box:fill-box;transform-origin:50% 90%;animation:inclina 3.4s ease-in-out 1s infinite}
 @keyframes inclina{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
 .maos{transform-box:fill-box;transform-origin:50% 100%;animation:imploraMaos 1.5s ease-in-out 1s infinite}
-@keyframes imploraMaos{0%,100%{transform:translateY(0) rotate(-3deg)}30%{transform:translateY(-7px) rotate(3deg)}60%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes imploraMaos{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .olhos{transform-box:fill-box;transform-origin:50% 50%;animation:pisca 4.2s infinite 1.4s}
 @keyframes pisca{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
 .brilho-olho{animation:cintila 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -282,11 +282,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               <path d="M126 196c-4-30 0-60 14-72h50c14 12 18 42 14 72z" fill="#0f8b8d"/>
               <path d="M144 124q21 14 42 0" fill="#fff" opacity=".35"/>
               <circle cx="165" cy="154" r="6" fill="#fff" opacity=".9"/><path d="M160 154h10M165 149v10" stroke="#e8590c" stroke-width="2.4" stroke-linecap="round"/>
-              <!-- braço de trás -->
+              <!-- braços: ambos fixos no ombro, só as mãos tremem de leve -->
               <path d="M132 132c-12 10-14 26-6 36" stroke="#0f8b8d" stroke-width="15" stroke-linecap="round"/>
+              <path d="M196 130c10 8 10 24 2 34" stroke="#0f8b8d" stroke-width="15" stroke-linecap="round"/>
               <!-- MÃOS JUNTAS PEDINDO "POR FAVOR" -->
               <g class="maos">
-                <path d="M196 130c10 8 10 24 2 34" stroke="#0f8b8d" stroke-width="15" stroke-linecap="round"/>
                 <path d="M165 176c-8-2-18-14-18-24 0-6 5-9 9-5l8 9 6-16c2-5 9-5 10 0l3 16 8-8c4-3 9 1 6 5-6 10-14 21-24 23z" fill="#ffd9b0" stroke="#e0a874" stroke-width="2.4" stroke-linejoin="round" transform="translate(0 -4)"/>
                 <path d="M165 168v-26M158 150l7 8M172 148l-7 10" stroke="#e0a874" stroke-width="1.8" stroke-linecap="round" transform="translate(0 -4)"/>
               </g>
@@ -315,8 +315,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               </g>
             </g>
 
-            <!-- balão "por favor!" -->
-            <g transform="translate(-4 -6)"><g class="balao">
+            <!-- balão "por favor!" (encostado perto da boca, não solto no vazio) -->
+            <g transform="translate(103 -54)"><g class="balao">
               <path d="M8 84c0-12 9-21 21-21h72c12 0 21 9 21 21s-9 21-21 21H72l-14 14 2-14H29c-12 0-21-9-21-21z" fill="#e8590c"/>
               <text x="65" y="91" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-weight="700" font-size="19" fill="#fff">por favor!</text>
             </g></g>
@@ -327,8 +327,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             <path class="cora c3" d="M246 112c-3-5-10-2-7 4 2 3 7 6 7 6s5-3 7-6c3-6-4-9-7-4z" fill="#ff7a8a"/>
             <path class="cora c4" d="M112 118c-3-5-10-2-7 4 2 3 7 6 7 6s5-3 7-6c3-6-4-9-7-4z" fill="#e0523a"/>
 
-            <!-- xícara de café sorridente -->
-            <g transform="translate(244 176)">
+            <!-- xícara de café sorridente: flutuando ao lado dele, não encostada no chão -->
+            <g transform="translate(244 126)">
               <path class="fumaca" d="M16 -4c-5-7 5-10 0-18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
               <path class="fumaca f2" d="M30 -4c-5-7 5-10 0-18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
               <path class="fumaca f3" d="M44 -4c-5-7 5-10 0-18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
@@ -347,9 +347,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
         <h2>Antes de começar, <em>um pedido</em> <span class="coracao" aria-hidden="true">♥</span></h2>
         <p>A sua opinião é <b>muito importante</b> para esta pesquisa. Responda com atenção e com sinceridade, do jeito que você realmente pensa.</p>
-        <div class="recado">Responder só “para passar” faz a sua opinião <b>não aparecer como ela é</b>. E ela merece ser ouvida de verdade!</div>
         <span class="cafe-linha">☕ Sem pressa: leva só de 2 a 3 minutos</span>
-        <p>Se agora o dia está corrido, <b>deixe para depois</b>. Volte quando estiver tranquilo, com um cafezinho na mão. A avaliação continua aqui esperando por você.</p>
+        <p>Está corrido agora? <b>Deixe para depois</b> e volte quando estiver mais calmo.</p>
         <div class="acoes">
           <button type="button" class="btn btn-ok" id="pedido-ok">Estou tranquilo, vou preencher agora</button>
           <a class="btn btn-sec" id="pedido-depois" href="index.html">Prefiro preencher mais tarde</a>
@@ -635,6 +634,23 @@ async function conferePermissao(u){
     var provedor=new authMod.GoogleAuthProvider(); provedor.setCustomParameters({prompt:'select_account'});
     nuvem={fs:fs,db:db,auth:auth,authMod:authMod,provedor:provedor};
 
+    /* ---- PRESENÇA: igual ao index. Cada professor logado grava "presenca/{e-mail}" com a hora, a cada 20 s. ---- */
+    var timerPres=null, mailPres=null;
+    function batePresenca(){
+      if(!mailPres||document.hidden) return;
+      fs.setDoc(fs.doc(db,'presenca',mailPres),{email:mailPres,visto:fs.serverTimestamp()}).catch(function(){});
+    }
+    function ligaPresenca(mail){
+      mail=String(mail||'').toLowerCase(); if(!mail||mail===ADM_MAIL) return;
+      mailPres=mail; clearInterval(timerPres); batePresenca(); timerPres=setInterval(batePresenca,20000);
+    }
+    function desligaPresenca(){
+      var m=mailPres; mailPres=null; clearInterval(timerPres);
+      if(m) fs.setDoc(fs.doc(db,'presenca',m),{email:m,visto:fs.Timestamp.fromMillis(0)}).catch(function(){});
+    }
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) batePresenca(); });
+    window.addEventListener('online',batePresenca);
+
     /* entrar e sair (os botões da página chamam estes dois) */
     window.avalEntrar=function(){ return authMod.signInWithPopup(auth,provedor); };
     window.avalSair=function(){ return authMod.signOut(auth); };
@@ -654,7 +670,7 @@ async function conferePermissao(u){
     /* vale para entrada, saída e para quem volta à página já logado */
     authMod.onAuthStateChanged(auth,async function(u){
       authPronto=true;
-      if(!u){ usuario=null; autorizado=false; paraDeEscutar(); decide(); return; }
+      if(!u){ usuario=null; autorizado=false; paraDeEscutar(); desligaPresenca(); decide(); return; }
       usuario=u;
       autorizado=await conferePermissao(u);
       if(!autorizado){
@@ -664,6 +680,7 @@ async function conferePermissao(u){
         return;
       }
       loginMsg('');
+      ligaPresenca(u.email);
       escutaLiberada();
       decide();
       /* se a chave "liberada" demorar, não deixa a pessoa olhando para o nada */
