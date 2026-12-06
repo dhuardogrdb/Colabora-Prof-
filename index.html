@@ -5723,6 +5723,8 @@ html.dz-arrasta .nav-baixo .nav-pilula{transition:none!important}
   /* convite suave: a setinha da direita "respira" na tela inicial até o professor usá-la pela primeira vez */
   .dz-seta.dir.convida.vis{animation:dzConvida 2.4s ease-in-out infinite}
   @keyframes dzConvida{0%,100%{margin-right:0}50%{margin-right:-6px}}
+  /* telas grandes: as fichas e o calendário de Favoritos ficam no espaço entre as duas setinhas (14px + 46px + folga) e não passam de 640px de largura */
+  .fav-corpo{padding-left:max(78px,calc((100% - 640px)/2));padding-right:max(78px,calc((100% - 640px)/2))}
 }
 
 /* ===== Camadas durante o deslize =====
