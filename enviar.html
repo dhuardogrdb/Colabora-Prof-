@@ -1013,12 +1013,11 @@ body:has(.mdl:not([hidden]):not(dialog)) .voo,body:has(.mdl:not([hidden]):not(di
 .ex-doc-btn span{min-width:0}
 #limparFicha{flex:none;align-self:center;height:44px;box-sizing:border-box;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 #limparFicha.on{padding:0 14px;margin-left:0}
-/* celular: com o "Limpar ficha" visível, ele ocupa a largura toda embaixo, da mesma altura, alinhado às bordas */
-@media (max-width:560px){#limparFicha.on{flex:1 1 100%;width:100%;max-width:none}}
+/* "Limpar ficha" fica sempre na MESMA linha do "Ver exemplo" (ver bloco no fim do CSS do exemplo) */
 @media (max-width:380px){.ex-bal{font-size:.66rem;padding:4px 6px}.ex-doc-btn{padding:0 8px;font-size:.76rem;gap:4px}.ex-doc-btn svg{width:18px;height:18px}}
 /* ===== Botão "Ver exemplo de ficha preenchida": em destaque, de ponta a ponta ===== */
-.exlinha .ex-cena{flex:1 1 100%;width:100%;gap:0}
-.exlinha .ex-doc-btn{order:1;position:relative;overflow:hidden;isolation:isolate;flex:1 1 100%;width:100%;height:58px;padding:0 18px;gap:10px;border:0;border-radius:999px;background:linear-gradient(135deg,#f77a22,#e8590c 55%,#d94a05);color:#fff;font:800 1.05rem/1.15 inherit;font-family:inherit;text-align:center;box-shadow:0 8px 20px rgba(232,89,12,.42),inset 0 -3px 0 rgba(0,0,0,.14);animation:exPulsa 7s ease-in-out infinite;transition:transform .3s var(--pula,ease),box-shadow .3s ease,filter .3s ease}
+.exlinha .ex-cena{flex:1 1 0;width:auto;min-width:0;gap:0;transition:flex-basis .45s ease}
+.exlinha .ex-doc-btn{order:1;position:relative;overflow:hidden;isolation:isolate;flex:1 1 0;width:100%;height:58px;padding:0 18px;gap:10px;border:0;border-radius:999px;background:linear-gradient(135deg,#f77a22,#e8590c 55%,#d94a05);color:#fff;font:800 1.05rem/1.15 inherit;font-family:inherit;text-align:center;box-shadow:0 8px 20px rgba(232,89,12,.42),inset 0 -3px 0 rgba(0,0,0,.14);animation:exPulsa 7s ease-in-out infinite;transition:transform .3s var(--pula,ease),box-shadow .3s ease,filter .3s ease}
 .exlinha .ex-doc-btn svg{width:26px;height:26px;stroke-width:2;animation:exIcone 10s ease-in-out infinite}
 .exlinha .ex-doc-btn span{flex:0 1 auto;text-shadow:0 1px 2px rgba(0,0,0,.18)}
 .exlinha .ex-doc-btn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-140%) skewX(-18deg);animation:exBrilho 10s ease-in-out infinite}
@@ -1030,9 +1029,25 @@ body:has(.mdl:not([hidden]):not(dialog)) .voo,body:has(.mdl:not([hidden]):not(di
 @keyframes exIcone{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-6deg)}78%{transform:rotate(5deg)}86%{transform:rotate(-3deg)}92%{transform:rotate(0)}}
 @media (max-width:380px){.exlinha .ex-doc-btn{height:54px;padding:0 12px;font-size:.95rem;gap:8px}.exlinha .ex-doc-btn svg{width:22px;height:22px}}
 @media (prefers-reduced-motion:reduce){.exlinha .ex-doc-btn,.exlinha .ex-doc-btn svg,.exlinha .ex-doc-btn::after{animation:none}}
-#f .exlinha{gap:0;margin-bottom:8px}
-#f .exlinha #limparFicha:not(.on){height:0;padding:0;margin:0;border:0;overflow:hidden}
-#f .exlinha #limparFicha.on{margin:8px 0 0}
+#f .exlinha{display:flex;flex-wrap:nowrap;align-items:center;gap:0;margin-bottom:8px}
+#f .exlinha #limparFicha{height:58px;border-radius:999px;font-size:.85rem;font-weight:700}
+#f .exlinha #limparFicha:not(.on){width:0;max-width:0;min-width:0;padding:0;margin:0;border-width:0;opacity:0;overflow:hidden}
+#f .exlinha #limparFicha.on{flex:none;width:auto;max-width:170px;padding:0 16px;margin:0 0 0 10px;border-width:0;opacity:1}
+@media (max-width:380px){#f .exlinha #limparFicha{height:54px}#f .exlinha #limparFicha.on{max-width:150px;padding:0 10px;margin-left:8px;font-size:.78rem;gap:4px}#f .exlinha #limparFicha .lf-ic{font-size:1rem}}
+/* ===== "Limpar ficha": roxo sólido e simples ===== */
+#f .exlinha #limparFicha{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:#6a4fc7;color:#fff;font-weight:800;font-size:.9rem;
+  border:0;box-shadow:0 4px 10px rgba(106,79,199,.3);
+  transition:max-width .45s ease,width .45s ease,margin .45s ease,padding .45s ease,opacity .35s ease .45s,transform .2s ease,background .2s ease;
+  -webkit-tap-highlight-color:transparent}
+#f .exlinha #limparFicha .lf-ic{display:inline-block;font-size:1.1rem;line-height:1}
+#f .exlinha #limparFicha .lf-tx{white-space:nowrap}
+#f .exlinha #limparFicha:not(.on){box-shadow:none}
+#f .exlinha #limparFicha.on:hover{background:#5a40b5}
+#f .exlinha #limparFicha.on:active{transform:scale(.95)}
+#f .exlinha #limparFicha:focus-visible{outline:3px solid #6a4fc7;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#f .exlinha #limparFicha{transition:none}}
 /* ===== Microfone: falar em vez de digitar ===== */
 #f .cp-card.tem-mic .cp-r{padding-right:46px}
 #f .cp-card .mic{position:absolute;top:6px;right:8px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #0f8b8d;background:#e3f3f2;color:#0b6f71;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .4s ease,color .4s ease,border-color .4s ease,transform .3s ease}
@@ -1722,7 +1737,7 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
       <p><b style="display:inline;font-size:inherit">A sua opinião vem em primeiro lugar:</b> este formulário valoriza o olhar de quem conhece a prática. A IA só sugere, nada muda sem a sua aprovação, e <b style="display:inline;font-size:inherit">a decisão final é sempre sua.</b></p>
     </div>
   </details>
-  <div class="exlinha"><div class="ex-cena"><button type="button" class="ex-doc-btn" id="exBtn" aria-haspopup="dialog" aria-controls="exModal" aria-label="Ver exemplo de ficha preenchida" title="Ver exemplo de ficha preenchida"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 16.5h7M9 9.5h2.5"/></svg><span>Ver exemplo de ficha preenchida</span></button></div><button type="button" class="btn sec" id="limparFicha" aria-hidden="true" tabindex="-1" title="Apagar tudo e começar uma ficha do zero">🧹 Limpar ficha</button></div>
+  <div class="exlinha"><div class="ex-cena"><button type="button" class="ex-doc-btn" id="exBtn" aria-haspopup="dialog" aria-controls="exModal" aria-label="Ver exemplo de ficha preenchida" title="Ver exemplo de ficha preenchida"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 16.5h7M9 9.5h2.5"/></svg><span>Ver exemplo de ficha preenchida</span></button></div><button type="button" class="btn sec" id="limparFicha" aria-hidden="true" tabindex="-1" title="Apagar tudo e começar uma ficha do zero"><span class="lf-ic" aria-hidden="true">🧹</span><span class="lf-tx">Limpar ficha</span></button></div>
   <div id="fichaSlide">
   <div class="cats camposIA" id="camposIA">
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.3V21h3.7L18 9.7 14.3 6 3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></span><span class="cp-r">Nome da atividade</span><input id="t" maxlength="80" required placeholder="Ex.: Corrida do saco"></label>
