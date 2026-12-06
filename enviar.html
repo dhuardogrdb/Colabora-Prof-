@@ -1726,7 +1726,7 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
   <p class="cp-sub">Registre aqui uma prática pedagógica para inspirar outros professores!</p>
   <div class="seqsel" id="seqSel" role="radiogroup" aria-label="Tipo de ficha"><span class="seqth"></span><button type="button" role="radio" aria-checked="true" data-s="0">Atividade única</button><button type="button" role="radio" aria-checked="false" data-s="1">Sequência didática</button></div>
   <div class="seqtop" id="seqTop" hidden><div class="encsel" id="seqEnc" role="tablist" aria-label="Encontros da sequência"><div class="encin"><span class="encth" id="seqDrop"></span><div id="seqBtns" style="display:contents"></div></div></div></div>
-  <details class="aviso-ia" role="note">
+  <div class="aviso-env"><details class="aviso-ia" role="note">
     <summary>
       <span class="ai-ic" aria-hidden="true">✨</span>
       <b>Este formulário conta com inteligência artificial para ajudar você, mas o uso é opcional</b>
@@ -1736,7 +1736,7 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
       <p>Você pode preencher a ficha inteira do seu jeito, sem usar a IA. Se quiser, ela pode ajudar a organizar a sua escrita e a sugerir as categorias da atividade.</p>
       <p><b style="display:inline;font-size:inherit">A sua opinião vem em primeiro lugar:</b> este formulário valoriza o olhar de quem conhece a prática. A IA só sugere, nada muda sem a sua aprovação, e <b style="display:inline;font-size:inherit">a decisão final é sempre sua.</b></p>
     </div>
-  </details>
+  </details></div>
   <div class="exlinha"><div class="ex-cena"><button type="button" class="ex-doc-btn" id="exBtn" aria-haspopup="dialog" aria-controls="exModal" aria-label="Ver exemplo de ficha preenchida" title="Ver exemplo de ficha preenchida"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 16.5h7M9 9.5h2.5"/></svg><span>Ver exemplo de ficha preenchida</span></button></div><button type="button" class="btn sec" id="limparFicha" aria-hidden="true" tabindex="-1" title="Apagar tudo e começar uma ficha do zero"><span class="lf-ic" aria-hidden="true">🧹</span><span class="lf-tx">Limpar ficha</span></button></div>
   <div id="fichaSlide">
   <div class="cats camposIA" id="camposIA">
@@ -2536,6 +2536,29 @@ $("#dlg").showModal();
 .cm-sep{height:1.5px;margin:6px 10px;background:rgba(15,139,141,.16);border:0}
 .cm-rot{margin:6px 12px 2px;font:700 .72rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a08a6a}
 @media (prefers-reduced-motion:reduce){.cm-caixa,.cm-caixa.aberto{transition:none}}
+
+/* ===== ENTRADA EM CASCATA: a página vai se montando em partes quando abre ===== */
+@keyframes cdDesce{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+@keyframes cdSobe{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes cdZoom{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes cdBarra{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
+#cpTopo{animation:cdDesce .6s cubic-bezier(.2,.8,.25,1) both}
+#f .cp-tit{animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .25s both}
+#f .cp-sub{animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .35s both}
+@keyframes cdZoomEnv{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+#f .aviso-env{transform-origin:50% 0;animation:cdZoomEnv .6s cubic-bezier(.2,.9,.3,1.1) .45s both}
+#f .exlinha{animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .6s both}
+#f .camposIA>.cp-card:nth-of-type(1){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .75s both}
+#f .camposIA>.cp-card:nth-of-type(2){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .88s both}
+#f .camposIA>.cp-card:nth-of-type(3){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) 1.01s both}
+#f .camposIA>.cp-card:nth-of-type(4){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) 1.14s both}
+#f .camposIA>.cp-card:nth-of-type(n+5){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) 1.25s both}
+#f .camposIA>.chips,#f .camposIA>.cats{animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) 1.2s both}
+#f .cp-ilus{animation:cdSobe .6s cubic-bezier(.2,.8,.25,1) 1.35s both}
+#f #envRow{animation:cdSobe .6s cubic-bezier(.2,.8,.25,1) 1.5s both}
+@media (prefers-reduced-motion:reduce){
+  #cpTopo,#f .cp-tit,#f .cp-sub,#f .aviso-env,#f .exlinha,#f .camposIA>*,#f .cp-ilus,#f #envRow{animation:none!important}
+}
 </style>
 <script>
 (function(){
