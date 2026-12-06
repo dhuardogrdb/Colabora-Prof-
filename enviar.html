@@ -3,12 +3,17 @@
 <script>
 /* Colabora, Prof: ponte entre o site e o Firebase (Firestore + Gemini via Vertex/Agent Platform, cobrado no faturamento do Google Cloud) */
 (function(){
-var CFG={apiKey:"AIzaSyBvZoAr0o02TaqpNz5MJbc-wT1xpIY1eDQ",authDomain:"colabora-prof.firebaseapp.com",projectId:"colabora-prof",storageBucket:"colabora-prof.firebasestorage.app",messagingSenderId:"665398636400",appId:"1:665398636400:web:bbd177e29f7879620429b5"};
+/* A configuração do Firebase vem do MESMO arquivo que o index usa (firebase-config.js), para os dois falarem com o mesmo projeto. */
+var CFG=null;
+function pegaCfg(){return CFG?Promise.resolve(CFG):import("./firebase-config.js").then(function(m){
+  if(!m||!m.firebaseConfig||!m.firebaseConfig.apiKey||!m.firebaseConfig.projectId) throw new Error("firebase-config.js vazio ou sem apiKey/projectId");
+  CFG=m.firebaseConfig; return CFG;
+})}
 var MODELO_TEXTO="gemini-3.5-flash-lite";
 var MODELO_IMAGEM="gemini-nano-banana-2.1";
 var B="https://www.gstatic.com/firebasejs/11.10.0/",fb=null;
-function load(){return fb||(fb=Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-ai.js")]).then(function(m){
-  var app=m[0].initializeApp(CFG);
+function load(){return fb||(fb=pegaCfg().then(function(){return Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-ai.js")])}).then(function(m){
+  var app; try{app=m[0].getApp()}catch(e){app=m[0].initializeApp(CFG)}
   return{F:m[1],AI:m[2],db:m[1].getFirestore(app),ai:m[2].getAI(app,{backend:(m[2].AgentPlatformBackend?new m[2].AgentPlatformBackend("global"):new m[2].VertexAIBackend("global"))})};
 }))}
 function col(c,name,cons){
@@ -56,6 +61,39 @@ window.claude={use:async function(n){
     document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}}}
   throw new Error("recurso indisponivel: "+n);
 }};
+})();
+</script>
+<script>
+/* ---- PRESENÇA no enviar: não é login, é só avisar o index que o professor está ativo aqui.
+   Usa a sessão do Google que já existe (feita no index); se não houver sessão, não faz nada. ---- */
+(function(){
+  var CFG=null; /* vem do firebase-config.js, o mesmo do index */
+  var ADM_MAIL='dhuardogrdb@gmail.com', G='https://www.gstatic.com/firebasejs/11.10.0/';
+  var timerPres=null, mailPres=null, fs=null, db=null;
+  function batePresenca(){
+    if(!mailPres||document.hidden||!fs||!db) return;
+    fs.setDoc(fs.doc(db,'presenca',mailPres),{email:mailPres,visto:fs.serverTimestamp()}).catch(function(){});
+  }
+  function ligaPresenca(mail){
+    mail=String(mail||'').toLowerCase(); if(!mail||mail===ADM_MAIL) return;
+    mailPres=mail; clearInterval(timerPres); batePresenca(); timerPres=setInterval(batePresenca,20000);
+  }
+  function desligaPresenca(){
+    var m=mailPres; mailPres=null; clearInterval(timerPres);
+    if(m&&fs&&db) fs.setDoc(fs.doc(db,'presenca',m),{email:m,visto:fs.Timestamp.fromMillis(0)}).catch(function(){});
+  }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) batePresenca(); });
+  window.addEventListener('online',batePresenca);
+  (async function(){
+    try{
+      CFG=(await import('./firebase-config.js')).firebaseConfig;
+      if(!CFG||!CFG.apiKey||!CFG.projectId) return;
+      var am=await import(G+'firebase-app.js'), authMod=await import(G+'firebase-auth.js'), fsMod=await import(G+'firebase-firestore.js');
+      var app; try{ app=am.getApp(); }catch(e){ app=am.initializeApp(CFG); }
+      var auth=authMod.getAuth(app); fs=fsMod; db=fsMod.getFirestore(app);
+      authMod.onAuthStateChanged(auth,function(u){ if(u) ligaPresenca(u.email); else desligaPresenca(); });
+    }catch(e){ /* sem sessão disponível: só não registra presença, sem quebrar a página */ }
+  })();
 })();
 </script>
 <style>
@@ -978,12 +1016,125 @@ body:has(.mdl:not([hidden]):not(dialog)) .voo,body:has(.mdl:not([hidden]):not(di
 /* celular: com o "Limpar ficha" visível, ele ocupa a largura toda embaixo, da mesma altura, alinhado às bordas */
 @media (max-width:560px){#limparFicha.on{flex:1 1 100%;width:100%;max-width:none}}
 @media (max-width:380px){.ex-bal{font-size:.66rem;padding:4px 6px}.ex-doc-btn{padding:0 8px;font-size:.76rem;gap:4px}.ex-doc-btn svg{width:18px;height:18px}}
+/* ===== Botão "Ver exemplo de ficha preenchida": em destaque, de ponta a ponta ===== */
+.exlinha .ex-cena{flex:1 1 100%;width:100%;gap:0}
+.exlinha .ex-doc-btn{order:1;position:relative;overflow:hidden;isolation:isolate;flex:1 1 100%;width:100%;height:58px;padding:0 18px;gap:10px;border:0;border-radius:999px;background:linear-gradient(135deg,#f77a22,#e8590c 55%,#d94a05);color:#fff;font:800 1.05rem/1.15 inherit;font-family:inherit;text-align:center;box-shadow:0 8px 20px rgba(232,89,12,.42),inset 0 -3px 0 rgba(0,0,0,.14);animation:exPulsa 7s ease-in-out infinite;transition:transform .3s var(--pula,ease),box-shadow .3s ease,filter .3s ease}
+.exlinha .ex-doc-btn svg{width:26px;height:26px;stroke-width:2;animation:exIcone 10s ease-in-out infinite}
+.exlinha .ex-doc-btn span{flex:0 1 auto;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.exlinha .ex-doc-btn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-140%) skewX(-18deg);animation:exBrilho 10s ease-in-out infinite}
+.exlinha .ex-doc-btn:hover{background:linear-gradient(135deg,#ff8530,#ee6310 55%,#e8590c);transform:translateY(-2px);box-shadow:0 12px 26px rgba(232,89,12,.5),inset 0 -3px 0 rgba(0,0,0,.14);filter:none}
+.exlinha .ex-doc-btn:active{transform:scale(.97);box-shadow:0 4px 12px rgba(232,89,12,.4),inset 0 -2px 0 rgba(0,0,0,.14)}
+.exlinha .ex-doc-btn:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+@keyframes exPulsa{0%,100%{transform:scale(1);box-shadow:0 8px 20px rgba(232,89,12,.42),0 0 0 0 rgba(232,89,12,.45),inset 0 -3px 0 rgba(0,0,0,.14)}50%{transform:scale(1.012);box-shadow:0 10px 24px rgba(232,89,12,.5),0 0 0 7px rgba(232,89,12,0),inset 0 -3px 0 rgba(0,0,0,.14)}}
+@keyframes exBrilho{0%,62%{transform:translateX(-140%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
+@keyframes exIcone{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-6deg)}78%{transform:rotate(5deg)}86%{transform:rotate(-3deg)}92%{transform:rotate(0)}}
+@media (max-width:380px){.exlinha .ex-doc-btn{height:54px;padding:0 12px;font-size:.95rem;gap:8px}.exlinha .ex-doc-btn svg{width:22px;height:22px}}
+@media (prefers-reduced-motion:reduce){.exlinha .ex-doc-btn,.exlinha .ex-doc-btn svg,.exlinha .ex-doc-btn::after{animation:none}}
+#f .exlinha{gap:0;margin-bottom:8px}
+#f .exlinha #limparFicha:not(.on){height:0;padding:0;margin:0;border:0;overflow:hidden}
+#f .exlinha #limparFicha.on{margin:8px 0 0}
+/* ===== Microfone: falar em vez de digitar ===== */
+#f .cp-card.tem-mic .cp-r{padding-right:46px}
+#f .cp-card .mic{position:absolute;top:6px;right:8px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #0f8b8d;background:#e3f3f2;color:#0b6f71;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .4s ease,color .4s ease,border-color .4s ease,transform .3s ease}
+#f .cp-card .mic svg{width:20px;height:20px;display:block}
+#f .cp-card .mic:hover{background:#d2ebe9}
+#f .cp-card .mic:active{transform:scale(.94)}
+#f .cp-card .mic:focus-visible{outline:3px solid var(--pri2);outline-offset:2px}
+#f .cp-card .mic[aria-pressed="true"]{background:#e8590c;border-color:#e8590c;color:#fff;animation:micRespira 3.4s ease-in-out infinite}
+#f .cp-card.ouvindo{border-color:#e8590c;box-shadow:0 0 0 4px #ffe8d6}
+@keyframes micRespira{0%,100%{box-shadow:0 0 0 0 rgba(232,89,12,.45)}50%{box-shadow:0 0 0 9px rgba(232,89,12,0)}}
+@media (prefers-reduced-motion:reduce){#f .cp-card .mic,#f .cp-card .mic[aria-pressed="true"]{animation:none;transition:none}}
 /* quadro de exemplo: <dialog> de verdade, fica na frente do formulário */
 dialog.exdlg{width:min(560px,94vw);padding:0;border:0;background:transparent;overflow:visible;max-height:none}
-dialog.exdlg::backdrop{background:rgba(20,16,26,.72)}
+dialog.exdlg::backdrop{background:rgba(20,16,26,.72);animation:exFade .25s ease both}
 dialog.exdlg:not([open]){display:none!important}
 dialog.exdlg[open]{position:fixed;inset:0;margin:auto;display:block;overflow:visible;max-height:none}
-dialog.exdlg .mdl-box{max-width:none;max-height:calc(100dvh - 32px)}
+dialog.exdlg .mdl-box{max-width:none;max-height:calc(100dvh - 32px);overflow:hidden;background:linear-gradient(180deg,#fff 0%,#fffaf3 100%);animation:exPop .42s var(--pula) both}
+dialog.exdlg .mdl-box>.exb-m,dialog.exdlg .mdl-box>.mdl-acoes{padding:0 16px}
+dialog.exdlg .mdl-box>.mdl-acoes{padding-bottom:14px}
+@keyframes exPop{from{opacity:0;transform:scale(.86) translateY(16px)}to{opacity:1;transform:none}}
+@keyframes exFade{from{opacity:0}to{opacity:1}}
+.ex-cabeca{position:relative;margin:-18px -16px 14px;padding:24px 20px 30px;overflow:hidden;background:linear-gradient(135deg,#15a3a5,var(--pri));border-radius:18px 18px 40% 40%/18px 18px 24px 24px}
+.ex-cabeca h2{margin:0;color:#fff;font:700 1.2rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;display:flex;align-items:center;gap:8px}
+.ex-cabeca .ex-sub{margin:4px 0 0;font-size:.85rem;color:rgba(255,255,255,.88)}
+.ex-confete{position:absolute;top:-10px;width:8px;height:8px;border-radius:2px;background:var(--pri2);opacity:0;animation:exCai 3.2s linear infinite}
+.ex-confete.c1{left:16%;animation-delay:0s;background:#ffd166}
+.ex-confete.c2{left:40%;animation-delay:.8s;background:#fff}
+.ex-confete.c3{left:66%;animation-delay:1.6s;background:var(--pri2)}
+.ex-confete.c4{left:84%;animation-delay:2.3s;background:#ffd166}
+@keyframes exCai{0%{opacity:0;transform:translateY(-6px) rotate(0)}12%{opacity:.9}100%{opacity:0;transform:translateY(80px) rotate(220deg)}}
+.exb-m{display:grid;gap:9px;margin-top:0}
+.exb-m .ex-dica{background:var(--soft);border-radius:10px;padding:8px 10px;margin:0 0 2px}
+@keyframes exSobe{to{opacity:1;transform:none}}
+/* ===== Quadro de exemplo: a ficha como ela fica depois de publicada (mesmo visual do formulário) ===== */
+.exb-m .ex-ficha{display:grid;gap:10px;margin:0;padding:0}
+.ex-fh{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,var(--soft),#fff 85%);border:1px solid #efe4d3;box-shadow:0 2px 8px rgba(120,90,40,.07)}
+.ex-fh-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--pri);color:#fff;box-shadow:0 3px 8px rgba(15,139,141,.3)}
+.ex-fh-i svg{width:22px;height:22px;display:block}
+.ex-fh-k{display:block;font-size:.78rem;font-weight:600;color:var(--mut);line-height:1.2}
+.ex-fh-t{margin:2px 0 0;font:700 1.25rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:var(--pri2)}
+.ex-faixa{padding:0 2px}
+.exb-m .excard{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:start;padding:12px 14px 13px;background:#fff;border:1px solid #efe4d3;border-radius:18px;box-shadow:0 2px 8px rgba(120,90,40,.07);font-size:.92rem;line-height:1.45;opacity:0;transform:translateY(8px);animation:exSobe .4s var(--suave) forwards}
+.exb-m .excard .cp-ic{grid-column:1;grid-row:1;width:30px;height:30px;color:#0f8b8d}
+.exb-m .excard .cp-ic svg{width:26px;height:26px}
+.exb-m .excard .ex-cn{grid-column:2;min-width:0}
+.exb-m .excard .lbl{display:block;margin:0 0 4px;font-size:.82rem;font-weight:700;color:#1d2b3a;text-transform:none;letter-spacing:0}
+.exb-m .excard p{margin:0;color:var(--ink)}
+.ex-pills{display:flex;flex-wrap:wrap;gap:7px}
+.ex-pill{display:inline-block;background:#e3f3f2;border:2px solid #0f8b8d;color:#0b6f71;font-weight:700;font-size:.88rem;line-height:1.2;padding:6px 13px;border-radius:999px}
+.ex-pill.on{background:#0f8b8d;border-color:#0f8b8d;color:#fff;box-shadow:0 3px 8px rgba(15,139,141,.3)}
+.ex-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex-duo .excard{grid-template-columns:30px minmax(0,1fr);column-gap:8px;padding:11px 12px 12px}
+.ex-duo .excard .cp-ic{width:26px}
+.ex-duo .excard .cp-ic svg{width:22px;height:22px}
+@media (max-width:420px){.ex-duo{grid-template-columns:1fr}.ex-pill{font-size:.84rem;padding:6px 11px}}
+.exb-m .ex-ficha>:nth-child(2){animation-delay:.04s}
+.exb-m .ex-ficha>:nth-child(3){animation-delay:.08s}
+.exb-m .ex-ficha>:nth-child(4){animation-delay:.12s}
+.exb-m .ex-ficha>:nth-child(5){animation-delay:.16s}
+.exb-m .ex-ficha>:nth-child(6){animation-delay:.2s}
+.exb-m .ex-ficha>:nth-child(7){animation-delay:.24s}
+.exb-m .ex-ficha>.ex-fh,.exb-m .ex-ficha>.ex-faixa{opacity:0;transform:translateY(8px);animation:exSobe .4s var(--suave) forwards}
+.exb-m .ex-ficha>.ex-duo{opacity:1;transform:none;animation:none}
+.exb-m .ex-ficha>.ex-duo>.excard:nth-child(1){animation-delay:.24s}
+.exb-m .ex-ficha>.ex-duo>.excard:nth-child(2){animation-delay:.3s}
+
+/* tartaruguinha que passeia dentro do quadrinho do nome */
+.ex-fh{position:relative;padding-bottom:50px;overflow:hidden}
+.ex-trilha{position:absolute;left:14px;right:14px;bottom:8px;height:34px;overflow:hidden;border-bottom:2px dashed #cfe6e5}
+.ex-tart{position:absolute;left:0;bottom:1px;width:52px;height:32px;animation:exAnda 56s linear infinite}
+.ex-tart svg{display:block;overflow:visible;transform-origin:50% 100%;animation:exBalanca 1.8s ease-in-out infinite}
+.ex-pe{transform-box:fill-box;transform-origin:50% 0;animation:exPasso 1.8s ease-in-out infinite}
+.ex-pe2{animation-delay:-.9s}
+.ex-cabeca-t{transform-box:fill-box;transform-origin:0 50%;animation:exCabeca 3.6s ease-in-out infinite}
+@keyframes exAnda{
+  0%{transform:translateX(0) scaleX(1)}
+  46%{transform:translateX(calc(var(--ex-larg,260px) - 52px)) scaleX(1)}
+  50%{transform:translateX(calc(var(--ex-larg,260px) - 52px)) scaleX(-1)}
+  96%{transform:translateX(0) scaleX(-1)}
+  100%{transform:translateX(0) scaleX(1)}
+}
+@keyframes exPasso{0%,100%{transform:translateX(-2px) rotate(8deg)}50%{transform:translateX(2px) rotate(-8deg)}}
+@keyframes exBalanca{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes exCabeca{0%,100%{transform:translateX(0)}50%{transform:translateX(1.5px)}}
+.ex-nota{position:absolute;top:2px;font-size:.95rem;color:var(--pri);opacity:0;animation:exNota 5s ease-in-out infinite}
+.ex-nota.n1{left:28%}
+.ex-nota.n2{left:64%;animation-delay:2.5s;color:var(--pri2)}
+@keyframes exNota{0%{opacity:0;transform:translateY(8px)}25%{opacity:.9}70%{opacity:.7}100%{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.ex-tart{animation:none;left:calc(50% - 26px)}.ex-tart svg,.ex-pe,.ex-cabeca-t,.ex-nota{animation:none}.ex-nota{opacity:.8}}
+/* X de fechar sempre no canto direito */
+dialog.exdlg .mdl-x{position:absolute;top:10px;right:10px;left:auto;float:none;margin:0;z-index:6}
+.ex-cabeca h2{padding-right:48px}
+/* botão "Entendi": laranja, de ponta a ponta, fixo embaixo */
+dialog.exdlg .mdl-box>.mdl-acoes{display:block;flex:none;margin:10px -16px -16px;padding:0}
+dialog.exdlg .mdl-acoes .btn{display:block;width:100%;box-sizing:border-box;border-radius:0;padding:16px 24px;font-size:1.05rem;text-align:center}
+/* o quadro rola por dentro quando a ficha é maior que a tela */
+dialog.exdlg .mdl-box{display:flex;flex-direction:column;overflow:hidden}
+dialog.exdlg .mdl-box>.exb-m{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:6px;min-height:0}
+dialog.exdlg .mdl-box>.ex-cabeca,dialog.exdlg .mdl-box>.mdl-acoes{flex:none}
+@media (prefers-reduced-motion:reduce){.exb-m .ex-ficha>.ex-fh,.exb-m .ex-ficha>.ex-faixa,.exb-m .ex-ficha>.ex-duo>.excard{animation:none;opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){dialog.exdlg .mdl-box,dialog.exdlg::backdrop,.ex-confete,.exb-m .excard{animation:none;opacity:1;transform:none}}
 
 /* bloco original @125591 */
 
@@ -1510,16 +1661,23 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
 <dialog class="mdl exdlg" id="exModal" aria-labelledby="exT">
   <div class="mdl-box">
     <button class="mdl-x" id="exX" type="button" aria-label="Fechar">×</button>
-    <h2 id="exT">Exemplo de ficha preenchida</h2>
+    <div class="ex-cabeca">
+      <span class="ex-confete c1" aria-hidden="true"></span><span class="ex-confete c2" aria-hidden="true"></span><span class="ex-confete c3" aria-hidden="true"></span><span class="ex-confete c4" aria-hidden="true"></span>
+      <h2 id="exT">📋 Exemplo de ficha preenchida</h2>
+      <p class="ex-sub">Assim fica uma atividade bem escrita</p>
+    </div>
     <div class="exb exb-m">
-      <p class="aj">Escreva do seu jeito, com frases completas, sem abreviações, e use vírgulas para separar os itens.</p>
-      <p><b>Nome:</b> Tartaruguinha 1, 2, 3</p>
-      <p><b>Descrição:</b> As crianças caminham pela sala enquanto toca a música da tartaruga. Quando a música para, o professor diz o comando “Tartaruga, 1, 2, 3!” e todos se abaixam, com a cabeça baixa, formando uma tartaruga. Então o professor cobre um colega com um pano grande e convida os outros a descobrir quem está embaixo do pano. Quando acertarem, a música volta e todos retomam a caminhada.</p>
-      <p><b>Informações complementares:</b> se alguma criança não quiser se esconder, ela pode ajudar a dar o comando.</p>
-      <p><b>Tempo:</b> 15 min · <b>Espaço:</b> Dentro da sala de referência</p>
-      <p><b>Materiais:</b> pano, caixa de som</p>
-      <p><b>Turmas:</b> Infantil 3, Infantil 4</p>
-      <p><b>Unidade temática:</b> Brincadeiras e jogos · <b>Campo:</b> Corpo, gestos e movimentos</p>
+      <p class="aj ex-dica">💡 Escreva do seu jeito, com frases completas, sem abreviações, e use vírgulas para separar os itens.</p>
+      <article class="ex-ficha" aria-label="Exemplo de ficha publicada">
+        <header class="ex-fh"><span class="ex-fh-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.3V21h3.7L18 9.7 14.3 6 3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></span><div><span class="ex-fh-k">Nome da atividade</span><h3 class="ex-fh-t">Tartaruguinha 1, 2, 3</h3></div><div class="ex-trilha" aria-hidden="true"><div class="ex-tart"><svg viewBox="0 0 64 40" width="52" height="32"><g class="ex-pe ex-pe1"><ellipse cx="18" cy="33" rx="5" ry="5.5" fill="#0b6f71"/></g><g class="ex-pe ex-pe2"><ellipse cx="44" cy="33" rx="5" ry="5.5" fill="#0b6f71"/></g><g class="ex-pe ex-pe2"><ellipse cx="25" cy="34" rx="5" ry="5" fill="#15a3a5"/></g><g class="ex-pe ex-pe1"><ellipse cx="37" cy="34" rx="5" ry="5" fill="#15a3a5"/></g><g class="ex-cabeca-t"><ellipse cx="55" cy="25" rx="8" ry="6.5" fill="#15a3a5"/><circle cx="58" cy="23" r="1.7" fill="#fff"/><circle cx="58.5" cy="23" r="0.8" fill="#2a2430"/><path d="M57 28q2.5 1.6 5 0" stroke="#0b6f71" stroke-width="1.3" fill="none" stroke-linecap="round"/></g><path d="M9 29C9 14 20 7 31 7s22 7 22 22z" fill="#0f8b8d"/><path d="M9 29h44" stroke="#0b6f71" stroke-width="2"/><path d="M22 29l3-13h12l3 13M25 16l-5-6M37 16l5-6M31 7v9" stroke="#e3f3f2" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="31" cy="22" r="2.2" fill="#ffd166"/></svg></div><span class="ex-nota n1">♪</span><span class="ex-nota n2">♫</span></div></header>
+        <section class="excard"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 12h8v1.8H8V12zm0 3.6h8v1.8H8v-1.8zM8 9h3v1.8H8V9z"/></svg></span><div class="ex-cn"><span class="lbl">Descrição</span><p>As crianças caminham pela sala enquanto toca a música da tartaruga. Quando a música para, o professor diz o comando “Tartaruga, 1, 2, 3!” e todos se abaixam, com a cabeça baixa, formando uma tartaruga. Então o professor cobre um colega com um pano grande e convida os outros a descobrir quem está embaixo do pano. Quando acertarem, a música volta e todos retomam a caminhada.</p></div></section>
+        <section class="excard"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></span><div class="ex-cn"><span class="lbl">Informações complementares</span><p>Se alguma criança não quiser se esconder, ela pode ajudar a dar o comando.</p></div></section>
+        <section class="excard"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h8a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4.6 4.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 17a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 0 0 12 17zm4.6 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm0-4.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></span><div class="ex-cn"><span class="lbl">Materiais</span><div class="ex-pills"><span class="ex-pill on">Pano</span><span class="ex-pill on">Caixa de som</span></div></div></section>
+        <section class="excard"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><circle cx="4.6" cy="9" r="2.8"/><circle cx="19.4" cy="9" r="2.8"/><path d="M5.5 20c0-3.8 2.9-6 6.5-6s6.5 2.2 6.5 6v.5h-13V20zM0.5 19c0-2.8 1.8-4.6 4.3-4.8-.7 1.1-1.1 2.4-1.1 4.3v.8H.5V19zm23 0c0-2.8-1.8-4.6-4.3-4.8.7 1.1 1.1 2.4 1.1 4.3v.8h3.2V19z"/></svg></span><div class="ex-cn"><span class="lbl">Turmas</span><div class="ex-pills"><span class="ex-pill on">Infantil 3</span><span class="ex-pill on">Infantil 4</span></div></div></section>
+        <section class="excard"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 2.5V12l4.2 2.5.9-1.5-3.6-2.1V6.5H11z"/></svg></span><div class="ex-cn"><span class="lbl">Tempo da atividade</span><div class="ex-pills"><span class="ex-pill on">15 min</span></div></div></section>
+        <section class="excard"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3L2 12h3v8h5v-5h4v5h5v-8h3L12 3z"/></svg></span><div class="ex-cn"><span class="lbl">Espaço</span><div class="ex-pills"><span class="ex-pill on">Dentro da sala de referência</span></div></div></section>
+        <div class="ex-duo"><section class="excard"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5.5C4.2 4.4 7 4.2 12 6.2c5-2 7.8-1.8 10-.7V19c-2.2-1.1-5-1.3-10 .7-5-2-7.8-1.8-10-.7V5.5zm10.9 2.2v10.4c3.2-1.2 5.3-1.3 7.1-.8V6.6c-1.8-.5-3.9-.4-7.1 1.1z"/></svg></span><div class="ex-cn"><span class="lbl">Unidade temática</span><p>Brincadeiras e jogos</p></div></section><section class="excard"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></span><div class="ex-cn"><span class="lbl">Campo de experiência</span><p>Corpo, gestos e movimentos</p></div></section></div>
+      </article>
     </div>
     <div class="mdl-acoes"><button class="btn" id="exOk" type="button">Entendi</button></div>
   </div>
@@ -1564,11 +1722,11 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
       <p><b style="display:inline;font-size:inherit">A sua opinião vem em primeiro lugar:</b> este formulário valoriza o olhar de quem conhece a prática. A IA só sugere, nada muda sem a sua aprovação, e <b style="display:inline;font-size:inherit">a decisão final é sempre sua.</b></p>
     </div>
   </details>
-  <div class="exlinha"><div class="ex-cena"><div class="ex-bal" aria-hidden="true">Veja um exemplo de ficha preenchida</div><svg class="ex-prof" viewBox="-40 -126 120 176" width="50" height="73" aria-hidden="true"><g id="exLE" transform="translate(-8,-24) rotate(4)"><line y2="36" stroke="#8d5524" stroke-width="9" stroke-linecap="round"/><ellipse cx="0" cy="40" rx="8" ry="4.6" fill="#7b2d4f"/></g><g transform="translate(8,-24) rotate(-4)"><line y2="36" stroke="#8d5524" stroke-width="9" stroke-linecap="round"/><ellipse cx="0" cy="40" rx="8" ry="4.6" fill="#7b2d4f"/></g><g transform="translate(-15,-72) rotate(12)"><line y2="17" stroke="#d99a00" stroke-width="10" stroke-linecap="round"/><g transform="translate(0,17) rotate(-8)"><line y2="17" stroke="#8d5524" stroke-width="7" stroke-linecap="round"/><circle cy="19" r="4.8" fill="#8d5524"/></g></g><rect x="-17" y="-81" width="34" height="62" rx="11" fill="#f2b705"/><path d="M-19 -40L19 -40L24 -18L-24 -18Z" fill="#0f8b8d"/><path d="M-6 -81Q0 -72 6 -81" stroke="#b8860b" stroke-width="1.6" fill="none"/><circle cx="0" cy="-62" r="3.2" fill="#d9480f"/><g fill="#1f130c"><circle cx="-18" cy="-104" r="10"/><circle cx="-10" cy="-114" r="11"/><circle cx="2" cy="-118" r="11"/><circle cx="14" cy="-113" r="11"/><circle cx="21" cy="-102" r="10"/><circle cx="-22" cy="-92" r="7"/><circle cx="23" cy="-91" r="7"/></g><circle cx="0" cy="-98" r="21" fill="#8d5524"/><path d="M-21 -102A21 21 0 0 1 21 -102Q12 -112 0 -111Q-12 -112 -21 -102Z" fill="#1f130c"/><path d="M-23 -106Q0 -121 23 -106L21 -100Q0 -112 -21 -100Z" fill="#d9480f"/><circle cx="-2" cy="-98" r="2.6" fill="#1a1a1a"/><circle cx="12" cy="-98" r="2.6" fill="#1a1a1a"/><circle cx="-8" cy="-91" r="3.5" fill="#e0605a" opacity=".5"/><circle cx="18" cy="-91" r="3.5" fill="#e0605a" opacity=".5"/><path d="M-2 -90Q5 -80 12 -90Z" fill="#6b1f2a"/><g class="exBraco" transform="translate(15,-72)"><g transform="rotate(-80)"><line y2="17" stroke="#d99a00" stroke-width="10" stroke-linecap="round"/><g transform="translate(0,17) rotate(-6)"><line y2="17" stroke="#8d5524" stroke-width="7" stroke-linecap="round"/><circle cy="19" r="4.8" fill="#8d5524"/><line x1="0" y1="21" x2="0" y2="29" stroke="#8d5524" stroke-width="4" stroke-linecap="round"/></g></g></g></svg><button type="button" class="ex-doc-btn" id="exBtn" aria-haspopup="dialog" aria-controls="exModal" aria-label="Veja um exemplo de ficha preenchida" title="Veja um exemplo de ficha preenchida"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 16.5h7M9 9.5h2.5"/></svg><span>Ver exemplo da ficha</span></button></div><button type="button" class="btn sec" id="limparFicha" aria-hidden="true" tabindex="-1" title="Apagar tudo e começar uma ficha do zero">🧹 Limpar ficha</button></div>
+  <div class="exlinha"><div class="ex-cena"><button type="button" class="ex-doc-btn" id="exBtn" aria-haspopup="dialog" aria-controls="exModal" aria-label="Ver exemplo de ficha preenchida" title="Ver exemplo de ficha preenchida"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 16.5h7M9 9.5h2.5"/></svg><span>Ver exemplo de ficha preenchida</span></button></div><button type="button" class="btn sec" id="limparFicha" aria-hidden="true" tabindex="-1" title="Apagar tudo e começar uma ficha do zero">🧹 Limpar ficha</button></div>
   <div id="fichaSlide">
   <div class="cats camposIA" id="camposIA">
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.3V21h3.7L18 9.7 14.3 6 3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></span><span class="cp-r">Nome da atividade</span><input id="t" maxlength="80" required placeholder="Ex.: Corrida do saco"></label>
-  <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 12h8v1.8H8V12zm0 3.6h8v1.8H8v-1.8zM8 9h3v1.8H8V9z"/></svg></span><span class="cp-r">Descrição breve da atividade</span><textarea id="d" maxlength="500" required placeholder="Ex.: As crianças ficam em fila, cada uma dentro de um saco, e pulam até a linha de chegada. Quem cair volta ao início e tenta de novo. A brincadeira termina quando todas chegam."></textarea><span class="aj cnt" id="dCnt"></span></label>
+  <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 12h8v1.8H8V12zm0 3.6h8v1.8H8v-1.8zM8 9h3v1.8H8V9z"/></svg></span><span class="cp-r">Descrição breve da atividade</span><textarea id="d" maxlength="1000" required placeholder="Ex.: As crianças ficam em fila, cada uma dentro de um saco, e pulam até a linha de chegada. Quem cair volta ao início e tenta de novo. A brincadeira termina quando todas chegam."></textarea><span class="aj cnt" id="dCnt"></span></label>
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></span><span class="cp-r">Informações complementares <small>(opcional)</small></span><textarea id="c" maxlength="500" placeholder="Ex.: crianças que ainda não pulam bem podem andar dentro do saco."></textarea></label>
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h8a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4.6 4.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 17a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 0 0 12 17zm4.6 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm0-4.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></span><span class="cp-r">Materiais <small>(opcional)</small></span><input id="mat" maxlength="200" placeholder="Ex.: sacos de pano ou de estopa, cones, giz"></label>
     <div class="veu" id="veuCampos" aria-hidden="true"></div>
@@ -1937,7 +2095,7 @@ $("#ia").onclick=async()=>{
   function veuIA(on){['camposIA','cats'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('atualiza',!!on)})}
   usar.onclick=()=>{
     if(!sug)return;
-    const lim={t:80,d:500,c:500,mat:200};
+    const lim={t:80,d:1000,c:500,mat:200};
     CAMPOS.forEach(([id])=>{
       const el=$("#"+id);if(!el)return;
       el.value=String(sug[id]||"").slice(0,lim[id]);
@@ -1961,13 +2119,13 @@ $("#ia").onclick=async()=>{
     veuIA(true);setTimeout(()=>veuIA(false),700);
     if(!M.open)M.showModal();
     try{
-      const r=await sample.json('Você ajuda professores de Educação Física da educação infantil a preencher corretamente o formulário de uma atividade. Às vezes o professor escreve tudo como uma história ou mistura as informações nos campos errados. Leia os quatro campos abaixo e redistribua o conteúdo, em português do Brasil, assim:\n- "t" (nome da atividade): curto, até 60 caracteres, sem pontuação final.\n- "d" (descrição breve): o que as crianças fazem, como começa e como termina, em frases simples. Até 480 caracteres.\n- "c" (informações complementares): só características que não têm campo próprio, como quantidade de crianças, faixa etária e adaptações (a duração e o espaço da atividade o professor marca em campos separados, então só mantenha duração ou espaço aqui se o professor os escreveu no texto). Frases curtas ou itens separados por vírgula. Até 480 caracteres.\n- "mat" (materiais): SOMENTE uma lista de itens separados por vírgula, pensada para que a coordenação da escola consiga somar e comprar os materiais. Padronize assim: (1) cada item é um objeto concreto, em minúsculas, no PLURAL quando for comum haver vários (cones, bolas, bambolês, colchonetes, cordas); (2) use o nome comum e genérico, sem marca nem quantidade solta (escreva "bolas", não "3 bolas"). COR, TAMANHO e MATERIAL só podem ser removidos quando forem detalhe sem importância; MANTENHA a característica sempre que ela fizer parte da regra ou da dinâmica da brincadeira, ou mudar o objeto. Para decidir, leia a descrição da atividade: se as crianças precisam distinguir, escolher, separar, combinar ou ir até o item por causa da cor ou do tamanho (ex.: "correr até o bambolê vermelho", "pular só nos bambolês verdes", "bolas grandes para os maiores e pequenas para os menores", "um cone de cada cor", ou um semáforo de trânsito em que as cores vermelho, amarelo e verde representam parar, atenção e seguir: nesse caso a cor é essencial, e bambolês azul, laranja e roxo não serviriam para a mesma brincadeira, então liste "bambolês vermelhos, bambolês amarelos, bambolês verdes"). O TEMA da atividade também conta: se o tema ou a regra dá significado à cor, mantenha-a, mantenha a característica no item e, se houver mais de uma, liste cada uma como item separado (ex.: "bambolês vermelhos, bambolês verdes"). Se a cor ou o tamanho for só enfeite ou o professor escreveu por acaso (ex.: "fitas de cetim vermelhas" numa dança livre), remova. Mantenha também quando a característica já define outro objeto (ex.: "bola de meia", "bola de pilates", "garrafa pet", "colete reflexivo"). Se ficar em dúvida se a característica é importante, MANTENHA, porque é pior perder uma informação essencial do que deixar um adjetivo a mais; (3) use sempre o mesmo nome para a mesma coisa: "caixa de som" (nunca som, caixinha, aparelho de som), "colchonetes" (nunca tatame ou tapete, se o professor escreveu colchonete), "tecidos" (para panos, lençóis e TNT, só mantenha "lençóis" se for claramente lençol), "bambolês" (nunca arcos ou aros), "giz" (giz de lousa ou de cera), "fita adesiva" (nunca durex); (4) separe itens diferentes, nunca junte dois objetos no mesmo item ("bolas e cones" vira "bolas, cones"); (5) sem verbos, sem história, sem números, sem artigos; (6) ordene do mais importante para a atividade ao menos importante; (7) não inclua itens que não são material comprável, como "espaço", "pátio", "criança" ou "professor"; (8) NÃO invente materiais que o professor não citou. Exemplos: "3 bolas coloridas e uns cones, o som do celular" vira "bolas, cones, caixa de som"; já "bambolês vermelhos e verdes" numa brincadeira em que as crianças correm até a cor chamada vira "bambolês vermelhos, bambolês verdes". Até 190 caracteres. Se não houver materiais, devolva string vazia.\nREGRAS: preserve o sentido e todas as ideias do professor; mova cada informação para o campo certo; não invente nada que ele não escreveu; não use nomes de crianças; corrija erros de escrita. Além disso, classifique a atividade usando exatamente um item de cada lista: "un" (unidade temática) e "ca" (campo de experiência).\nUnidades: '+UN.join("; ")+'\nCampos: '+CA.join("; ")+'\nResponda só JSON no formato {"t":"...","d":"...","c":"...","mat":"...","un":"...","ca":"..."}.\nNome: '+orig.t+'\nDescrição: '+orig.d+'\nInformações complementares: '+orig.c+'\nMateriais: '+orig.mat);
+      const r=await sample.json('Você ajuda professores de Educação Física da educação infantil a preencher corretamente o formulário de uma atividade. Às vezes o professor escreve tudo como uma história ou mistura as informações nos campos errados. Leia os quatro campos abaixo e redistribua o conteúdo, em português do Brasil, assim:\n- "t" (nome da atividade): curto, até 60 caracteres, sem pontuação final.\n- "d" (descrição breve): o que as crianças fazem, como começa e como termina, em frases simples. Até 980 caracteres.\n- "c" (informações complementares): só características que não têm campo próprio, como quantidade de crianças, faixa etária e adaptações (a duração e o espaço da atividade o professor marca em campos separados, então só mantenha duração ou espaço aqui se o professor os escreveu no texto). Frases curtas ou itens separados por vírgula. Até 480 caracteres.\n- "mat" (materiais): SOMENTE uma lista de itens separados por vírgula, pensada para que a coordenação da escola consiga somar e comprar os materiais. Padronize assim: (1) cada item é um objeto concreto, em minúsculas, no PLURAL quando for comum haver vários (cones, bolas, bambolês, colchonetes, cordas); (2) use o nome comum e genérico, sem marca nem quantidade solta (escreva "bolas", não "3 bolas"). COR, TAMANHO e MATERIAL só podem ser removidos quando forem detalhe sem importância; MANTENHA a característica sempre que ela fizer parte da regra ou da dinâmica da brincadeira, ou mudar o objeto. Para decidir, leia a descrição da atividade: se as crianças precisam distinguir, escolher, separar, combinar ou ir até o item por causa da cor ou do tamanho (ex.: "correr até o bambolê vermelho", "pular só nos bambolês verdes", "bolas grandes para os maiores e pequenas para os menores", "um cone de cada cor", ou um semáforo de trânsito em que as cores vermelho, amarelo e verde representam parar, atenção e seguir: nesse caso a cor é essencial, e bambolês azul, laranja e roxo não serviriam para a mesma brincadeira, então liste "bambolês vermelhos, bambolês amarelos, bambolês verdes"). O TEMA da atividade também conta: se o tema ou a regra dá significado à cor, mantenha-a, mantenha a característica no item e, se houver mais de uma, liste cada uma como item separado (ex.: "bambolês vermelhos, bambolês verdes"). Se a cor ou o tamanho for só enfeite ou o professor escreveu por acaso (ex.: "fitas de cetim vermelhas" numa dança livre), remova. Mantenha também quando a característica já define outro objeto (ex.: "bola de meia", "bola de pilates", "garrafa pet", "colete reflexivo"). Se ficar em dúvida se a característica é importante, MANTENHA, porque é pior perder uma informação essencial do que deixar um adjetivo a mais; (3) use sempre o mesmo nome para a mesma coisa: "caixa de som" (nunca som, caixinha, aparelho de som), "colchonetes" (nunca tatame ou tapete, se o professor escreveu colchonete), "tecidos" (para panos, lençóis e TNT, só mantenha "lençóis" se for claramente lençol), "bambolês" (nunca arcos ou aros), "giz" (giz de lousa ou de cera), "fita adesiva" (nunca durex); (4) separe itens diferentes, nunca junte dois objetos no mesmo item ("bolas e cones" vira "bolas, cones"); (5) sem verbos, sem história, sem números, sem artigos; (6) ordene do mais importante para a atividade ao menos importante; (7) não inclua itens que não são material comprável, como "espaço", "pátio", "criança" ou "professor"; (8) NÃO invente materiais que o professor não citou. Exemplos: "3 bolas coloridas e uns cones, o som do celular" vira "bolas, cones, caixa de som"; já "bambolês vermelhos e verdes" numa brincadeira em que as crianças correm até a cor chamada vira "bambolês vermelhos, bambolês verdes". Até 190 caracteres. Se não houver materiais, devolva string vazia.\nREGRAS: preserve o sentido e todas as ideias do professor; mova cada informação para o campo certo; não invente nada que ele não escreveu; não use nomes de crianças; corrija erros de escrita. Além disso, classifique a atividade usando exatamente um item de cada lista: "un" (unidade temática) e "ca" (campo de experiência).\nUnidades: '+UN.join("; ")+'\nCampos: '+CA.join("; ")+'\nResponda só JSON no formato {"t":"...","d":"...","c":"...","mat":"...","un":"...","ca":"..."}.\nNome: '+orig.t+'\nDescrição: '+orig.d+'\nInformações complementares: '+orig.c+'\nMateriais: '+orig.mat);
       if(meu!==tok)return;
       const n={};CAMPOS.forEach(([id])=>{n[id]=String((r&&r[id])||"").trim()});
       n.un=UN.includes(r&&r.un)?r.un:orig.un;n.ca=CA.includes(r&&r.ca)?r.ca:orig.ca;
       if(!n.t&&!n.d&&!n.c&&!n.mat)throw 0;
       sug=n;desenha(orig,n,false);usar.disabled=false;
-      if(n.t&&n.d.length>=40)iniciaPre({t:n.t.slice(0,80),d:n.d.slice(0,500),c:n.c.slice(0,500),mat:n.mat.slice(0,200)});
+      if(n.t&&n.d.length>=40)iniciaPre({t:n.t.slice(0,80),d:n.d.slice(0,1000),c:n.c.slice(0,500),mat:n.mat.slice(0,200)});
     }catch(e){
       if(meu!==tok)return;
       C.innerHTML='<p class="mh-load">Não consegui melhorar agora. Você pode manter o que escreveu.</p>';
@@ -2232,6 +2390,14 @@ $("#dlg").showModal();
 </script>
 <script>
 (function(){
+  var m=document.getElementById("exModal");if(!m)return;
+  function mede(){var t=m.querySelector(".ex-trilha");if(!t)return;t.style.setProperty("--ex-larg",Math.max(0,t.clientWidth)+"px")}
+  new MutationObserver(function(){if(m.open)mede()}).observe(m,{attributes:true,attributeFilter:["open"]});
+  window.addEventListener("resize",mede);
+})();
+</script>
+<script>
+(function(){
   var b=document.getElementById("exBtn"),m=document.getElementById("exModal"),x=document.getElementById("exX"),ok=document.getElementById("exOk");
   if(!b||!m)return;
   function abre(){if(m.showModal){if(!m.open)m.showModal()}else m.hidden=false;try{x.focus()}catch(e){}}
@@ -2480,6 +2646,96 @@ $("#dlg").showModal();
   if(f && window.MutationObserver) new MutationObserver(agenda).observe(f,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","disabled"]});
   setInterval(agenda,700);   /* garantia: ao trocar de ficha numa sequência, o código preenche os campos sem avisar */
   atualiza();
+})();
+</script>
+<script>
+/* Falar em vez de digitar: usa o reconhecimento de voz do próprio navegador (português do Brasil).
+   Se o navegador não tiver esse recurso, nenhum botão de microfone aparece. */
+(function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return;
+  var IDS=["t","d","c","mat","au"],ativo=null;
+  var ICONE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 0 0-7 0v5a3.5 3.5 0 0 0 3.5 3.5zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.92V19H9.5a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H13v-2.08A6 6 0 0 0 18 11z"/></svg>';
+  function aviso(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+  function maximo(el){var n=parseInt(el.getAttribute("maxlength"),10);return n>0?n:Infinity}
+  function junta(base,txt){
+    txt=(txt||"").trim();if(!txt)return base;
+    var inicio=!base.trim()||/[.!?]\s*$/.test(base);
+    if(inicio)txt=txt.charAt(0).toUpperCase()+txt.slice(1);
+    return base+((!base||/\s$/.test(base))?"":" ")+txt;
+  }
+  function marca(a,on){
+    a.btn.setAttribute("aria-pressed",on?"true":"false");
+    a.btn.setAttribute("aria-label",on?"Parar de ouvir":"Falar em vez de digitar");
+    a.btn.title=on?"Parar de ouvir":"Falar em vez de digitar";
+    var c=a.el.closest(".cp-card");if(c)c.classList.toggle("ouvindo",on);
+  }
+  function escreve(a,texto){
+    var max=maximo(a.el),cheio=texto.length>max;
+    if(cheio)texto=texto.slice(0,max);
+    a.esc=true;a.el.value=texto;a.el.dispatchEvent(new Event("input",{bubbles:true}));a.esc=false;
+    try{a.el.scrollTop=a.el.scrollHeight}catch(e){}
+    return cheio;
+  }
+  function para(aviseFim){
+    var a=ativo;if(!a)return;
+    ativo=null;a.on=false;
+    try{a.rec.stop()}catch(e){}
+    marca(a,false);
+    if(aviseFim)aviso(aviseFim);
+  }
+  function inicia(el,btn){
+    para();
+    var rec=new SR();
+    rec.lang="pt-BR";rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
+    var a={el:el,btn:btn,rec:rec,base:el.value,on:true,esc:false,ultimaFala:Date.now()};
+    ativo=a;marca(a,true);
+    aviso("Pode falar. Toque no microfone laranja para parar.");
+    rec.onresult=function(e){
+      a.ultimaFala=Date.now();
+      var fin="",tmp="";
+      for(var i=e.resultIndex;i<e.results.length;i++){
+        var r=e.results[i];
+        if(r.isFinal)fin+=r[0].transcript;else tmp+=r[0].transcript;
+      }
+      if(fin){
+        a.base=junta(a.base,fin);
+        if(escreve(a,a.base)){a.base=a.el.value;if(ativo===a)para("Limite de caracteres deste campo atingido.");return}
+        a.base=a.el.value;
+      }
+      if(tmp)escreve(a,junta(a.base,tmp));
+    };
+    rec.onerror=function(e){
+      var er=e&&e.error;
+      if(er==="not-allowed"||er==="service-not-allowed"){if(ativo===a)para("Permita o uso do microfone no navegador para falar.")}
+      else if(er==="audio-capture"){if(ativo===a)para("Não encontrei um microfone neste aparelho.")}
+      else if(er==="network"){if(ativo===a)para("Sem conexão para reconhecer a voz. Tente de novo.")}
+    };
+    rec.onend=function(){
+      if(!a.on||ativo!==a)return;
+      if(Date.now()-a.ultimaFala>45000){para("Microfone desligado porque ninguém falou.");return}
+      setTimeout(function(){if(a.on&&ativo===a){try{rec.start()}catch(e){para()}}},250);
+    };
+    try{rec.start()}catch(e){para("Não consegui ligar o microfone.")}
+  }
+  IDS.forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    var card=el.closest(".cp-card");if(!card||card.querySelector(".mic"))return;
+    var b=document.createElement("button");
+    b.type="button";b.className="mic";b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label","Falar em vez de digitar");b.title="Falar em vez de digitar";
+    b.innerHTML=ICONE;
+    b.addEventListener("click",function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      if(ativo&&ativo.el===el)para();else inicia(el,b);
+    });
+    card.appendChild(b);card.classList.add("tem-mic");
+    /* se a pessoa digitar ou apagar enquanto o microfone está ligado, a fala continua a partir do texto atual */
+    el.addEventListener("input",function(){if(ativo&&ativo.el===el&&!ativo.esc)ativo.base=el.value});
+  });
+  document.addEventListener("visibilitychange",function(){if(document.hidden)para()});
+  window.addEventListener("pagehide",function(){para()});
+  var form=document.getElementById("f");if(form)form.addEventListener("reset",function(){para()});
 })();
 </script>
 </body></html>
