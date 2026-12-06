@@ -1189,6 +1189,26 @@
 #gate .gt-m{min-height:1.2em;margin:6px 2px 0;text-align:center;font-weight:600;font-size:.92rem;color:#0f8b8d}
 #gate .gt-m.erro{color:#c0392b}
 
+/* camada de carregamento / aviso: assume o meio do quadro de boas-vindas (a casinha e tudo mais ficam por baixo) */
+#gate .gt-veu{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 26px;text-align:center;border-radius:30px;background:rgba(255,255,255,.97);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s}
+#gate .gt-veu.on{opacity:1;visibility:visible;pointer-events:auto}
+#gate .gt-roda{position:relative;width:96px;height:96px;display:grid;place-items:center}
+#gate .gt-roda svg{width:62px;height:62px;display:block;animation:gtGiraG 1.5s cubic-bezier(.5,.1,.5,.9) infinite}
+#gate .gt-roda::before{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid #d6efed;border-top-color:#0f8b8d;animation:gtGiraG 1s linear infinite}
+#gate .gt-veu-t{margin:0;font:600 1.15rem/1.3 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+#gate .gt-veu-p{margin:0;font-size:.95rem;line-height:1.5;color:#4a4a4a}
+#gate .gt-veu-p b{color:#9a4a12}
+#gate .gt-veu .gt-aviso{display:none;width:100%;flex-direction:column;align-items:center;gap:12px}
+#gate .gt-veu.aviso .gt-aviso{display:flex;animation:gtSobe .45s ease both}
+#gate .gt-veu.aviso .gt-carrega{display:none}
+#gate .gt-veu .gt-carrega{display:flex;flex-direction:column;align-items:center;gap:16px}
+#gate .gt-veu-ic{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#fff3e3;border:2.5px dashed #f0cfa8}
+#gate .gt-veu-ic svg{width:34px;height:34px}
+#gate .gt-veu-b{width:100%;min-height:50px;padding:10px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);color:#fff;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 8px 18px rgba(15,139,141,.3)}
+#gate .gt-veu-b:active{transform:scale(.97)}
+@keyframes gtGiraG{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#gate .gt-roda svg,#gate .gt-roda::before{animation-duration:3s}}
+
 #gate .gt-up{animation:gtSobe .5s cubic-bezier(.22,.9,.36,1) var(--d,.5s) both}
 
 @keyframes gtEntra{0%{opacity:0;transform:translateY(36px) scale(.94)}100%{opacity:1;transform:none}}
@@ -1485,6 +1505,7 @@
 <p class="gt-dica gt-up" style="--d:1.12s" id="gt-dica">Marque as três confirmações para entrar.</p>
 <div class="gt-m" id="gt-msg" role="status" aria-live="polite"></div>
 </div>
+<div class="gt-veu" id="gt-veu" role="status" aria-live="polite"><div class="gt-carrega"><div class="gt-roda"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.2 1.5-5 2.4-8.3 2.4-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></div><p class="gt-veu-t" id="gt-veu-t">Carregando a sua conta...</p><p class="gt-veu-p">Só um instante, estamos conferindo o seu cadastro.</p></div><div class="gt-aviso"><div class="gt-veu-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#e8590c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6Z"/><path d="M12 8.5v4.2"/><circle cx="12" cy="15.8" r=".6" fill="#e8590c"/></svg></div><p class="gt-veu-t">Conta não encontrada</p><p class="gt-veu-p">A plataforma <b>Colabora, Prof</b> é apenas para pessoas cadastradas. O administrador vai analisar o seu caso e, se achar pertinente, você poderá entrar. Em <b>até 24 horas</b> você terá acesso ao Colabora, Prof.</p><p class="gt-veu-p" id="gt-veu-mail" style="font-size:.85rem;color:#7a8a89"></p><button class="gt-veu-b" id="gt-veu-ok" type="button">Entendi</button></div></div>
 </div></div>
 <script>
 /* ===== PORTA DE ENTRADA DOS PARTICIPANTES (fase de teste) =====
@@ -1512,22 +1533,29 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     if(dc) dc.textContent=n<cks.length?(n?'Faltam '+(cks.length-n)+' para entrar.':'Marque as três confirmações para entrar.'):'Tudo certo! Agora é só entrar.';
   }
   cks.forEach(function(c){ c.addEventListener('change',confere); });
+  var veu=document.getElementById('gt-veu'), veuOk=document.getElementById('gt-veu-ok'), veuMail=document.getElementById('gt-veu-mail');
+  function veuCarrega(){ if(veu){ veu.classList.remove('aviso'); veu.classList.add('on'); } }
+  function veuAviso(mail){ if(veu){ if(veuMail) veuMail.textContent=mail?('E-mail usado: '+mail):''; veu.classList.add('aviso','on'); } }
+  function veuFecha(){ if(veu){ veu.classList.remove('on'); setTimeout(function(){ veu.classList.remove('aviso'); },380); } }
+  if(veuOk) veuOk.addEventListener('click',function(){ veuFecha(); msg(''); confere(); });
+  window.colaboraGateAviso=function(mail){ msg(''); veuAviso(mail); confere(); };   /* usado também pelo login automático ao barrar e-mail não cadastrado */
   bt.addEventListener('click',function(){
     bt.disabled=true; msg('Abrindo o Google...');
     window.colaboraLoginGoogle().then(function(c){
       var mail=String(c.email||'').toLowerCase();
+      msg(''); veuCarrega();   /* logotipo do Google girando no meio do quadro: carregando a conta */
       var checa=mail==='dhuardogrdb@gmail.com'?Promise.resolve(true):window.colaboraEhAdmin?window.colaboraEhAdmin(mail).then(function(a){ return a||(window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):false); }):window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):Promise.resolve((function(){ var L=window.COLABORA_PARTICIPANTES; return !(L&&L.length)||L.indexOf(mail)>=0; })());
       return checa.then(function(ok){
         if(!ok){
-          msg('O e-mail '+mail+' não está na lista de participantes da pesquisa. O administrador será avisado desta tentativa. Se você usa outro e-mail do Google, entre com ele.',true);
-          return Promise.resolve(window.colaboraAvisaTentativa&&window.colaboraAvisaTentativa(c)).catch(function(){}).then(function(){ return window.colaboraSair&&window.colaboraSair(); }).then(function(){ confere(); });
+          /* administrador é avisado da tentativa; a pessoa vê a mensagem de que a plataforma é só para cadastrados (acesso em até 24 horas, se aprovado) */
+          return Promise.resolve(window.colaboraAvisaTentativa&&window.colaboraAvisaTentativa(c)).catch(function(){}).then(function(){ return window.colaboraSair&&window.colaboraSair(); }).catch(function(){}).then(function(){ veuAviso(mail); confere(); });
         }
         return Promise.resolve(window.colaboraRegistraParticipante?window.colaboraRegistraParticipante(c):null).then(function(cod){
         try{ localStorage.setItem(CH,JSON.stringify({codigo:cod||null,aceiteEm:new Date().toISOString()})); }catch(e){}
         window.colaboraPortaLibera();
         });
       });
-    }).catch(function(){ msg('Não consegui entrar. Confira a internet e tente de novo.',true); confere(); });
+    }).catch(function(){ veuFecha(); msg('Não consegui entrar. Confira a internet e tente de novo.',true); confere(); });
   });
 })();
 </script>
@@ -3867,7 +3895,16 @@ function qrMatriz(texto){
     setTimeout(function(){ var b=document.getElementById('nav-favoritos'); if(b&&!b.hidden) b.click(); else location.href='index.html#favoritos'; },180);
   });
   $('lg-sair').addEventListener('click',function(){
-    window.colaboraSair().then(function(){ conta=null; window._lgPendente=null; iconeTopo(null); fecha(); });
+    /* sair de verdade: encerra a sessão (o aoSair guarda na nuvem e limpa o aparelho) e atualiza o site sozinho,
+       para a pessoa voltar à tela inicial e passar de novo pela validação da conta, sem ver o resto do site deslogada */
+    var recarregou=false;
+    function atualiza(){ if(recarregou) return; recarregou=true; location.reload(); }
+    var sair;
+    try{ sair=Promise.resolve(window.colaboraSair()); }catch(e){ sair=Promise.resolve(); }
+    sair.then(function(){ conta=null; window._lgPendente=null; try{ iconeTopo(null); fecha(); }catch(e){} })
+        .catch(function(){})
+        .then(function(){ setTimeout(atualiza,350); });   /* mesmo se algo falhar, a página atualiza */
+    setTimeout(atualiza,4000);   /* garantia: sem rede, não fica preso */
   });
 })();
 </script>
@@ -4203,6 +4240,7 @@ function qrMatriz(texto){
         if(window.colaboraPortaFecha) window.colaboraPortaFecha();
         try{ if(window.colaboraAvisaTentativa) await window.colaboraAvisaTentativa(dados(u)); }catch(e){}   /* avisa o administrador enquanto ainda está logado */
         try{ await authMod.signOut(auth); }catch(e){}
+        if(window.colaboraGateAviso) window.colaboraGateAviso(mailU);
         return;
       }
     }catch(e){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
