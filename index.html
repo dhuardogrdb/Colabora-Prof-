@@ -1301,6 +1301,9 @@
 .pt-ad-mais.aberto{transform:rotate(45deg)}
 .pt-ad-mais[hidden],.pt-ad-novo[hidden],.pt-ad-lista[hidden]{display:none}
 .pt-ad-novo{margin-top:14px}
+.pt-prof-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ger .pt-prof .pt-prof-topo h3,.ger-corpo .pt-prof .pt-prof-topo h3,.pt-prof .pt-prof-topo h3{margin:0}
+.pt-prof .pt-ad-mais{width:42px;height:42px}
 .pt-add-adm{background:#ffd166;color:#3b2800}
 .pt-ad-info{margin-top:10px;font:700 .92rem/1.35 system-ui,sans-serif;color:#fff3cf}
 .pt-ad-info:empty{display:none}
@@ -1351,12 +1354,18 @@
       +'<div class="pt-ad-novo" id="pt-adm-novo" hidden><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="e-mail do outro administrador" autocomplete="off" autocapitalize="none"><button class="pt-add pt-add-adm" id="pt-adm-add" type="button">Adicionar</button></div></div>'
       +'<div class="pt-ad-info" id="pt-adm-info" role="status" aria-live="polite"></div>'
       +'<ul class="pt-ad-lista" id="pt-adm-lista"></ul></div>'
-      +'<div class="pt-prof" id="pt-prof"><h3>Professores participantes</h3>'
-      +'<p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
-      +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div>'
+      +'<div class="pt-prof" id="pt-prof"><div class="pt-prof-topo"><h3>Professores participantes</h3><button class="pt-ad-mais" id="pt-prof-mais" type="button" aria-expanded="false" aria-label="Adicionar professor">+</button></div>'
+      +'<div class="pt-ad-novo" id="pt-prof-novo" hidden><p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
+      +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div></div>'
       +'<div class="pt-resumo-linha"><div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" role="status" aria-live="polite"></div></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div>';
     c.insertBefore(d,c.firstChild);
     var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
+    var profMais=d.querySelector('#pt-prof-mais'), profNovo=d.querySelector('#pt-prof-novo');
+    function fechaProf(){ profNovo.hidden=true; profMais.classList.remove('aberto'); profMais.setAttribute('aria-expanded','false'); }
+    profMais.addEventListener('click',function(){
+      var abre=profNovo.hidden; profNovo.hidden=!abre; profMais.classList.toggle('aberto',abre); profMais.setAttribute('aria-expanded',abre?'true':'false');
+      info(''); if(abre) inp.focus();
+    });
     var ADMIN_EMAIL='dhuardogrdb@gmail.com';
     function info(t,e){ inf.textContent=t; inf.className='pt-info'+(e?' erro':''); }
     function carregando(t){ ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span></span></li>'; ul.querySelector('li span:last-child').textContent=t; }
@@ -1401,7 +1410,7 @@
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ info('Esse e-mail não parece certo.',true); return; }
       if(ehAdm(m)){ info('Esse e-mail é de administrador, que não entra como participante.',true); return; }
       if(lista.indexOf(m)>=0){ info('Esse e-mail já está na lista.',true); return; }
-      var nova=lista.concat([m]); inp.value=''; salva(nova,'Adicionado.');
+      var nova=lista.concat([m]); inp.value=''; fechaProf(); salva(nova,'Adicionado.');
     });
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
     /* ---- administradores extras (só o administrador principal vê e mexe neste cartão) ---- */
