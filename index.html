@@ -1252,7 +1252,7 @@
 @media (max-height:700px){#gate .gt-veu.aviso{padding-top:12px}#gate .gt-veu.aviso .gt-cena2{max-width:220px}#gate .gt-veu.aviso .gt-veu-p.gt-lead{margin-bottom:12px}#gate .gt-env{padding:10px 12px;margin-bottom:8px}#gate .gt-mail{margin-bottom:10px}}
 /* o aviãozinho que sai voando da tela (criado pelo script, solto por cima de tudo) */
 #gate .gt-veu:not(.aviso) .gt-logo{display:none}
-#gate .gt-logo{position:sticky;align-self:stretch;flex:0 0 auto;bottom:0;margin:auto 0 -28px;padding:0 0 10px;text-align:center;pointer-events:none;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;opacity:.85;animation:gtSobe .5s ease 3.4s both}#gate .gt-logo span{color:#0f8b8d}#gate .gt-logo b{color:#e8590c;font-weight:700}
+#gate .gt-logo{position:sticky;align-self:stretch;flex:0 0 auto;bottom:0;margin:auto 0 -28px;padding:0 0 10px;text-align:center;pointer-events:none;font:700 1.25rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;opacity:.85;animation:gtSobe .5s ease 3.4s both}#gate .gt-logo span{color:#0f8b8d}#gate .gt-logo b{color:#e8590c;font-weight:700}
 #gate .gt-traco{position:absolute;left:0;top:0;width:9px;height:3px;margin:-1.5px 0 0 -4.5px;border-radius:2px;background:#e8590c;opacity:0;pointer-events:none;z-index:6}
 .gt-voo{position:absolute;left:0;top:0;z-index:7;width:36px;height:24px;margin:-12px 0 0 -18px;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 3px rgba(60,30,0,.22))}
 .gt-voo svg{display:block;width:100%;height:100%;overflow:visible}
@@ -1576,12 +1576,15 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     vooEls=[];
   }
   function caminhoVoo(S,vw,vh){
-    var E={x:vw+70,y:S.y-40}, dx=E.x-S.x, dy=E.y-S.y, L=Math.sqrt(dx*dx+dy*dy), ux=dx/L, uy=dy/L, nx=uy, ny=-ux;
-    var f=Math.max(.85,Math.min(1.35,L/620)), R=36*f;
-    var loc=[[0,0],[55*f,28*f],[125*f,34*f],[185*f,14*f],[225*f,6*f]], c0=[250*f,40*f];
-    for(var k=0;k<8;k++){ var th=(-90+45*k)*Math.PI/180; loc.push([c0[0]+R*Math.cos(th), c0[1]+R*Math.sin(th)]); }
-    loc.push([310*f,-4*f],[400*f,8*f],[Math.max(500*f,L*.78),30*f],[L+90,26],[L+260,34]);
-    var P=loc.map(function(q){ return {x:S.x+ux*q[0]+nx*q[1], y:S.y+uy*q[0]+ny*q[1]}; });
+    /* tudo em coordenadas do quadro: sobe da mão, faz UM laço redondo dentro do quadro e segue reto para a direita até sair. Nunca volta. */
+    var xs=S.x, ys=S.y, R=Math.max(16,Math.min(28,vw*.07));
+    var cx=Math.min(xs+vw*.28, vw-R-70), cy=Math.max(R+30, ys-vh*.2);   /* centro do laço */
+    var bx=cx, by=cy+R;                                                   /* base do laço: entra e sai por aqui */
+    var P=[{x:xs,y:ys},{x:xs+(bx-xs)*.5,y:ys+(by-ys)*.55},{x:bx-R*.9,y:by}];
+    /* laço: parte da base, sobe pela direita, passa pelo topo, desce pela esquerda e volta à base (uma volta só) */
+    for(var k=0;k<8;k++){ var a=Math.PI/2-k*Math.PI/4; P.push({x:cx+R*Math.cos(a), y:cy+R*Math.sin(a)*-1}); }
+    P.push({x:bx+R*1.1,y:by-1});
+    P.push({x:(bx+vw)/2,y:by-10},{x:vw+40,y:by-18},{x:vw+160,y:by-28});
     var out=[], N=14;
     for(var i=0;i<P.length-1;i++){
       var p0=P[Math.max(0,i-1)], p1=P[i], p2=P[i+1], p3=P[Math.min(P.length-1,i+2)];
@@ -1598,6 +1601,8 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
       if(i>0) while(d-ang>180) d-=360; if(i>0) while(d-ang<-180) d+=360;
       q.a=ang=d;
     });
+    /* corta no primeiro ponto fora do quadro: depois disso o avião não existe mais */
+    for(var m=0;m<out.length;m++){ if(out[m].x>vw+30){ out.length=m+1; break; } }
     return out;
   }
   function lancaAviao(){
@@ -1617,7 +1622,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     for(var k=1;k<n;k++){
       var q=pts[k]; acc+=Math.hypot(q.x-prev.x,q.y-prev.y); prev=q;
       if(acc<17) continue; acc=0;
-      var lx=q.x-vr.left, ly=q.y-vr.top;
+      var lx=q.x, ly=q.y;
       if(lx<4||ly<4||lx>vr.width-4||ly>vr.height-4) continue;
       var d=document.createElement('i'); d.className='gt-traco';
       d.style.transform='translate('+lx.toFixed(1)+'px,'+ly.toFixed(1)+'px) rotate('+q.a.toFixed(1)+'deg)';
