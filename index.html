@@ -1190,10 +1190,10 @@
 #gate .gt-m.erro{color:#c0392b}
 
 /* camada de carregamento / aviso: assume o meio do quadro de boas-vindas (a casinha e tudo mais ficam por baixo) */
-#gate .gt-veu{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 26px;text-align:center;border-radius:30px;background:rgba(255,255,255,.97);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s}
+#gate .gt-veu{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 26px;text-align:center;border-radius:30px;background:#fff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s}
 #gate .gt-veu.on{opacity:1;visibility:visible;pointer-events:auto}
 #gate .gt-roda{position:relative;width:96px;height:96px;display:grid;place-items:center}
-#gate .gt-roda svg{width:62px;height:62px;display:block;animation:gtGiraG 1.5s cubic-bezier(.5,.1,.5,.9) infinite}
+#gate .gt-roda svg{width:62px;height:62px;display:block}
 #gate .gt-roda::before{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid #d6efed;border-top-color:#0f8b8d;animation:gtGiraG 1s linear infinite}
 #gate .gt-veu-t{margin:0;font:600 1.15rem/1.3 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
 #gate .gt-veu-p{margin:0;font-size:.95rem;line-height:1.5;color:#4a4a4a}
@@ -1207,6 +1207,52 @@
 #gate .gt-veu-b{width:100%;min-height:50px;padding:10px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);color:#fff;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 8px 18px rgba(15,139,141,.3)}
 #gate .gt-veu-b:active{transform:scale(.97)}
 @keyframes gtGiraG{to{transform:rotate(360deg)}}
+
+/* cena da conta não encontrada (no espaço branco, abaixo do cenário): a professora fica triste, dobra o papel, joga o aviãozinho e ele sai voando da tela */
+#gate .gt-cena2{display:block;width:100%;max-width:330px;height:auto;overflow:visible;margin:0 auto -4px}
+#gate .gt-boca-triste,#gate .gt-sobr,#gate .gt-lag{display:none}
+#gate.gt-triste .gt-boca-feliz{display:none}
+#gate.gt-triste .gt-boca-triste,#gate.gt-triste .gt-sobr,#gate.gt-triste .gt-lag{display:inline}
+#gate .gt-braco-e{transform-origin:0 0;transform:rotate(8deg)}
+#gate .gt-braco-d{transform-origin:0 0;transform:rotate(-8deg)}
+#gate.gt-triste .gt-braco-d{animation:gtJoga 2.5s cubic-bezier(.4,0,.2,1) both}
+#gate.gt-enviou .gt-braco-d{animation:gtAcena 1.3s ease-in-out infinite}
+#gate.gt-triste .gt-corpo-g{animation:gtSoluca 1.1s ease-in-out infinite}
+#gate.gt-triste .gt-lag{animation:gtLagrima 1.6s ease-in infinite}
+#gate .gt-folha,#gate .gt-mao,#gate .gt-voa{opacity:0}
+#gate.gt-triste .gt-folha{animation:gtFolha 2.5s ease both}
+#gate.gt-triste .gt-mao{animation:gtMao 2.5s linear both}
+#gate.gt-triste .gt-voa{animation:gtVoa 2.7s linear 2.45s both}
+@keyframes gtJoga{0%,72%{transform:rotate(-8deg)}84%{transform:rotate(25deg)}100%{transform:rotate(-140deg)}}
+@keyframes gtAcena{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-188deg)}}
+@keyframes gtFolha{0%{opacity:0;transform:scale(0)}8%{opacity:1;transform:scale(1.15)}12%,52%{opacity:1;transform:scale(1)}66%{opacity:1;transform:scale(.15,1)}70%,100%{opacity:0;transform:scale(.1,1)}}
+@keyframes gtMao{0%,64%{opacity:0;transform:rotate(-12deg) scale(.3)}72%{opacity:1;transform:rotate(-12deg) scale(1.3)}84%{opacity:1;transform:rotate(-53deg) scale(1.3)}98%{opacity:1;transform:rotate(105deg) scale(1.3)}100%{opacity:0;transform:rotate(110deg) scale(1.3)}}
+@keyframes gtVoa{
+0%{opacity:0;transform:translate(0px,0px) rotate(-30deg) scale(1.4)}
+.5%{opacity:1;transform:translate(0px,0px) rotate(-30deg) scale(1.4);animation-timing-function:ease-in}
+18%{opacity:1;transform:translate(34px,-18px) rotate(-38deg) scale(1.35)}
+38%{opacity:1;transform:translate(84px,-8px) rotate(-6deg) scale(1.2)}
+58%{opacity:1;transform:translate(130px,-34px) rotate(-36deg) scale(1.05)}
+78%{opacity:1;transform:translate(180px,-30px) rotate(-12deg) scale(.9)}
+92%{opacity:1}
+100%{opacity:0;transform:translate(260px,-52px) rotate(-22deg) scale(.6)}}
+@keyframes gtLagrima{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+@keyframes gtSoluca{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+
+/* o aviso fica só no corpo do quadro: o cenário (céu, casinha e professora) continua à mostra por cima */
+#gate .gt-c.gt-trava{overflow:hidden}
+#gate .gt-veu.aviso{top:170px;justify-content:flex-start;gap:10px;padding:8px 22px 18px;border-radius:0 0 30px 30px;overflow-x:hidden;overflow-y:auto}
+#gate .gt-veu.aviso .gt-aviso{gap:10px}
+#gate .gt-a1{animation:gtSobe .5s ease .15s both}
+#gate .gt-a2{animation:gtSobe .5s ease .4s both}
+#gate .gt-env{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;background:#fff8ee;border:1.5px dashed #f0cfa8;text-align:left;animation:gtSobe .6s ease 4.5s both}
+#gate .gt-env svg{flex:0 0 auto;width:40px;height:40px}
+#gate .gt-env b{display:block;margin-bottom:3px;font:700 1.02rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#9a4a12}
+#gate .gt-env span{font-size:.9rem;line-height:1.4;color:#4a4a4a}
+#gate .gt-env u{text-decoration:none;font-weight:700;color:#0f8b8d}
+#gate .gt-rel-min{transform-box:fill-box;transform-origin:50% 100%;animation:gtGiraG 6s linear infinite}
+#gate .gt-veu.aviso .gt-veu-b{animation:gtSobe .5s ease .9s both}
+@media (prefers-reduced-motion:reduce){#gate.gt-triste .gt-voa,#gate.gt-triste .gt-mao,#gate.gt-triste .gt-folha{animation:none;opacity:0}#gate.gt-triste .gt-braco-d,#gate.gt-triste .gt-corpo-g,#gate.gt-triste .gt-lag{animation:none}}
 @media (prefers-reduced-motion:reduce){#gate .gt-roda svg,#gate .gt-roda::before{animation-duration:3s}}
 
 #gate .gt-up{animation:gtSobe .5s cubic-bezier(.22,.9,.36,1) var(--d,.5s) both}
@@ -1462,23 +1508,6 @@
 <g class="gt-flor"><path d="M40 98V84" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="81" r="5" fill="#ff8fa3"/><circle cx="40" cy="81" r="2" fill="#ffd43b"/></g>
 <g class="gt-flor"><path d="M66 100V90" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="66" cy="87" r="4.5" fill="#ffc83d"/><circle cx="66" cy="87" r="1.8" fill="#e8590c"/></g>
 <g class="gt-flor"><path d="M386 100V90" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="386" cy="87" r="4.5" fill="#ff8fa3"/><circle cx="386" cy="87" r="1.8" fill="#ffd43b"/></g>
-<g class="gt-prof" transform="translate(208,104)">
-<ellipse cx="0" cy="2" rx="22" ry="4" fill="rgba(20,70,60,.18)"/>
-<path d="M-7 -28V-6M7 -28V-6" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/>
-<ellipse cx="-8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><ellipse cx="8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/>
-<rect x="-16" y="-48" width="32" height="22" rx="6" fill="#2d3a4a"/>
-<g transform="translate(-16,-70) rotate(-12)"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g>
-<rect x="-17" y="-81" width="34" height="38" rx="11" fill="#e8590c"/>
-<path d="M-6 -81L0 -64L6 -81" stroke="#444" stroke-width="1.6" fill="none"/>
-<rect x="-3.5" y="-64" width="7" height="5" rx="2" fill="#f5c518" stroke="#444"/>
-<g class="gt-aceno" transform="translate(16,-72)"><line x2="14" y2="-20" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cx="14.5" cy="-23" r="5" fill="#ffd9b3"/><line x2="4" y2="-6" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g>
-<ellipse cx="-25" cy="-92" rx="6" ry="12" transform="rotate(12 -25 -92)" fill="#5a3a22"/><circle cx="-21" cy="-101" r="3" fill="#0f8b8d"/>
-<circle cy="-100" r="21" fill="#ffd9b3"/>
-<path d="M-21 -102A21 21 0 0 1 21 -102Q8 -115 -21 -102Z" fill="#5a3a22"/>
-<circle cx="-7" cy="-100" r="2.6" fill="#222"/><circle cx="7" cy="-100" r="2.6" fill="#222"/>
-<circle cx="-13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><circle cx="13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/>
-<path d="M-7 -92Q0 -83 7 -92Z" fill="#7a2230"/>
-</g>
 </svg>
 <span class="gt-onda"></span>
 </div>
@@ -1505,7 +1534,7 @@
 <p class="gt-dica gt-up" style="--d:1.12s" id="gt-dica">Marque as três confirmações para entrar.</p>
 <div class="gt-m" id="gt-msg" role="status" aria-live="polite"></div>
 </div>
-<div class="gt-veu" id="gt-veu" role="status" aria-live="polite"><div class="gt-carrega"><div class="gt-roda"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.2 1.5-5 2.4-8.3 2.4-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></div><p class="gt-veu-t" id="gt-veu-t">Carregando a sua conta...</p><p class="gt-veu-p">Só um instante, estamos conferindo o seu cadastro.</p></div><div class="gt-aviso"><div class="gt-veu-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#e8590c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6Z"/><path d="M12 8.5v4.2"/><circle cx="12" cy="15.8" r=".6" fill="#e8590c"/></svg></div><p class="gt-veu-t">Conta não encontrada</p><p class="gt-veu-p">A plataforma <b>Colabora, Prof</b> é apenas para pessoas cadastradas. O administrador vai analisar o seu caso e, se achar pertinente, você poderá entrar. Em <b>até 24 horas</b> você terá acesso ao Colabora, Prof.</p><p class="gt-veu-p" id="gt-veu-mail" style="font-size:.85rem;color:#7a8a89"></p><button class="gt-veu-b" id="gt-veu-ok" type="button">Entendi</button></div></div>
+<div class="gt-veu" id="gt-veu" role="status" aria-live="polite"><div class="gt-carrega"><div class="gt-roda"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.2 1.5-5 2.4-8.3 2.4-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></div><p class="gt-veu-t" id="gt-veu-t">Carregando a sua conta...</p><p class="gt-veu-p">Só um instante, estamos conferindo o seu cadastro.</p></div><div class="gt-aviso"><svg class="gt-cena2" viewBox="0 0 300 150" aria-hidden="true"><ellipse cx="105" cy="145" rx="32" ry="5" fill="rgba(20,70,60,.14)"/><g transform="translate(105,144) scale(1.1)"><g class="gt-corpo-g"><path d="M-7 -28V-6M7 -28V-6" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="-8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><ellipse cx="8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><rect x="-16" y="-48" width="32" height="22" rx="6" fill="#2d3a4a"/><rect x="-17" y="-81" width="34" height="38" rx="11" fill="#e8590c"/><path d="M-6 -81L0 -64L6 -81" stroke="#444" stroke-width="1.6" fill="none"/><rect x="-3.5" y="-64" width="7" height="5" rx="2" fill="#f5c518" stroke="#444"/><g transform="translate(-19,-72)"><g class="gt-braco-e"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.6" fill="#ffd9b3"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g></g><g transform="translate(19,-72)"><g class="gt-braco-d"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.6" fill="#ffd9b3"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/><g transform="translate(0,24)"><g class="gt-folha"><rect x="-7" y="-9" width="14" height="18" rx="1.5" fill="#fff" stroke="#e2d4bf"/><path d="M-4 -4H4M-4 0H4M-4 4H2" stroke="#e2d4bf" stroke-width="1.2" stroke-linecap="round" fill="none"/></g></g><g transform="translate(0,24)"><g class="gt-mao"><polygon points="13,0 -10,-8 -5,0 -10,8" fill="#e8590c"/><polygon points="13,0 -5,0 -10,8" fill="#b8460a"/></g></g></g></g><ellipse cx="-25" cy="-92" rx="6" ry="12" transform="rotate(12 -25 -92)" fill="#5a3a22"/><circle cx="-21" cy="-101" r="3" fill="#0f8b8d"/><circle cy="-100" r="21" fill="#ffd9b3"/><path d="M-21 -102A21 21 0 0 1 21 -102Q8 -115 -21 -102Z" fill="#5a3a22"/><circle cx="-7" cy="-100" r="2.6" fill="#222"/><circle cx="7" cy="-100" r="2.6" fill="#222"/><circle cx="-13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><circle cx="13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><path class="gt-boca-feliz" d="M-7 -92Q0 -83 7 -92Z" fill="#7a2230"/><path class="gt-boca-triste" d="M-5.5 -87.5Q0 -93 5.5 -87.5" fill="none" stroke="#7a2230" stroke-width="2.2" stroke-linecap="round"/><path class="gt-sobr" d="M-11.5 -105L-4 -108.5M4 -108.5L11.5 -105" fill="none" stroke="#8a5a3a" stroke-width="1.8" stroke-linecap="round"/><path class="gt-lag" d="M-8 -96Q-10.6 -91.8 -8 -90.2Q-5.4 -91.8 -8 -96Z" fill="#7fd3ff"/></g></g><g transform="translate(142.8,44.6)"><g class="gt-voa"><polygon points="13,0 -10,-8 -5,0 -10,8" fill="#e8590c"/><polygon points="13,0 -5,0 -10,8" fill="#b8460a"/></g></g></svg><p class="gt-veu-t gt-a1">Conta não encontrada</p><p class="gt-veu-p gt-a2">O <b>Colabora, Prof</b> é apenas para pessoas cadastradas.</p><div class="gt-env"><svg viewBox="0 0 24 24" fill="none" stroke="#0f8b8d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#fff"/><path d="M12 12L16 14.2" stroke="#0f8b8d"/><path class="gt-rel-min" d="M12 12V5.8" stroke="#e8590c"/><circle cx="12" cy="12" r=".9" fill="#0f8b8d" stroke="none"/></svg><div><b>Seu pedido já foi enviado!</b><span>O administrador vai analisar o seu caso e, se achar pertinente, você terá acesso em <u>até 24 horas</u>.</span></div></div><p class="gt-veu-p" id="gt-veu-mail" style="font-size:.82rem;color:#7a8a89;margin:0"></p><button class="gt-veu-b" id="gt-veu-ok" type="button">Entendi</button></div></div>
 </div></div>
 <script>
 /* ===== PORTA DE ENTRADA DOS PARTICIPANTES (fase de teste) =====
@@ -1534,9 +1563,18 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   }
   cks.forEach(function(c){ c.addEventListener('change',confere); });
   var veu=document.getElementById('gt-veu'), veuOk=document.getElementById('gt-veu-ok'), veuMail=document.getElementById('gt-veu-mail');
-  function veuCarrega(){ if(veu){ veu.classList.remove('aviso'); veu.classList.add('on'); } }
-  function veuAviso(mail){ if(veu){ if(veuMail) veuMail.textContent=mail?('E-mail usado: '+mail):''; veu.classList.add('aviso','on'); } }
-  function veuFecha(){ if(veu){ veu.classList.remove('on'); setTimeout(function(){ veu.classList.remove('aviso'); },380); } }
+  var card=g.querySelector('.gt-c'), tEnv=0;
+  function trava(on){ if(!card) return; if(on){ card.scrollTop=0; card.classList.add('gt-trava'); } else card.classList.remove('gt-trava'); }
+  function veuCarrega(){ if(veu){ clearTimeout(tEnv); g.classList.remove('gt-triste','gt-enviou'); veu.classList.remove('aviso'); trava(true); veu.classList.add('on'); } }
+  function veuAviso(mail){
+    if(!veu) return;
+    if(veuMail) veuMail.textContent=mail?('E-mail usado: '+mail):'';
+    if(veu.classList.contains('aviso')&&veu.classList.contains('on')) return;   /* já está mostrando: não reinicia a cena */
+    clearTimeout(tEnv); g.classList.remove('gt-triste','gt-enviou'); void g.offsetWidth;
+    trava(true); veu.classList.add('aviso','on'); g.classList.add('gt-triste');   /* professora triste joga o aviãozinho; depois acena */
+    tEnv=setTimeout(function(){ g.classList.remove('gt-triste'); g.classList.add('gt-enviou'); },5200);
+  }
+  function veuFecha(){ if(veu){ clearTimeout(tEnv); veu.classList.remove('on'); g.classList.remove('gt-triste','gt-enviou'); trava(false); setTimeout(function(){ if(!veu.classList.contains('on')) veu.classList.remove('aviso'); },380); } }
   if(veuOk) veuOk.addEventListener('click',function(){ veuFecha(); msg(''); confere(); });
   window.colaboraGateAviso=function(mail){ msg(''); veuAviso(mail); confere(); };   /* usado também pelo login automático ao barrar e-mail não cadastrado */
   bt.addEventListener('click',function(){
