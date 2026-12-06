@@ -1354,10 +1354,10 @@
       +'<div class="pt-ad-novo" id="pt-adm-novo" hidden><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="e-mail do outro administrador" autocomplete="off" autocapitalize="none"><button class="pt-add pt-add-adm" id="pt-adm-add" type="button">Adicionar</button></div></div>'
       +'<div class="pt-ad-info" id="pt-adm-info" role="status" aria-live="polite"></div>'
       +'<ul class="pt-ad-lista" id="pt-adm-lista"></ul></div>'
-      +'<div class="pt-prof" id="pt-prof"><div class="pt-prof-topo"><h3>Professores participantes</h3><button class="pt-ad-mais" id="pt-prof-mais" type="button" aria-expanded="false" aria-label="Adicionar professor">+</button></div>'
+      +'<details class="pt-prof pt-aba" id="pt-prof"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Professores participantes</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pt-aba-corpo"><div class="pt-prof-topo"><span class="pt-prof-rot">Lista de e-mails</span><button class="pt-ad-mais" id="pt-prof-mais" type="button" aria-expanded="false" aria-label="Adicionar professor">+</button></div>'
       +'<div class="pt-ad-novo" id="pt-prof-novo" hidden><p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
       +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div></div>'
-      +'<div class="pt-resumo-linha"><div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" role="status" aria-live="polite"></div></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div>';
+      +'<div class="pt-resumo-linha"><div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" role="status" aria-live="polite"></div></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div></details>';
     c.insertBefore(d,c.firstChild);
     var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
     var profMais=d.querySelector('#pt-prof-mais'), profNovo=d.querySelector('#pt-prof-novo');
@@ -4769,12 +4769,12 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     var d=document.createElement('details'); d.className='lib-av'; d.id='lib-av';
     d.innerHTML='<summary>'+ICO+'<span class="lav-tt"><span class="lav-tit">Avaliação da experiência</span><span class="lav-sub" id="lav-sub"></span></span><span class="lav-badge" id="lav-badge">Escondida</span>'+SETA+'</summary>'
       +'<div class="lav-corpo" id="lib-av-corpo">'
-      +'<div class="lav-bloco" id="lav-tempo"></div>'
       +'<div class="lav-bloco"><h4>Liberar a avaliação</h4>'
       +'<p class="lav-txt">Deixe desligada enquanto os professores cumprem o período de uso. Ao ligar, o botão "Avaliar a experiência" aparece para todos, na tela inicial e no menu.</p>'
       +'<div class="lib-av-linha"><span class="lib-av-estado">Escondida</span>'
       +'<button class="lib-chave" type="button" role="switch" aria-checked="false" aria-label="Liberar a avaliação da experiência"></button></div>'
       +'<div class="lib-av-msg" id="lav-msg" role="status" aria-live="polite"></div></div>'
+      +'<div class="lav-bloco" id="lav-tempo"></div>'
       +'</div>';
     conteudo.parentNode.insertBefore(d,conteudo);
     conteudo.style.display='none';
@@ -4960,7 +4960,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     var el=$('tt-aviso');
     if(!el){
       el=document.createElement('button'); el.type='button'; el.id='tt-aviso'; el.className='tt-aviso'; el.setAttribute('role','status');
-      el.addEventListener('click',function(){ el.classList.remove('on'); var g=$('nav-gerenciar'); if(g&&!g.hidden) g.click(); setTimeout(function(){ if(boxEl&&boxEl.scrollIntoView) boxEl.scrollIntoView({block:'start',behavior:'smooth'}); },450); });
+      el.addEventListener('click',function(){ el.classList.remove('on'); var g=$('nav-gerenciar'); if(g&&!g.hidden) g.click(); setTimeout(function(){ if(boxEl){ boxEl.open=true; if(boxEl.scrollIntoView) boxEl.scrollIntoView({block:'start',behavior:'smooth'}); } },450); });
       document.body.appendChild(el);
     }
     el.innerHTML='';
@@ -5048,10 +5048,10 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     var c=$('ger-corpo'); if(!c||$('tt-box')) return;
     var alvo=$('pt-prof');
     if(!alvo&&tent<25){ setTimeout(function(){ monta(tent+1); },300); return; }
-    boxEl=document.createElement('section'); boxEl.className='tt-box'; boxEl.id='tt-box'; boxEl.hidden=false;
-    boxEl.innerHTML='<div class="tt-topo"><h3>Tentaram entrar</h3><span class="tt-num" id="tt-num">0</span></div>'
+    boxEl=document.createElement('details'); boxEl.className='tt-box tt-aba'; boxEl.id='tt-box'; boxEl.hidden=false;
+    boxEl.innerHTML='<summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span class="tt-tit">Tentaram entrar</span><span class="tt-num" id="tt-num">0</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tt-aba-corpo">'
       +'<p class="tt-sub">Entraram com o Google usando um e-mail que não está na lista de participantes. Pergunte de quem é. <b>Permitir</b> cadastra o e-mail; <b>Trocar</b> coloca este e-mail no lugar de outro já cadastrado; <b>Dispensar</b> só apaga o aviso.</p>'
-      +'<div class="tt-info" id="tt-info" role="status" aria-live="polite"></div><ul class="tt-lista" id="tt-lista"></ul>';
+      +'<div class="tt-info" id="tt-info" role="status" aria-live="polite"></div><ul class="tt-lista" id="tt-lista"></ul></div>';
     if(alvo&&alvo.parentNode) alvo.parentNode.insertBefore(boxEl,alvo); else c.insertBefore(boxEl,c.firstChild);
     numEl=$('tt-num'); ulEl=$('tt-lista'); infoEl=$('tt-info');
     desenha(); bolinha(lista.length);
@@ -6216,5 +6216,25 @@ html.dz-arrasta .nav-baixo{z-index:70}
   #ger .ms-det[open] .ms-corpo,#ger .lib-av[open] .lav-corpo{animation:none}
   #ger .pt-ad-mais,#ger .pt-ad-mais::before,#ger .pt-ad-mais::after,#ger .ms-seta,#ger .lav-seta{transition:none}
 }
+</style>
+
+<style>
+/* ===== GERENCIAR: "Tentaram entrar" e "Professores participantes" viram abas fechadas (mesmo jeito de "Mensagens") ===== */
+#ger .pt-aba,#ger .tt-aba{padding:0;overflow:hidden}
+#ger .pt-aba>summary,#ger .tt-aba>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:64px;padding:14px 18px;font:700 1.2rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .2s ease}
+#ger .pt-aba>summary{color:#0a5a5c}
+#ger .tt-aba>summary{color:#b8470a}
+#ger .pt-aba>summary::-webkit-details-marker,#ger .tt-aba>summary::-webkit-details-marker{display:none}
+#ger .pt-aba>summary:active{background:rgba(15,139,141,.07)}
+#ger .tt-aba>summary:active{background:rgba(232,89,12,.08)}
+#ger .pt-aba>summary .ms-ico,#ger .tt-aba>summary .ms-ico{width:26px;height:26px}
+#ger .tt-aba>summary .tt-tit{flex:1 1 auto;min-width:0}
+#ger .pt-aba>summary>span:first-of-type{flex:1 1 auto;min-width:0}
+#ger .pt-aba>summary .ms-seta,#ger .tt-aba>summary .ms-seta{flex:0 0 auto;width:20px;height:20px;transition:transform .25s ease}
+#ger .pt-aba[open]>summary .ms-seta,#ger .tt-aba[open]>summary .ms-seta{transform:rotate(180deg)}
+#ger .pt-aba-corpo,#ger .tt-aba-corpo{padding:0 18px 16px}
+#ger .pt-prof-rot{font:700 .95rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+#ger .pt-aba[open] .pt-aba-corpo,#ger .tt-aba[open] .tt-aba-corpo{animation:gvAbre .35s ease both}
+@media (prefers-reduced-motion:reduce){#ger .pt-aba>summary .ms-seta,#ger .tt-aba>summary .ms-seta{transition:none}#ger .pt-aba[open] .pt-aba-corpo,#ger .tt-aba[open] .tt-aba-corpo{animation:none}}
 </style>
 </body></html>
