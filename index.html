@@ -1113,28 +1113,20 @@
 #intro .ibar i b{display:block;height:100%;width:0;border-radius:999px;background:#e8590c}
 #intro .ibar small{display:block;margin-top:6px;text-align:center;font:700 .85rem system-ui,sans-serif;color:#8a6a4a}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
-/* ===== TELA "SEJA BEM-VINDO, FULANO" (depois que a conta é encontrada): cobre a tela toda, entra suave e sai sozinha ===== */
-#boasv{position:fixed;inset:0;z-index:99995;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;overflow:hidden;cursor:pointer;background:radial-gradient(120% 90% at 15% 0%,#ffe9cf 0%,transparent 55%),radial-gradient(110% 90% at 100% 100%,#c9f1ee 0%,transparent 55%),#fff8ee;transition:opacity .7s ease,visibility .7s}
+/* ===== TELA "SEJA BEM-VINDO, FULANO": simples, estilo "Hello" do iPhone, com o logo e as cores do Colabora, Prof ===== */
+#boasv{position:fixed;inset:0;z-index:99995;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:hidden;cursor:pointer;background:#fff8ee;transition:opacity .6s ease,visibility .6s}
 #boasv.fim{opacity:0;visibility:hidden;pointer-events:none}
-#boasv .bv-m{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%;transition:transform .7s ease}
-#boasv.fim .bv-m{transform:scale(1.04)}
-#boasv .bv-ok,#boasv .bv-t,#boasv .bv-n,#boasv .bv-linha{opacity:0}
-#boasv .bv-ok{display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 10px;border-radius:999px;background:#fff;box-shadow:0 8px 22px rgba(20,70,70,.12);font:600 .95rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f8b8d}
-#boasv .bv-ok svg{width:22px;height:22px;display:block}
-#boasv .bv-t{margin:10px 0 0;font:600 clamp(1.7rem,7.5vw,2.8rem)/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
-#boasv .bv-n{margin:0;max-width:100%;font:700 clamp(3.2rem,19vw,8.5rem)/1.02 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#e8590c;overflow-wrap:anywhere}
-#boasv .bv-linha{display:block;width:min(46vw,260px);height:7px;border-radius:999px;background:linear-gradient(90deg,#0f8b8d,#e8590c);transform-origin:left center}
-#boasv .bv-bola{position:absolute;border-radius:50%;opacity:.5;filter:blur(2px);animation:bvFlutua 7s ease-in-out infinite}
-#boasv .bv-b1{width:150px;height:150px;left:-40px;top:12%;background:#c9f1ee}
-#boasv .bv-b2{width:110px;height:110px;right:-24px;bottom:16%;background:#ffe0c2;animation-delay:-3s}
-#boasv.on .bv-ok{animation:bvSobe .6s cubic-bezier(.22,1,.36,1) .05s both}
-#boasv.on .bv-t{animation:bvSobe .7s cubic-bezier(.22,1,.36,1) .35s both}
-#boasv.on .bv-n{animation:bvSobe .8s cubic-bezier(.22,1,.36,1) .6s both}
-#boasv.on .bv-linha{animation:bvLinha .7s cubic-bezier(.22,1,.36,1) .95s both}
-@keyframes bvSobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@keyframes bvLinha{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
-@keyframes bvFlutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
-@media (prefers-reduced-motion:reduce){#boasv.on .bv-ok,#boasv.on .bv-t,#boasv.on .bv-n,#boasv.on .bv-linha{animation:none;opacity:1;transform:none}#boasv .bv-bola{animation:none}}
+#boasv .bv-m{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+#boasv .bv-t,#boasv .bv-n{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+#boasv.on .bv-t{opacity:1;transform:none}
+#boasv.on .bv-n{opacity:1;transform:none;transition-delay:.3s}
+#boasv.fim .bv-m{transform:scale(1.02)}
+#boasv .bv-t{margin:0;font:600 clamp(1.5rem,6.5vw,2.4rem)/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+#boasv .bv-n{margin:0;max-width:100%;font:700 clamp(3.4rem,20vw,9rem)/1.05 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#e8590c;overflow-wrap:anywhere}
+#boasv .bv-logo{position:absolute;left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));margin:0;font:700 clamp(1.15rem,4.6vw,1.6rem)/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;opacity:0;transition:opacity .8s ease .6s}
+#boasv .bv-logo b{color:#e8590c;font-weight:700}
+#boasv.on .bv-logo{opacity:1}
+@media (prefers-reduced-motion:reduce){#boasv,#boasv .bv-t,#boasv .bv-n,#boasv .bv-logo{transition:opacity .2s ease;transition-delay:0s;transform:none}}
 </style>
 </head>
 <body>
@@ -1216,7 +1208,15 @@
 #gate .gt-veu.on{opacity:1;visibility:visible;pointer-events:auto}
 #gate .gt-roda{position:relative;width:96px;height:96px;display:grid;place-items:center}
 #gate .gt-roda svg{width:62px;height:62px;display:block}
-#gate .gt-roda::before{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid #d6efed;border-top-color:#0f8b8d;animation:gtGiraG 1s linear infinite}
+#gate .gt-roda{width:130px;height:130px}
+#gate .gt-roda svg{width:58px;height:58px;position:relative;z-index:1}
+#gate .gt-roda .gt-bo{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;animation:gtOrbita 1.5s linear infinite}
+#gate .gt-roda .gt-bo1{background:#4285F4;animation-delay:0s}
+#gate .gt-roda .gt-bo2{background:#EA4335;animation-delay:-.375s}
+#gate .gt-roda .gt-bo3{background:#FBBC05;animation-delay:-.75s}
+#gate .gt-roda .gt-bo4{background:#34A853;animation-delay:-1.125s}
+@keyframes gtOrbita{from{transform:rotate(0deg) translateY(-56px)}to{transform:rotate(360deg) translateY(-56px)}}
+@media (prefers-reduced-motion:reduce){#gate .gt-roda .gt-bo{animation-duration:3s}}
 #gate .gt-veu-t{margin:0;font:600 1.15rem/1.3 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
 #gate .gt-veu-p{margin:0;font-size:.95rem;line-height:1.5;color:#4a4a4a}
 #gate .gt-veu-p b{color:#9a4a12}
@@ -1570,7 +1570,7 @@
 <p class="gt-dica gt-up" style="--d:1.12s" id="gt-dica">Marque as três confirmações para entrar.</p>
 <div class="gt-m" id="gt-msg" role="status" aria-live="polite"></div>
 </div>
-<div class="gt-veu" id="gt-veu" role="status" aria-live="polite"><div class="gt-carrega"><div class="gt-roda"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.2 1.5-5 2.4-8.3 2.4-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></div><p class="gt-veu-t" id="gt-veu-t">Carregando a sua conta...</p><p class="gt-veu-p">Só um instante, estamos conferindo o seu cadastro.</p></div><div class="gt-aviso"><svg class="gt-cena2" viewBox="0 0 300 150" aria-hidden="true"><ellipse cx="105" cy="145" rx="32" ry="5" fill="rgba(20,70,60,.14)"/><g transform="translate(105,144) scale(1.1)"><g class="gt-corpo-g"><path d="M-7 -28V-6M7 -28V-6" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="-8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><ellipse cx="8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><rect x="-16" y="-48" width="32" height="22" rx="6" fill="#2d3a4a"/><rect x="-17" y="-81" width="34" height="38" rx="11" fill="#e8590c"/><path d="M-6 -81L0 -64L6 -81" stroke="#444" stroke-width="1.6" fill="none"/><rect x="-3.5" y="-64" width="7" height="5" rx="2" fill="#f5c518" stroke="#444"/><g transform="translate(-19,-72)"><g class="gt-braco-e"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.6" fill="#ffd9b3"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g></g><g transform="translate(19,-72)"><g class="gt-braco-d"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.6" fill="#ffd9b3"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/><g transform="translate(0,24)"><g class="gt-folha"><rect x="-7" y="-9" width="14" height="18" rx="1.5" fill="#fff" stroke="#e2d4bf"/><path d="M-4 -4H4M-4 0H4M-4 4H2" stroke="#e2d4bf" stroke-width="1.2" stroke-linecap="round" fill="none"/></g></g><g transform="translate(0,24)"><g class="gt-mao"><polygon points="13,0 -10,-8 -5,0 -10,8" fill="#e8590c"/><polygon points="13,0 -5,0 -10,8" fill="#b8460a"/></g></g></g></g><ellipse cx="-25" cy="-92" rx="6" ry="12" transform="rotate(12 -25 -92)" fill="#5a3a22"/><circle cx="-21" cy="-101" r="3" fill="#0f8b8d"/><circle cy="-100" r="21" fill="#ffd9b3"/><path d="M-21 -102A21 21 0 0 1 21 -102Q8 -115 -21 -102Z" fill="#5a3a22"/><circle cx="-7" cy="-100" r="2.6" fill="#222"/><circle cx="7" cy="-100" r="2.6" fill="#222"/><circle cx="-13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><circle cx="13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><path class="gt-boca-feliz" d="M-7 -92Q0 -83 7 -92Z" fill="#7a2230"/><path class="gt-boca-triste" d="M-5.5 -87.5Q0 -93 5.5 -87.5" fill="none" stroke="#7a2230" stroke-width="2.2" stroke-linecap="round"/><path class="gt-sobr" d="M-11.5 -105L-4 -108.5M4 -108.5L11.5 -105" fill="none" stroke="#8a5a3a" stroke-width="1.8" stroke-linecap="round"/><path class="gt-lag" d="M-8 -96Q-10.6 -91.8 -8 -90.2Q-5.4 -91.8 -8 -96Z" fill="#7fd3ff"/></g></g><circle id="gt-ancora" cx="142.8" cy="44.6" r="1" fill="none"/></svg><p class="gt-veu-t gt-a1">Não achamos o seu cadastro</p><p class="gt-veu-p gt-lead gt-a2">O <b>Colabora, Prof</b> é uma pesquisa fechada, só para os professores participantes.</p><div class="gt-env"><svg viewBox="0 0 24 24" fill="none" stroke="#0f8b8d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#fff"/><path d="M12 12L16 14.2" stroke="#0f8b8d"/><path class="gt-rel-min" d="M12 12V5.8" stroke="#e8590c"/><circle cx="12" cy="12" r=".9" fill="#0f8b8d" stroke="none"/></svg><div><b>Pedido enviado!</b><span>O administrador vai analisar o seu caso. Se for aprovado, o acesso chega em <u>até 24 horas</u>.</span></div></div><p class="gt-mail" id="gt-veu-mail"></p><button class="gt-veu-b" id="gt-veu-ok" type="button">Entendi</button></div><div class="gt-logo" aria-label="Colabora, Prof"><span>Colabora,</span> <b>Prof</b></div></div>
+<div class="gt-veu" id="gt-veu" role="status" aria-live="polite"><div class="gt-carrega"><div class="gt-roda"><i class="gt-bo gt-bo1"></i><i class="gt-bo gt-bo2"></i><i class="gt-bo gt-bo3"></i><i class="gt-bo gt-bo4"></i><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.2 1.5-5 2.4-8.3 2.4-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></div></div><div class="gt-aviso"><svg class="gt-cena2" viewBox="0 0 300 150" aria-hidden="true"><ellipse cx="105" cy="145" rx="32" ry="5" fill="rgba(20,70,60,.14)"/><g transform="translate(105,144) scale(1.1)"><g class="gt-corpo-g"><path d="M-7 -28V-6M7 -28V-6" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="-8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><ellipse cx="8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><rect x="-16" y="-48" width="32" height="22" rx="6" fill="#2d3a4a"/><rect x="-17" y="-81" width="34" height="38" rx="11" fill="#e8590c"/><path d="M-6 -81L0 -64L6 -81" stroke="#444" stroke-width="1.6" fill="none"/><rect x="-3.5" y="-64" width="7" height="5" rx="2" fill="#f5c518" stroke="#444"/><g transform="translate(-19,-72)"><g class="gt-braco-e"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.6" fill="#ffd9b3"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g></g><g transform="translate(19,-72)"><g class="gt-braco-d"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.6" fill="#ffd9b3"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/><g transform="translate(0,24)"><g class="gt-folha"><rect x="-7" y="-9" width="14" height="18" rx="1.5" fill="#fff" stroke="#e2d4bf"/><path d="M-4 -4H4M-4 0H4M-4 4H2" stroke="#e2d4bf" stroke-width="1.2" stroke-linecap="round" fill="none"/></g></g><g transform="translate(0,24)"><g class="gt-mao"><polygon points="13,0 -10,-8 -5,0 -10,8" fill="#e8590c"/><polygon points="13,0 -5,0 -10,8" fill="#b8460a"/></g></g></g></g><ellipse cx="-25" cy="-92" rx="6" ry="12" transform="rotate(12 -25 -92)" fill="#5a3a22"/><circle cx="-21" cy="-101" r="3" fill="#0f8b8d"/><circle cy="-100" r="21" fill="#ffd9b3"/><path d="M-21 -102A21 21 0 0 1 21 -102Q8 -115 -21 -102Z" fill="#5a3a22"/><circle cx="-7" cy="-100" r="2.6" fill="#222"/><circle cx="7" cy="-100" r="2.6" fill="#222"/><circle cx="-13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><circle cx="13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><path class="gt-boca-feliz" d="M-7 -92Q0 -83 7 -92Z" fill="#7a2230"/><path class="gt-boca-triste" d="M-5.5 -87.5Q0 -93 5.5 -87.5" fill="none" stroke="#7a2230" stroke-width="2.2" stroke-linecap="round"/><path class="gt-sobr" d="M-11.5 -105L-4 -108.5M4 -108.5L11.5 -105" fill="none" stroke="#8a5a3a" stroke-width="1.8" stroke-linecap="round"/><path class="gt-lag" d="M-8 -96Q-10.6 -91.8 -8 -90.2Q-5.4 -91.8 -8 -96Z" fill="#7fd3ff"/></g></g><circle id="gt-ancora" cx="142.8" cy="44.6" r="1" fill="none"/></svg><p class="gt-veu-t gt-a1">Não achamos o seu cadastro</p><p class="gt-veu-p gt-lead gt-a2">O <b>Colabora, Prof</b> é uma pesquisa fechada, só para os professores participantes.</p><div class="gt-env"><svg viewBox="0 0 24 24" fill="none" stroke="#0f8b8d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#fff"/><path d="M12 12L16 14.2" stroke="#0f8b8d"/><path class="gt-rel-min" d="M12 12V5.8" stroke="#e8590c"/><circle cx="12" cy="12" r=".9" fill="#0f8b8d" stroke="none"/></svg><div><b>Pedido enviado!</b><span>O administrador vai analisar o seu caso. Se for aprovado, o acesso chega em <u>até 24 horas</u>.</span></div></div><p class="gt-mail" id="gt-veu-mail"></p><button class="gt-veu-b" id="gt-veu-ok" type="button">Entendi</button></div><div class="gt-logo" aria-label="Colabora, Prof"><span>Colabora,</span> <b>Prof</b></div></div>
 </div></div>
 <script>
 /* ===== PORTA DE ENTRADA DOS PARTICIPANTES (fase de teste) =====
@@ -1595,18 +1595,17 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     if(boasvFeito) return; boasvFeito=true;
     var pn=primeiroNome(nome);
     var el=document.createElement('div'); el.id='boasv'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite');
-    el.innerHTML='<i class="bv-bola bv-b1"></i><i class="bv-bola bv-b2"></i><div class="bv-m">'
-      +'<div class="bv-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0f8b8d"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Encontramos a sua conta</div>'
-      +'<p class="bv-t">Seja bem-vindo'+(pn?',':'!')+'</p>'
-      +(pn?'<p class="bv-n"></p><i class="bv-linha"></i>':'')+'</div>';
+    el.innerHTML='<div class="bv-m"><p class="bv-t">Seja bem-vindo'+(pn?',':'!')+'</p>'
+      +(pn?'<p class="bv-n"></p>':'')+'</div>'
+      +'<p class="bv-logo" aria-hidden="true">Colabora, <b>Prof</b></p>';
     var nn=el.querySelector('.bv-n');
     if(nn){ nn.textContent=pn; if(pn.length>9){ var k=9/pn.length; nn.style.fontSize='min('+(19*k).toFixed(1)+'vw,'+(8.5*k).toFixed(2)+'rem)'; } }
     document.body.appendChild(el);
-    var fim=false, tempo=rapido?1700:2600;
-    function sai(){ if(fim) return; fim=true; el.classList.add('fim'); setTimeout(function(){ if(el.parentNode) el.remove(); },800); }
+    var fim=false, tempo=rapido?1500:1900;
+    function sai(){ if(fim) return; fim=true; el.classList.add('fim'); setTimeout(function(){ if(el.parentNode) el.remove(); },700); }
     el.addEventListener('click',sai);
     var comecou=false;
-    function inicia(){ if(comecou) return; comecou=true; el.classList.add('on'); setTimeout(sai,tempo); }
+    function inicia(){ if(comecou) return; comecou=true; void el.offsetWidth; el.classList.add('on'); setTimeout(sai,tempo); }
     /* a abertura (professores e aviãozinho) vem primeiro: a tela de boas-vindas já fica pronta por baixo dela e só começa quando ela termina */
     if(window.__introAcabou||!document.getElementById('intro')) inicia();
     else { window.addEventListener('intro-fim',function(){ setTimeout(inicia,150); },{once:true}); setTimeout(inicia,9000); }
