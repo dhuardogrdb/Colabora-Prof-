@@ -1113,6 +1113,28 @@
 #intro .ibar i b{display:block;height:100%;width:0;border-radius:999px;background:#e8590c}
 #intro .ibar small{display:block;margin-top:6px;text-align:center;font:700 .85rem system-ui,sans-serif;color:#8a6a4a}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
+/* ===== TELA "SEJA BEM-VINDO, FULANO" (depois que a conta é encontrada): cobre a tela toda, entra suave e sai sozinha ===== */
+#boasv{position:fixed;inset:0;z-index:99995;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;overflow:hidden;cursor:pointer;background:radial-gradient(120% 90% at 15% 0%,#ffe9cf 0%,transparent 55%),radial-gradient(110% 90% at 100% 100%,#c9f1ee 0%,transparent 55%),#fff8ee;transition:opacity .7s ease,visibility .7s}
+#boasv.fim{opacity:0;visibility:hidden;pointer-events:none}
+#boasv .bv-m{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%;transition:transform .7s ease}
+#boasv.fim .bv-m{transform:scale(1.04)}
+#boasv .bv-ok,#boasv .bv-t,#boasv .bv-n,#boasv .bv-linha{opacity:0}
+#boasv .bv-ok{display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 10px;border-radius:999px;background:#fff;box-shadow:0 8px 22px rgba(20,70,70,.12);font:600 .95rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f8b8d}
+#boasv .bv-ok svg{width:22px;height:22px;display:block}
+#boasv .bv-t{margin:10px 0 0;font:600 clamp(1.7rem,7.5vw,2.8rem)/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+#boasv .bv-n{margin:0;max-width:100%;font:700 clamp(3.2rem,19vw,8.5rem)/1.02 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#e8590c;overflow-wrap:anywhere}
+#boasv .bv-linha{display:block;width:min(46vw,260px);height:7px;border-radius:999px;background:linear-gradient(90deg,#0f8b8d,#e8590c);transform-origin:left center}
+#boasv .bv-bola{position:absolute;border-radius:50%;opacity:.5;filter:blur(2px);animation:bvFlutua 7s ease-in-out infinite}
+#boasv .bv-b1{width:150px;height:150px;left:-40px;top:12%;background:#c9f1ee}
+#boasv .bv-b2{width:110px;height:110px;right:-24px;bottom:16%;background:#ffe0c2;animation-delay:-3s}
+#boasv.on .bv-ok{animation:bvSobe .6s cubic-bezier(.22,1,.36,1) .05s both}
+#boasv.on .bv-t{animation:bvSobe .7s cubic-bezier(.22,1,.36,1) .35s both}
+#boasv.on .bv-n{animation:bvSobe .8s cubic-bezier(.22,1,.36,1) .6s both}
+#boasv.on .bv-linha{animation:bvLinha .7s cubic-bezier(.22,1,.36,1) .95s both}
+@keyframes bvSobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes bvLinha{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes bvFlutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+@media (prefers-reduced-motion:reduce){#boasv.on .bv-ok,#boasv.on .bv-t,#boasv.on .bv-n,#boasv.on .bv-linha{animation:none;opacity:1;transform:none}#boasv .bv-bola{animation:none}}
 </style>
 </head>
 <body>
@@ -1560,7 +1582,41 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
      A porta fica fechada até o Firebase confirmar um usuário logado; se ninguém estiver logado, ela volta/fica. */
   var jaTinhaMarca=false;
   try{ jaTinhaMarca=!!localStorage.getItem(CH); }catch(e){}
-  window.colaboraPortaLibera=function(){ if(g&&g.parentNode&&!g.classList.contains('sai')){ g.classList.add('sai'); setTimeout(function(){ if(g.parentNode&&g.classList.contains('sai')) g.remove(); },500); } };
+  /* ---- "Seja bem-vindo, fulano": aparece uma vez por abertura do site, logo depois que a conta Google é encontrada.
+     Quem acabou de clicar em "Entrar com o Google" vê a tela um pouco mais; quem já estava logado vê uma versão curtinha. ---- */
+  var boasvFeito=false;
+  function primeiroNome(n){
+    n=String(n||'').trim(); if(!n||/^conta google$/i.test(n)) return '';
+    var p=n.split(/\s+/)[0];
+    if(p===p.toUpperCase()||p===p.toLowerCase()) p=p.charAt(0).toUpperCase()+p.slice(1).toLowerCase();
+    return p;
+  }
+  function mostraBoasVindas(nome,rapido){
+    if(boasvFeito) return; boasvFeito=true;
+    var pn=primeiroNome(nome);
+    var el=document.createElement('div'); el.id='boasv'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite');
+    el.innerHTML='<i class="bv-bola bv-b1"></i><i class="bv-bola bv-b2"></i><div class="bv-m">'
+      +'<div class="bv-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0f8b8d"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Encontramos a sua conta</div>'
+      +'<p class="bv-t">Seja bem-vindo'+(pn?',':'!')+'</p>'
+      +(pn?'<p class="bv-n"></p><i class="bv-linha"></i>':'')+'</div>';
+    var nn=el.querySelector('.bv-n');
+    if(nn){ nn.textContent=pn; if(pn.length>9){ var k=9/pn.length; nn.style.fontSize='min('+(19*k).toFixed(1)+'vw,'+(8.5*k).toFixed(2)+'rem)'; } }
+    document.body.appendChild(el);
+    var fim=false, tempo=rapido?1700:2600;
+    function sai(){ if(fim) return; fim=true; el.classList.add('fim'); setTimeout(function(){ if(el.parentNode) el.remove(); },800); }
+    el.addEventListener('click',sai);
+    var comecou=false;
+    function inicia(){ if(comecou) return; comecou=true; el.classList.add('on'); setTimeout(sai,tempo); }
+    /* a abertura (professores e aviãozinho) vem primeiro: a tela de boas-vindas já fica pronta por baixo dela e só começa quando ela termina */
+    if(window.__introAcabou||!document.getElementById('intro')) inicia();
+    else { window.addEventListener('intro-fim',function(){ setTimeout(inicia,150); },{once:true}); setTimeout(inicia,9000); }
+  }
+  window.colaboraPortaLibera=function(nome){
+    if(g&&g.parentNode&&!g.classList.contains('sai')){
+      mostraBoasVindas(nome,!window._gtClicou);
+      g.classList.add('sai'); setTimeout(function(){ if(g.parentNode&&g.classList.contains('sai')) g.remove(); },500);
+    }
+  };
   window.colaboraPortaFecha=function(){
     try{ localStorage.removeItem(CH); }catch(e){}
     if(!g) return;
@@ -1655,7 +1711,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   if(veuOk) veuOk.addEventListener('click',function(){ veuFecha(); msg(''); confere(); });
   window.colaboraGateAviso=function(mail){ msg(''); veuAviso(mail); confere(); };   /* usado também pelo login automático ao barrar e-mail não cadastrado */
   bt.addEventListener('click',function(){
-    bt.disabled=true; msg('Abrindo o Google...');
+    bt.disabled=true; msg('Abrindo o Google...'); window._gtClicou=true;
     window.colaboraLoginGoogle().then(function(c){
       var mail=String(c.email||'').toLowerCase();
       msg(''); veuCarrega();   /* logotipo do Google girando no meio do quadro: carregando a conta */
@@ -1667,7 +1723,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
         }
         return Promise.resolve(window.colaboraRegistraParticipante?window.colaboraRegistraParticipante(c):null).then(function(cod){
         try{ localStorage.setItem(CH,JSON.stringify({codigo:cod||null,aceiteEm:new Date().toISOString()})); }catch(e){}
-        window.colaboraPortaLibera();
+        window.colaboraPortaLibera(c.nome);
         });
       });
     }).catch(function(){ veuFecha(); msg('Não consegui entrar. Confira a internet e tente de novo.',true); confere(); });
@@ -3192,6 +3248,16 @@ function qrMatriz(texto){
         return !ja;
       },
       ehFavorita:function(id){ return !!achar(id); },
+      /* v35: a página de Atividades grava as estrelas no mesmo lugar do aparelho; aqui o index relê e avisa a nuvem */
+      recarregar:function(){
+        var cru=null; try{ cru=localStorage.getItem(CHAVE); }catch(x){}
+        if(!cru||cru===JSON.stringify(estado)) return;
+        try{ var e=JSON.parse(cru); if(!e||!e.itens||!e.agenda) return;
+          if(!e.turmas) e.turmas=[]; if(!e.rotina) e.rotina={}; if(!e.cancelados) e.cancelados={}; e.semanas={};
+          estado=e; recarregaTela(); redesenhaSemSalto();
+          if(typeof window.ColaboraFav.aoSalvar==='function'){ try{ window.ColaboraFav.aoSalvar(); }catch(x){} }
+        }catch(x){}
+      },
       /* ----- v32: ganchos da nuvem ----- */
       lerTudo:function(){ return JSON.parse(JSON.stringify(estado)); },
       eExemplo:function(){   /* true se os favoritos ainda são só os 3 exemplos de fábrica (nada do professor) */
@@ -3210,6 +3276,10 @@ function qrMatriz(texto){
         recarregaTela();
       }
     };
+    /* v35: ao voltar da página de Atividades (ou de outra aba), puxa as estrelas novas */
+    window.addEventListener('pageshow',function(){ window.ColaboraFav.recarregar(); });
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') window.ColaboraFav.recarregar(); });
+    window.addEventListener('storage',function(e){ if(e.key===CHAVE) window.ColaboraFav.recarregar(); });
   })();
   </script>
 
@@ -4350,7 +4420,7 @@ function qrMatriz(texto){
       var mailU=String(u.email||'').toLowerCase();
       var okAdm=(mailU==='dhuardogrdb@gmail.com')||await window.colaboraEhAdmin(mailU);
       var okPart=okAdm||await window.colaboraEmailAutorizado(mailU);
-      if(okPart){ try{ localStorage.setItem('colabora-participante',localStorage.getItem('colabora-participante')||JSON.stringify({codigo:null,aceiteEm:new Date().toISOString()})); }catch(e){} if(window.colaboraPortaLibera) window.colaboraPortaLibera(); }
+      if(okPart){ try{ localStorage.setItem('colabora-participante',localStorage.getItem('colabora-participante')||JSON.stringify({codigo:null,aceiteEm:new Date().toISOString()})); }catch(e){} if(window.colaboraPortaLibera) window.colaboraPortaLibera(u.displayName); }
       else {
         if(window.colaboraPortaFecha) window.colaboraPortaFecha();
         try{ if(window.colaboraAvisaTentativa) await window.colaboraAvisaTentativa(dados(u)); }catch(e){}   /* avisa o administrador enquanto ainda está logado */
@@ -4638,7 +4708,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       var p=partes(L.fim.getTime()-Date.now());
       txt=p.d>=1?(p.d===1?'Falta 1 dia':'Faltam '+p.d+' dias'):'Falta menos de 1 dia'; cls='cont'; base='Professores ainda no período de uso';
     }
-    else if(f==='antes'){ var q=partes(L.ini.getTime()-Date.now()); txt='Começa em '+plural(q.d+1,'dia','dias'); cls='cont'; base='Período de uso ainda não começou'; }
+    else if(f==='antes'){ var q=partes(L.ini.getTime()-Date.now()); txt='Começa em '+plural(q.d+1,'dia','dias'); cls='cont'; base='Período de uso ainda não comecou'; }
     else { txt='Escondida'; cls=''; base='Defina o período de uso dos professores'; }
     b.textContent=txt; b.className='lav-badge'+(cls?' '+cls:'');
     var extra=window._lavResumo?(' · '+window._lavResumo):'';
@@ -4657,7 +4727,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     }
     fala('Salvando...');
     window.colaboraGravaPeriodo(ini,sem).then(function(){
-      periodo={inicio:ini,semanas:sem}; editando=false; desenhaTempo(); fala('Pronto! A contagem regressiva começou.');
+      periodo={inicio:ini,semanas:sem}; editando=false; desenhaTempo(); fala('Pronto! A contagem regressiva comecou.');
     }).catch(function(){ fala('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
   }
   function zeraPeriodo(){
