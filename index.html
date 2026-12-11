@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Colabora, Prof</title>
+<meta name="claude:search" content="Colabora, Prof é uma plataforma para professores de Educação Física compartilharem e buscarem atividades para a infância. Dá para enviar atividades, buscar, favoritar e avaliar a experiência de uso. Tem um painel Gerenciar para o administrador liberar a avaliação e acompanhar quem já respondeu.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
@@ -873,7 +874,11 @@
 .fav-topo .fav-seletor{min-width:0;flex:1 1 auto;max-width:232px}
 .fav-modo-gat{background:rgba(255,255,255,.82);box-shadow:0 3px 10px rgba(15,139,141,.18)}
 .fav-corpo{position:relative;z-index:1}
-#fav-t-fichas{padding-top:86px;padding-bottom:clamp(96px,17dvh,150px)}
+#fav-t-fichas{padding-top:0;padding-bottom:clamp(96px,17dvh,150px)}
+/* título grande "Meus favoritos" no espaço entre o topo (logo) e a primeira ficha; só no modo Fichas */
+.fav-titulo{margin:22px 4px 16px;font:700 clamp(1.9rem,8.4vw,2.7rem)/1.05 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.2px;color:#0a5a5c;text-shadow:0 2px 0 rgba(255,255,255,.85),0 6px 14px rgba(15,139,141,.22);animation:favEntra .5s ease both}
+.fav:has(#fav-seletor[data-modo="calendario"]) .fav-titulo{display:none}
+@media (prefers-reduced-motion:reduce){.fav-titulo{animation:none}}
 
 /* resumo no alto da lista */
 .fav-resumo{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:8px 14px 8px 8px;width:fit-content;max-width:100%;background:rgba(255,255,255,.88);border-radius:999px;box-shadow:0 4px 12px -6px rgba(15,100,102,.4);font:600 .92rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0b5d5f}
@@ -2192,6 +2197,7 @@ function qrMatriz(texto){
       <button class="fav-modo" id="fav-m-cal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendário</button>
     </div></header>
     <div class="fav-corpo" id="fav-corpo">
+      <h3 class="fav-titulo" id="fav-titulo">Meus favoritos</h3>
       <div class="fav-tela on" id="fav-t-fichas"></div>
       <div class="fav-tela" id="fav-t-cal"><div class="fav-cal-tela" id="fav-c-perg"></div><div class="fav-cal-tela" id="fav-c-mes"></div><div class="fav-cal-tela" id="fav-c-sem"></div></div>
     </div>
@@ -4639,8 +4645,10 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 
 /* chave de liberar */
 .lib-av-linha{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.lib-av-estado{font-weight:700;font-size:1rem;color:#8a8a8a}
-.lib-av.ligada .lib-av-estado{color:#0f8b8d}
+.lib-av-linha .lav-h4{margin:0}
+.lav-h4-tempo{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.lav-amp{flex:0 0 auto;width:24px;height:24px;display:block;color:#0f8b8d}
+.lav-bloco .lav-rel{margin-top:0}
 .lib-chave{position:relative;flex:0 0 auto;width:58px;height:34px;border:0;border-radius:999px;background:#c9c2b6;cursor:pointer;transition:background .3s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lib-chave::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .lib-av.ligada .lib-chave{background:#0f8b8d}
@@ -4661,6 +4669,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   var corpo=document.body;
   var periodo={inicio:null,semanas:null};   /* período de uso: data de início (aaaa-mm-dd) e quantas semanas */
   var editando=false, zerando=false, faseAtual='';
+  var AMPULHETA='<svg class="lav-amp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12"/><path d="M7.5 3v3.5c0 2 1.6 3.4 3.2 4.6.8.6 1.3.9 1.3.9s.5-.3 1.3-.9c1.6-1.2 3.2-2.6 3.2-4.6V3"/><path d="M7.5 21v-3.5c0-2 1.6-3.4 3.2-4.6.8-.6 1.3-.9 1.3-.9s.5.3 1.3.9c1.6 1.2 3.2 2.6 3.2 4.6V21"/></svg>';
 
   /* ---------- aplica "liberada": mostra ou esconde o botão da tela inicial, o item do menu e acerta a chave ---------- */
   function aplica(v){
@@ -4670,7 +4679,6 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     var painel=document.getElementById('lib-av');
     if(painel){
       painel.classList.toggle('ligada',liberada);
-      var est=painel.querySelector('.lib-av-estado'); if(est) est.textContent=liberada?'Liberada para todos':'Escondida';
       var ch=painel.querySelector('.lib-chave'); if(ch){ ch.setAttribute('aria-checked',liberada?'true':'false'); }
     }
     resumo();
@@ -4753,19 +4761,12 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   function formulario(bloco,temPeriodo){
     var f=document.createElement('div'); f.className='lav-form';
     var l=document.createElement('div'); l.className='lav-form-l';
-    var l1=document.createElement('label'); l1.appendChild(document.createTextNode('Começou (ou começa) em'));
+    var l1=document.createElement('label'); l1.appendChild(document.createTextNode('Começa em'));
     var inp=document.createElement('input'); inp.type='date'; inp.value=periodo.inicio||hojeISO(); l1.appendChild(inp);
     var l2=document.createElement('label'); l2.appendChild(document.createTextNode('Duração'));
     var sel=document.createElement('select');
     for(var k=1;k<=12;k++){ var o=document.createElement('option'); o.value=String(k); o.textContent=plural(k,'semana','semanas'); if(k===(periodo.semanas||4)) o.selected=true; sel.appendChild(o); }
     l2.appendChild(sel); l.appendChild(l1); l.appendChild(l2); f.appendChild(l);
-    var prev=document.createElement('p'); prev.className='lav-data'; prev.style.margin='0'; f.appendChild(prev);
-    function atualizaPrev(){
-      var p=String(inp.value).split('-'); if(p.length!==3||!inp.value){ prev.textContent='Escolha a data de início.'; return; }
-      var fim=new Date(+p[0],+p[1]-1,+p[2]); fim.setDate(fim.getDate()+(+sel.value)*7);
-      prev.textContent='O período termina em '+dataExt(fim)+'.';
-    }
-    inp.addEventListener('input',atualizaPrev); sel.addEventListener('change',atualizaPrev); atualizaPrev();
     var ac=document.createElement('div'); ac.className='lav-acoes'; ac.style.marginTop='2px';
     ac.appendChild(mkBt(temPeriodo?'Salvar':'Iniciar contagem','pri',function(){
       if(!inp.value){ fala('Escolha a data de início.',true); return; }
@@ -4780,23 +4781,20 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     bloco.innerHTML=''; bloco.className='lav-bloco';
     var f=fase(), L=limites(); faseAtual=f;
     var h=document.createElement('h4'), tx=document.createElement('p'); tx.className='lav-txt';
-    bloco.appendChild(h); bloco.appendChild(tx);
+    h.className='lav-h4 lav-h4-tempo'; h.innerHTML=AMPULHETA+'<span></span>';
+    bloco.appendChild(h); bloco.appendChild(tx); tx.hidden=true;
+    function titulo(t){ h.lastChild.textContent=t; }
 
     if(f==='nenhum'||editando){
-      h.textContent='Período de uso';
-      tx.textContent=f==='nenhum'
-        ?'Os professores usam a plataforma por algumas semanas antes de avaliar. Diga quando o período começa e quantas semanas ele dura: o relógio mostra quanto falta.'
-        :'Mude a data de início ou a duração.';
+      titulo('Período de uso');
       formulario(bloco,f!=='nenhum'); resumo(); return;
     }
 
     if(f==='fim'){
       bloco.classList.add('pronto');
-      h.textContent='O período de uso terminou';
-      tx.textContent='Terminou em '+dataExt(new Date(L.fim.getTime()-1))+'. Já dá para liberar a avaliação, logo abaixo.';
+      titulo('Período de uso terminou');
     } else {
-      h.textContent=f==='antes'?'O período de uso ainda vai começar':'Período de uso em andamento';
-      tx.textContent=f==='antes'?'Começa em '+dataExt(L.ini)+'.':'Termina em '+dataExt(new Date(L.fim.getTime()-1))+'.';
+      titulo('Período de uso');
       var rel=document.createElement('div'); rel.className='lav-rel'; rel.setAttribute('role','timer'); rel.setAttribute('aria-label','Contagem regressiva');
       [['d','dias'],['h','horas'],['m','min'],['s','seg']].forEach(function(u){
         var c=document.createElement('div'); c.className='lav-un'; var b=document.createElement('b'); b.id='lav-u-'+u[0]; b.textContent='0'; var s=document.createElement('span'); s.textContent=u[1]; c.appendChild(b); c.appendChild(s); rel.appendChild(c);
@@ -4852,9 +4850,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     var d=document.createElement('details'); d.className='lib-av'; d.id='lib-av';
     d.innerHTML='<summary>'+ICO+'<span class="lav-tt"><span class="lav-tit">Avaliação da experiência</span><span class="lav-sub" id="lav-sub"></span></span><span class="lav-badge" id="lav-badge">Escondida</span>'+SETA+'</summary>'
       +'<div class="lav-corpo" id="lib-av-corpo">'
-      +'<div class="lav-bloco"><h4>Liberar a avaliação</h4>'
-      +'<p class="lav-txt">Deixe desligada enquanto os professores cumprem o período de uso. Ao ligar, o botão "Avaliar a experiência" aparece para todos, na tela inicial e no menu.</p>'
-      +'<div class="lib-av-linha"><span class="lib-av-estado">Escondida</span>'
+      +'<div class="lav-bloco"><div class="lib-av-linha"><h4 class="lav-h4">Liberar a avaliação</h4>'
       +'<button class="lib-chave" type="button" role="switch" aria-checked="false" aria-label="Liberar a avaliação da experiência"></button></div>'
       +'<div class="lib-av-msg" id="lav-msg" role="status" aria-live="polite"></div></div>'
       +'<div class="lav-bloco" id="lav-tempo"></div>'
@@ -4942,6 +4938,12 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       var l=[]; q.forEach(function(d){ var x=d.data(), t=(x.criadoEm&&x.criadoEm.toMillis)?x.criadoEm.toMillis():0;
         l.push({id:d.id,email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t}); });
       return l;
+    });
+  };
+  /* administrador: todas as respostas da avaliação (coleção "avaliacoes"), para baixar. Devolve cada documento inteiro, com o que existir nele. */
+  window.colaboraLeRespostas=function(){
+    return fs.getDocsFromServer(fs.collection(db,'avaliacoes')).then(function(q){
+      var l=[]; q.forEach(function(d){ l.push({id:d.id,dados:d.data()}); }); return l;
     });
   };
   /* professor: este e-mail já concluiu a avaliação? (lê só a lista "concluiram"; nenhuma resposta) */
@@ -5367,6 +5369,10 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .ac-conf-b .nao{background:rgba(15,139,141,.14);color:#0a5a5c}
 .ac-conf-b button:disabled{opacity:.6}
 .ac-vazio{margin:10px 0 0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .92rem/1.4 system-ui,sans-serif}
+.ac-baixa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:16px;padding:10px 18px;border:0;border-radius:999px;background:#0f8b8d;color:#fff;cursor:pointer;font:700 1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 4px 12px rgba(15,139,141,.3);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ac-baixa svg{flex:0 0 auto;width:22px;height:22px}
+.ac-baixa:active{transform:scale(.98)}
+.ac-baixa:disabled{opacity:.6;cursor:default}
 .ac-nota{margin:12px 2px 0;font:400 .8rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
 @media (max-width:360px){.ac-topo{gap:12px}.ac-anel{width:72px;height:72px}.ac-num strong{font-size:1.7rem}}
 @media (prefers-reduced-motion:reduce){.ac-anel .p,.ac-aba{transition:none}}
@@ -5379,14 +5385,13 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     if(!c||!host||document.getElementById('ac-av')) return;   /* espera a janela única da avaliação existir */
     var box=document.createElement('section'); box.className='ac-av'; box.id='ac-av';
     box.innerHTML='<h4 class="lav-h4">Quem já avaliou</h4>'
-      +'<p class="ac-sub">Só aparece quem já concluiu. As respostas ficam guardadas à parte, sem nome e sem e-mail: você não vê quais foram de quem.</p>'
       +'<div class="ac-topo"><div class="ac-anel" aria-hidden="true"><svg viewBox="0 0 84 84"><circle class="f" cx="42" cy="42" r="36"/><circle class="p" id="ac-arco" cx="42" cy="42" r="36"/></svg><b id="ac-pct">0%</b></div>'
       +'<div class="ac-num"><strong id="ac-n">0<small id="ac-de"></small></strong><span id="ac-leg">avaliações concluídas</span></div></div>'
       +'<div class="ac-resumo"><div class="ac-chip ok"><b id="ac-c-ok">0</b>já avaliaram</div><div class="ac-chip fal"><b id="ac-c-fal">0</b>faltam</div><div class="ac-chip ide"><b id="ac-c-ide">0</b>se identificaram</div></div>'
       +'<div class="ac-barra"><div class="ac-info" id="ac-info" role="status" aria-live="polite"></div><button class="ac-atualiza" id="ac-atualiza" type="button">Atualizar</button></div>'
       +'<div class="ac-abas" role="tablist"><button class="ac-aba" id="ac-aba-ok" type="button" role="tab" aria-selected="true">Já avaliaram</button><button class="ac-aba" id="ac-aba-fal" type="button" role="tab" aria-selected="false">Ainda faltam</button></div>'
       +'<ul class="ac-lista" id="ac-ok" role="tabpanel"></ul><ul class="ac-lista" id="ac-fal" role="tabpanel" hidden></ul>'
-      +'<p class="ac-nota">Use esta lista para saber com quem já pode combinar a entrevista. Se alguém quiser refazer (ou se foi só um teste), toque em "Apagar": a pessoa volta a poder avaliar. As respostas antigas ficam guardadas à parte, sem nome, e não são apagadas.</p>';
+      +'<button class="ac-baixa" id="ac-baixa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4.5 20h15"/></svg><span>Baixar dados da avaliação</span></button>';
     /* dentro da janela única "Avaliação da experiência" */
     host.appendChild(box);
 
@@ -5484,6 +5489,42 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
         .then(function(){ lendo=false; bt.disabled=false; });
     }
     bt.addEventListener('click',le);
+    /* ---- baixar todas as respostas da avaliação em planilha (CSV, abre no Excel / Google Planilhas) ---- */
+    function achata(v,pref,saida){
+      if(v==null) return;
+      if(v&&typeof v.toDate==='function'){ try{ saida[pref]=v.toDate().toLocaleString('pt-BR'); }catch(e){ saida[pref]=''; } return; }
+      if(Array.isArray(v)){
+        if(v.every(function(x){ return x==null||typeof x!=='object'; })){ saida[pref]=v.join('; '); return; }
+        v.forEach(function(x,i){ achata(x,pref+' '+(i+1),saida); }); return;
+      }
+      if(typeof v==='object'){ Object.keys(v).sort().forEach(function(k){ achata(v[k],pref?pref+' - '+k:k,saida); }); return; }
+      saida[pref]=String(v);
+    }
+    function celula(t){ t=(t==null?'':String(t)); return /[";\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; }
+    function montaCsv(respostas){
+      var linhas=respostas.map(function(r){ var o={}; achata(r.dados,'',o); return o; });
+      var cols=[], vistos={};
+      linhas.forEach(function(o){ Object.keys(o).forEach(function(k){ if(!vistos[k]){ vistos[k]=1; cols.push(k); } }); });
+      var out=[cols.map(celula).join(';')];
+      linhas.forEach(function(o){ out.push(cols.map(function(k){ return celula(o[k]); }).join(';')); });
+      return '\ufeff'+out.join('\r\n');
+    }
+    var baixando=false, btB=$('ac-baixa');
+    btB.addEventListener('click',function(){
+      if(baixando) return;
+      if(typeof window.colaboraLeRespostas!=='function'){ msg('Isto só funciona no site publicado, ligado ao Firebase.',true); return; }
+      baixando=true; btB.disabled=true; msg('Preparando a planilha...');
+      window.colaboraLeRespostas().then(function(r){
+        if(!r.length){ msg('Ainda não há respostas para baixar.'); return; }
+        var blob=new Blob([montaCsv(r)],{type:'text/csv;charset=utf-8'});
+        var a=document.createElement('a'), u=URL.createObjectURL(blob);
+        a.href=u; a.download='colabora-prof-avaliacao-da-experiencia.csv'; a.rel='noopener'; a.style.display='none';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(u); },4000);
+        msg('Planilha pronta: '+r.length+(r.length===1?' resposta.':' respostas.'));
+      }).catch(function(){ msg('Não consegui baixar agora. Confira a internet e se as regras do Firestore deixam o administrador ler "avaliacoes".',true); })
+        .then(function(){ baixando=false; btB.disabled=false; });
+    });
     /* lê ao abrir o painel Gerenciar e se atualiza sozinho de tempos em tempos enquanto ele estiver aberto */
     var pg=document.getElementById('ger'), tm=null;
     function aberto(){ return !!(pg&&pg.classList.contains('aberto')); }
