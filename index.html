@@ -5004,6 +5004,57 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     }
     return Promise.all([esvazia('avaliacoes'),esvazia('concluiram')]).then(function(r){ return {respostas:r[0],concluiram:r[1]}; });
   };
+  /* administrador: fichas denunciadas. Junta a coleção "denuncias" (quem denunciou e quando) com a ficha em "atividades".
+     Devolve só as fichas com pelo menos 1 denúncia, as mais denunciadas primeiro. A ficha NUNCA é apagada sozinha. */
+  window.colaboraLeDenunciadas=function(){
+    return fs.getDocsFromServer(fs.collection(db,'denuncias')).then(function(q){
+      var por={};
+      q.forEach(function(d){ var x=d.data(), id=String(x.fichaId||''); if(!id) return;
+        var t=(x.criadoEm&&x.criadoEm.toMillis)?x.criadoEm.toMillis():0;
+        (por[id]=por[id]||[]).push({email:String(x.email||''),quando:t,docId:d.id}); });
+      var ids=Object.keys(por);
+      return Promise.all(ids.map(function(id){
+        return fs.getDoc(fs.doc(db,'atividades',id)).then(function(s){
+          var f=s.exists()?s.data():null;
+          por[id].sort(function(a,b){ return b.quando-a.quando; });
+          return {id:id,existe:!!f,titulo:f?String(f.titulo||''):'(ficha já apagada)',autor:f?String(f.autor||''):'',
+                  seq:f?String(f.seq||''):'',curtidas:f?(+f.curtidas||0):0,denuncias:por[id]};
+        });
+      })).then(function(l){ l.sort(function(a,b){ return b.denuncias.length-a.denuncias.length; }); return l; });
+    });
+  };
+  /* administrador: apaga a ficha de vez (e as outras da mesma sequência didática), junto com todas as denúncias dela. */
+  window.colaboraApagaFicha=function(f){
+    var ids=[f.id];
+    var pronto=Promise.resolve();
+    if(f.seq){
+      pronto=fs.getDocs(fs.query(fs.collection(db,'atividades'),fs.where('seq','==',f.seq))).then(function(q){
+        q.forEach(function(d){ if(ids.indexOf(d.id)<0) ids.push(d.id); });
+      });
+    }
+    return pronto.then(function(){
+      return Promise.all(ids.map(function(id){
+        return fs.getDocs(fs.query(fs.collection(db,'denuncias'),fs.where('fichaId','==',id))).then(function(q){
+          var p=[]; q.forEach(function(d){ p.push(fs.deleteDoc(d.ref)); });
+          return Promise.all(p);
+        }).then(function(){ return fs.deleteDoc(fs.doc(db,'atividades',id)); });
+      }));
+    }).then(function(){ return ids.length; });
+  };
+  /* administrador: apaga só os registros de denúncia de uma ficha que já não existe mais (limpeza). */
+  window.colaboraLimpaRegistros=function(fichaId){
+    return fs.getDocs(fs.query(fs.collection(db,'denuncias'),fs.where('fichaId','==',fichaId))).then(function(q){
+      var p=[]; q.forEach(function(d){ p.push(fs.deleteDoc(d.ref)); });
+      return Promise.all(p);
+    });
+  };
+  /* administrador: só tira as denúncias (a ficha volta para a vitrine). Para quando você analisa e decide que está tudo certo. */
+  window.colaboraLimpaDenuncias=function(f){
+    return fs.getDocs(fs.query(fs.collection(db,'denuncias'),fs.where('fichaId','==',f.id))).then(function(q){
+      var p=[]; q.forEach(function(d){ p.push(fs.deleteDoc(d.ref)); });
+      return Promise.all(p);
+    }).then(function(){ return fs.updateDoc(fs.doc(db,'atividades',f.id),{denuncias:0}); });
+  };
   fs.onSnapshot(ref,function(s){
     var v=!!(s.exists()&&s.data().liberada===true);
     if(window.colaboraAplicaPeriodo) window.colaboraAplicaPeriodo(s.exists()?s.data():{});
@@ -5335,6 +5386,149 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 })();
 </script>
 
+
+
+<!-- ===================================================================
+     GERENCIAR > "Fichas denunciadas" (abinha fechada, só o administrador vê)
+     Lê as coleções "denuncias" e "atividades". Mostra cada ficha com 1 ou mais denúncias, quem denunciou e quando.
+     Com 3 denúncias a ficha sai da vitrine, mas continua aqui até você apagar ou liberar.
+     =================================================================== -->
+<style>
+.fd-box{margin:16px 14px 0}
+.fd-det{background:rgba(255,255,255,.88);border:1.5px solid rgba(15,139,141,.28);border-radius:18px;overflow:hidden;box-shadow:0 3px 10px rgba(40,25,5,.06)}
+.fd-det>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:54px;padding:12px 16px;font:700 1.08rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;-webkit-tap-highlight-color:transparent}
+.fd-det>summary::-webkit-details-marker{display:none}
+.fd-ico{flex:0 0 auto;width:24px;height:24px;display:block}
+.fd-num{margin-left:auto;min-width:26px;padding:2px 9px;border-radius:999px;background:#c0392b;color:#fff;font:700 .85rem/1.5 system-ui,sans-serif;text-align:center}
+.fd-num[hidden]{display:none}
+.fd-seta{flex:0 0 auto;width:20px;height:20px;display:block;transition:transform .25s ease}
+.fd-det[open] .fd-seta{transform:rotate(180deg)}
+.fd-num+.fd-seta{margin-left:0}
+.fd-corpo{padding:2px 14px 16px}
+.fd-barra{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.fd-info{flex:1 1 auto;font:600 .88rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#7a6a52}
+.fd-info.erro{color:#b3261e}
+.fd-atualiza{flex:0 0 auto;min-height:36px;padding:6px 14px;background:#fff;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;color:#0f8b8d;cursor:pointer;font:700 .88rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.fd-atualiza:disabled{opacity:.5;cursor:default}
+.fd-lista{list-style:none;margin:0;padding:0}
+.fd-item{margin-top:10px;padding:12px 14px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(40,25,5,.08)}
+.fd-item.fora{border-left:5px solid #c0392b}
+.fd-tit{margin:0 0 3px;font:700 1.02rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2a2430;overflow-wrap:anywhere}
+.fd-meta{margin:0 0 6px;font:600 .82rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
+.fd-tag{display:inline-block;margin-right:6px;padding:2px 9px;border-radius:999px;background:rgba(192,57,43,.12);color:#b03a2e;font:700 .76rem/1.4 system-ui,sans-serif}
+.fd-tag.ok{background:rgba(15,139,141,.12);color:#0a5a5c}
+.fd-quem{margin:6px 0 0;padding:0;list-style:none;font:500 .86rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a3d2c}
+.fd-quem span{color:#8a7a62}
+.fd-rodape{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:10px}
+.fd-b{min-height:36px;padding:0 14px;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;background:#fff;color:#0a5a5c;font:700 .85rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.fd-b.apaga{border-color:rgba(192,57,43,.35);color:#b03a2e}
+.fd-conf-q{flex:1 1 100%;color:#7a2a20;font:700 .9rem/1.3 system-ui,sans-serif}
+.fd-conf-b{min-width:58px;height:38px;padding:0 14px;border:0;border-radius:999px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.fd-conf-b.sim{background:#c0392b;color:#fff}
+.fd-conf-b.nao{background:rgba(15,139,141,.14);color:#0a5a5c}
+.fd-conf-b:disabled{opacity:.6}
+.fd-vazio{margin:12px 0 0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .95rem/1.4 system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){.fd-seta{transition:none}}
+</style>
+<script>
+(function(){
+  var LIMITE=3;   /* mesmo limite da página de atividades: com 3 denúncias a ficha sai da vitrine */
+  function monta(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('fd-box')) return;
+    var box=document.createElement('div'); box.className='fd-box'; box.id='fd-box';
+    box.innerHTML='<details class="fd-det" id="fd-det"><summary>'
+      +'<svg class="fd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>'
+      +'<span>Fichas denunciadas</span><span class="fd-num" id="fd-num" hidden></span>'
+      +'<svg class="fd-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
+      +'<div class="fd-corpo"><div class="fd-barra"><div class="fd-info" id="fd-info" role="status" aria-live="polite"></div>'
+      +'<button class="fd-atualiza" id="fd-atualiza" type="button">Atualizar</button></div><ul class="fd-lista" id="fd-lista"></ul></div></details>';
+    var ref=document.getElementById('ms-box');
+    if(ref&&ref.parentNode===c) c.insertBefore(box,ref); else c.appendChild(box);
+
+    var det=box.querySelector('#fd-det'), num=box.querySelector('#fd-num'), info=box.querySelector('#fd-info'),
+        ul=box.querySelector('#fd-lista'), bt=box.querySelector('#fd-atualiza'), lendo=false;
+
+    function msg(t,erro){ info.textContent=t; info.className='fd-info'+(erro?' erro':''); }
+    function quando(ms){
+      if(!ms) return 'sem data';
+      try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
+    }
+    function vazio(){ var v=document.createElement('li'); v.className='fd-vazio'; v.textContent='Nenhuma ficha foi denunciada até agora.'; ul.appendChild(v); }
+    function conta(){ var n=ul.querySelectorAll('.fd-item').length; num.textContent=String(n); num.hidden=!n; if(!n){ ul.innerHTML=''; vazio(); msg(''); } return n; }
+
+    function item(f){
+      var n=f.denuncias.length, fora=n>=LIMITE;
+      var li=document.createElement('li'); li.className='fd-item'+(fora?' fora':'');
+      var t=document.createElement('p'); t.className='fd-tit'; t.textContent=f.titulo||'(sem título)';   /* textContent: nada do que vem do banco vira código */
+      var m=document.createElement('p'); m.className='fd-meta';
+      var tg=document.createElement('span'); tg.className='fd-tag'; tg.textContent=n+(n===1?' denúncia':' denúncias'); m.appendChild(tg);
+      var st=document.createElement('span'); st.className='fd-tag'+(fora?'':' ok'); st.textContent=!f.existe?'ficha já apagada':(fora?'fora da vitrine':'ainda na vitrine'); m.appendChild(st);
+      var extra=[]; if(f.autor) extra.push('por '+f.autor); extra.push(f.curtidas+(f.curtidas===1?' coração':' corações'));
+      m.appendChild(document.createTextNode(extra.join(' · ')));
+      li.appendChild(t); li.appendChild(m);
+      var q=document.createElement('ul'); q.className='fd-quem';
+      f.denuncias.forEach(function(d){ var r=document.createElement('li'); r.textContent=(d.email||'(sem e-mail)')+' '; var s=document.createElement('span'); s.textContent='· '+quando(d.quando); r.appendChild(s); q.appendChild(r); });
+      li.appendChild(q);
+
+      var rod=document.createElement('div'); rod.className='fd-rodape'; li.appendChild(rod);
+      function botoes(){
+        rod.innerHTML='';
+        if(f.existe){
+          var lib=document.createElement('button'); lib.type='button'; lib.className='fd-b'; lib.textContent='Está tudo certo, liberar';
+          lib.addEventListener('click',function(){ confirma('Liberar a ficha? As denúncias dela serão apagadas e ela volta para a vitrine.','Sim, liberar',function(){ return window.colaboraLimpaDenuncias(f); },'Ficha liberada e denúncias apagadas.'); });
+          rod.appendChild(lib);
+        }
+        var ap=document.createElement('button'); ap.type='button'; ap.className='fd-b apaga'; ap.textContent=f.existe?'Apagar a ficha':'Limpar denúncias';
+        ap.addEventListener('click',function(){
+          if(f.existe) confirma('Apagar esta ficha de vez'+(f.seq?' (e as outras da mesma sequência)':'')+'? Não tem como desfazer.','Sim, apagar',function(){ return window.colaboraApagaFicha(f); },'Ficha apagada.');
+          else confirma('Apagar os registros de denúncia desta ficha?','Sim, limpar',function(){ return window.colaboraLimpaRegistros(f.id); },'Registros apagados.');
+        });
+        rod.appendChild(ap);
+      }
+      function confirma(pergunta,rotuloSim,acao,ok){
+        rod.innerHTML='';
+        var q2=document.createElement('span'); q2.className='fd-conf-q'; q2.textContent=pergunta;
+        var sim=document.createElement('button'); sim.type='button'; sim.className='fd-conf-b sim'; sim.textContent=rotuloSim;
+        var nao=document.createElement('button'); nao.type='button'; nao.className='fd-conf-b nao'; nao.textContent='Não';
+        nao.addEventListener('click',botoes);
+        sim.addEventListener('click',function(){
+          if(typeof window.colaboraApagaFicha!=='function'||typeof window.colaboraLimpaRegistros!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
+          sim.disabled=true; nao.disabled=true; msg('Aguarde...');
+          acao().then(function(){ li.remove(); conta(); msg(ok); })
+            .catch(function(){ msg('Não consegui. Confira a internet e se as regras do Firestore deixam o administrador apagar em "atividades" e "denuncias".',true); sim.disabled=false; nao.disabled=false; });
+        });
+        rod.appendChild(q2); rod.appendChild(sim); rod.appendChild(nao);
+      }
+      botoes();
+      return li;
+    }
+
+    function desenha(l){
+      ul.innerHTML='';
+      num.textContent=String(l.length); num.hidden=!l.length;
+      if(!l.length){ msg(''); vazio(); return; }
+      var fora=l.filter(function(f){ return f.denuncias.length>=LIMITE; }).length;
+      msg(l.length+(l.length===1?' ficha denunciada':' fichas denunciadas')+(fora?', '+fora+(fora===1?' já fora da vitrine':' já fora da vitrine'):''));
+      l.forEach(function(f){ ul.appendChild(item(f)); });
+    }
+    function le(){
+      if(lendo) return;
+      if(typeof window.colaboraLeDenunciadas!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
+      lendo=true; bt.disabled=true; msg('Carregando...');
+      window.colaboraLeDenunciadas().then(desenha).catch(function(){
+        msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler "denuncias" e "atividades".',true);
+      }).then(function(){ lendo=false; bt.disabled=false; });
+    }
+    bt.addEventListener('click',le);
+    det.addEventListener('toggle',function(){ if(det.open) le(); });
+    /* ao abrir o painel Gerenciar, já lê para mostrar na bolinha vermelha quantas fichas foram denunciadas */
+    var pg=document.getElementById('ger');
+    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(pg.classList.contains('aberto')) le(); }).observe(pg,{attributes:true,attributeFilter:['class']});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+  window.addEventListener('load',function(){ setTimeout(monta,700); });
+})();
+</script>
 
 <!-- ===================================================================
      GERENCIAR > ACOMPANHAMENTO DA AVALIAÇÃO + VISUAL UNIFICADO DO PAINEL
