@@ -118,7 +118,16 @@ main{padding-bottom:0}
 .redir-barra i.go{animation:encher 6s 1.6s linear forwards}
 @keyframes encher{to{width:100%}}
 #t-fim .btn-fim{width:100%;max-width:320px;background:#fff;color:#14532d;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;animation:sobe .5s 1.5s ease forwards}
-@media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}#t-fim h2,#t-fim p,.redir,#t-fim .btn-fim{animation:none;opacity:1}#t-fim .check .anel,#t-fim .check .v{animation:none;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}#t-fim h2,#t-fim p,.redir,#t-fim .btn-fim{animation:none;opacity:1}
+/* pedido de nova avaliação (aparece só para quem já respondeu) */
+.reav{width:100%;max-width:320px;margin:0 auto 12px}
+.reav[hidden]{display:none}
+.reav-b{background:#fff;box-shadow:0 6px 16px rgba(15,139,141,.18)}
+.reav-b[disabled]{opacity:.6;cursor:default}
+.reav-t{margin:10px auto 0;font-size:.95rem;line-height:1.4;color:var(--suave)}
+.reav-t.ok{color:var(--verde);font-weight:600}
+.reav-t.erro{color:#b3261e}
+#t-fim .check .anel,#t-fim .check .v{animation:none;stroke-dashoffset:0}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--creme)}
 
 /* ===== tela de login obrigatório (só participantes logados enviam a avaliação) ===== */
@@ -422,6 +431,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <h2>Muito obrigado!</h2>
       <p id="fim-texto">Suas respostas foram enviadas.</p>
       <div class="redir" id="redir" hidden><div class="redir-txt">Voltando para a tela inicial...</div><div class="redir-barra"><i id="redir-i"></i></div></div>
+      <div class="reav" id="reav" hidden>
+        <button class="btn btn-sec reav-b" id="reav-pedir" type="button">Pedir para avaliar de novo</button>
+        <p class="reav-t" id="reav-t" role="status" aria-live="polite"></p>
+      </div>
       <a class="btn btn-fim" href="index.html">Tela inicial</a>
     </div>
   </section>
@@ -595,7 +608,7 @@ function decide(){
   /* logado e autorizado */
   document.getElementById('conta-aval').hidden=false;
   document.getElementById('conta-aval-mail').textContent=usuario.email||'sua conta';
-  if(jaRespondeu()){ document.getElementById('fim-texto').textContent='Você já respondeu à avaliação. Muito obrigado!'; window.tela('t-fim'); return; }
+  if(jaRespondeu()){ document.getElementById('fim-texto').textContent='Você já respondeu à avaliação. Muito obrigado!'; document.getElementById('reav').hidden=false; window.tela('t-fim'); return; }
   if(liberada===false && !teste){ window.tela('t-bloqueio'); return; }
   /* login confirmado e pode responder: antes do formulário, um pedido carinhoso para preencher com calma.
      Aparece uma vez por visita (o botão "vou preencher agora" guarda isso); recarregar a página mostra de novo. */
@@ -667,6 +680,26 @@ async function conferePermissao(u){
     }
     function paraDeEscutar(){ if(desfazLiberada){ desfazLiberada(); desfazLiberada=null; } liberada=null; }
 
+    /* O "já respondeu" NÃO fica mais só no aparelho: quem manda é o registro "concluiram/{uid}" no Firebase.
+       Se o administrador apagou o registro (autorizou nova avaliação), a trava do aparelho some sozinha.
+       Se o registro existe, a trava volta mesmo que o aparelho tenha sido limpo. Sem rede: mantém o que já estava. */
+    async function sincronizaConclusao(u){
+      try{
+        var sn=await fs.getDocFromServer(fs.doc(db,'concluiram',u.uid));
+        ls(LS+':'+u.uid, sn.exists()?'1':'0');
+      }catch(e){ /* sem rede ou sem permissão: não mexe */ }
+    }
+    /* pedido de nova avaliação: vai para a caixa de mensagens do administrador (coleção "opinioes", origem "pedido-reavaliacao") */
+    window.avalPedeReavaliacao=async function(){
+      var u=nuvem.auth.currentUser; if(!u) throw new Error('sem-login');
+      var mail=String(u.email||'').toLowerCase();
+      await fs.setDoc(fs.doc(db,'opinioes','reav-'+u.uid),{
+        texto:'Pedido para avaliar de novo: '+mail,
+        origem:'pedido-reavaliacao', email:mail, uid:u.uid,
+        data:new Date().toISOString(), criadoEm:fs.serverTimestamp()
+      });
+    };
+
     /* vale para entrada, saída e para quem volta à página já logado */
     authMod.onAuthStateChanged(auth,async function(u){
       authPronto=true;
@@ -681,6 +714,7 @@ async function conferePermissao(u){
       }
       loginMsg('');
       ligaPresenca(u.email);
+      await sincronizaConclusao(u);
       escutaLiberada();
       decide();
       /* se a chave "liberada" demorar, não deixa a pessoa olhando para o nada */
@@ -764,6 +798,28 @@ document.getElementById('enviar').addEventListener('click',async function(){
   }
   enviando=false;
 });
+
+/* ---------- pedir para avaliar de novo ---------- */
+(function(){
+  var b=document.getElementById('reav-pedir'), t=document.getElementById('reav-t'); if(!b) return;
+  var CHP='colabora-reav-pedido';
+  function pedidoFeito(){ return usuario && ls(CHP+':'+usuario.uid)==='1'; }
+  function mostra(){ if(pedidoFeito()){ b.disabled=true; t.textContent='Pedido enviado. O pesquisador vai analisar e, se autorizar, esta tela destrava.'; t.className='reav-t ok'; } }
+  b.addEventListener('click',async function(){
+    if(!window.avalPedeReavaliacao){ t.textContent='Ainda estou conectando. Tente de novo em alguns segundos.'; t.className='reav-t erro'; return; }
+    b.disabled=true; t.textContent='Enviando o pedido...'; t.className='reav-t';
+    try{
+      await window.avalPedeReavaliacao();
+      if(usuario) ls(CHP+':'+usuario.uid,'1');
+      mostra();
+    }catch(e){
+      b.disabled=false; t.className='reav-t erro';
+      t.textContent=(e&&e.code==='permission-denied')?'Não consegui enviar o pedido agora. Fale com o pesquisador.':'Não consegui enviar. Confira a internet e tente de novo.';
+    }
+  });
+  document.addEventListener('click',function(){ mostra(); });
+  var tela=document.getElementById('t-fim'); if(tela&&window.MutationObserver) new MutationObserver(mostra).observe(tela,{attributes:true});
+})();
 </script>
 
 
