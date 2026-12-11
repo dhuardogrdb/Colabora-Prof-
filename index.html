@@ -1331,6 +1331,11 @@
 .pt-prof-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #ger .pt-prof .pt-prof-topo h3,.ger-corpo .pt-prof .pt-prof-topo h3,.pt-prof .pt-prof-topo h3{margin:0}
 .pt-prof .pt-ad-mais{width:42px;height:42px}
+.pt-ad-largo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:10px 18px;border:0;border-radius:999px;background:#ffd166;color:#3b2800;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pt-ad-largo:active{transform:scale(.98)}
+.pt-largo-mais{display:inline-block;font:700 1.7rem/1 "Fredoka",system-ui,sans-serif;transition:transform .25s ease}
+.pt-ad-largo.aberto .pt-largo-mais{transform:rotate(45deg)}
+.pt-lista-rot{margin:16px 2px 0}
 .pt-add-adm{background:#ffd166;color:#3b2800}
 .pt-ad-info{margin-top:10px;font:700 .92rem/1.35 system-ui,sans-serif;color:#fff3cf}
 .pt-ad-info:empty{display:none}
@@ -1381,9 +1386,10 @@
       +'<div class="pt-ad-novo" id="pt-adm-novo" hidden><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="e-mail do outro administrador" autocomplete="off" autocapitalize="none"><button class="pt-add pt-add-adm" id="pt-adm-add" type="button">Adicionar</button></div></div>'
       +'<div class="pt-ad-info" id="pt-adm-info" role="status" aria-live="polite"></div>'
       +'<ul class="pt-ad-lista" id="pt-adm-lista"></ul></div>'
-      +'<details class="pt-prof pt-aba" id="pt-prof"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Professores participantes</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pt-aba-corpo"><div class="pt-prof-topo"><span class="pt-prof-rot">Lista de e-mails</span><button class="pt-ad-mais" id="pt-prof-mais" type="button" aria-expanded="false" aria-label="Adicionar professor">+</button></div>'
+      +'<details class="pt-prof pt-aba" id="pt-prof"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Professores participantes</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pt-aba-corpo"><button class="pt-ad-largo" id="pt-prof-mais" type="button" aria-expanded="false"><span class="pt-largo-mais" aria-hidden="true">+</span><span>Adicionar novos participantes</span></button>'
       +'<div class="pt-ad-novo" id="pt-prof-novo" hidden><p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
       +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div></div>'
+      +'<div class="pt-prof-rot pt-lista-rot">Lista de professores participantes</div>'
       +'<div class="pt-resumo-linha"><div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" role="status" aria-live="polite"></div></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div></details>';
     c.insertBefore(d,c.firstChild);
     var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
@@ -4608,6 +4614,17 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .lav-tt{flex:1 1 auto;min-width:0}
 .lav-tit{display:block;font:700 1.2rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
 .lav-sub{display:block;margin-top:3px;font:600 .82rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#7a6a52}
+#lav-sub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:24px}
+.lav-num{font:700 1.15rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;font-variant-numeric:tabular-nums}
+.lav-profs{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.lav-prof{width:20px;height:20px;display:block;color:#b9b2a4}
+.lav-prof svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.lav-prof.ok{color:#0f8b8d}
+.lav-prof.ok svg{fill:currentColor}
+.lav-mais{font:700 .8rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#7a6a52}
+.ger-corpo details.lib-av.ligada{background:#eaf7ef;border-color:rgba(46,158,91,.55)}
+.lib-av.ligada .lav-num,.lib-av.ligada .lav-prof.ok{color:#1d7a45}
+.lib-av.ligada .lav-bloco{background:rgba(255,255,255,.75)}
 .lav-badge{flex:0 0 auto;max-width:42%;padding:6px 11px;border-radius:999px;background:rgba(138,138,138,.16);color:#5f5f5f;font:700 .76rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-align:center}
 .lav-badge.cont{background:rgba(15,139,141,.12);color:#0a5a5c}
 .lav-badge.pode{background:rgba(232,89,12,.15);color:#b8470a}
@@ -4719,6 +4736,20 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   function dois(n){ return n<10?'0'+n:String(n); }
   function plural(n,um,varios){ return n+' '+(n===1?um:varios); }
 
+  /* ---------- fileira de professores (janela fechada): colorido = já avaliou, contorno = falta ---------- */
+  var PROF='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>';
+  function desenhaProfs(sub){
+    sub.innerHTML='';
+    var n=window._lavN, t=window._lavTotal;
+    if(typeof n!=='number') return;
+    var tot=Math.max(t||0,n), max=10, mostra=Math.min(tot,max);
+    var num=document.createElement('b'); num.className='lav-num'; num.textContent=n+(tot?'/'+tot:'');
+    var fila=document.createElement('span'); fila.className='lav-profs';
+    for(var i=0;i<mostra;i++){ var p=document.createElement('span'); p.className='lav-prof'+(i<n?' ok':''); p.innerHTML=PROF; fila.appendChild(p); }
+    if(tot>max){ var mais=document.createElement('span'); mais.className='lav-mais'; mais.textContent='+'+(tot-max); fila.appendChild(mais); }
+    sub.appendChild(num); sub.appendChild(fila);
+  }
+
   /* ---------- resumo da janela fechada: selo + linha de baixo ---------- */
   function resumo(){
     var b=document.getElementById('lav-badge'), sub=document.getElementById('lav-sub'); if(!b||!sub) return;
@@ -4732,8 +4763,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     else if(f==='antes'){ var q=partes(L.ini.getTime()-Date.now()); txt='Começa em '+plural(q.d+1,'dia','dias'); cls='cont'; base='Período de uso ainda não comecou'; }
     else { txt='Escondida'; cls=''; base='Defina o período de uso dos professores'; }
     b.textContent=txt; b.className='lav-badge'+(cls?' '+cls:'');
-    var extra=window._lavResumo?(' · '+window._lavResumo):'';
-    sub.textContent=base+extra;
+    desenhaProfs(sub);
   }
   window.colaboraAtualizaResumoAv=resumo;
 
@@ -5012,6 +5042,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .tt-bt.sim{background:#0f8b8d;border-color:#0f8b8d;color:#fff}
 .tt-bt.fraco{border-color:rgba(138,122,98,.45);color:#6b5a45}
 .tt-bt:disabled{opacity:.55}
+.tt-bt svg{display:block;width:22px;height:22px;margin:0 auto}
 .tt-troca{margin-top:12px;display:grid;gap:8px}
 .tt-troca label{font:700 .84rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a3d2c}
 .tt-troca select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid rgba(15,139,141,.3);border-radius:12px;background:#fff;color:#2f2a22;font:500 1rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -5029,6 +5060,10 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   }
   function fala(t,erro){ if(!infoEl) return; infoEl.textContent=t; infoEl.className='tt-info'+(erro?' erro':''); }
   function bt(txt,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='tt-bt'+(cls?' '+cls:''); b.textContent=txt; b.addEventListener('click',fn); return b; }
+  /* botão só com ícone (o nome fica no aria-label e no title) */
+  var ICONES={ok:'<path d="M5 12.5l5 5 9-10"/>',troca:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+  function btI(rot,ico,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='tt-bt'+(cls?' '+cls:''); b.setAttribute('aria-label',rot); b.title=rot;
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONES[ico]+'</svg>'; b.addEventListener('click',fn); return b; }
 
   /* ---------- bolinha no botão "Gerenciar" ---------- */
   function bolinha(n){
@@ -5086,7 +5121,6 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     if(!boxEl) return;
     boxEl.hidden=false; numEl.textContent=String(lista.length);
     ulEl.innerHTML='';
-    if(!lista.length){ var vz=document.createElement('li'); vz.className='tt-item'; vz.style.textAlign='center'; vz.style.color='#6b5a45'; vz.textContent='Ninguém tentou entrar com e-mail fora da lista até agora.'; ulEl.appendChild(vz); }
     lista.forEach(function(o){
       var li=document.createElement('li'); li.className='tt-item';
       var q=document.createElement('div'); q.className='tt-quem';
@@ -5094,24 +5128,23 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       var tx=document.createElement('span'); tx.className='tt-txt';
       if(o.nome){ var n=document.createElement('span'); n.className='tt-nome'; n.textContent=o.nome; tx.appendChild(n); }
       var m=document.createElement('span'); m.className=o.nome?'tt-mail':'tt-nome'; m.textContent=o.email; tx.appendChild(m);   /* textContent: nada que vem do banco vira código */
-      var w=document.createElement('span'); w.className='tt-quando'; w.textContent='Tentou entrar '+atras(o.quando)+(o.qtd>1?' · '+o.qtd+' vezes':''); tx.appendChild(w);
+      var w=document.createElement('span'); w.className='tt-quando'; w.textContent=atras(o.quando)+(o.qtd>1?' · '+o.qtd+'×':''); tx.appendChild(w);
       q.appendChild(ini); q.appendChild(tx); li.appendChild(q);
       if(estado[o.email]==='troca'){
         var t=document.createElement('div'); t.className='tt-troca';
-        var lb=document.createElement('label'); lb.textContent='Este e-mail entra no lugar de qual e-mail cadastrado?'; lb.setAttribute('for','tt-sel-'+o.email);
-        var sel=document.createElement('select'); sel.id='tt-sel-'+o.email;
+        var sel=document.createElement('select'); sel.id='tt-sel-'+o.email; sel.setAttribute('aria-label','Este e-mail entra no lugar de qual e-mail cadastrado?');
         var p0=document.createElement('option'); p0.value=''; p0.textContent='Escolha o e-mail que sai da lista'; sel.appendChild(p0);
         cadastrados.forEach(function(c){ var op=document.createElement('option'); op.value=c; op.textContent=c; if(escolha[o.email]===c) op.selected=true; sel.appendChild(op); });
         sel.addEventListener('change',function(){ escolha[o.email]=sel.value; });
         var ac=document.createElement('div'); ac.className='tt-acoes'; ac.style.marginTop='2px';
-        ac.appendChild(bt('Trocar','sim',function(){ if(!sel.value){ fala('Escolha qual e-mail sai da lista.',true); return; } permitir(o,sel.value); }));
-        ac.appendChild(bt('Cancelar','fraco',function(){ delete estado[o.email]; desenha(); }));
-        t.appendChild(lb); t.appendChild(sel); t.appendChild(ac); li.appendChild(t);
+        ac.appendChild(btI('Trocar','troca','sim',function(){ if(!sel.value){ fala('Escolha qual e-mail sai da lista.',true); return; } permitir(o,sel.value); }));
+        ac.appendChild(btI('Cancelar','x','fraco',function(){ delete estado[o.email]; desenha(); }));
+        t.appendChild(sel); t.appendChild(ac); li.appendChild(t);
       } else {
         var a=document.createElement('div'); a.className='tt-acoes';
-        a.appendChild(bt('Permitir','sim',function(){ permitir(o,''); }));
-        a.appendChild(bt('Trocar','',function(){ abreTroca(o); }));
-        a.appendChild(bt('Dispensar','fraco',function(){ dispensar(o); }));
+        a.appendChild(btI('Permitir','ok','sim',function(){ permitir(o,''); }));
+        a.appendChild(btI('Trocar','troca','',function(){ abreTroca(o); }));
+        a.appendChild(btI('Dispensar','x','fraco',function(){ dispensar(o); }));
         li.appendChild(a);
       }
       ulEl.appendChild(li);
@@ -5135,7 +5168,6 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     if(!alvo&&tent<25){ setTimeout(function(){ monta(tent+1); },300); return; }
     boxEl=document.createElement('details'); boxEl.className='tt-box tt-aba'; boxEl.id='tt-box'; boxEl.hidden=false;
     boxEl.innerHTML='<summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span class="tt-tit">Tentaram entrar</span><span class="tt-num" id="tt-num">0</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tt-aba-corpo">'
-      +'<p class="tt-sub">Entraram com o Google usando um e-mail que não está na lista de participantes. Pergunte de quem é. <b>Permitir</b> cadastra o e-mail; <b>Trocar</b> coloca este e-mail no lugar de outro já cadastrado; <b>Dispensar</b> só apaga o aviso.</p>'
       +'<div class="tt-info" id="tt-info" role="status" aria-live="polite"></div><ul class="tt-lista" id="tt-lista"></ul></div>';
     if(alvo&&alvo.parentNode) alvo.parentNode.insertBefore(boxEl,alvo); else c.insertBefore(boxEl,c.firstChild);
     numEl=$('tt-num'); ulEl=$('tt-lista'); infoEl=$('tt-info');
@@ -5467,6 +5499,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       else if(!faltam.length) vazio(ulFal,'Todos os participantes já avaliaram. 🎉');
       else faltam.forEach(function(m){ ulFal.appendChild(item({email:m},true)); });
       msg(n===0?'':'Atualizado agora há pouco');
+      window._lavN=n; window._lavTotal=total;
       window._lavResumo=total?(n+' de '+total+' já avaliaram'):(n===1?'1 já avaliou':n+' já avaliaram');   /* aparece na linha de resumo da janela fechada */
       if(window.colaboraAtualizaResumoAv) window.colaboraAtualizaResumoAv();
     }
