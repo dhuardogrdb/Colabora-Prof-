@@ -1,21 +1,48 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="theme-color" content="#fffaf3"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Compartilhar atividade | Colabora, Prof</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">
 <script>
-/* Colabora, Prof: ponte entre o site e o Firebase (Firestore + Gemini via Vertex/Agent Platform, cobrado no faturamento do Google Cloud) */
+/* Colabora, Prof: ponte entre o site e o Firebase (Firestore + Gemini via Firebase AI Logic, cobrado no faturamento do Google Cloud) */
 (function(){
-/* A configuração do Firebase vem do MESMO arquivo que o index usa (firebase-config.js), para os dois falarem com o mesmo projeto. */
-var CFG=null;
+/* A configuração do Firebase vem do MESMO arquivo que o index usa (firebase-config.js), para os dois falarem com o mesmo projeto.
+   Para o Gemini gerar imagens, o Firebase exige APP CHECK (desde 02/11/2026). A chave do reCAPTCHA Enterprise fica no mesmo arquivo:
+       export const recaptchaSiteKey = "COLE_A_CHAVE_AQUI"; */
+var CFG=null,KEY="";
 function pegaCfg(){return CFG?Promise.resolve(CFG):import("./firebase-config.js").then(function(m){
   if(!m||!m.firebaseConfig||!m.firebaseConfig.apiKey||!m.firebaseConfig.projectId) throw new Error("firebase-config.js vazio ou sem apiKey/projectId");
-  CFG=m.firebaseConfig; return CFG;
+  CFG=m.firebaseConfig; KEY=String(m.recaptchaSiteKey||CFG.recaptchaSiteKey||""); return CFG;
 })}
 var MODELO_TEXTO="gemini-3.5-flash-lite";
-var MODELO_IMAGEM="gemini-nano-banana-2.1";
-var B="https://www.gstatic.com/firebasejs/11.10.0/",fb=null;
-function load(){return fb||(fb=pegaCfg().then(function(){return Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-ai.js")])}).then(function(m){
+/* O primeiro que existir é usado. No Vertex/Agent Platform estes modelos têm "disponibilidade de curto prazo": quando sai um novo, o antigo pode ser desligado em ~45 dias. */
+var MODELOS_IMAGEM=["gemini-nano-banana-3","gemini-nano-banana-2.1"];
+var B="https://www.gstatic.com/firebasejs/11.10.0/",fb=null,app0=null;
+
+/* Cria (uma vez só) o app do Firebase e liga o App Check ANTES de qualquer serviço. Também usada pela presença (2º script). */
+function preparaApp(){return app0||(app0=pegaCfg().then(function(){return Promise.all([import(B+"firebase-app.js"),import(B+"firebase-app-check.js")])}).then(function(m){
   var app; try{app=m[0].getApp()}catch(e){app=m[0].initializeApp(CFG)}
-  return{F:m[1],AI:m[2],db:m[1].getFirestore(app),ai:m[2].getAI(app,{backend:(m[2].AgentPlatformBackend?new m[2].AgentPlatformBackend("global"):new m[2].VertexAIBackend("global"))})};
-}))}
+  var ac="sem-chave";
+  try{
+    var h=location.hostname;
+    if(h==="localhost"||h==="127.0.0.1") self.FIREBASE_APPCHECK_DEBUG_TOKEN=true;   /* teste no computador: gera um token de depuração no Console do navegador */
+    if(KEY||self.FIREBASE_APPCHECK_DEBUG_TOKEN){
+      m[1].initializeAppCheck(app,{provider:new m[1].ReCaptchaEnterpriseProvider(KEY||"depuracao"),isTokenAutoRefreshEnabled:true});
+      ac="ok";
+    }
+  }catch(e){ ac="erro: "+String((e&&e.message)||e); try{console.error("App Check:",e)}catch(_){} }
+  window.__cpAppCheck=ac;
+  return{app:app};
+}).catch(function(e){app0=null;throw e}))}
+window.colaboraPreparaApp=preparaApp;
+
+function load(){return fb||(fb=preparaApp().then(function(p){return Promise.all([import(B+"firebase-auth.js"),import(B+"firebase-firestore.js"),import(B+"firebase-ai.js")]).then(function(m){
+  /* o Auth precisa existir ANTES do Firestore, senão a gravação sai sem login e as regras recusam */
+  var auth=m[0].getAuth(p.app); window.__cpAuth=auth;
+  return(auth.authStateReady?auth.authStateReady():Promise.resolve()).then(function(){
+    return{F:m[1],AI:m[2],db:m[1].getFirestore(p.app),ai:m[2].getAI(p.app,{backend:(m[2].AgentPlatformBackend?new m[2].AgentPlatformBackend("global"):new m[2].VertexAIBackend("global"))})};
+  });
+})}).catch(function(e){fb=null;throw e}))}
+/* true/false = sabe se há professor logado; null = o Firebase ainda não ligou */
+window.colaboraEnviaLogado=function(){var a=window.__cpAuth;return a?!!a.currentUser:null};
+
 function col(c,name,cons){
   var F=c.F,ref=F.collection(c.db,name),q=function(){return cons.length?F.query.apply(null,[ref].concat(cons)):ref};
   return{
@@ -30,18 +57,9 @@ function col(c,name,cons){
       delete:function(){return F.deleteDoc(d)}}}
   };
 }
-window.claude={use:async function(n){
-  if(n==="db"){var c=await load();return{collection:function(x){return col(c,x,[])}}}
-  if(n==="user"){return{can:async function(){return true}}}
-  if(n==="image"){return{gerar:async function(p){
-    var c=await load();
-    var m=c.AI.getGenerativeModel(c.ai,{model:MODELO_IMAGEM,generationConfig:{responseModalities:[c.AI.ResponseModality.TEXT,c.AI.ResponseModality.IMAGE]}});
-    var r;
-    try{r=await m.generateContent(p)}
-    catch(e){
-      var msg=String((e&&e.message)||e);
-      if(/reading 'some'/.test(msg))throw new Error("O Google recusou o pedido sem conteudo (modelo "+MODELO_IMAGEM+" indisponivel para este projeto, ou resposta bloqueada). Detalhe original: "+msg);
-      throw e}
+function geraUma(c,modelo,p){
+  var m=c.AI.getGenerativeModel(c.ai,{model:modelo,generationConfig:{responseModalities:[c.AI.ResponseModality.TEXT,c.AI.ResponseModality.IMAGE]}});
+  return m.generateContent(p).then(function(r){
     var resp=r&&r.response;
     var im=resp&&resp.inlineDataParts&&resp.inlineDataParts();
     if(!im||!im.length){
@@ -49,7 +67,24 @@ window.claude={use:async function(n){
       try{var cand=resp&&resp.candidates&&resp.candidates[0];
         motivo=(cand&&cand.finishReason?"finishReason="+cand.finishReason:"")+(resp&&resp.promptFeedback&&resp.promptFeedback.blockReason?" blockReason="+resp.promptFeedback.blockReason:"")}catch(_){}
       throw new Error("sem imagem na resposta "+motivo)}
-    return "data:"+im[0].inlineData.mimeType+";base64,"+im[0].inlineData.data}}}
+    return "data:"+im[0].inlineData.mimeType+";base64,"+im[0].inlineData.data;
+  },function(e){
+    var msg=String((e&&e.message)||e);
+    if(/reading 'some'/.test(msg))throw new Error("O Google recusou o pedido sem conteudo (modelo "+modelo+" indisponivel para este projeto, ou resposta bloqueada). Detalhe original: "+msg);
+    throw e});
+}
+window.claude={use:async function(n){
+  if(n==="db"){var c=await load();return{collection:function(x){return col(c,x,[])}}}
+  if(n==="user"){return{can:async function(){return true}}}
+  if(n==="image"){return{gerar:async function(p){
+    var c=await load(),ultimo=null;
+    for(var i=0;i<MODELOS_IMAGEM.length;i++){
+      try{return await geraUma(c,MODELOS_IMAGEM[i],p)}
+      catch(e){ultimo=e;
+        /* só tenta o modelo seguinte se este não existe/foi desligado; erro de App Check, cobrança etc. não se resolve trocando de modelo */
+        if(!/404|not.?found|NOT_FOUND|no longer available|shut ?down|retired/i.test(String((e&&e.message)||e)))throw e}
+    }
+    throw ultimo}}}
   if(n==="sample"){return{json:async function(p){
     var c=await load();
     var m=c.AI.getGenerativeModel(c.ai,{model:MODELO_TEXTO,generationConfig:{responseMimeType:"application/json"}});
@@ -88,8 +123,10 @@ window.claude={use:async function(n){
     try{
       CFG=(await import('./firebase-config.js')).firebaseConfig;
       if(!CFG||!CFG.apiKey||!CFG.projectId) return;
-      var am=await import(G+'firebase-app.js'), authMod=await import(G+'firebase-auth.js'), fsMod=await import(G+'firebase-firestore.js');
-      var app; try{ app=am.getApp(); }catch(e){ app=am.initializeApp(CFG); }
+      var app;
+      if(window.colaboraPreparaApp){ app=(await window.colaboraPreparaApp()).app; }
+      else{ var am=await import(G+'firebase-app.js'); try{ app=am.getApp(); }catch(e){ app=am.initializeApp(CFG); } }
+      var authMod=await import(G+'firebase-auth.js'), fsMod=await import(G+'firebase-firestore.js');
       var auth=authMod.getAuth(app); fs=fsMod; db=fsMod.getFirestore(app);
       authMod.onAuthStateChanged(auth,function(u){ if(u) ligaPresenca(u.email); else desligaPresenca(); });
     }catch(e){ /* sem sessão disponível: só não registra presença, sem quebrar a página */ }
@@ -1848,7 +1885,7 @@ async function init(){
       const cw=user?await user.can("data.write"):null;
       if(db&&cw!==false){
         const A=db.collection("atividades");
-        store={live:true,add:o=>A.add(o)};
+        store={live:true,add:o=>A.add(Object.assign({curtidas:0,denuncias:0},o))};
       }
     }
   }catch(e){}
@@ -2178,6 +2215,9 @@ $("#cfOk").onchange=e=>{$("#cfPub").disabled=!e.target.checked};
 $("#cfVolta").onclick=()=>{$("#cfdlg").close();_pendente=null};
 $("#cfPub").onclick=async()=>{
   if(!_pendente||G.publicada)return;
+  if(store&&store.live&&window.colaboraEnviaLogado&&window.colaboraEnviaLogado()===false){
+    toast("Para publicar, entre com a sua conta na página inicial do site e volte aqui.");return;
+  }
   const o=_pendente;_pendente=null;
   G.publicada=true;$("#cfPub").disabled=true;
   let compartilhado=true;
@@ -2339,6 +2379,18 @@ async function gerarImagem(dados){
   const bruta=await srv.gerar(prompt);
   return await reduzImagem(bruta,640,0.72);
 }
+function motivoImg(er){
+  const m=String((er&&er.message)||er||"");let r="";
+  if(/App ?Check|appCheck/i.test(m))r=window.__cpAppCheck==="sem-chave"?"falta a chave do reCAPTCHA no firebase-config.js":"App Check recusado, confira o registro no Console";
+  else if(/billing|Blaze|FAILED_PRECONDITION|RESOURCE_EXHAUSTED|quota|429/i.test(m))r="plano Blaze ou limite de uso";
+  else if(/SERVICE_DISABLED|has not been used|not been enabled|firebasevertexai/i.test(m))r="Firebase AI Logic desligado no projeto";
+  else if(/PERMISSION_DENIED|403/.test(m))r=window.__cpAppCheck==="sem-chave"?"permissão negada (falta a chave do App Check)":"permissão negada (403)";
+  else if(/404|not found|NOT_FOUND/i.test(m))r="modelo de imagem indisponível";
+  else if(/tempo esgotado/i.test(m))r="tempo esgotado";
+  else if(/sem imagem|blockReason|SAFETY/i.test(m))r="imagem bloqueada pelo filtro do Google";
+  else if(/firebase-config/i.test(m))r="firebase-config.js não carregou";
+  return r?" (motivo: "+r+")":"";
+}
 async function gerar(corr){
   if(G.busy)return;
   const t=$("#t").value.trim(),d=$("#d").value.trim();
@@ -2370,7 +2422,8 @@ async function gerar(corr){
   }catch(e){
     G.semImg=true;$("#genFalha").hidden=false;
     $("#gerar").disabled=false;$("#enviar").disabled=false;$("#enviar").textContent="Publicar atividade sem ilustração";
-    toast("Não consegui criar a imagem. Você pode tentar de novo ou publicar sem ilustração.");
+    toast("Não consegui criar a imagem. Você pode tentar de novo ou publicar sem ilustração."+motivoImg(window._errImg));
+    clearTimeout(toast.h);toast.h=setTimeout(()=>$("#toast").classList.remove("show"),9000);
     try{
       const er=window._errImg||{};
       const msg=(function(er){var p=[];try{if(er.name)p.push("nome: "+er.name);if(er.code)p.push("código: "+er.code);p.push("mensagem: "+(er.message||String(er)));var cd=er.customErrorData;if(cd){p.push("status: "+(cd.status||"")+" "+(cd.statusText||""));if(cd.errorDetails)p.push("detalhes: "+JSON.stringify(cd.errorDetails));if(cd.response)p.push("resposta: "+JSON.stringify(cd.response))}if(er.cause)p.push("causa: "+(er.cause.message||String(er.cause)));if(er.stack)p.push("pilha: "+String(er.stack).split("\n").slice(0,6).join(" | "))}catch(_){p.push(String(er))}return p.join("\n")})(er).slice(0,2500);
