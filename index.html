@@ -5429,6 +5429,27 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .fd-conf-b:disabled{opacity:.6}
 .fd-vazio{margin:12px 0 0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .95rem/1.4 system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.fd-seta{transition:none}}
+
+/* ---- alerta: com 1 ou mais fichas denunciadas a abinha fica vermelha, a bandeira ondula e a borda pulsa ---- */
+#ger .fd-det{border-radius:24px;box-shadow:0 6px 18px rgba(80,50,10,.08);transition:background .3s ease,border-color .3s ease}
+#ger .fd-det>summary{min-height:64px;padding:14px 18px;font-size:1.2rem}
+#ger .fd-ico{width:26px;height:26px}
+.fd-pano{transform-box:fill-box;transform-origin:0 50%}
+#ger .fd-det.alerta{background:#fff1ee;border-color:rgba(214,58,38,.55);animation:fdTrema .7s ease both,fdPulsa 2.2s ease-in-out .7s infinite}
+#ger .fd-det.alerta>summary{color:#b3281a}
+#ger .fd-det.alerta>summary:active{background:rgba(214,58,38,.08)}
+#ger .fd-det.alerta .fd-ico{color:#d63a26;transform-origin:20% 100%;animation:fdBalanca 2.4s ease-in-out infinite}
+#ger .fd-det.alerta .fd-pano{animation:fdOnda 1s ease-in-out infinite}
+#ger .fd-det.alerta .fd-num{background:#d63a26;box-shadow:0 2px 8px rgba(214,58,38,.45);animation:fdBadge 1.6s ease-in-out infinite}
+#ger .fd-det.alerta .fd-atualiza{border-color:rgba(214,58,38,.45);color:#b3281a}
+#ger .fd-det.alerta .fd-info{color:#b3281a}
+#ger .fd-det.alerta .fd-item{border:1.5px solid rgba(214,58,38,.22)}
+@keyframes fdOnda{0%,100%{transform:skewY(0) scaleX(1)}25%{transform:skewY(-9deg) scaleX(.9)}50%{transform:skewY(0) scaleX(1.06)}75%{transform:skewY(9deg) scaleX(.92)}}
+@keyframes fdBalanca{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes fdBadge{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes fdPulsa{0%,100%{box-shadow:0 6px 18px rgba(80,50,10,.08),0 0 0 0 rgba(214,58,38,0)}50%{box-shadow:0 6px 18px rgba(80,50,10,.08),0 0 0 5px rgba(214,58,38,.16),0 0 22px 4px rgba(214,58,38,.32)}}
+@keyframes fdTrema{0%{transform:none}15%{transform:translateX(-7px) rotate(-.8deg)}30%{transform:translateX(7px) rotate(.8deg)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#ger .fd-det.alerta,#ger .fd-det.alerta .fd-ico,#ger .fd-det.alerta .fd-pano,#ger .fd-det.alerta .fd-num{animation:none}}
 </style>
 <script>
 (function(){
@@ -5437,7 +5458,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('fd-box')) return;
     var box=document.createElement('div'); box.className='fd-box'; box.id='fd-box';
     box.innerHTML='<details class="fd-det" id="fd-det"><summary>'
-      +'<svg class="fd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>'
+      +'<svg class="fd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3"/><path class="fd-pano" d="M5 4h13l-3 4.5 3 4.5H5z" fill="currentColor"/></svg>'
       +'<span>Fichas denunciadas</span><span class="fd-num" id="fd-num" hidden></span>'
       +'<svg class="fd-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
       +'<div class="fd-corpo"><div class="fd-barra"><div class="fd-info" id="fd-info" role="status" aria-live="polite"></div>'
@@ -5454,7 +5475,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
     }
     function vazio(){ var v=document.createElement('li'); v.className='fd-vazio'; v.textContent='Nenhuma ficha foi denunciada até agora.'; ul.appendChild(v); }
-    function conta(){ var n=ul.querySelectorAll('.fd-item').length; num.textContent=String(n); num.hidden=!n; if(!n){ ul.innerHTML=''; vazio(); msg(''); } return n; }
+    function conta(){ var n=ul.querySelectorAll('.fd-item').length; num.textContent=String(n); num.hidden=!n; det.classList.toggle('alerta',n>0); if(!n){ ul.innerHTML=''; vazio(); msg(''); } return n; }
 
     function item(f){
       var n=f.denuncias.length, fora=n>=LIMITE;
@@ -5505,7 +5526,7 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 
     function desenha(l){
       ul.innerHTML='';
-      num.textContent=String(l.length); num.hidden=!l.length;
+      num.textContent=String(l.length); num.hidden=!l.length; det.classList.toggle('alerta',l.length>0);
       if(!l.length){ msg(''); vazio(); return; }
       var fora=l.filter(function(f){ return f.denuncias.length>=LIMITE; }).length;
       msg(l.length+(l.length===1?' ficha denunciada':' fichas denunciadas')+(fora?', '+fora+(fora===1?' já fora da vitrine':' já fora da vitrine'):''));

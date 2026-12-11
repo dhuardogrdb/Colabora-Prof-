@@ -846,19 +846,24 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   </div>
 </div>
 
+<script>
+/* O script principal (mais abaixo) roda antes do módulo do Firebase terminar de ligar.
+   Esta promessa faz ele ESPERAR: o módulo resolve true quando a conexão está pronta, ou false se não conseguiu.
+   Se nada acontecer em 10 s, desiste (false) para a página não ficar travada. */
+window.colaboraFbPronto=new Promise(function(r){ window.__colaboraFbOk=r; setTimeout(function(){ r(false); },10000); });
+</script>
 <script type="module">
 /* ---- ligação com o Firestore (mesmo projeto do index; o login é compartilhado entre as páginas) ----
    Fichas: coleção "atividades". Denúncias: coleção "denuncias", UM documento por pessoa e por ficha (id = fichaId + "__" + uid),
    assim a mesma pessoa não conta duas vezes, mesmo de aparelhos diferentes. A ficha NÃO é apagada: com 3 denúncias ela só sai da vitrine. */
 (async function(){
-  var cfg; try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ window.colaboraFbPronto=Promise.resolve(false); return; }
-  if(!cfg||!cfg.apiKey||!cfg.projectId){ window.colaboraFbPronto=Promise.resolve(false); return; }
+ try{
+  var cfg; try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ console.error('firebase-config.js não carregou',e); window.__colaboraFbOk(false); return; }
+  if(!cfg||!cfg.apiKey||!cfg.projectId){ console.error('firebase-config.js sem apiKey/projectId'); window.__colaboraFbOk(false); return; }
   var G='https://www.gstatic.com/firebasejs/10.12.2/';
   var appMod=await import(G+'firebase-app.js'), authMod=await import(G+'firebase-auth.js'), fs=await import(G+'firebase-firestore.js');
   var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
   var auth=authMod.getAuth(app), db=fs.getFirestore(app);
-  /* espera o Firebase dizer quem está logado (o login fica guardado no navegador e vale para todas as páginas do site) */
-  window.colaboraFbPronto=new Promise(function(res){ var off=authMod.onAuthStateChanged(auth,function(){ off(); res(true); }); });
   function uid(){ return auth.currentUser?auth.currentUser.uid:''; }
   function mail(){ return auth.currentUser?String(auth.currentUser.email||'').toLowerCase():''; }
   window.colaboraUid=uid;
@@ -892,6 +897,10 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   window.colaboraCurte=function(fichaId,delta){
     return fs.updateDoc(fs.doc(db,'atividades',fichaId),{curtidas:fs.increment(delta>0?1:-1)});
   };
+  /* só agora, com todas as funções definidas, espera o Firebase dizer quem está logado
+     (o login fica guardado no navegador e vale para todas as páginas do site) e libera o script principal */
+  var off=null; off=authMod.onAuthStateChanged(auth,function(){ try{ if(off) off(); }catch(e){} window.__colaboraFbOk(true); });
+ }catch(e){ console.error('Falha ao ligar no Firebase',e); window.__colaboraFbOk(false); }
 })();
 </script>
 <script>
@@ -952,31 +961,22 @@ function alternaFav(it){
 }
 const DEN=new Set(ls("cp_denuncias")||[]);
 
-/* ===== atividades de exemplo (só aparecem enquanto não há fichas reais) ===== */
-const EXEMPLOS=[
- {id:"l1",titulo:"Cambalhota no colchonete",descricao:"O professor demonstra a posição segura com a cabeça apoiada e os braços firmes, ensinando o impulso das pernas para realizar o giro para frente.",turmas:["Infantil 3","Infantil 4","Infantil 5"],unidade:"Ginásticas",campo:"Corpo, gestos e movimentos",tempo:"15 min",espaco:"Dentro da sala de referência",materiais:"colchonete",curtidas:12,t:6,autor:"Prof. Rafael"},
- {id:"l2",titulo:"Tartaruga 1 2 3",descricao:"Com uma música tocando, as crianças caminham pela sala. Quando a música para, todas se abaixam como uma tartaruga debaixo do casco.",turmas:["Infantil 3","Infantil 4","Infantil 5"],unidade:"Brincadeiras e jogos",campo:"O eu, o outro e o nós",tempo:"15 min",espaco:"Dentro da sala de referência",materiais:"pano grande, caixa de som",curtidas:9,t:5,autor:"Prof. Camila"},
- {id:"l3",titulo:"Roda de histórias com fantoches",descricao:"Em três encontros, as crianças ouvem, recontam e inventam histórias usando fantoches simples.",turmas:["Infantil 1","Infantil 2"],unidade:"Brincadeiras e jogos",campo:"Escuta, fala, pensamento e imaginação",tempo:"20 min",espaco:"Dentro da sala de referência",materiais:"fantoches, tapete",curtidas:7,t:4,seq:"s1",seqN:1,autor:"Prof. Juliana"},
- {id:"l4",titulo:"Roda de histórias com fantoches",descricao:"As crianças escolhem um fantoche e recontam a história do primeiro encontro com as próprias palavras.",turmas:["Infantil 1","Infantil 2"],unidade:"Brincadeiras e jogos",campo:"Escuta, fala, pensamento e imaginação",tempo:"20 min",espaco:"Dentro da sala de referência",materiais:"fantoches",curtidas:3,t:4,seq:"s1",seqN:2,autor:"Prof. Juliana"},
- {id:"l5",titulo:"Dança das cores",descricao:"Cada cor de lenço é um movimento: lenço azul balança devagar, vermelho gira rápido. As crianças dançam seguindo as cores.",turmas:["Infantil 2","Infantil 3"],unidade:"Danças",campo:"Traços, sons, cores e formas",tempo:"20 min",espaco:"Fora da sala de referência",materiais:"lenços coloridos, música",curtidas:15,t:3,autor:"Prof. Larissa"},
- {id:"l6",titulo:"Circuito do pátio",descricao:"Um percurso com arcos, almofadas e cordas para pular, rastejar e equilibrar, em fila ou em duplas.",turmas:["Infantil 4","Infantil 5"],unidade:"Práticas corporais de aventura",campo:"Espaços, tempos, quantidades, relações e transformações",tempo:"30 min",espaco:"Fora da sala de referência",materiais:"arcos, cordas, almofadas",curtidas:4,t:2,autor:"Prof. Marcos"},
- {id:"l7",titulo:"Bolinhas de sabão",descricao:"Estourar bolhas de sabão com as mãos, os pés e o corpo todo, explorando o espaço e a coordenação.",turmas:["Berçário","Infantil 1"],unidade:"Brincadeiras e jogos",campo:"Corpo, gestos e movimentos",tempo:"10 min",espaco:"Fora da sala de referência",materiais:"sabão, água, varinhas",curtidas:11,t:1,autor:"Prof. Ana"}
-];
-let EXEMPLO_ATIVO=false;
+/* estado da conexão: FB_ERRO = não conseguiu ligar/ler; SEM_LOGIN = ligou, mas ninguém está logado (as regras só deixam professor logado ler) */
+let FB_ERRO=false,SEM_LOGIN=false;
 
-/* ===== leitura das fichas (Firebase; se falhar, aparelho) ===== */
+/* ===== leitura das fichas (só do Firebase; fichas guardadas no aparelho só aparecem se NÃO houver conexão) ===== */
 async function lerFichas(){
-  let lista=[];
+  FB_ERRO=false;SEM_LOGIN=false;
   try{
-    if(window.colaboraFbPronto&&await window.colaboraFbPronto&&window.colaboraLeFichas){
-      lista=await window.colaboraLeFichas();
-    }
-  }catch(e){lista=[]}
-  const locais=ls("cp_acts")||[];
-  const ids=new Set(lista.map(x=>x.id));
-  locais.forEach(x=>{if(!ids.has(x.id))lista.push(x)});
-  if(!lista.length){EXEMPLO_ATIVO=true;return EXEMPLOS.map(x=>Object.assign({},x))}
-  return lista;
+    const ok=window.colaboraFbPronto?await window.colaboraFbPronto:false;
+    if(!ok||!window.colaboraLeFichas)throw new Error("sem-firebase");
+    if(!(window.colaboraUid&&window.colaboraUid())){SEM_LOGIN=true;return []}
+    return await window.colaboraLeFichas();
+  }catch(e){
+    console.error("Não consegui ler as fichas",e);
+    FB_ERRO=true;
+    return ls("cp_acts")||[];
+  }
 }
 
 /* ===== agrupa sequências didáticas em um item só ===== */
@@ -1054,7 +1054,7 @@ function desenha(){
   ct.innerHTML='<b>'+total+'</b><svg class="olho" viewBox="0 0 24 24" aria-hidden="true"><path class="esc" d="M12 5C6.5 5 2.5 9.2 1 12c1.5 2.8 5.5 7 11 7s9.5-4.2 11-7c-1.5-2.8-5.5-7-11-7Z"/><circle cx="12" cy="12" r="4.6" fill="#fff"/><circle cx="12" cy="12" r="2.6" fill="#12303a"/><circle cx="13.1" cy="10.9" r=".9" fill="#fff"/><path class="lid" d="M12 5C6.5 5 2.5 9.2 1 12c1.5 2.8 5.5 7 11 7s9.5-4.2 11-7c-1.5-2.8-5.5-7-11-7Z" fill="#0f8b8d"/></svg>';
   ct.setAttribute("aria-label",total+(total===1?" atividade encontrada":" atividades encontradas"));
   ct.classList.remove("pisca");void ct.offsetWidth;ct.classList.add("pisca");
-  $("#lista").innerHTML=fatia.length?fatia.map(cartao).join(""):'<div class="vazio">'+(ITENS.length?'Nenhuma atividade com esses filtros. Tente tirar algum filtro.':'Ainda não há atividades publicadas. Seja a primeira pessoa a compartilhar! 🧡')+'</div>';
+  $("#lista").innerHTML=fatia.length?fatia.map(cartao).join(""):'<div class="vazio">'+(ITENS.length?'Nenhuma atividade com esses filtros. Tente tirar algum filtro.':(SEM_LOGIN?'Entre com a sua conta no início do site para ver as atividades dos professores.':(FB_ERRO?'Não consegui carregar as atividades agora. Confira a internet e tente de novo.':'Ainda não há atividades publicadas. Seja a primeira pessoa a compartilhar! 🧡')))+'</div>';
   /* paginação */
   let h="";
   if(pags>1){
@@ -1207,7 +1207,7 @@ async function curtir(itemId){
   alvo.curtidas=Math.max(0,(+alvo.curtidas||0)+delta);
   it.curtidas=it.encontros.reduce((s,e)=>s+(+e.curtidas||0),0);
   try{
-    if(window.colaboraCurte&&!String(alvo.id).startsWith("l")&&window.colaboraUid&&window.colaboraUid()){
+    if(window.colaboraCurte&&window.colaboraUid&&window.colaboraUid()){
       await window.colaboraCurte(alvo.id,delta);
     }else{const l=ls("cp_acts")||[];const x=l.find(y=>y.id===alvo.id);if(x){x.curtidas=alvo.curtidas;ls("cp_acts",l)}}
   }catch(e){toast("Não consegui salvar a contagem agora.")}
@@ -1235,8 +1235,7 @@ function fechaDenuncia(){
 async function confirmaDenuncia(){
   const f=DEN_ALVO;if(!f)return;
   const desm=DEN.has(f.id);
-  const real=!String(f.id).startsWith("l");   /* "l1", "l2"... são só os exemplos que aparecem enquanto não há fichas reais */
-  if(real){
+  {
     /* denúncia de verdade: precisa de login, para contar pessoas diferentes */
     if(!(window.colaboraUid&&window.colaboraUid())){
       $("#denOkTit").textContent="Entre para denunciar";
