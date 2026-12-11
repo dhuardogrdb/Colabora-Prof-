@@ -4993,6 +4993,17 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
     }));
     return Promise.all(apaga);
   };
+  /* administrador: ZERA a avaliação para começar do zero. Apaga TODAS as respostas ("avaliacoes") e TODOS os registros de quem concluiu ("concluiram").
+     Não mexe em professores participantes, administradores, opiniões nem na chave liberada/período. Devolve quantos documentos apagou. */
+  window.colaboraLimpaAvaliacao=function(){
+    function esvazia(nome){
+      return fs.getDocsFromServer(fs.collection(db,nome)).then(function(q){
+        var p=[]; q.forEach(function(d){ p.push(fs.deleteDoc(d.ref)); });
+        return Promise.all(p).then(function(){ return p.length; });
+      });
+    }
+    return Promise.all([esvazia('avaliacoes'),esvazia('concluiram')]).then(function(r){ return {respostas:r[0],concluiram:r[1]}; });
+  };
   fs.onSnapshot(ref,function(s){
     var v=!!(s.exists()&&s.data().liberada===true);
     if(window.colaboraAplicaPeriodo) window.colaboraAplicaPeriodo(s.exists()?s.data():{});
@@ -5405,6 +5416,11 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .ac-baixa svg{flex:0 0 auto;width:22px;height:22px}
 .ac-baixa:active{transform:scale(.98)}
 .ac-baixa:disabled{opacity:.6;cursor:default}
+.ac-limpa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:10px;padding:10px 18px;border:0;border-radius:999px;background:#c0392b;color:#fff;cursor:pointer;font:700 1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 4px 12px rgba(192,57,43,.3);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ac-limpa svg{flex:0 0 auto;width:22px;height:22px}
+.ac-limpa:active{transform:scale(.98)}
+.ac-limpa:disabled{opacity:.6;cursor:default}
+.ac-limpa.confirma{background:#7a1f15;box-shadow:0 0 0 3px rgba(192,57,43,.35)}
 .ac-nota{margin:12px 2px 0;font:400 .8rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
 @media (max-width:360px){.ac-topo{gap:12px}.ac-anel{width:72px;height:72px}.ac-num strong{font-size:1.7rem}}
 @media (prefers-reduced-motion:reduce){.ac-anel .p,.ac-aba{transition:none}}
@@ -5423,7 +5439,8 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
       +'<div class="ac-barra"><div class="ac-info" id="ac-info" role="status" aria-live="polite"></div><button class="ac-atualiza" id="ac-atualiza" type="button">Atualizar</button></div>'
       +'<div class="ac-abas" role="tablist"><button class="ac-aba" id="ac-aba-ok" type="button" role="tab" aria-selected="true">Já avaliaram</button><button class="ac-aba" id="ac-aba-fal" type="button" role="tab" aria-selected="false">Ainda faltam</button></div>'
       +'<ul class="ac-lista" id="ac-ok" role="tabpanel"></ul><ul class="ac-lista" id="ac-fal" role="tabpanel" hidden></ul>'
-      +'<button class="ac-baixa" id="ac-baixa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4.5 20h15"/></svg><span>Baixar dados da avaliação</span></button>';
+      +'<button class="ac-baixa" id="ac-baixa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4.5 20h15"/></svg><span>Baixar dados da avaliação</span></button>'
+      +'<button class="ac-limpa" id="ac-limpa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Limpar dados do Firebase</span></button>';
     /* dentro da janela única "Avaliação da experiência" */
     host.appendChild(box);
 
@@ -5557,6 +5574,25 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
         msg('Planilha pronta: '+r.length+(r.length===1?' resposta.':' respostas.'));
       }).catch(function(){ msg('Não consegui baixar agora. Confira a internet e se as regras do Firestore deixam o administrador ler "avaliacoes".',true); })
         .then(function(){ baixando=false; btB.disabled=false; });
+    });
+    /* ---- limpar os dados da avaliação no Firebase (confirma em dois toques, para não apagar sem querer) ---- */
+    var btL=$('ac-limpa'), limpando=false, tmL=null, textoL=btL.querySelector('span').textContent;
+    function desarmaL(){ clearTimeout(tmL); btL.classList.remove('confirma'); btL.querySelector('span').textContent=textoL; }
+    btL.addEventListener('click',function(){
+      if(limpando) return;
+      if(typeof window.colaboraLimpaAvaliacao!=='function'){ msg('Isto só funciona no site publicado, ligado ao Firebase.',true); return; }
+      if(!btL.classList.contains('confirma')){
+        btL.classList.add('confirma'); btL.querySelector('span').textContent='Toque de novo para apagar TUDO';
+        msg('Isto apaga todas as respostas e zera o gráfico. Não tem como desfazer.',true);
+        tmL=setTimeout(function(){ desarmaL(); msg(''); },6000);
+        return;
+      }
+      desarmaL(); limpando=true; btL.disabled=true; msg('Limpando...');
+      window.colaboraLimpaAvaliacao().then(function(r){
+        msg('Pronto! Apaguei '+r.respostas+(r.respostas===1?' resposta':' respostas')+' e '+r.concluiram+(r.concluiram===1?' registro':' registros')+' de quem concluiu. Tudo limpo.');
+        lendo=false; le();
+      }).catch(function(){ msg('Não consegui limpar. Confira a internet e se as regras do Firestore deixam o administrador apagar em "avaliacoes" e "concluiram".',true); })
+        .then(function(){ limpando=false; btL.disabled=false; });
     });
     /* lê ao abrir o painel Gerenciar e se atualiza sozinho de tempos em tempos enquanto ele estiver aberto */
     var pg=document.getElementById('ger'), tm=null;
