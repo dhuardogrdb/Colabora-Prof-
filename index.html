@@ -1,4 +1,157 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* ===== v34: Favoritos só com fichas + janelinha "Vou usar na minha aula" (mesmo estilo da janela de filtros das Atividades) ===== */
+.fav-usar{align-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border:0;border-radius:999px;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:700 .95rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;background:linear-gradient(135deg,#ff7a2f,#e8590c);box-shadow:0 6px 14px rgba(232,89,12,.28),0 2px 0 rgba(150,50,0,.25)}
+.fav-usar:active{transform:scale(.96)}
+.fav-usar svg{width:20px;height:20px}
+.painelU{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(18,48,58,.42);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);animation:fundoU .3s ease both}
+@keyframes fundoU{from{opacity:0}to{opacity:1}}
+.painelU[hidden]{display:none!important}
+.painelU .jan{position:relative;display:flex;flex-direction:column;width:100%;max-width:520px;max-height:calc(100dvh - 12px);background:#fff;border-radius:30px 30px 0 0;overflow:hidden;box-shadow:0 -18px 50px rgba(10,60,70,.35);animation:sobeU .55s cubic-bezier(.22,1.05,.36,1) both}
+@keyframes sobeU{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:700px){.painelU{align-items:center;padding:18px}.painelU .jan{border-radius:30px;max-height:90dvh}}
+.painelU .ceu{position:relative;flex:none;height:124px;overflow:hidden;background:linear-gradient(180deg,#0f8b8d 0%,#2bb3b0 62%,#8fe0d8 100%)}
+.painelU .sol{position:absolute;right:30px;top:16px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d);box-shadow:0 0 0 8px rgba(255,214,102,.28),0 0 0 18px rgba(255,214,102,.14);animation:solU 4.5s ease-in-out infinite}
+@keyframes solU{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.painelU .nuv{position:absolute;height:14px;border-radius:999px;background:rgba(255,255,255,.9);animation:nuvU linear infinite}
+.painelU .nuv::before,.painelU .nuv::after{content:"";position:absolute;bottom:6px;border-radius:50%;background:inherit}
+.painelU .nuv::before{left:9px;width:17px;height:17px}
+.painelU .nuv::after{left:21px;width:12px;height:12px}
+.painelU .nv1{top:22px;width:54px;animation-duration:26s;animation-delay:-8s}
+.painelU .nv2{top:58px;width:38px;opacity:.75;animation-duration:34s;animation-delay:-20s}
+@keyframes nuvU{0%{transform:translateX(-90px)}100%{transform:translateX(560px)}}
+.painelU .onda{position:absolute;left:0;right:0;bottom:-1px;height:22px;z-index:2;background:#fff;-webkit-mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x;mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x}
+.painelU .fechaJ{position:absolute;top:12px;left:12px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#0a5a5c;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.22);display:grid;place-items:center;padding:0;cursor:pointer}
+.painelU .fechaJ:active{transform:scale(.92)}
+.painelU .tit{position:absolute;left:0;right:0;bottom:6px;z-index:3;text-align:left;padding:0 14px}
+.painelU .selo{display:inline-flex;align-items:center;gap:9px;padding:7px 17px 7px 10px;border-radius:999px;background:#fff1e4;color:#c24a08;font:700 .96rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.painelU .selo i{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#e8590c;color:#fff;font-style:normal;font-size:.85rem}
+.painelU .barco{position:absolute;right:34px;bottom:-3px;width:118px;height:98px;z-index:1}
+.painelU .barco svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 92%;animation:barcoU 3.4s ease-in-out infinite}
+.painelU .barco .bandeirinha{transform-origin:0 0;transform-box:fill-box;animation:bandU 1.6s ease-in-out infinite}
+@keyframes barcoU{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-2px)}}
+@keyframes bandU{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
+.painelU .corpoJ{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 16px;text-align:center}
+.painelU .pergunta{margin:2px 0 2px;font:700 1.35rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.painelU .pergunta span{color:#e8590c}
+.painelU .sub{margin:0 0 12px;font:700 .88rem/1.3 system-ui,sans-serif;color:#5b6b6a}
+.painelU .sub b{color:#e8590c}
+.trilhaU{position:relative;isolation:isolate;margin:0;padding:0;list-style:none;text-align:left}
+.trilhaU>.gU:not(:last-child)::before,.trilhaU>.gU:not(:last-child)::after{content:"";position:absolute;z-index:-1;left:22px;top:17px;width:4px;height:calc(100% + 8px);border-radius:4px}
+.trilhaU>.gU:not(:last-child)::before{background:repeating-linear-gradient(180deg,#cfe6e4 0 6px,transparent 6px 12px)}
+.trilhaU>.gU:not(:last-child)::after{background:linear-gradient(180deg,#0f8b8d,#e8590c);transform:scaleY(0);transform-origin:top;transition:transform .5s cubic-bezier(.3,.9,.4,1)}
+.trilhaU>.gU.fez:not(:last-child)::after{transform:scaleY(1)}
+.gU{position:relative;z-index:1;margin:0 0 8px}
+.gU .gcab{display:flex;align-items:center;gap:12px;padding:0 0 6px}
+.gU .gno{position:relative;z-index:1;flex:none;width:34px;height:34px;margin-left:5px;display:grid;place-items:center;border-radius:50%;background:#fff;border:2.5px solid #bcdcd9;color:#0f8b8d;font:700 .95rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;transition:background .25s,border-color .25s,color .25s,transform .4s cubic-bezier(.3,1.8,.5,1)}
+.gU .gno svg{position:absolute;width:18px;height:18px;opacity:0;transform:scale(0) rotate(-30deg);transition:opacity .2s,transform .4s cubic-bezier(.3,1.8,.5,1)}
+.gU .gno b{transition:opacity .15s}
+.gU.fez .gno{background:#0f8b8d;border-color:#0f8b8d;color:#fff;transform:scale(1.12)}
+.gU.fez .gno b{opacity:0}
+.gU.fez .gno svg{opacity:1;transform:none}
+.gU h3{display:block;margin:0;font:600 1.02rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.gU h3 small{display:block;margin-top:2px;font:700 .74rem/1.2 system-ui,sans-serif;color:#7a8a89}
+.gU .cx{margin-left:46px;padding:10px;border-radius:20px;border:1.5px solid #e3efee;background:#fbfefd;transition:background .25s,border-color .25s,box-shadow .25s}
+.gU.fez .cx{background:#effbf9;border-color:#0f8b8d;box-shadow:0 5px 14px rgba(15,139,141,.16)}
+.painelU .chips{display:flex;flex-wrap:wrap;gap:7px}
+.painelU .chip{border:1.5px solid #bcdcd9;background:#fff;color:#0b6f71;font:800 .85rem/1.2 system-ui,sans-serif;padding:10px 12px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .18s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
+.painelU .chip:active{transform:scale(.94)}
+.painelU .chip.on{background:#0f8b8d;border-color:#0f8b8d;color:#fff;box-shadow:0 5px 12px rgba(15,139,141,.32)}
+.painelU .chip.on::before{content:"✓ ";font-weight:800}
+.painelU .chip.pop{animation:popU .35s ease-out}
+@keyframes popU{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1)}}
+.painelU .g-turma .chips{display:grid;grid-template-columns:repeat(3,1fr)}
+.painelU .g-turma .chip{padding:10px 4px;border-radius:16px;text-align:center;font:600 .95rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.painelU .g-bloco .chips{display:grid;grid-template-columns:1fr 1fr}
+.painelU .g-bloco .chip{border-radius:16px;text-align:center;font:600 .92rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.painelU input[type=date]{width:100%;min-height:48px;padding:6px 12px;border:1.5px solid #bcdcd9;border-radius:16px;background:#fff;color:#0a5a5c;font:700 1rem system-ui,sans-serif;box-sizing:border-box}
+.painelU .diasem{margin-top:6px;font:600 .88rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;min-height:1em}
+.painelU .aviso{margin:4px 0 0;padding:0 4px;font:700 .84rem/1.35 system-ui,sans-serif;color:#b45309;text-align:left}
+.painelU .aviso:empty{display:none}
+.painelU .acoesU{flex:none;display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1.5px solid rgba(15,139,141,.12);box-shadow:0 -8px 20px rgba(10,60,70,.07)}
+.painelU .btn{min-height:54px;border-radius:999px;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.painelU .btn.sec{flex:0 0 auto;background:#fff;border:2px solid #0f8b8d;color:#0a5a5c;padding:0 18px}
+.painelU .btn.ok{flex:1;border:0;color:#fff;background:linear-gradient(135deg,#ff7a2f,#e8590c);box-shadow:0 8px 18px rgba(232,89,12,.32),0 2px 0 rgba(150,50,0,.3)}
+.painelU .btn.ok:disabled{background:#cfd9d8;box-shadow:none;color:#fff;cursor:default}
+.painelU .btn:active:not(:disabled){transform:scale(.97)}
+.painelU .up{animation:sobeUpU .5s cubic-bezier(.22,.9,.36,1) var(--d,.2s) both}
+@keyframes sobeUpU{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.painelU,.painelU *{animation:none!important;transition:none!important}}
+/* ===== v35: ficha fininha + faixa vertical (laranja = a usar, verde = já usada) ===== */
+.fav .fav-ficha{--faixa:68px;display:block;min-height:104px;margin:0 0 10px;padding:12px calc(var(--faixa) + 12px) 12px 18px;border-radius:20px;overflow:hidden;transition:background .4s,box-shadow .4s}
+.fav .fav-ficha h4{display:block;margin:0 40px 3px 0;font-size:1.02rem;line-height:1.2}
+.fav .fav-ficha h4::before{display:none}
+.fav .fav-ficha p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0;font-size:.86rem;line-height:1.35}
+.fav .fav-ficha .fav-tags{display:none}
+.fav .fav-ficha .fav-estrela{right:calc(var(--faixa) + 2px);top:6px}
+.fav .fav-ficha .fav-usos{display:contents}
+.fav-faixa{position:absolute;right:0;top:0;bottom:0;width:var(--faixa);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 4px;border:0;border-radius:0;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:center;font:700 .7rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;background:linear-gradient(180deg,#ff7a2f,#e8590c);box-shadow:inset 1px 0 0 rgba(255,255,255,.25);transition:background .4s}
+.fav-faixa:active{filter:brightness(.92)}
+.fav-faixa svg{width:26px;height:26px;flex:none}
+.fav-faixa .vz path{stroke-dasharray:30;stroke-dashoffset:0}
+.fav-ficha.fav-usada{background:#eefaf0;box-shadow:0 10px 22px -12px rgba(30,140,70,.5),inset 0 0 0 2px #35b36a}
+.fav-ficha.fav-usada::before{background:#2fa863}
+.fav-ficha.fav-usada .fav-faixa{background:linear-gradient(180deg,#3fc277,#25975a)}
+.fav-ficha.fav-usada .fav-faixa .vz path{animation:vzDes .6s .1s ease-out both}
+@keyframes vzDes{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.painelU.peq{align-items:center;padding:18px}
+.painelU.peq .jan{max-width:380px;border-radius:28px;padding:62px 20px 18px;text-align:center;overflow:visible;animation:sobeU .45s cubic-bezier(.3,1.5,.5,1) both}
+.painelU .selov{position:absolute;left:50%;top:-34px;width:78px;height:78px;margin-left:-39px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 28%,#6fdc9b,#2fa863 62%,#1f7f49);box-shadow:0 10px 24px rgba(47,168,99,.5),0 0 0 7px #fff}
+.painelU .selov svg{width:42px;height:42px}
+.painelU.peq h2{margin:0 0 4px;font:700 1.3rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#1f7f49}
+.painelU.peq .nome{margin:0 0 10px;font:700 .92rem/1.3 system-ui,sans-serif;color:#5b6b6a}
+.painelU.peq .usosU{display:grid;gap:6px;margin:0 0 12px;text-align:left}
+.painelU.peq .perg2{margin:0 0 12px;font:600 1.05rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.painelU.peq .bts{display:flex;gap:10px}
+.painelU.peq .bts .btn{flex:1}
+.painelU.peq .bts .btn.ok{border:0;color:#fff;background:linear-gradient(135deg,#ff7a2f,#e8590c);box-shadow:0 8px 18px rgba(232,89,12,.32)}
+/* v36: janelinha no meio da tela; horário em duas etapas (Manhã/Tarde → blocos) */
+.painelU{align-items:center;padding:18px}
+.painelU .jan{border-radius:30px;max-height:calc(100dvh - 36px)}
+.painelU .g-bloco .per{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.painelU .g-bloco .per .chip{border-radius:16px;text-align:center;font:600 .95rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.painelU .g-bloco .chips{margin-top:7px}
+.painelU .g-bloco .chips[hidden]{display:none}
+/* v37: Manhã/Tarde num quadro; a setinha leva ao quadro dos blocos de aula */
+.painelU .g-bloco[hidden]{display:none}
+.trilhaU>.gU.g-per:has(+.g-bloco[hidden])::before,.trilhaU>.gU.g-per:has(+.g-bloco[hidden])::after{display:none}
+.setaU{margin:0 0 4px 46px;display:flex;justify-content:center;color:#e8590c;height:34px}
+.setaU svg{width:22px;height:34px;animation:setaU 1.4s ease-in-out infinite}
+@keyframes setaU{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+.painelU .g-bloco .cx{background:#fff8ee;border-color:#f0cfa8}
+.painelU .g-bloco.fez .cx{background:#effbf9;border-color:#0f8b8d}
+.painelU .g-bloco .chips{display:grid;grid-template-columns:1fr;margin-top:0}
+.painelU .g-bloco .chip{padding:14px 12px;font:600 1rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.painelU .g-per .chips{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.painelU .g-per .chip{border-radius:16px;text-align:center;padding:12px 4px;font:600 1rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+/* v38: linha colorida até a bolinha 4 + quadro dos blocos abre devagar */
+.trilhaU>.gU.g-per:has(+.g-bloco.on)::before,.trilhaU>.gU.g-per:has(+.g-bloco.on)::after{height:calc(100% + 8px)}
+.trilhaU>.gU.g-per:has(+.g-bloco:not(.on))::before,.trilhaU>.gU.g-per:has(+.g-bloco:not(.on))::after{display:none}
+.painelU .g-bloco{display:grid;grid-template-rows:0fr;opacity:0;margin:0;visibility:hidden;transition:grid-template-rows .8s cubic-bezier(.4,0,.2,1),opacity .7s ease .1s,margin .8s ease,visibility 0s .8s}
+.painelU .g-bloco.on{grid-template-rows:1fr;opacity:1;margin:0 0 8px;visibility:visible;transition:grid-template-rows .8s cubic-bezier(.4,0,.2,1),opacity .7s ease .1s,margin .8s ease,visibility 0s}
+.painelU .g-bloco .gbi{min-height:0;overflow:hidden;padding:0 0 3px}
+.setaU{margin:0 0 0 13px;justify-content:flex-start;height:34px}
+@media(prefers-reduced-motion:reduce){.painelU .g-bloco{transition:none!important}}
+
+/* v40: janelinha Minha rotina (turmas, semana e planejamento) */
+.painelU .rrow{display:grid;grid-template-columns:1.9fr repeat(4,1fr);gap:5px;margin:0 0 5px}
+.painelU .rrow .chip{padding:10px 2px;border-radius:14px;text-align:center;font:600 .88rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.painelU .rrow .chip.on::before{content:none}
+.painelU .rpin{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.painelU .rpin .chip{padding:8px 12px;border-radius:999px;font:600 .88rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.painelU .rpin .chip.plan{border-color:#b497e6;color:#6b2fb3}
+.painelU .rpin .chip.plan.on{background:#7e3fd0;border-color:#7e3fd0;color:#fff;box-shadow:0 5px 12px rgba(126,63,208,.3)}
+.painelU .rg{display:grid;grid-template-columns:34px repeat(5,1fr);gap:4px;align-items:center;text-align:center}
+.painelU .rg b{font:700 .74rem system-ui,sans-serif;color:#0a5a5c}
+.painelU .rg i{font:700 .64rem/1.1 system-ui,sans-serif;color:#7a8a89;font-style:normal}
+.painelU .rc{min-height:46px;padding:2px;border-radius:12px;border:1.5px dashed #bcdcd9;background:#fff;color:#0b6f71;font:700 .68rem/1.1 system-ui,sans-serif;cursor:pointer;overflow:hidden;word-break:break-word;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.painelU .rc:active{transform:scale(.94)}
+.painelU .rc.aula{border-style:solid;border-color:#0f8b8d;background:#0f8b8d;color:#fff}
+.painelU .rc.plan{border-style:solid;border-color:#b497e6;background:#f0e6ff;color:#6b2fb3}
+.painelU .rnota{margin:8px 0 0;font:600 .74rem/1.35 system-ui,sans-serif;color:#6b5a45}
+.painelU .rcont{margin:6px 0 0;text-align:center;font:700 .82rem system-ui,sans-serif;color:#0a5a5c}
+.fav-bloco.plan{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f6efff;border:2px dashed #b497e6}
+.fav-bloco.plan .fav-bloco-t{margin:0}
+.fav-bloco.plan .fav-bloco-t small{color:#6b2fb3}
+</style></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -736,10 +889,10 @@
 #fav-c-sem.fav-saindo>*,#fav-c-sem.fav-chegando>*:not(.fav-moldura){opacity:0}
 .fav-fantasma{position:fixed;margin:0;z-index:60;pointer-events:none;box-sizing:border-box;will-change:left,top,width,height}
 .fx-g{display:block}
-.fx-cel>.fx-n{position:absolute;inset:0;display:grid;place-items:center;font:700 1.15rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;opacity:1;transform:none;transition:opacity .3s ease .15s,transform .45s ease}
+.fx-cel>.fx-n{position:absolute;inset:0;display:grid;place-items:center;font:700 1.15rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;opacity:1;transform:none;transition:opacity .35s ease .12s,transform .5s ease}
 .fx-cel>.fx-nome,.fx-cel>small,.fx-cel>.pt{opacity:0;transition:opacity .2s ease}
-.fx-cel.fx-aba>.fx-n{opacity:0;transform:scale(.4) translateY(16px);transition:opacity .2s ease,transform .45s ease}
-.fx-cel.fx-aba>.fx-nome,.fx-cel.fx-aba>.pt{opacity:1;transition:opacity .35s ease .15s}
+.fx-cel.fx-aba>.fx-n{opacity:0;transform:scale(.4) translateY(16px);transition:opacity .3s ease,transform .5s ease}
+.fx-cel.fx-aba>.fx-nome,.fx-cel.fx-aba>.pt{opacity:1;transition:opacity .4s ease .2s}
 .fx-cel.fx-aba>small{opacity:.8;transition:opacity .35s ease .15s}
 .fav-moldura{transition:box-shadow .5s ease}
 .fav-moldura.ok::before{transition:opacity .5s ease}
@@ -853,9 +1006,7 @@
 @keyframes fvAsa{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
 @keyframes fvVoa{0%,100%{transform:translate(0,0)}50%{transform:translate(42px,-10px)}}
 /* cenário de baixo: colinas, escolinha, árvore e florzinhas balançando (só na tela das fichas) */
-.fv-cena{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(110px,19dvh,170px);display:block;transition:opacity .4s}
-.fav:has(#fav-seletor[data-modo="calendario"]) .fv-cena{opacity:0}
-.fv-flor{transform-box:fill-box;transform-origin:50% 100%;animation:gtBalanca 3.2s ease-in-out infinite}
+.fav:has(#fav-seletor[data-modo="calendario"]) .fv-flor{transform-box:fill-box;transform-origin:50% 100%;animation:gtBalanca 3.2s ease-in-out infinite}
 .fv-flor:nth-of-type(2n){animation-delay:-1.1s}.fv-flor:nth-of-type(3n){animation-delay:-2s}
 .fv-bandeira{transform-box:fill-box;transform-origin:0 50%;animation:gtBandeira 2.4s ease-in-out infinite}
 .fv-copa{transform-box:fill-box;transform-origin:50% 100%;animation:gtBalanca 5s ease-in-out infinite}
@@ -875,6 +1026,7 @@
 .fav-modo-gat{background:rgba(255,255,255,.82);box-shadow:0 3px 10px rgba(15,139,141,.18)}
 .fav-corpo{position:relative;z-index:1}
 #fav-t-fichas{padding-top:0;padding-bottom:clamp(96px,17dvh,150px)}
+
 /* título grande "Meus favoritos" no espaço entre o topo (logo) e a primeira ficha; só no modo Fichas */
 .fav-titulo{margin:22px 4px 16px;font:700 clamp(1.9rem,8.4vw,2.7rem)/1.05 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.2px;color:#0a5a5c;text-shadow:0 2px 0 rgba(255,255,255,.85),0 6px 14px rgba(15,139,141,.22);animation:favEntra .5s ease both}
 .fav:has(#fav-seletor[data-modo="calendario"]) .fav-titulo{display:none}
@@ -950,10 +1102,7 @@
 /* VILA = FUNDO, igual ao céu e aos balões: camada fixa no rodapé, atrás de tudo. Só aparece no mês do calendário.
    O calendário e o botão ficam por cima; a faixa livre embaixo (--faixa) deixa as casinhas aparecerem. */
 .fav{--faixa:clamp(96px,16dvh,150px)}
-.fv-vila{position:absolute;left:0;right:0;bottom:0;height:clamp(250px,43dvh,400px);display:block;opacity:0;pointer-events:none;line-height:0;transition:opacity .4s ease}
-.fv-vila svg{display:block;width:100%;height:100%;overflow:visible}
-.fav:has(#fav-seletor[data-modo="calendario"]):has(#fav-c-mes.on) .fv-vila{opacity:.66}
-#fav-c-mes{padding-bottom:0}
+.fav:has(#fav-seletor[data-modo="calendario"]):has(#fav-c-mes.on) #fav-c-mes{padding-bottom:0}
 @media (max-height:680px){.fav{--faixa:clamp(70px,13dvh,96px)}}
 /* movimento da vila: só o que conta uma história (fumaça, bandeira, balão) */
 .vl-bandeira{transform-box:fill-box;transform-origin:0 50%;animation:gtBandeira 2.8s ease-in-out infinite}
@@ -1043,6 +1192,19 @@
   #fav-c-mes .fav-cel{min-height:36px;font-size:1.02rem}
   #fav-c-mes .fav-grama{margin-top:10px}
 }
+
+
+/* ===== v41: cartão "Organize seu horário semanal" (no lugar do botão "Meses e turmas") ===== */
+#fav-c-mes .fav-grama .fav-turmas-card{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px 10px 12px;border:0;border-radius:22px;background:#fff;color:#0a5a5c;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 2.5px #bcdcd9,0 8px 18px rgba(15,60,62,.16);transition:transform .15s ease,box-shadow .2s ease}
+#fav-c-mes .fav-grama .fav-turmas-card:active{transform:scale(.975);box-shadow:0 0 0 2.5px #0f8b8d,0 3px 8px rgba(15,60,62,.14)}
+#fav-c-mes .fav-grama .fav-turmas-card:focus-visible{outline:3px solid #e8590c;outline-offset:3px}
+.fav-turmas-card .ftc-no{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#0f8b8d;color:#fff;box-shadow:0 4px 10px rgba(15,139,141,.35)}
+.fav-turmas-card .ftc-tx{flex:1;min-width:0;display:block}
+.fav-turmas-card .ftc-tx b{display:block;font:600 1.04rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.fav-turmas-card .ftc-tx small{display:block;margin-top:3px;font:700 .74rem/1.2 system-ui,sans-serif;color:#5b8f8d}
+.fav-turmas-card .ftc-seta{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff1e4;color:#e8590c}
+@media (max-height:700px){#fav-c-mes .fav-grama .fav-turmas-card{min-height:56px;border-radius:19px}.fav-turmas-card .ftc-no{width:36px;height:36px}.fav-turmas-card .ftc-tx b{font-size:.98rem}}
+@media (prefers-reduced-motion:reduce){#fav-c-mes .fav-grama .fav-turmas-card{transition:none}}
 
 /* ===== v38: cabeçalho padronizado com o formulário: sem a setinha, nome "Colabora," verde + "Prof" laranja, que também volta ===== */
 .fav-voltar{display:none!important}
@@ -2192,7 +2354,7 @@ function qrMatriz(texto){
     </div>
   </section>
   <section class="fav" id="fav" role="dialog" aria-modal="true" aria-label="Favoritos" aria-hidden="true">
-    <div class="fav-fundo" aria-hidden="true"><div class="fv-ceu"></div><span class="fv-sol"></span><span class="fv-nv e f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv a"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv b f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv c"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv d f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-balao"><svg viewBox="0 0 34 48" aria-hidden="true"><path d="M17 1C8 1 2 8 2 16c0 8 7 14 11 18h8c4-4 11-10 11-18C32 8 26 1 17 1Z" fill="#ff8fa3"/><path d="M17 1c-5 5-6 20-4 33h8c2-13 1-28-4-33Z" fill="#ffc83d"/><path d="M13 34l1.5 6h5l1.5-6Z" fill="#fff"/><path d="M14.5 40v3M19.5 40v3" stroke="#6b4a2f" stroke-width="1.2"/><rect x="13.5" y="43" width="7" height="5" rx="1.5" fill="#e8590c"/></svg></span><svg class="fv-ave v1" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-ave v2" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-cena" viewBox="0 0 420 150" preserveAspectRatio="xMidYMax slice"><path d="M0 92C70 66 140 72 210 86S350 90 420 70V150H0Z" fill="#c4ebd3"/><path d="M0 112C80 92 150 100 230 110S350 104 420 94V150H0Z" fill="#8bd7a8"/><g transform="translate(318,50)"><rect x="0" y="22" width="74" height="48" rx="4" fill="#fff"/><path d="M-6 24L37 -2 80 24Z" fill="#e8590c"/><rect x="29" y="40" width="16" height="30" rx="3" fill="#0f8b8d"/><rect x="8" y="34" width="13" height="13" rx="2" fill="#bfeae6"/><rect x="53" y="34" width="13" height="13" rx="2" fill="#bfeae6"/><path d="M37 -2V-18" stroke="#6b4a2f" stroke-width="2" stroke-linecap="round"/><path class="fv-bandeira" d="M38 -18l16 5-16 5Z" fill="#ffc83d"/></g><g transform="translate(52,70)"><rect x="-3.5" y="26" width="7" height="30" rx="2" fill="#8a5a3a"/><g class="fv-copa"><circle cx="0" cy="12" r="20" fill="#3f9d68"/><circle cx="-13" cy="22" r="13" fill="#4fb37c"/><circle cx="13" cy="21" r="14" fill="#4fb37c"/></g></g><path d="M0 128C90 114 170 122 250 128S370 124 420 116V150H0Z" fill="#5fbf88"/><path d="M140 150C168 136 205 130 240 128C276 126 306 136 330 150Z" fill="#fde9c9"/><g class="fv-flor"><path d="M24 138V122" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="119" r="5" fill="#ff8fa3"/><circle cx="24" cy="119" r="2" fill="#ffd43b"/></g><g class="fv-flor"><path d="M92 144V128" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="92" cy="125" r="5" fill="#ffc83d"/><circle cx="92" cy="125" r="2" fill="#e8590c"/></g><g class="fv-flor"><path d="M118 142V126" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="118" cy="123" r="5" fill="#fff"/><circle cx="118" cy="123" r="2" fill="#ffc83d"/></g><g class="fv-flor"><path d="M352 146V130" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="352" cy="127" r="5" fill="#ff8fa3"/><circle cx="352" cy="127" r="2" fill="#ffd43b"/></g><g class="fv-flor"><path d="M392 140V124" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="392" cy="121" r="5" fill="#ffc83d"/><circle cx="392" cy="121" r="2" fill="#e8590c"/></g><g class="fv-flor"><path d="M210 156V140" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="210" cy="137" r="5" fill="#ff8fa3"/><circle cx="210" cy="137" r="2" fill="#ffd43b"/></g></svg><div class="fv-vila" aria-hidden="true"><svg viewBox="0 0 420 330" preserveAspectRatio="xMidYMax slice"><defs><g id="vlBalaoArt"><path d="M0 -26C-16 -26 -17 -4 -6 8L6 8C17 -4 16 -26 0 -26Z" fill="#ff8a3d"/><path d="M0 -26C-6 -22 -7 -6 -3 8L3 8C7 -6 6 -22 0 -26Z" fill="#fff"/><path d="M-12 -12C-8 -6 -6 0 -6 8" stroke="#ffc83d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 -12C8 -6 6 0 6 8" stroke="#ffc83d" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-6" y="7" width="12" height="3" rx="1.5" fill="#c94a08"/><path d="M-5 10L-3 19M5 10L3 19" stroke="#6b4a2f" stroke-width="1.2"/><rect x="-5" y="19" width="10" height="7" rx="2" fill="#8a5a3a"/></g><g id="vlAviao"><rect x="-14" y="3" width="30" height="3.6" rx="1.8" fill="#e8590c"/><path d="M6 7L8 12M-2 7L-4 12" stroke="#6b4a2f" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="8" cy="13" r="3" fill="#6b4a2f"/><circle cx="8" cy="13" r="1" fill="#d9c7a8"/><path d="M-22 -2L-33 -14L-27 -14L-17 -3Z" fill="#e8590c"/><path d="M-26 1L-36 2.5L-26 4Z" fill="#e8590c"/><path d="M-26 2C-24 -5 -6 -8 12 -7L26 -5C30 -4 30 4 26 5L12 7C-6 8 -24 8 -26 2Z" fill="#0f8b8d"/><path d="M-18 -2C-8 -5 8 -5 20 -3" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M22 -6L29 -5.5C31 -4 31 4 29 5.5L22 6Z" fill="#e8590c"/><circle cx="-3" cy="-9.5" r="3.4" fill="#f6cfa8"/><path d="M-6.4 -10A3.4 3.4 0 0 1 0.4 -10Z" fill="#6b4a2f"/><path d="M-9 -15V3M11 -15V3M-9 -15L11 3M11 -15L-9 3" stroke="#6b4a2f" stroke-width="1" stroke-linecap="round" fill="none"/><rect x="-16" y="-18" width="34" height="3.8" rx="1.9" fill="#e8590c"/><g class="vl-helice"><ellipse cx="33" cy="0" rx="1.6" ry="10" fill="#6b4a2f"/></g><circle cx="31.5" cy="0" r="2.2" fill="#ffc83d"/></g><g id="vlFlor"><path d="M0 0V-14" stroke="#3f9d68" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-3.2" cy="-6" rx="3.2" ry="1.5" transform="rotate(-30 -3.2 -6)" fill="#4fb37c"/><ellipse cx="3.2" cy="-8.5" rx="3.2" ry="1.5" transform="rotate(30 3.2 -8.5)" fill="#4fb37c"/><g fill="currentColor"><circle cx="0" cy="-20" r="2.8"/><circle cx="3.3" cy="-17.6" r="2.8"/><circle cx="-3.3" cy="-17.6" r="2.8"/><circle cx="2" cy="-14.4" r="2.8"/><circle cx="-2" cy="-14.4" r="2.8"/></g><circle cx="0" cy="-17.2" r="2.1" fill="#ffd43b"/></g></defs><path d="M0 220C70 204 140 212 210 218S350 208 420 196V330H0Z" fill="#cdeedb"/><g fill="#a9dcbc"><circle cx="60" cy="214" r="9"/><circle cx="76" cy="217" r="7"/><circle cx="352" cy="208" r="9"/><circle cx="368" cy="206" r="7"/><circle cx="262" cy="215" r="6"/></g><g transform="translate(0,184)"><g class="vl-voa vl-v-balao"><g class="vl-bob"><g transform="scale(.85)"><use href="#vlBalaoArt"/></g></g></g></g><g transform="translate(0,180)"><g class="vl-voa vl-v-indo"><g class="vl-bob-a"><g transform="scale(1)"><use href="#vlAviao"/><path d="M-33 2Q-43 7-52 4" stroke="#6b4a2f" stroke-width="1" fill="none"/><g transform="translate(-152,-7)"><path d="M0.0 3.2 L3.8 3.3 L7.7 3.0 L11.5 2.5 L15.4 1.7 L19.2 0.9 L23.1 0.0 L26.9 -0.8 L30.8 -1.5 L34.6 -1.9 L38.5 -2.1 L42.3 -2.1 L46.2 -1.9 L50.0 -1.5 L53.8 -1.0 L57.7 -0.5 L61.5 0.0 L65.4 0.4 L69.2 0.8 L73.1 1.0 L76.9 1.0 L80.8 1.0 L84.6 0.8 L88.5 0.6 L92.3 0.4 L96.2 0.2 L100.0 0.0 L100.0 22.0 L96.2 22.2 L92.3 22.4 L88.5 22.6 L84.6 22.8 L80.8 23.0 L76.9 23.0 L73.1 23.0 L69.2 22.8 L65.4 22.4 L61.5 22.0 L57.7 21.5 L53.8 21.0 L50.0 20.5 L46.2 20.1 L42.3 19.9 L38.5 19.9 L34.6 20.1 L30.8 20.5 L26.9 21.2 L23.1 22.0 L19.2 22.9 L15.4 23.7 L11.5 24.5 L7.7 25.0 L3.8 25.3 L0.0 25.2Z" fill="#fff" stroke="#0f8b8d" stroke-width="1.4" stroke-linejoin="round"><animate attributeName="d" dur="1.5s" repeatCount="indefinite" values="M0.0 3.2 L3.8 3.3 L7.7 3.0 L11.5 2.5 L15.4 1.7 L19.2 0.9 L23.1 0.0 L26.9 -0.8 L30.8 -1.5 L34.6 -1.9 L38.5 -2.1 L42.3 -2.1 L46.2 -1.9 L50.0 -1.5 L53.8 -1.0 L57.7 -0.5 L61.5 0.0 L65.4 0.4 L69.2 0.8 L73.1 1.0 L76.9 1.0 L80.8 1.0 L84.6 0.8 L88.5 0.6 L92.3 0.4 L96.2 0.2 L100.0 0.0 L100.0 22.0 L96.2 22.2 L92.3 22.4 L88.5 22.6 L84.6 22.8 L80.8 23.0 L76.9 23.0 L73.1 23.0 L69.2 22.8 L65.4 22.4 L61.5 22.0 L57.7 21.5 L53.8 21.0 L50.0 20.5 L46.2 20.1 L42.3 19.9 L38.5 19.9 L34.6 20.1 L30.8 20.5 L26.9 21.2 L23.1 22.0 L19.2 22.9 L15.4 23.7 L11.5 24.5 L7.7 25.0 L3.8 25.3 L0.0 25.2Z;M0.0 1.1 L3.8 0.0 L7.7 -1.0 L11.5 -1.8 L15.4 -2.4 L19.2 -2.7 L23.1 -2.7 L26.9 -2.5 L30.8 -2.0 L34.6 -1.4 L38.5 -0.7 L42.3 0.0 L46.2 0.6 L50.0 1.1 L53.8 1.4 L57.7 1.6 L61.5 1.6 L65.4 1.4 L69.2 1.1 L73.1 0.7 L76.9 0.3 L80.8 -0.0 L84.6 -0.3 L88.5 -0.4 L92.3 -0.5 L96.2 -0.5 L100.0 -0.4 L100.0 21.6 L96.2 21.5 L92.3 21.5 L88.5 21.6 L84.6 21.7 L80.8 22.0 L76.9 22.3 L73.1 22.7 L69.2 23.1 L65.4 23.4 L61.5 23.6 L57.7 23.6 L53.8 23.4 L50.0 23.1 L46.2 22.6 L42.3 22.0 L38.5 21.3 L34.6 20.6 L30.8 20.0 L26.9 19.5 L23.1 19.3 L19.2 19.3 L15.4 19.6 L11.5 20.2 L7.7 21.0 L3.8 22.0 L0.0 23.1Z;M0.0 -3.2 L3.8 -3.3 L7.7 -3.0 L11.5 -2.5 L15.4 -1.7 L19.2 -0.9 L23.1 -0.0 L26.9 0.8 L30.8 1.5 L34.6 1.9 L38.5 2.1 L42.3 2.1 L46.2 1.9 L50.0 1.5 L53.8 1.0 L57.7 0.5 L61.5 -0.0 L65.4 -0.4 L69.2 -0.8 L73.1 -1.0 L76.9 -1.0 L80.8 -1.0 L84.6 -0.8 L88.5 -0.6 L92.3 -0.4 L96.2 -0.2 L100.0 -0.0 L100.0 22.0 L96.2 21.8 L92.3 21.6 L88.5 21.4 L84.6 21.2 L80.8 21.0 L76.9 21.0 L73.1 21.0 L69.2 21.2 L65.4 21.6 L61.5 22.0 L57.7 22.5 L53.8 23.0 L50.0 23.5 L46.2 23.9 L42.3 24.1 L38.5 24.1 L34.6 23.9 L30.8 23.5 L26.9 22.8 L23.1 22.0 L19.2 21.1 L15.4 20.3 L11.5 19.5 L7.7 19.0 L3.8 18.7 L0.0 18.8Z;M0.0 -1.1 L3.8 -0.0 L7.7 1.0 L11.5 1.8 L15.4 2.4 L19.2 2.7 L23.1 2.7 L26.9 2.5 L30.8 2.0 L34.6 1.4 L38.5 0.7 L42.3 0.0 L46.2 -0.6 L50.0 -1.1 L53.8 -1.4 L57.7 -1.6 L61.5 -1.6 L65.4 -1.4 L69.2 -1.1 L73.1 -0.7 L76.9 -0.3 L80.8 -0.0 L84.6 0.3 L88.5 0.4 L92.3 0.5 L96.2 0.5 L100.0 0.4 L100.0 22.4 L96.2 22.5 L92.3 22.5 L88.5 22.4 L84.6 22.3 L80.8 22.0 L76.9 21.7 L73.1 21.3 L69.2 20.9 L65.4 20.6 L61.5 20.4 L57.7 20.4 L53.8 20.6 L50.0 20.9 L46.2 21.4 L42.3 22.0 L38.5 22.7 L34.6 23.4 L30.8 24.0 L26.9 24.5 L23.1 24.7 L19.2 24.7 L15.4 24.4 L11.5 23.8 L7.7 23.0 L3.8 22.0 L0.0 20.9Z;M0.0 3.2 L3.8 3.3 L7.7 3.0 L11.5 2.5 L15.4 1.7 L19.2 0.9 L23.1 0.0 L26.9 -0.8 L30.8 -1.5 L34.6 -1.9 L38.5 -2.1 L42.3 -2.1 L46.2 -1.9 L50.0 -1.5 L53.8 -1.0 L57.7 -0.5 L61.5 0.0 L65.4 0.4 L69.2 0.8 L73.1 1.0 L76.9 1.0 L80.8 1.0 L84.6 0.8 L88.5 0.6 L92.3 0.4 L96.2 0.2 L100.0 0.0 L100.0 22.0 L96.2 22.2 L92.3 22.4 L88.5 22.6 L84.6 22.8 L80.8 23.0 L76.9 23.0 L73.1 23.0 L69.2 22.8 L65.4 22.4 L61.5 22.0 L57.7 21.5 L53.8 21.0 L50.0 20.5 L46.2 20.1 L42.3 19.9 L38.5 19.9 L34.6 20.1 L30.8 20.5 L26.9 21.2 L23.1 22.0 L19.2 22.9 L15.4 23.7 L11.5 24.5 L7.7 25.0 L3.8 25.3 L0.0 25.2Z"/></path><text x="50" y="15" text-anchor="middle" font-family="Fredoka,'Trebuchet MS',system-ui,sans-serif" font-weight="700" font-size="11.5"><tspan fill="#0f8b8d">Colabora,</tspan><tspan fill="#e8590c" dx="3">Prof</tspan></text></g></g></g></g></g><g transform="translate(0,180)"><g class="vl-voa vl-v-volta"><g class="vl-bob-a"><g transform="scale(1)"><g transform="scale(-1,1)"><use href="#vlAviao"/></g><path d="M33 2Q43 7 52 4" stroke="#6b4a2f" stroke-width="1" fill="none"/><g transform="translate(52,-7)"><path d="M0.0 0.0 L3.8 0.2 L7.7 0.4 L11.5 0.6 L15.4 0.8 L19.2 1.0 L23.1 1.0 L26.9 1.0 L30.8 0.8 L34.6 0.4 L38.5 0.0 L42.3 -0.5 L46.2 -1.0 L50.0 -1.5 L53.8 -1.9 L57.7 -2.1 L61.5 -2.1 L65.4 -1.9 L69.2 -1.5 L73.1 -0.8 L76.9 -0.0 L80.8 0.9 L84.6 1.7 L88.5 2.5 L92.3 3.0 L96.2 3.3 L100.0 3.2 L100.0 25.2 L96.2 25.3 L92.3 25.0 L88.5 24.5 L84.6 23.7 L80.8 22.9 L76.9 22.0 L73.1 21.2 L69.2 20.5 L65.4 20.1 L61.5 19.9 L57.7 19.9 L53.8 20.1 L50.0 20.5 L46.2 21.0 L42.3 21.5 L38.5 22.0 L34.6 22.4 L30.8 22.8 L26.9 23.0 L23.1 23.0 L19.2 23.0 L15.4 22.8 L11.5 22.6 L7.7 22.4 L3.8 22.2 L0.0 22.0Z" fill="#fff" stroke="#0f8b8d" stroke-width="1.4" stroke-linejoin="round"><animate attributeName="d" dur="1.5s" repeatCount="indefinite" values="M0.0 0.0 L3.8 0.2 L7.7 0.4 L11.5 0.6 L15.4 0.8 L19.2 1.0 L23.1 1.0 L26.9 1.0 L30.8 0.8 L34.6 0.4 L38.5 0.0 L42.3 -0.5 L46.2 -1.0 L50.0 -1.5 L53.8 -1.9 L57.7 -2.1 L61.5 -2.1 L65.4 -1.9 L69.2 -1.5 L73.1 -0.8 L76.9 -0.0 L80.8 0.9 L84.6 1.7 L88.5 2.5 L92.3 3.0 L96.2 3.3 L100.0 3.2 L100.0 25.2 L96.2 25.3 L92.3 25.0 L88.5 24.5 L84.6 23.7 L80.8 22.9 L76.9 22.0 L73.1 21.2 L69.2 20.5 L65.4 20.1 L61.5 19.9 L57.7 19.9 L53.8 20.1 L50.0 20.5 L46.2 21.0 L42.3 21.5 L38.5 22.0 L34.6 22.4 L30.8 22.8 L26.9 23.0 L23.1 23.0 L19.2 23.0 L15.4 22.8 L11.5 22.6 L7.7 22.4 L3.8 22.2 L0.0 22.0Z;M0.0 -0.4 L3.8 -0.5 L7.7 -0.5 L11.5 -0.4 L15.4 -0.3 L19.2 -0.0 L23.1 0.3 L26.9 0.7 L30.8 1.1 L34.6 1.4 L38.5 1.6 L42.3 1.6 L46.2 1.4 L50.0 1.1 L53.8 0.6 L57.7 -0.0 L61.5 -0.7 L65.4 -1.4 L69.2 -2.0 L73.1 -2.5 L76.9 -2.7 L80.8 -2.7 L84.6 -2.4 L88.5 -1.8 L92.3 -1.0 L96.2 0.0 L100.0 1.1 L100.0 23.1 L96.2 22.0 L92.3 21.0 L88.5 20.2 L84.6 19.6 L80.8 19.3 L76.9 19.3 L73.1 19.5 L69.2 20.0 L65.4 20.6 L61.5 21.3 L57.7 22.0 L53.8 22.6 L50.0 23.1 L46.2 23.4 L42.3 23.6 L38.5 23.6 L34.6 23.4 L30.8 23.1 L26.9 22.7 L23.1 22.3 L19.2 22.0 L15.4 21.7 L11.5 21.6 L7.7 21.5 L3.8 21.5 L0.0 21.6Z;M0.0 -0.0 L3.8 -0.2 L7.7 -0.4 L11.5 -0.6 L15.4 -0.8 L19.2 -1.0 L23.1 -1.0 L26.9 -1.0 L30.8 -0.8 L34.6 -0.4 L38.5 -0.0 L42.3 0.5 L46.2 1.0 L50.0 1.5 L53.8 1.9 L57.7 2.1 L61.5 2.1 L65.4 1.9 L69.2 1.5 L73.1 0.8 L76.9 0.0 L80.8 -0.9 L84.6 -1.7 L88.5 -2.5 L92.3 -3.0 L96.2 -3.3 L100.0 -3.2 L100.0 18.8 L96.2 18.7 L92.3 19.0 L88.5 19.5 L84.6 20.3 L80.8 21.1 L76.9 22.0 L73.1 22.8 L69.2 23.5 L65.4 23.9 L61.5 24.1 L57.7 24.1 L53.8 23.9 L50.0 23.5 L46.2 23.0 L42.3 22.5 L38.5 22.0 L34.6 21.6 L30.8 21.2 L26.9 21.0 L23.1 21.0 L19.2 21.0 L15.4 21.2 L11.5 21.4 L7.7 21.6 L3.8 21.8 L0.0 22.0Z;M0.0 0.4 L3.8 0.5 L7.7 0.5 L11.5 0.4 L15.4 0.3 L19.2 -0.0 L23.1 -0.3 L26.9 -0.7 L30.8 -1.1 L34.6 -1.4 L38.5 -1.6 L42.3 -1.6 L46.2 -1.4 L50.0 -1.1 L53.8 -0.6 L57.7 0.0 L61.5 0.7 L65.4 1.4 L69.2 2.0 L73.1 2.5 L76.9 2.7 L80.8 2.7 L84.6 2.4 L88.5 1.8 L92.3 1.0 L96.2 -0.0 L100.0 -1.1 L100.0 20.9 L96.2 22.0 L92.3 23.0 L88.5 23.8 L84.6 24.4 L80.8 24.7 L76.9 24.7 L73.1 24.5 L69.2 24.0 L65.4 23.4 L61.5 22.7 L57.7 22.0 L53.8 21.4 L50.0 20.9 L46.2 20.6 L42.3 20.4 L38.5 20.4 L34.6 20.6 L30.8 20.9 L26.9 21.3 L23.1 21.7 L19.2 22.0 L15.4 22.3 L11.5 22.4 L7.7 22.5 L3.8 22.5 L0.0 22.4Z;M0.0 0.0 L3.8 0.2 L7.7 0.4 L11.5 0.6 L15.4 0.8 L19.2 1.0 L23.1 1.0 L26.9 1.0 L30.8 0.8 L34.6 0.4 L38.5 0.0 L42.3 -0.5 L46.2 -1.0 L50.0 -1.5 L53.8 -1.9 L57.7 -2.1 L61.5 -2.1 L65.4 -1.9 L69.2 -1.5 L73.1 -0.8 L76.9 -0.0 L80.8 0.9 L84.6 1.7 L88.5 2.5 L92.3 3.0 L96.2 3.3 L100.0 3.2 L100.0 25.2 L96.2 25.3 L92.3 25.0 L88.5 24.5 L84.6 23.7 L80.8 22.9 L76.9 22.0 L73.1 21.2 L69.2 20.5 L65.4 20.1 L61.5 19.9 L57.7 19.9 L53.8 20.1 L50.0 20.5 L46.2 21.0 L42.3 21.5 L38.5 22.0 L34.6 22.4 L30.8 22.8 L26.9 23.0 L23.1 23.0 L19.2 23.0 L15.4 22.8 L11.5 22.6 L7.7 22.4 L3.8 22.2 L0.0 22.0Z"/></path><text x="50" y="15" text-anchor="middle" font-family="Fredoka,'Trebuchet MS',system-ui,sans-serif" font-weight="700" font-size="11.5"><tspan fill="#0f8b8d">Colabora,</tspan><tspan fill="#e8590c" dx="3">Prof</tspan></text></g></g></g></g></g><path d="M0 256C80 238 150 248 230 256S350 248 420 236V330H0Z" fill="#a3dfb9"/><g transform="translate(32,286) scale(1.1)"><ellipse cx="28" cy="1.5" rx="38" ry="4" fill="#0f6466" opacity=".14"/><rect x="8" y="-56" width="8" height="20" fill="#a14a2b"/><rect x="6.5" y="-58.5" width="11" height="3.5" rx="1" fill="#7d3a22"/><rect x="0" y="-36" width="56" height="36" rx="3" fill="#fff4dc" stroke="#ecdcc2" stroke-width="1"/><path d="M-6 -34L28 -58L62 -34Z" fill="#0f8b8d"/><rect x="-6" y="-36" width="68" height="4" rx="2" fill="#0a6a6c"/><rect x="8" y="-26" width="12" height="12" rx="2" fill="#bfeae6" stroke="#fff" stroke-width="1.4"/><path d="M14 -26V-14M8 -20H20" stroke="#fff" stroke-width="1.1"/><rect x="36" y="-26" width="12" height="12" rx="2" fill="#bfeae6" stroke="#fff" stroke-width="1.4"/><path d="M42 -26V-14M36 -20H48" stroke="#fff" stroke-width="1.1"/><path d="M22 0V-20Q22 -26 28 -26Q34 -26 34 -20V0Z" fill="#e8590c"/><circle cx="31.5" cy="-11" r="1.1" fill="#ffd43b"/><circle cx="-3" cy="-3" r="6" fill="#4fb37c"/><circle cx="4" cy="-1.5" r="4.5" fill="#62c58e"/><circle class="vl-fumaca" cx="12" cy="-62" r="3.6" fill="#fff" style="animation-delay:0s"/><circle class="vl-fumaca" cx="12" cy="-62" r="2.8" fill="#fff" style="animation-delay:-2.5s"/></g><g transform="translate(122,286) scale(0.8)"><ellipse cx="0" cy="1.5" rx="15" ry="3" fill="#0f6466" opacity=".13"/><rect x="-3" y="-26" width="6" height="26" rx="2" fill="#8a5a3a"/><circle cx="0" cy="-36" r="17" fill="#4fb37c"/><circle cx="-11" cy="-27" r="11" fill="#62c58e"/><circle cx="11" cy="-28" r="12" fill="#62c58e"/></g><g transform="translate(150,286) scale(1)"><ellipse cx="60" cy="1.5" rx="76" ry="4.5" fill="#0f6466" opacity=".14"/><rect x="0" y="-54" width="120" height="54" rx="3" fill="#fff" stroke="#ecdcc2" stroke-width="1"/><path d="M-8 -52L10 -68H110L128 -52Z" fill="#e8590c"/><rect x="-8" y="-54" width="136" height="4" rx="2" fill="#c94a08"/><rect x="38" y="-76" width="44" height="76" rx="2" fill="#fff" stroke="#ecdcc2" stroke-width="1"/><path d="M32 -74L60 -96L88 -74Z" fill="#e8590c"/><rect x="32" y="-76" width="56" height="4" rx="2" fill="#c94a08"/><circle cx="60" cy="-60" r="8.5" fill="#fff" stroke="#e8590c" stroke-width="2"/><path d="M60 -66V-60L64 -57" stroke="#0f8b8d" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="10" y="-40" width="20" height="20" rx="2.5" fill="#bfeae6" stroke="#fff" stroke-width="1.6"/><path d="M20 -40V-20M10 -30H30" stroke="#fff" stroke-width="1.4"/><rect x="90" y="-40" width="20" height="20" rx="2.5" fill="#bfeae6" stroke="#fff" stroke-width="1.6"/><path d="M100 -40V-20M90 -30H110" stroke="#fff" stroke-width="1.4"/><path d="M50 0V-26Q50 -34 60 -34Q70 -34 70 -26V0Z" fill="#0f8b8d"/><circle cx="66" cy="-14" r="1.5" fill="#ffd43b"/><rect x="44" y="-3" width="32" height="3" rx="1" fill="#e9dcc4"/><path d="M60 -96V-112" stroke="#6b4a2f" stroke-width="2" stroke-linecap="round"/><path class="vl-bandeira" d="M61 -112l16 5-16 5Z" fill="#ffc83d"/><circle cx="-4" cy="-3" r="6" fill="#4fb37c"/><circle cx="124" cy="-3" r="6" fill="#4fb37c"/></g><g transform="translate(304,286) scale(0.85)"><ellipse cx="0" cy="1.5" rx="15" ry="3" fill="#0f6466" opacity=".13"/><rect x="-3" y="-26" width="6" height="26" rx="2" fill="#8a5a3a"/><circle cx="0" cy="-36" r="17" fill="#4fb37c"/><circle cx="-11" cy="-27" r="11" fill="#62c58e"/><circle cx="11" cy="-28" r="12" fill="#62c58e"/></g><g transform="translate(332,286) scale(1.1)"><ellipse cx="28" cy="1.5" rx="38" ry="4" fill="#0f6466" opacity=".14"/><rect x="40" y="-56" width="8" height="20" fill="#a14a2b"/><rect x="38.5" y="-58.5" width="11" height="3.5" rx="1" fill="#7d3a22"/><rect x="0" y="-36" width="56" height="36" rx="3" fill="#ffe7e0" stroke="#ecdcc2" stroke-width="1"/><path d="M-6 -34L28 -58L62 -34Z" fill="#e8590c"/><rect x="-6" y="-36" width="68" height="4" rx="2" fill="#c94a08"/><rect x="8" y="-26" width="12" height="12" rx="2" fill="#bfeae6" stroke="#fff" stroke-width="1.4"/><path d="M14 -26V-14M8 -20H20" stroke="#fff" stroke-width="1.1"/><rect x="36" y="-26" width="12" height="12" rx="2" fill="#bfeae6" stroke="#fff" stroke-width="1.4"/><path d="M42 -26V-14M36 -20H48" stroke="#fff" stroke-width="1.1"/><path d="M22 0V-20Q22 -26 28 -26Q34 -26 34 -20V0Z" fill="#0f8b8d"/><circle cx="31.5" cy="-11" r="1.1" fill="#ffd43b"/><circle cx="-3" cy="-3" r="6" fill="#4fb37c"/><circle cx="4" cy="-1.5" r="4.5" fill="#62c58e"/><circle class="vl-fumaca" cx="44" cy="-62" r="3.6" fill="#fff" style="animation-delay:-1.2s"/><circle class="vl-fumaca" cx="44" cy="-62" r="2.8" fill="#fff" style="animation-delay:-3.7s"/></g><path d="M0 304C90 288 170 296 250 304S370 298 420 288V330H0Z" fill="#5fbf88"/><path d="M198 288L222 288C226 304 248 318 272 330H148C172 318 194 304 198 288Z" fill="#fde9c9"/><g transform="translate(20,314)"><g class="vl-flor" style="animation-delay:-0.0s"><use href="#vlFlor" style="color:#ff8fa3"/></g></g><g transform="translate(50,324)"><g class="vl-flor" style="animation-delay:-0.7s"><use href="#vlFlor" style="color:#ffc83d"/></g></g><g transform="translate(84,316)"><g class="vl-flor" style="animation-delay:-1.4s"><use href="#vlFlor" style="color:#fff"/></g></g><g transform="translate(118,325)"><g class="vl-flor" style="animation-delay:-2.1s"><use href="#vlFlor" style="color:#ff8fa3"/></g></g><g transform="translate(144,318)"><g class="vl-flor" style="animation-delay:-2.8s"><use href="#vlFlor" style="color:#ffc83d"/></g></g><g transform="translate(282,322)"><g class="vl-flor" style="animation-delay:-0.3s"><use href="#vlFlor" style="color:#ff8fa3"/></g></g><g transform="translate(310,314)"><g class="vl-flor" style="animation-delay:-1.0s"><use href="#vlFlor" style="color:#fff"/></g></g><g transform="translate(344,325)"><g class="vl-flor" style="animation-delay:-1.7s"><use href="#vlFlor" style="color:#ffc83d"/></g></g><g transform="translate(376,316)"><g class="vl-flor" style="animation-delay:-2.4s"><use href="#vlFlor" style="color:#ff8fa3"/></g></g><g transform="translate(406,323)"><g class="vl-flor" style="animation-delay:-3.1s"><use href="#vlFlor" style="color:#fff"/></g></g></svg></div>
+    <div class="fav-fundo" aria-hidden="true"><div class="fv-ceu"></div><span class="fv-sol"></span><span class="fv-nv e f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv a"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv b f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv c"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv d f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-balao"><svg viewBox="0 0 34 48" aria-hidden="true"><path d="M17 1C8 1 2 8 2 16c0 8 7 14 11 18h8c4-4 11-10 11-18C32 8 26 1 17 1Z" fill="#ff8fa3"/><path d="M17 1c-5 5-6 20-4 33h8c2-13 1-28-4-33Z" fill="#ffc83d"/><path d="M13 34l1.5 6h5l1.5-6Z" fill="#fff"/><path d="M14.5 40v3M19.5 40v3" stroke="#6b4a2f" stroke-width="1.2"/><rect x="13.5" y="43" width="7" height="5" rx="1.5" fill="#e8590c"/></svg></span><svg class="fv-ave v1" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-ave v2" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg>
     </div>
     <header class="fav-topo">
       <button class="fav-voltar" id="fav-voltar" type="button" aria-label="Voltar" hidden tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -2348,7 +2510,7 @@ function qrMatriz(texto){
       var n=estado.itens.length, agora=Date.now(), anima=(agora-(desenhaFichas._t||0))>2500; desenhaFichas._t=agora;
       var h='';
       estado.itens.slice().sort(function(a,b){ return a.quando-b.quando; }).forEach(function(f,ix){
-        h+='<article class="fav-ficha'+(anima?' fav-ent':'')+'" style="--i:'+Math.min(ix,8)+'" data-id="'+esc(f.id)+'"><button class="fav-estrela" type="button" data-acao="tirar" aria-label="Tirar dos favoritos"><span class="fav-brilho"></span><span class="fav-raios">'+RAIOS+'</span>'+ICO_ESTRELA+'</button>'
+        h+='<article class="fav-ficha'+(anima?' fav-ent':'')+(usosDaFicha(f.id).length?' fav-usada':'')+'" style="--i:'+Math.min(ix,8)+'" data-id="'+esc(f.id)+'"><button class="fav-estrela" type="button" data-acao="tirar" aria-label="Tirar dos favoritos"><span class="fav-brilho"></span><span class="fav-raios">'+RAIOS+'</span>'+ICO_ESTRELA+'</button>'
           +'<h4>'+esc(f.nome)+'</h4>'
           +(f.tags&&f.tags.length?'<div class="fav-tags">'+f.tags.map(function(t){ return '<span class="fav-tag">'+esc(t)+'</span>'; }).join('')+'</div>':'')
           +'<p>'+esc(f.descricao)+'</p>'
@@ -2381,14 +2543,10 @@ function qrMatriz(texto){
       return DIAS[u.dia]+', '+curta(u.data)+' · '+BLOCOS[u.bl]+'<small>'+esc(turma)+'</small>';
     }
     function htmlUsos(f){
-      var us=usosDaFicha(f.id), h='<div class="fav-usos"><div class="fav-usos-t">Usada em</div>';
-      if(!us.length) h+='<div class="fav-uso-vazio">Ainda não usada. Toque em Editar para planejar.</div>';
-      us.forEach(function(u){
-        h+='<div class="fav-uso" data-k="'+esc(u.k)+'"><span>'+textoUso(u)+'</span><button type="button" data-acao="uso-tirar" data-k="'+esc(u.k)+'" aria-label="Tirar este uso">'+ICO_X+'</button></div>';
-      });
-      h+='<button type="button" class="fav-uso-edita" data-acao="uso-editar">'+(abaFichaAberta===f.id?'Fechar':'Editar')+'</button>';
-      h+=htmlAbaUso(f);
-      return h+'</div>';
+      var usada=usosDaFicha(f.id).length>0;
+      return usada
+        ? '<button type="button" class="fav-faixa" data-acao="uso-abrir" aria-label="Já usada. Toque para usar de novo ou ver os usos"><svg class="vz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>Já usada</button>'
+        : '<button type="button" class="fav-faixa" data-acao="uso-abrir" aria-label="Vou usar na minha aula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Vou usar na minha aula</button>';
     }
     function htmlAbaUso(f){
       var aberta=(abaFichaAberta===f.id);
@@ -2453,7 +2611,7 @@ function qrMatriz(texto){
               encolhe e vira a data, o nome do dia aparece, a moldura some
        volta: 1) as abinhas se transformam na faixa da semana  2) ela desliza de volta para o seu lugar no mês
        Cada quadradinho do fantasma termina exatamente no tamanho/posição/cor do elemento real, então a troca final não pisca. */
-    var voando=false, favRaiz=document.getElementById('fav'), FX_EV='cubic-bezier(.45,0,.2,1)';
+    var voando=false, favRaiz=document.getElementById('fav'), FX_EV='cubic-bezier(.37,0,.63,1)';
     var FX_SH_NADA='inset 0 0 0 2px rgba(0,0,0,0), 0 0 0 3px rgba(15,139,141,0)';
     function fxSombra(cor,atual){ return 'inset 0 0 0 2px '+cor+', 0 0 0 3px '+(atual?'rgba(15,139,141,.35)':'rgba(15,139,141,0)'); }
     function fxEstilo(el,celula){
@@ -2513,6 +2671,22 @@ function qrMatriz(texto){
         c.classList.toggle('fx-aba',!!para.aba);
       }
     }
+    function fxVooMorfo(g,para,ms){
+      var tr=ms+'ms '+FX_EV;
+      g.style.transition=['left','top','width','height','background-color','box-shadow'].map(function(p){ return p+' '+tr; }).join(',');
+      g.style.left=para.rect.left+'px'; g.style.top=para.rect.top+'px'; g.style.width=para.rect.width+'px'; g.style.height=para.rect.height+'px';
+      g.style.backgroundColor=para.bg; g.style.boxShadow=para.sh;
+      var props='left,top,width,height,background-color,border-color,color,border-radius,opacity,padding'.split(',').map(function(p){ return p+' '+tr; }).join(',');
+      var cs=g.children;
+      for(var i=0;i<cs.length;i++){
+        var ci=para.cells[i], c=cs[i]; if(!ci) continue;
+        if(para.aba&&ci.cls) c.className='fav-dia-aba fx-cel '+ci.cls;
+        c.style.transition=props;
+        fxPosCel(c,fxRel(ci.rect,para.rect),ci.st);
+        c.classList.toggle('fx-aba',!!para.aba);
+      }
+    }
+    var FX_JUNTO=800;
     function terminaVoo(){
       voando=false;   /* a animação de entrada fica desligada (inline) nas telas que voaram: devolvê-la reiniciaria o fade e causaria a piscada */
       cMes.classList.remove('fav-saindo','fav-chegando'); cSem.classList.remove('fav-saindo','fav-chegando');
@@ -2534,12 +2708,9 @@ function qrMatriz(texto){
         var para=fxInfoAbas(abas);
         for(var i=0;i<g.children.length&&i<para.cells.length;i++) fxCamadaAba(g.children[i],para.cells[i]);
         void g.offsetWidth;
-        fxVoo(g,para,FX_VOO);
-        setTimeout(function(){
-          cSem.classList.remove('fav-chegando');
-          fxMorfo(g,para,FX_MORFO);
-          setTimeout(terminaVoo,FX_MORFO+40);
-        },FX_VOO+30);
+        fxVooMorfo(g,para,FX_JUNTO);
+        setTimeout(function(){ cSem.classList.remove('fav-chegando'); },FX_JUNTO*0.6);
+        setTimeout(terminaVoo,FX_JUNTO+40);
       },240);
     }
     function voltaMesVoando(){
@@ -2557,12 +2728,9 @@ function qrMatriz(texto){
         var para=fxInfoSemana(alvo);
         for(var i=0;i<g.children.length&&i<para.cells.length;i++) fxCamadaNum(g.children[i],para.cells[i].num);
         void g.offsetWidth;
-        fxMorfo(g,para,FX_MORFO);
-        setTimeout(function(){
-          cMes.classList.remove('fav-chegando');
-          fxVoo(g,para,FX_VOO);
-          setTimeout(terminaVoo,FX_VOO+40);
-        },FX_MORFO+30);
+        fxVooMorfo(g,para,FX_JUNTO);
+        setTimeout(function(){ cMes.classList.remove('fav-chegando'); },FX_JUNTO*0.6);
+        setTimeout(terminaVoo,FX_JUNTO+40);
       },240);
     }
     /* ao trocar de semana, o cabeçalho (Abrir o calendário + Semana de ... a ...) fica parado; só a faixa dos dias e o que vem abaixo deslizam */
@@ -2770,28 +2938,17 @@ function qrMatriz(texto){
         seg=new Date(seg); seg.setDate(seg.getDate()+7);
       }
       h+='</div></div>';   /* fecha .fav-mes e o cartão .fav-mes-corpo */
-      /* dois grupinhos, sempre na ordem do ano: "Atividades em falta" (principal, inclui meses sem turma) e "Meses completos" */
-      var gFalta=[], gOk=[];
-      for(var mi=0;mi<12;mi++){ (statusMes(ano,mi)==='ok'?gOk:gFalta).push(mi); }
-      function grupoMeses(rot,lista,cl){
-        if(!lista.length) return '';
-        var x='<div class="fav-grupo '+cl+'"><p class="fav-grupo-t">'+rot+' <span>'+lista.length+'</span></p><div class="fav-meses" role="group" aria-label="'+rot+'">';
-        lista.forEach(function(m){
-          x+='<button type="button" class="fav-mes-chip '+cl+(m===mes?' ativo':'')+'" data-acao="ir-mes" data-m="'+m+'" aria-pressed="'+(m===mes?'true':'false')+'" aria-label="'+NOMES_MES[m]+': '+(cl==='ok'?'completo':'falta atividade')+'">'+NOMES_MES[m].charAt(0).toUpperCase()+NOMES_MES[m].slice(1,3)+'</button>';
-        });
-        return x+'</div></div>';
-      }
-      function chipsMeses(lista){ var x=''; lista.forEach(function(m){ var ok=statusMes(ano,m)==='ok'; x+='<button type="button" class="fav-mes-chip '+(ok?'ok':'neutro')+(m===mes?' ativo':'')+'" data-acao="ir-mes" data-m="'+m+'" aria-pressed="'+(m===mes?'true':'false')+'" aria-label="'+NOMES_MES[m]+(ok?': completo':'')+'">'+NOMES_MES[m].charAt(0).toUpperCase()+NOMES_MES[m].slice(1,3)+'</button>'; }); return x; }
-      function painelAbinha(id,rot,lista){ return '<div class="fav-pn" data-pn="'+id+'" hidden><button type="button" class="fav-pn-x" data-acao="fecha-pn" aria-label="Fechar">'+ICO_X+'</button><p class="fav-grupo-t">'+rot+(id==='ano'?'':' <span>'+lista.length+'</span>')+'</p><div class="fav-meses" role="group" aria-label="'+rot+'">'+(lista.length?chipsMeses(lista):'<p class="fav-pn-vazio">Nenhum mês aqui ainda.</p>')+'</div></div>'; }
-      /* abinhas compactas: cada uma abre um painelzinho (com X) em vez de deixar todos os quadradinhos na tela */
-      h+='<div class="fav-grama"><button type="button" class="fav-abinha fav-mt" data-acao="abre-pn" data-pn="mt" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Meses e turmas</button></div>';
-      /* painel único: ano todo (meses completos em verde, os outros neutros), e a edição de turmas */
-      h+='<div class="fav-pn" data-pn="mt" hidden><button type="button" class="fav-pn-x" data-acao="fecha-pn" aria-label="Fechar">'+ICO_X+'</button>'
-        +'<p class="fav-grupo-t">Calendário do ano'+(gOk.length?' <span>'+gOk.length+' completo'+(gOk.length===1?'':'s')+'</span>':'')+'</p>'
-        +'<div class="fav-meses" role="group" aria-label="Calendário do ano">'+chipsMeses([0,1,2,3,4,5,6,7,8,9,10,11])+'</div>'
-        +'<button type="button" class="fav-botao sec fav-mt-turmas" data-acao="editar-turmas">Minhas turmas <span class="fav-mt-n">'+minhasTurmas().length+'</span></button></div>';
+      /* v42: cartão das turmas com as iniciais dos dias (cheia = já tem turma nesse dia) */
+      var nT=minhasTurmas().length, rotC=rotinaPadrao(), LD=['S','T','Q','Q','S'], NLD=['segunda','terça','quarta','quinta','sexta'], dh='';
+      for(var dc=0;dc<5;dc++){ var tem=rotC[dc].some(function(q){ return q&&String(q).trim(); }); dh+='<i class="'+(tem?'on':'')+'" title="'+NLD[dc]+'">'+LD[dc]+'</i>'; }
+      h+='<div class="fav-grama"><button type="button" class="fav-turmas-card" data-acao="abre-rotina" aria-label="Organize seu horário semanal">'
+        +'<span class="ftc-no" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>'
+        +'<span class="ftc-tx"><b>Organize seu horário semanal</b><span class="ftc-dias" aria-hidden="true">'+dh+'<small>'+(nT?(nT+(nT===1?' turma':' turmas')):'toque para montar')+'</small></span></span>'
+        +'<span class="ftc-seta" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>'
+        +'</button></div>';
 
       cMes.innerHTML=h;
+      cMes.style.setProperty('--n',String(Math.max(4,cMes.querySelectorAll('.fav-sem').length)));   /* v42: nº de semanas do mês, para os quadrados caberem na tela */
     }
 
     /* ----- tela 3: semana (cinco dias abreviados lado a lado + 4 blocos por dia) ----- */
@@ -2833,6 +2990,7 @@ function qrMatriz(texto){
       } else if(!rs.total&&!rs.canceladosComTurma) h+='<p class="fav-monte">Monte sua rotina</p>';
       for(var b=0;b<4&&!cancDia;b++){
         var turmaB=rot[di][b], lista=listaBloco(segunda,di,b);
+        if(!turmaB&&ehPlan(di,b)){ h+='<section class="fav-bloco plan" data-bloco="'+b+'"><div class="fav-bloco-t">'+BLOCOS[b]+'<small>planejamento</small></div><button type="button" class="fav-bola limpar" data-acao="plan-tira" data-d="'+di+'" data-b="'+b+'">Usar para aula</button></section>'; continue; }
         var clb='fav-bloco '+(!turmaB?'vazio':(lista.length?'ok':'vazio com-turma-calma'));
         h+='<section class="'+clb+'" data-bloco="'+b+'"><div class="fav-bloco-t">'+BLOCOS[b]+'<small>'+(!turmaB?'sem turma':(lista.length?'com atividade':''))+'</small></div>'+(turmaB?'<p style="margin:0 0 8px;font-size:.8rem;color:#6b5a45">'+esc(rotuloTurmas(turmaB))+'</p>':'');
         var marcB=turmasDoBloco(turmaB);
@@ -2883,7 +3041,7 @@ function qrMatriz(texto){
 
     /* decide qual tela do calendário mostrar */
     function desenhaCal(){
-      if(!minhasTurmas().length || editandoTurmas){ desenhaPerg(); telaDoCal('perg'); return; }
+      if(editandoTurmas || (!minhasTurmas().length && telaCal!=='sem')){ var abrirR=editandoTurmas||!rotAdiada; editandoTurmas=false; desenhaMes(); telaDoCal('mes'); if(abrirR&&(!janR||janR.hidden)) abreJanR(); return; }
       if(telaCal==='sem'){ desenhaSemana(); telaDoCal('sem'); }
       else { desenhaMes(); telaDoCal('mes'); }
     }
@@ -2985,11 +3143,124 @@ function qrMatriz(texto){
       if(c.getAttribute('data-aba-campo')==='data') mostraDiaSemana(ficha);
       if(c.getAttribute('data-aba-campo')!=='turma') sugereTurma(ficha);
     });
+
+    /* ===== v34: janelinha "Vou usar na minha aula" (passo a passo, mesmo jeito dos filtros das Atividades) =====
+       Grava no MESMO lugar de antes (gravaUso → estado.agenda + rotina), então "Usada em" e os dados na nuvem continuam iguais. */
+    var janU=null, usoId=null, usoSel={turma:'',data:'',bloco:-1,periodo:''};
+    var SVG_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg>';
+    function montaJanU(){
+      if(janU) return;
+      janU=document.createElement('section'); janU.className='painelU'; janU.hidden=true; janU.setAttribute('role','dialog'); janU.setAttribute('aria-modal','true'); janU.setAttribute('aria-label','Vou usar na minha aula');
+      janU.innerHTML='<div class="jan"><div class="ceu" aria-hidden="true"><span class="sol"></span><span class="nuv nv1"></span><span class="nuv nv2"></span><div class="tit"><span class="selo"><i>&#9733;</i>Vou usar na minha aula</span></div><span class="barco"><svg viewBox="0 0 74 62" aria-hidden="true"><path d="M37 4V40" stroke="#6b4a2f" stroke-width="2.4" stroke-linecap="round"/><path d="M39 6C52 14 58 26 59 38H39Z" fill="#fff"/><path d="M35 12C26 20 21 29 20 38H35Z" fill="#ffe3cc"/><path class="bandeirinha" d="M37 4l12 4-12 4Z" fill="#ffc83d"/><path d="M8 40H66L58 54Q57 56 54 56H20Q17 56 16 54Z" fill="#e8590c"/><path d="M10 44H64" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><circle cx="26" cy="49" r="2.2" fill="#fff3b0"/><circle cx="37" cy="49" r="2.2" fill="#fff3b0"/><circle cx="48" cy="49" r="2.2" fill="#fff3b0"/></svg></span><span class="onda"></span></div>'
+        +'<button type="button" class="fechaJ" data-u="fechar" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+        +'<div class="corpoJ"><h2 class="pergunta up" style="--d:.1s">Quando você vai usar <span>esta atividade</span>?</h2><p class="sub up" style="--d:.16s" data-u="info"></p>'
+        +'<ol class="trilhaU">'
+        +'<li class="gU g-turma up" style="--d:.3s" data-g="turma"><div class="gcab"><span class="gno"><b>1</b>'+SVG_OK+'</span><h3>Com qual turma?<small>Escolha uma turma</small></h3></div><div class="cx"><div class="chips" data-u="turmas"></div></div></li>'
+        +'<li class="gU g-data up" style="--d:.37s" data-g="data"><div class="gcab"><span class="gno"><b>2</b>'+SVG_OK+'</span><h3>Em que dia?<small>De segunda a sexta</small></h3></div><div class="cx"><input type="date" data-u="data" aria-label="Dia da aula"><div class="diasem" data-u="diasem"></div></div></li>'
+        +'<li class="gU g-per up" style="--d:.44s" data-g="per"><div class="gcab"><span class="gno"><b>3</b>'+SVG_OK+'</span><h3>Manhã ou tarde?<small>Escolha o período</small></h3></div><div class="cx"><div class="chips per" data-u="periodos"></div></div></li><li class="gU g-bloco" data-g="bloco"><div class="gbi"><div class="gcab"><span class="gno"><b>4</b>'+SVG_OK+'</span><h3 data-u="tbloco">Quais aulas?<small>Bloco de aulas do período escolhido</small></h3></div><div class="cx"><div class="chips" data-u="blocos"></div></div></div></li>'
+        +'</ol><p class="aviso" data-u="aviso" role="alert"></p></div>'
+        +'<div class="acoesU"><button type="button" class="btn sec" data-u="fechar">Cancelar</button><button type="button" class="btn ok" data-u="salvar" disabled>Salvar</button></div></div>';
+      document.body.appendChild(janU);
+      janU.addEventListener('click',function(e){
+        if(e.target===janU){ fechaJanU(); return; }
+        var u=e.target.closest('[data-u]'), c=e.target.closest('.chip');
+        if(c){
+          var k=c.getAttribute('data-k'), v=c.getAttribute('data-v');
+          if(k==='turma') usoSel.turma=(usoSel.turma===v?'':v);
+          else if(k==='periodo'){ usoSel.periodo=(usoSel.periodo===v?'':v); if(usoSel.bloco>-1&&(usoSel.bloco<2?'m':'t')!==usoSel.periodo) usoSel.bloco=-1; }
+          else usoSel.bloco=(usoSel.bloco===+v?-1:+v);
+          pintaJanU(); var n=janU.querySelector('.chip.on[data-k="'+k+'"]'); if(n){ n.classList.add('pop'); } return;
+        }
+        if(!u) return; var a=u.getAttribute('data-u');
+        if(a==='fechar') fechaJanU();
+        if(a==='salvar') salvaJanU();
+      });
+      janU.querySelector('[data-u="data"]').addEventListener('input',function(){ usoSel.data=this.value; pintaJanU(); });
+      document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&janU&&!janU.hidden){ e.stopPropagation(); fechaJanU(); } },true);
+    }
+    function pintaJanU(){
+      var f=achar(usoId); if(!f) return;
+      var ts=minhasTurmas().sort(function(a,b){ return ordemTurma(a)-ordemTurma(b); }); if(!ts.length) ts=TURMAS.slice();
+      janU.querySelector('[data-u="turmas"]').innerHTML=ts.map(function(t){ return '<button type="button" class="chip'+(usoSel.turma===t?' on':'')+'" data-k="turma" data-v="'+esc(t)+'" aria-pressed="'+(usoSel.turma===t)+'">'+esc(t)+'</button>'; }).join('');
+      janU.querySelector('[data-u="periodos"]').innerHTML=[['m','Manhã'],['t','Tarde']].map(function(o){ return '<button type="button" class="chip'+(usoSel.periodo===o[0]?' on':'')+'" data-k="periodo" data-v="'+o[0]+'" aria-pressed="'+(usoSel.periodo===o[0])+'">'+o[1]+'</button>'; }).join('');
+      var bq=janU.querySelector('[data-u="blocos"]'), ini=usoSel.periodo==='t'?2:0;
+      var li4=janU.querySelector('.g-bloco'), eraOculto=!li4.classList.contains('on'); li4.classList.toggle('on',!!usoSel.periodo);
+      janU.querySelector('[data-u="tbloco"]').innerHTML='Quais aulas da '+(usoSel.periodo==='t'?'tarde':'manhã')+'?<small>Bloco de aulas do período escolhido</small>';
+      if(eraOculto&&usoSel.periodo) acompanhaJanU(li4);
+      if(usoSel.periodo) bq.innerHTML=[ini,ini+1].map(function(i){ return '<button type="button" class="chip'+(usoSel.bloco===i?' on':'')+'" data-k="bloco" data-v="'+i+'" aria-pressed="'+(usoSel.bloco===i)+'">'+esc(BLOCOS[i])+'</button>'; }).join('');
+      var ds=janU.querySelector('[data-u="diasem"]'), dd=null;
+      if(usoSel.data){ var p=usoSel.data.split('-'); if(p.length===3){ dd=new Date(+p[0],+p[1]-1,+p[2]); } }
+      var NOMES=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+      ds.textContent=dd?NOMES[dd.getDay()]+', '+curta(dd):'';
+      var fez={turma:!!usoSel.turma,data:!!dd,per:!!usoSel.periodo,bloco:usoSel.bloco>-1};
+      Array.prototype.forEach.call(janU.querySelectorAll('.gU'),function(g){ g.classList.toggle('fez',!!fez[g.getAttribute('data-g')]); });
+      var n=(fez.turma?1:0)+(fez.data?1:0)+(fez.bloco?1:0);
+      var info=janU.querySelector('[data-u="info"]');
+      info.innerHTML=n?('<b>'+esc(f.nome)+'</b>'+(fez.turma?' · '+esc(usoSel.turma):'')+(fez.data?' · '+curta(dd):'')+(fez.bloco?' · '+BLOCOS[usoSel.bloco]:'')):'Toque nas opções para organizar a sua aula';
+      janU.querySelector('[data-u="salvar"]').disabled=!(n===3);
+      janU.querySelector('[data-u="aviso"]').textContent='';
+    }
+    /* rola a janelinha devagar enquanto o quadro dos blocos abre, para ele nunca ficar escondido embaixo */
+    function acompanhaJanU(li){
+      var corpoJ=janU.querySelector('.corpoJ'), t0=Date.now();
+      (function passo(){
+        var rc=corpoJ.getBoundingClientRect(), rl=li.getBoundingClientRect(), falta=rl.bottom-(rc.bottom-14);
+        if(falta>1) corpoJ.scrollTop+=Math.max(1,falta*.12);
+        if(Date.now()-t0<1100) requestAnimationFrame(passo);
+      })();
+    }
+    function abreJanU(id){
+      var f=achar(id); if(!f) return;
+      montaJanU(); usoId=id; usoSel={turma:'',data:'',bloco:-1,periodo:''};
+      janU.querySelector('[data-u="data"]').value='';
+      pintaJanU(); janU.querySelector('.g-bloco').classList.remove('on'); janU.hidden=false; document.body.style.overflow='hidden';
+      janU.querySelector('.corpoJ').scrollTop=0;
+    }
+    function fechaJanU(){ if(!janU) return; janU.hidden=true; document.body.style.overflow=''; usoId=null; }
+    function salvaJanU(){
+      var erro=gravaUso(usoId,usoSel.data,usoSel.bloco,usoSel.turma);
+      if(erro){ janU.querySelector('[data-u="aviso"]').textContent=erro; return; }
+      /* a turma escolhida entra na lista de turmas do professor (é o que o calendário usa para mostrar os usos) */
+      if(!estado.turmas) estado.turmas=[];
+      if(usoSel.turma && estado.turmas.indexOf(usoSel.turma)<0){ estado.turmas.push(usoSel.turma); estado.turmas.sort(function(a,b){ return ordemTurma(a)-ordemTurma(b); }); }
+      salvar(); fechaJanU(); redesenhaFichaECal();
+    }
+
+    /* v35: ficha já usada → pergunta "Pretende usar de novo?" (com a lista dos usos e o X para desfazer) */
+    var perU=null, perId=null;
+    function pintaPerU(){
+      var f=achar(perId); if(!f){ fechaPerU(); return; }
+      var us=usosDaFicha(perId); if(!us.length){ fechaPerU(); return; }
+      perU.querySelector('[data-u="nome"]').textContent=f.nome;
+      perU.querySelector('[data-u="usos"]').innerHTML=us.map(function(u){ return '<div class="fav-uso"><span>'+textoUso(u)+'</span><button type="button" data-u="tirar" data-k="'+esc(u.k)+'" aria-label="Tirar este uso">'+ICO_X+'</button></div>'; }).join('');
+    }
+    function abrePerU(id){
+      if(!perU){
+        perU=document.createElement('section'); perU.className='painelU peq'; perU.hidden=true; perU.setAttribute('role','alertdialog'); perU.setAttribute('aria-modal','true');
+        perU.innerHTML='<div class="jan"><span class="selov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span><h2>Você já usou esta atividade</h2><p class="nome" data-u="nome"></p><div class="usosU" data-u="usos"></div><p class="perg2">Pretende usar de novo?</p><div class="bts"><button type="button" class="btn sec" data-u="nao">Não</button><button type="button" class="btn ok" data-u="sim">Sim</button></div></div>';
+        document.body.appendChild(perU);
+        perU.addEventListener('click',function(e){
+          if(e.target===perU){ fechaPerU(); return; }
+          var u=e.target.closest('[data-u]'); if(!u) return; var a=u.getAttribute('data-u');
+          if(a==='nao') fechaPerU();
+          if(a==='sim'){ var id=perId; fechaPerU(); abreJanU(id); }
+          if(a==='tirar'){
+            var k=u.getAttribute('data-k'), l=estado.agenda[k]||[], ix=l.indexOf(perId);
+            if(ix>-1) l.splice(ix,1); if(!l.length) delete estado.agenda[k];
+            salvar(); redesenhaFichaECal(); pintaPerU();
+          }
+        });
+        document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&perU&&!perU.hidden){ e.stopPropagation(); fechaPerU(); } },true);
+      }
+      perId=id; pintaPerU(); perU.hidden=false; document.body.style.overflow='hidden';
+    }
+    function fechaPerU(){ if(!perU) return; perU.hidden=true; document.body.style.overflow=''; perId=null; }
     tFichas.addEventListener('click',function(e){
       var b=e.target.closest('[data-acao]'); if(!b) return;
       var a=b.getAttribute('data-acao'); if(a.indexOf('uso-')!==0) return;
       var ficha=abaDe(b); if(!ficha) return;
       var id=ficha.getAttribute('data-id');
+      if(a==='uso-abrir'){ if(usosDaFicha(id).length) abrePerU(id); else abreJanU(id); return; }
       if(a==='uso-editar'){ abaFichaAberta=(abaFichaAberta===id)?null:id; desenhaFichas(); return; }
       if(a==='uso-cancelar'){ abaFichaAberta=null; desenhaFichas(); return; }
       if(a==='uso-tirar'){
@@ -3064,6 +3335,93 @@ function qrMatriz(texto){
       }
     });
 
+
+    /* v40: janelinha "Minha rotina" (mesmo estilo da "Vou usar na minha aula"): 1 turmas, 2 semana com planejamento */
+    var janR=null, rotAdiada=false, rSel=[], rGrade={}, rPlan={}, rPincel='';
+    function ehPlan(d,b){ return !!(estado.plan&&estado.plan[d+'-'+b]); }
+    function abrevT(t){ return t.replace('Infantil ','Inf. ').replace('Berçário','Berç.'); }
+    function limpaGradeR(){ Object.keys(rGrade).forEach(function(k){ rGrade[k]=juntaTurmas(turmasDoBloco(rGrade[k]).filter(function(x){ return rSel.indexOf(x)>-1; })); }); }
+    function montaJanR(){
+      if(janR) return;
+      montaJanU();
+      janR=document.createElement('section'); janR.className='painelU'; janR.hidden=true; janR.setAttribute('role','dialog'); janR.setAttribute('aria-modal','true'); janR.setAttribute('aria-label','Minha rotina');
+      var jan=document.createElement('div'); jan.className='jan';
+      var ceu=janU.querySelector('.ceu').cloneNode(true); ceu.querySelector('.selo').innerHTML='<i>&#9733;</i>Meu horário';
+      jan.appendChild(ceu); jan.appendChild(janU.querySelector('.fechaJ').cloneNode(true));
+      jan.insertAdjacentHTML('beforeend','<div class="corpoJ"><h2 class="pergunta">Organize seu horário semanal</h2><p class="sub">Escolha suas turmas e marque em quais aulas você está com cada uma. Isso ajuda no seu planejamento. Se preferir, deixe para depois: o calendário continua se montando sozinho.</p>'
+        +'<ol class="trilhaU">'
+        +'<li class="gU g-turma" data-g="r1"><div class="gcab"><span class="gno"><b>1</b>'+SVG_OK+'</span><h3>Quais turmas?<small>Toque nas turmas em que você dá aula</small></h3></div><div class="cx" data-r="turmas"></div></li>'
+        +'<li class="gU g-rsem" data-g="r2"><div class="gcab"><span class="gno"><b>2</b>'+SVG_OK+'</span><h3>Sua semana<small>Escolha a turma e toque nos blocos</small></h3></div><div class="cx"><div class="rpin" data-r="pincel"></div><div data-r="grade"></div><p class="rcont" data-r="cont"></p><p class="rnota">A sexta já vem como planejamento, que é o padrão da Prefeitura de Fortaleza. Toque nela para mudar. Para outros horários de planejamento, escolha Planejamento e toque nos blocos.</p></div></li>'
+        +'</ol></div><div class="acoesU"><button type="button" class="btn sec" data-u="fechar">Agora não</button><button type="button" class="btn ok" data-r="salvar" disabled>Salvar</button></div>');
+      janR.appendChild(jan); document.body.appendChild(janR);
+      janR.addEventListener('click',function(e){
+        if(e.target===janR){ rotAdiada=true; fechaJanR(); return; }
+        var x=e.target.closest('[data-r],[data-u]'); if(!x) return;
+        if(x.getAttribute('data-u')==='fechar'){ rotAdiada=true; fechaJanR(); return; }
+        var r=x.getAttribute('data-r'), v=x.getAttribute('data-v');
+        if(r==='t'){
+          var i=rSel.indexOf(v);
+          if(i>-1) rSel.splice(i,1);
+          else { rSel=rSel.filter(function(q){ return TURMAS.indexOf(v)>-1 ? !(q.length===v.length+1&&q.indexOf(v)===0&&ehSub(q)) : q!==v.slice(0,-1); }); rSel.push(v); }
+          if(rPincel&&rPincel!=='plan'&&rPincel!=='limpa'&&rSel.indexOf(rPincel)<0) rPincel='';
+          limpaGradeR();
+        }
+        if(r==='p') rPincel=(rPincel===v?'':v);
+        if(r==='c'&&rPincel){
+          var k=x.getAttribute('data-k');
+          if(rPincel==='plan'){ if(rPlan[k]) delete rPlan[k]; else { rGrade[k]=''; rPlan[k]=1; } }
+          else if(rPincel==='limpa'){ rGrade[k]=''; delete rPlan[k]; }
+          else if(rGrade[k]===rPincel) rGrade[k]='';
+          else { rGrade[k]=rPincel; delete rPlan[k]; }
+        }
+        if(r==='salvar'){
+          var ok=rSel.slice(), rot={};
+          for(var d=0;d<5;d++){ rot[d]=[]; for(var b=0;b<4;b++) rot[d].push(juntaTurmas(turmasDoBloco(rGrade[d+'-'+b]).filter(function(q){ return ok.indexOf(q)>-1; }))); }
+          estado.turmas=ok; estado.rotina=rot; estado.plan=rPlan; estado.semanas={}; delete estado.turmasTemp;
+          salvar(); fechaJanR(); telaCal='mes'; desenhaCal(); return;
+        }
+        pintaJanR();
+      });
+    }
+    function pintaJanR(){
+      var q=function(s){ return janR.querySelector(s); }, h='';
+      TURMAS.forEach(function(t){
+        h+='<div class="rrow"><button type="button" class="chip'+(rSel.indexOf(t)>-1?' on':'')+'" data-r="t" data-v="'+esc(t)+'">'+esc(t)+'</button>';
+        SUBS.forEach(function(L){ h+='<button type="button" class="chip'+(rSel.indexOf(t+L)>-1?' on':'')+'" data-r="t" data-v="'+esc(t+L)+'">'+L+'</button>'; });
+        h+='</div>';
+      });
+      q('[data-r="turmas"]').innerHTML=h;
+      var pin=rSel.slice().sort(function(a,b){ return ordemTurma(a)-ordemTurma(b); }).map(function(t){ return [t,abrevT(t)]; }).concat([['plan','Planejamento'],['limpa','Apagar']]);
+      q('[data-r="pincel"]').innerHTML=pin.map(function(p){ return '<button type="button" class="chip'+(rPincel===p[0]?' on':'')+(p[0]==='plan'?' plan':'')+'" data-r="p" data-v="'+esc(p[0])+'">'+esc(p[1])+'</button>'; }).join('');
+      var g='<div class="rg"><span></span>', n=0;
+      ABREV.forEach(function(a){ g+='<b>'+a+'</b>'; });
+      for(var b=0;b<4;b++){
+        g+='<i>'+(2*b+1)+'ª e '+(2*b+2)+'ª</i>';
+        for(var d=0;d<5;d++){
+          var k=d+'-'+b, v=rGrade[k], pl=rPlan[k]; if(v||pl) n++;
+          g+='<button type="button" class="rc'+(pl?' plan':(v?' aula':''))+'" data-r="c" data-k="'+k+'" aria-label="'+ABREV[d]+', '+BLOCOS[b]+'">'+(pl?'Plan.':esc(turmasDoBloco(v).map(abrevT).join(' ')))+'</button>';
+        }
+      }
+      q('[data-r="grade"]').innerHTML=g+'</div>';
+      q('[data-r="cont"]').textContent=n+' de 20 blocos preenchidos';
+      q('[data-g="r1"]').classList.toggle('fez',rSel.length>0);
+      q('[data-g="r2"]').classList.toggle('fez',n>0);
+      q('[data-r="salvar"]').disabled=!rSel.length;
+    }
+    function abreJanR(){
+      montaJanR();
+      rSel=minhasTurmas(); var p=rotinaPadrao(); rGrade={}; rPlan={};
+      for(var d=0;d<5;d++) for(var b=0;b<4;b++){ rGrade[d+'-'+b]=p[d][b]||''; if(ehPlan(d,b)) rPlan[d+'-'+b]=1; }
+      if(!estado.plan) for(var b2=0;b2<4;b2++) if(!rGrade['4-'+b2]) rPlan['4-'+b2]=1;   /* sexta já vem sugerida como planejamento */
+      rPincel=''; pintaJanR(); janR.hidden=false; document.body.style.overflow='hidden'; janR.querySelector('.corpoJ').scrollTop=0;
+    }
+    function fechaJanR(){ if(!janR) return; janR.hidden=true; document.body.style.overflow=''; }
+    cSem.addEventListener('click',function(e){
+      var x=e.target.closest('[data-acao="plan-tira"]'); if(!x) return;
+      if(estado.plan) delete estado.plan[x.getAttribute('data-d')+'-'+x.getAttribute('data-b')];
+      salvar(); desenhaCal();
+    });
+
     /* mês grande */
     cMes.addEventListener('click',function(e){
       var b=e.target.closest('[data-acao]'); if(!b) return;
@@ -3071,6 +3429,7 @@ function qrMatriz(texto){
       if(a==='ir-mes'){ var mn=+b.getAttribute('data-m'); if(mn!==mesVer.getMonth()){ var dm=mn>mesVer.getMonth()?1:-1; mesVer=new Date(mesVer.getFullYear(),mn,1); deslizaMesCorpo(dm); } else { var pn0=b.closest('.fav-pn'); if(pn0) pn0.hidden=true; } return; }
       if(a==='mes-ant'||a==='mes-prox'){ var dirM=(a==='mes-prox')?1:-1; mesVer=new Date(mesVer.getFullYear(),mesVer.getMonth()+dirM,1); deslizaMesCorpo(dirM); return; }
       if(a==='abre-pn'){ abrePainelMes(b.getAttribute('data-pn')); return; }
+      if(a==='abre-rotina'){ abreJanR(); return; }
       if(a==='fecha-pn'){ abrePainelMes(''); return; }
       if(a==='editar-turmas'){ turmasAntes=minhasTurmas().slice(); editandoTurmas=true; desenhaCal(); return; }
       if(a==='abrir-sem'){
@@ -4373,6 +4732,23 @@ function qrMatriz(texto){
     if(mail===ADM_MAIL) return Promise.resolve(true);
     return fsMod.getDoc(admRef(mail)).then(function(s){ return s.exists(); }).catch(function(){ return false; });
   };
+  /* administrador: horários (rotina) de cada professor. Lê usuarios/{uid}/dados/favoritos de todos e cruza com participantes/{uid} para o nome */
+  window.colaboraLeHorarios=function(){
+    return Promise.all([
+      fsMod.getDocsFromServer(fsMod.collectionGroup(db,'dados')),
+      fsMod.getDocsFromServer(fsMod.collection(db,'participantes')).catch(function(){ return null; })
+    ]).then(function(r){
+      var nomes={}; if(r[1]) r[1].forEach(function(d){ var x=d.data(); nomes[d.id]={nome:String(x.nome||''),email:String(x.email||'')}; });
+      var l=[];
+      r[0].forEach(function(d){
+        if(d.id!=='favoritos') return;
+        var pai=d.ref.parent&&d.ref.parent.parent; if(!pai) return;
+        var x=d.data()||{}, n=nomes[pai.id]||{};
+        l.push({uid:pai.id,nome:n.nome||'',email:n.email||'',rotina:x.rotina||{},turmas:x.turmas||[]});
+      });
+      return l;
+    });
+  };
   window.colaboraLeAdmins=function(){ return fsMod.getDocsFromServer(fsMod.collection(db,'administradores')).then(function(q){ var a=[]; q.forEach(function(d){ a.push(d.id); }); return a.sort(); }); };
   window.colaboraAdicionaAdmin=function(m){ m=String(m||'').toLowerCase(); return fsMod.setDoc(admRef(m),{email:m,criadoEm:new Date().toISOString()}); };
   window.colaboraRemoveAdmin=function(m){ return fsMod.deleteDoc(admRef(String(m||'').toLowerCase())); };
@@ -4503,7 +4879,11 @@ function qrMatriz(texto){
 <script>
 (function(){
   /* ---------- 1) NOMES DAS PÁGINAS (mude aqui se um dia renomear no GitHub) ---------- */
-  var PAGINAS={ inicio:'index.html', buscar:'atividades.html', enviar:'enviar.html', gerador:'planejamento.html' };
+  var PAGINAS={ inicio:'index.html', buscar:'atividades.html', enviar:'enviar.html', gerador:'planejamento.html',
+    /* >>> PARA LIGAR "Gamificação Pedagógica": troque o texto vazio abaixo pelo endereço da sua página no GitHub.
+       Exemplos: 'gamificacao.html' (arquivo na mesma pasta do site)  ou  'https://seuusuario.github.io/gamificacao/' (site separado).
+       Deixando vazio (''), o item do menu avisa que a página ainda vai chegar. */
+    gamificacao:'' };
 
   /* ---------- 2) ITENS DO MENU, NA ORDEM DE USO ----------
      botao  = id de um botão que já existe na página (se existir, o menu apenas "aperta" ele)
@@ -4515,6 +4895,7 @@ function qrMatriz(texto){
     enviar:'<path d="M12 20V6"/><path d="m6 11 6-6 6 6"/><path d="M5 20h14"/>',
     fav:'<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/>',
     gerador:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    gamificacao:'<path d="M7.5 7.5h9a4.5 4.5 0 0 1 4.4 3.5l1 4.4a2.6 2.6 0 0 1-4.5 2.3l-1.6-2a2 2 0 0 0-1.5-.7H9.7a2 2 0 0 0-1.5.7l-1.6 2a2.6 2.6 0 0 1-4.5-2.3l1-4.4a4.5 4.5 0 0 1 4.4-3.5Z"/><path d="M8 10.5v3.2M6.4 12.1h3.2"/><path d="M15.6 11.2h.01M17.4 13h.01"/>',
     avaliar:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8Z"/>',
     sobre:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/>',
     qr:'<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h2.5v2.5H14zM18.5 14H20.5M14 19h2.5M19 18.5v2"/>',
@@ -4527,6 +4908,7 @@ function qrMatriz(texto){
     {k:'enviar',   t:'Enviar atividade',       botao:'btn-enviar',     pagina:PAGINAS.enviar, destaque:true},
     {k:'fav',      t:'Favoritos',              botao:'nav-favoritos',  pagina:PAGINAS.inicio+'#favoritos'},
     {k:'gerador',  t:'Gerador de planejamento',                        pagina:PAGINAS.gerador},
+    {k:'gamificacao', t:'Gamificação Pedagógica',                       pagina:PAGINAS.gamificacao},
     {sep:true},
     {k:'avaliar',  t:'Avaliar a experiência',  botao:'btn-avaliar',    pagina:PAGINAS.inicio+'#avaliar'},
     {k:'sobre',    t:'Sobre a plataforma',     botao:'nav-sobre',      pagina:PAGINAS.inicio+'#sobre'},
@@ -4559,6 +4941,14 @@ function qrMatriz(texto){
 
     /* clica no botão que já existe na página; se não existir, abre a outra página */
     function vai(it){
+      if(it.k==='gamificacao'&&!it.pagina){
+        var t=document.getElementById('gami-aviso');
+        if(!t){ t=document.createElement('div'); t.id='gami-aviso'; t.setAttribute('role','status');
+          t.style.cssText='position:fixed;left:50%;bottom:calc(var(--nav-h,66px) + 18px);transform:translateX(-50%);z-index:90;max-width:min(86vw,360px);padding:12px 18px;border-radius:16px;background:#54369a;color:#fff;font:600 .92rem/1.3 system-ui,sans-serif;text-align:center;box-shadow:0 10px 24px rgba(40,10,90,.4)';
+          t.textContent='Em breve! A página de Gamificação Pedagógica está chegando.'; document.body.appendChild(t); }
+        t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },2600);
+        return;
+      }
       var alvo=it.botao&&document.getElementById(it.botao);
       if(alvo&&!alvo.hidden){ alvo.click(); return; }
       if(mesmaPagina(it.pagina)&&it.pagina.indexOf('#')<0){ window.scrollTo(0,0); return; }
@@ -6683,6 +7073,22 @@ html.dz-arrasta .nav-baixo{z-index:70}
 .fav-intro .fi-fav{display:inline-block;font:700 clamp(2.8rem,15vw,5rem)/1.05 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;opacity:0;will-change:transform}
 .fav.fav-intro-on .fav-sec{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.fav-intro{display:none!important}.fav.fav-intro-on .fav-sec{visibility:visible}}
+
+/* ===== v42: calendário mensal maior, dias em quadrado, cabendo na tela sem rolar; cartão das turmas mais rico ===== */
+#fav-c-mes{--n:5;--celh:clamp(32px,calc((100dvh - 342px - var(--n)*21px)/var(--n)),104px);width:100%;max-width:max(calc(var(--celh)*5 + 62px),min(100%,480px));margin-left:auto;margin-right:auto}
+#fav-c-mes .fav-cel,#fav-c-mes .fav-cel.fora{min-height:0!important;aspect-ratio:auto;height:min(var(--celh),calc((min(100vw - 32px,480px) - 56px)/5));border-radius:clamp(10px,calc(var(--celh)*.22),16px);font-size:clamp(1rem,calc(var(--celh)*.36),1.6rem)}
+#fav-c-mes .fav-sem{padding:5px}
+#fav-c-mes .fav-mes-dias{font-size:clamp(.8rem,calc(var(--celh)*.24),1.05rem)}
+@media (hover:hover) and (pointer:fine){.fav-corpo.fav-trava{padding-left:max(64px,calc((100% - 760px)/2));padding-right:max(64px,calc((100% - 760px)/2))}}
+/* v43: cartão simplificado, no mesmo estilo do resto do site */
+#fav-c-mes .fav-grama .fav-turmas-card{min-height:56px;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:0 0 0 2px #bcdcd9;overflow:visible}
+#fav-c-mes .fav-grama .fav-turmas-card:active{transform:scale(.98);box-shadow:0 0 0 2px #0f8b8d}
+.fav-turmas-card .ftc-no{width:36px;height:36px;margin:0;box-shadow:none}
+.fav-turmas-card .ftc-tx b{font-size:clamp(.9rem,4.1vw,1rem)}
+.fav-turmas-card .ftc-dias{display:block;margin-top:2px}
+.fav-turmas-card .ftc-dias i{display:none}
+.fav-turmas-card .ftc-dias small{margin:0;font:600 .72rem/1.2 system-ui,sans-serif;color:#5b8f8d}
+.fav-turmas-card .ftc-seta{background:none;color:#0f8b8d;box-shadow:none;animation:none}
 </style>
 <script>
 (function(){
@@ -6785,6 +7191,103 @@ html.dz-arrasta .nav-baixo{z-index:70}
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){ pausa(paradas,null); } else { retoma(paradas); atual=null; confere(); }
   });
+})();
+</script>
+<script>
+/* v44: voltar do celular pede confirmação antes de sair do site (aperte duas vezes) */
+(function(){
+  try{
+    if(!window.history||!history.pushState) return;
+    var pronto=false, aviso=0, toast=null, tt=0;
+    function mostra(){
+      if(!toast){
+        toast=document.createElement('div'); toast.setAttribute('role','status'); toast.setAttribute('aria-live','polite');
+        toast.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);max-width:86vw;padding:10px 16px;border-radius:14px;background:#0a5a5c;color:#fff;font:600 .9rem/1.25 system-ui,sans-serif;text-align:center;z-index:99999;opacity:0;transition:opacity .25s ease;pointer-events:none';
+        toast.textContent='Aperte voltar de novo para sair do site';
+        document.body.appendChild(toast);
+      }
+      void toast.offsetWidth; toast.style.opacity='1';
+      clearTimeout(tt); tt=setTimeout(function(){ toast.style.opacity='0'; },2500);
+    }
+    function arma(){
+      if(pronto) return; pronto=true;
+      history.replaceState({cpBase:1},'',location.href);
+      history.pushState({cpGuard:1},'',location.href);
+      window.addEventListener('popstate',function(e){
+        if(!(e.state&&e.state.cpBase)) return;      /* só age quando chegou ao começo: telas e janelinhas já tratam o voltar delas */
+        if(Date.now()-aviso<2500){ aviso=0; history.back(); return; }   /* segundo toque: sai de verdade */
+        aviso=Date.now(); mostra();
+        history.pushState({cpGuard:1},'',location.href);
+      });
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arma); else arma();
+  }catch(err){}
+})();
+</script>
+<style>
+.hr-box{margin:16px 14px 0}
+.hr-prof{margin-top:10px;padding:12px 14px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(40,25,5,.08)}
+.hr-nome{margin:0;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.hr-mail{margin:2px 0 8px;font:600 .8rem/1.2 system-ui,sans-serif;color:#8a7a62}
+.hr-grade{display:grid;grid-template-columns:auto repeat(5,1fr);gap:3px;font:600 .72rem/1.2 system-ui,sans-serif}
+.hr-grade div{padding:5px 3px;border-radius:7px;text-align:center;background:#f3f8f7;color:#0a5a5c;overflow-wrap:anywhere}
+.hr-grade .c{background:transparent;color:#5b8f8d;font-weight:700}
+.hr-grade .l{background:#fff1e4;color:#b8470a}
+.hr-leg{margin:8px 0 0;font:600 .76rem/1.3 system-ui,sans-serif;color:#8a7a62}
+</style>
+<script>
+(function(){
+  var DIAS=['Seg','Ter','Qua','Qui','Sex'], BL=['1ª e 2ª','3ª e 4ª','5ª e 6ª','7ª e 8ª'];
+  function monta(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('hr-box')) return;
+    var box=document.createElement('div'); box.className='ms-box hr-box'; box.id='hr-box';
+    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Horários dos professores</span><span class="ms-num" id="hr-num" hidden></span>'
+      +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
+      +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="hr-info" role="status" aria-live="polite"></div><button class="ms-atualiza" id="hr-atualiza" type="button">Atualizar</button></div><div id="hr-lista"></div></div></details>';
+    var ref=document.getElementById('ms-box');
+    if(ref&&ref.parentNode===c) c.insertBefore(box,ref); else c.appendChild(box);
+    var det=box.querySelector('#hr-det'), num=box.querySelector('#hr-num'), info=box.querySelector('#hr-info'), lista=box.querySelector('#hr-lista'), bt=box.querySelector('#hr-atualiza'), lendo=false;
+    function msg(t,erro){ info.textContent=t; info.className='ms-info'+(erro?' erro':''); }
+    function bloco(v){ return String(v||'').split('|').filter(Boolean).join(', '); }
+    function div(cls,txt){ var d=document.createElement('div'); if(cls) d.className=cls; d.textContent=txt; return d; }
+    function card(p){
+      var w=document.createElement('div'); w.className='hr-prof';
+      var n=document.createElement('p'); n.className='hr-nome'; n.textContent=p.nome||p.email||'(sem nome)'; w.appendChild(n);
+      if(p.nome&&p.email){ var m=document.createElement('p'); m.className='hr-mail'; m.textContent=p.email; w.appendChild(m); }
+      var g=document.createElement('div'); g.className='hr-grade'; g.appendChild(div('c',''));
+      DIAS.forEach(function(d){ g.appendChild(div('c',d)); });
+      var temAlgo=false;
+      for(var b=0;b<4;b++){
+        g.appendChild(div('c',BL[b]));
+        for(var d=0;d<5;d++){
+          var v=bloco(p.rotina&&p.rotina[d]&&p.rotina[d][b]);
+          if(v) temAlgo=true;
+          g.appendChild(v?div('',v):div('l','livre'));
+        }
+      }
+      if(!temAlgo){ var s=document.createElement('p'); s.className='hr-leg'; s.textContent='Ainda não montou o horário semanal.'; w.appendChild(s); }
+      else { w.appendChild(g); var lg=document.createElement('p'); lg.className='hr-leg'; lg.textContent='"livre" = aula sem turma marcada (possível horário de planejamento).'; w.appendChild(lg); }
+      return w;
+    }
+    function desenha(l){
+      l.sort(function(a,b){ return (a.nome||a.email).localeCompare(b.nome||b.email,'pt-BR'); });
+      lista.innerHTML=''; num.textContent=String(l.length); num.hidden=!l.length;
+      if(!l.length){ msg('Nenhum professor salvou horário ainda.'); return; }
+      msg(l.length+(l.length===1?' professor':' professores'));
+      l.forEach(function(p){ lista.appendChild(card(p)); });
+    }
+    function le(){
+      if(lendo) return;
+      if(typeof window.colaboraLeHorarios!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
+      lendo=true; bt.disabled=true; msg('Carregando...');
+      window.colaboraLeHorarios().then(desenha).catch(function(){ msg('Não consegui ler. Confira a internet e se as regras do Firestore deixam o administrador ler os dados dos professores.',true); })
+        .then(function(){ lendo=false; bt.disabled=false; });
+    }
+    bt.addEventListener('click',le);
+    det.addEventListener('toggle',function(){ if(det.open) le(); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+  window.addEventListener('load',function(){ setTimeout(monta,900); });
 })();
 </script>
 </body></html>
