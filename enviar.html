@@ -1,4 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="theme-color" content="#fffaf3"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Compartilhar atividade | Colabora, Prof</title>
+<meta name="claude:search" content="Formulário do Colabora, Prof para professores compartilharem uma atividade ou sequência didática, com céu ilustrado, cabeçalho fosco fixo e barra de progresso. Funciona como uma ficha de atividade pedagógica, parecida com um formulário de cadastro de práticas de ensino.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">
 <script>
 /* Colabora, Prof: ponte entre o site e o Firebase (Firestore + Gemini via Firebase AI Logic, cobrado no faturamento do Google Cloud) */
@@ -1699,9 +1700,75 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
 #esp{margin-top:10px}
 #esp[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.cp-prog i{transition:none}}
+
+/* ===== Céu do site (mesmo da tela Favoritos): sol, nuvens, balão e passarinhos atrás do cabeçalho e do título ===== */
+.cp-ceu{position:absolute;left:0;right:0;top:0;height:min(46dvh,340px);z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#bfece8 0%,#d9f4f0 34%,#eef9f4 62%,rgba(255,250,243,0) 100%)}
+.cp-ceu .fv-sol{position:absolute;right:22px;top:calc(78px + env(safe-area-inset-top,0px));width:44px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6bf 0%,#ffd45e 62%,#ffbf2f 100%);box-shadow:0 0 0 8px rgba(255,214,102,.28),0 0 0 17px rgba(255,214,102,.14);animation:ceuSol 5s ease-in-out infinite}
+.cp-ceu .fv-nv{position:absolute;left:0;display:block;will-change:transform;filter:drop-shadow(0 4px 5px rgba(15,139,141,.16))}
+.cp-ceu .fv-nv svg{display:block;width:100%;height:auto;fill:#fff;stroke:none}
+.cp-ceu .fv-nv.f2 svg{opacity:.8}
+.cp-ceu .fv-nv.a{top:56px;width:112px;animation:nuvD 82s linear -30s infinite}
+.cp-ceu .fv-nv.b{top:112px;width:84px;animation:nuvE 98s linear -55s infinite}
+.cp-ceu .fv-nv.c{top:170px;width:138px;animation:nuvD 94s linear -70s infinite}
+.cp-ceu .fv-nv.d{top:236px;width:96px;animation:nuvE 88s linear -15s infinite}
+.cp-ceu .fv-nv.e{top:20px;width:76px;animation:nuvE 104s linear -40s infinite}
+.cp-ceu .fv-balao{position:absolute;right:104px;top:calc(96px + env(safe-area-inset-top,0px));width:34px;animation:fvBalao 6s ease-in-out infinite}
+.cp-ceu .fv-balao svg{display:block;width:100%;height:auto;overflow:visible}
+.cp-ceu .fv-ave{position:absolute;width:22px;height:10px;overflow:visible}
+.cp-ceu .fv-ave path{fill:none;stroke:#2f7f86;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:50% 100%;animation:fvAsa .9s ease-in-out infinite}
+.cp-ceu .fv-ave.v1{left:30%;top:calc(104px + env(safe-area-inset-top,0px));animation:fvVoa 24s ease-in-out infinite}
+.cp-ceu .fv-ave.v2{left:40%;top:calc(126px + env(safe-area-inset-top,0px));width:16px;animation:fvVoa 28s ease-in-out -9s infinite}
+.cp-ceu .fv-ave.v2 path{animation-delay:-.4s}
+@keyframes nuvD{from{transform:translateX(-24vw)}to{transform:translateX(112vw)}}
+@keyframes nuvE{from{transform:translateX(112vw)}to{transform:translateX(-24vw)}}
+@keyframes ceuSol{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes fvBalao{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes fvAsa{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+@keyframes fvVoa{0%,100%{transform:translate(0,0)}50%{transform:translate(42px,-10px)}}
+@media (prefers-reduced-motion:reduce){.cp-ceu .fv-sol,.cp-ceu .fv-nv,.cp-ceu .fv-balao,.cp-ceu .fv-ave,.cp-ceu .fv-ave path{animation:none!important}.cp-ceu .fv-nv.a{transform:translateX(8vw)}.cp-ceu .fv-nv.b{transform:translateX(62vw)}.cp-ceu .fv-nv.c{transform:translateX(30vw)}.cp-ceu .fv-nv.d{transform:translateX(76vw)}.cp-ceu .fv-nv.e{transform:translateX(48vw)}}
+
+/* cabeçalho transparente, deixando o céu aparecer (igual ao dos Favoritos) */
+body{position:relative}
+.cp-topo{background:transparent;border-bottom:0;box-shadow:none}
+.cp-topo .cp-marca{font-size:1.02rem;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.cp-topo .cp-sep{width:2px;height:20px;margin:0 4px;background:rgba(15,139,141,.45)}
+.cp-topo .cp-ttl{font:600 .95rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.cp-topo .cp-menu-b{background:rgba(255,255,255,.82);box-shadow:0 3px 10px rgba(15,139,141,.18)}
+.cp-prog{background:rgba(255,255,255,.7);box-shadow:inset 0 1px 2px rgba(15,139,141,.14)}
+.pagina-form{position:relative;z-index:1}
+.cp-topo{position:sticky;z-index:50}
+/* ao rolar, o cabeçalho ganha um fundo suave para o texto não se perder em cima da ficha */
+.cp-topo::before{content:"";position:absolute;inset:0 0 -6px 0;z-index:-1;background:linear-gradient(180deg,rgba(217,244,240,.96) 0%,rgba(238,249,244,.9) 70%,rgba(238,249,244,0) 100%);opacity:0;transition:opacity .25s ease;pointer-events:none}
+.cp-topo.rolou::before{opacity:1}
+/* título grande, no mesmo tom e sombra do "Meus favoritos" */
+.cp-tit h2{color:#0a5a5c;letter-spacing:.2px;text-shadow:0 2px 0 rgba(255,255,255,.85),0 6px 14px rgba(15,139,141,.22)}
+.cp-sub{color:#2a2430;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+@media (max-width:480px){.cp-topo .cp-marca{font-size:.92rem}.cp-topo .cp-ttl{font-size:.85rem}}
+@media (prefers-reduced-motion:reduce){.cp-topo::before{transition:none}}
+
+/* ===== Cabeçalho grudado no topo + efeito fosco (vidro) cobrindo marca, título, menu e barra de progresso ===== */
+/* 1) O aviso do "modo de teste" não ocupa mais espaço no fluxo: era ele que empurrava o cabeçalho para baixo */
+#aviso{position:fixed!important;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);width:min(560px,calc(100vw - 24px));margin:0!important;z-index:60;box-shadow:0 6px 18px rgba(15,139,141,.18)}
+/* 2) Cabeçalho sempre no topo da tela */
+.cp-topo{position:sticky!important;top:0!important;margin:0!important;z-index:50;
+  padding-bottom:12px;
+  background:rgba(238,249,244,.55)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);
+  border-bottom:1px solid rgba(15,139,141,.16)!important;
+  box-shadow:0 6px 18px rgba(15,139,141,.10)!important}
+/* 3) A película fosca agora cobre sempre a faixa inteira (inclusive a barra de progresso), rolando ou não */
+.cp-topo::before{inset:0!important;z-index:-1;opacity:1!important;
+  background:linear-gradient(180deg,rgba(217,244,240,.72) 0%,rgba(238,249,244,.62) 100%)!important}
+.cp-topo.rolou::before{opacity:1!important}
+/* 4) Barra de progresso fica dentro da faixa fosca, sem parecer solta */
+.cp-prog{background:rgba(255,255,255,.55)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .cp-topo{background:rgba(238,249,244,.94)!important}
+}
 </style>
 </head>
 <body>
+<div class="cp-ceu" aria-hidden="true"><span class="fv-sol"></span><span class="fv-nv e f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv a"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv b f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv c"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv d f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-balao"><svg viewBox="0 0 34 48" aria-hidden="true"><path d="M17 1C8 1 2 8 2 16c0 8 7 14 11 18h8c4-4 11-10 11-18C32 8 26 1 17 1Z" fill="#ff8fa3"/><path d="M17 1c-5 5-6 20-4 33h8c2-13 1-28-4-33Z" fill="#ffc83d"/><path d="M13 34l1.5 6h5l1.5-6Z" fill="#fff"/><path d="M14.5 40v3M19.5 40v3" stroke="#6b4a2f" stroke-width="1.2"/><rect x="13.5" y="43" width="7" height="5" rx="1.5" fill="#e8590c"/></svg></span><svg class="fv-ave v1" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-ave v2" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg></div>
 
 <div class="note" id="aviso" hidden>Modo de teste: a atividade foi salva só neste aparelho, porque não foi possível falar com o servidor.</div>
 <!-- ids que a lógica do formulário espera encontrar na página (sem efeito visual) -->
@@ -2828,5 +2895,10 @@ $("#dlg").showModal();
   window.addEventListener("pagehide",function(){para()});
   var form=document.getElementById("f");if(form)form.addEventListener("reset",function(){para()});
 })();
+</script>
+<script>
+(function(){var t=document.getElementById('cpTopo');if(!t)return;
+function a(){t.classList.toggle('rolou',(window.scrollY||document.documentElement.scrollTop||0)>24)}
+window.addEventListener('scroll',a,{passive:true});a();})();
 </script>
 </body></html>
