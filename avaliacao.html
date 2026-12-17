@@ -4,7 +4,10 @@
 .topo-linha .menu-b svg{width:24px;height:24px}
 </style>
 </head><body>
+<div class="cp-ceu" aria-hidden="true"><span class="fv-sol"></span><span class="fv-nv e f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv a"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv b f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv c"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv d f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-balao"><svg viewBox="0 0 34 48" aria-hidden="true"><path d="M17 1C8 1 2 8 2 16c0 8 7 14 11 18h8c4-4 11-10 11-18C32 8 26 1 17 1Z" fill="#ff8fa3"/><path d="M17 1c-5 5-6 20-4 33h8c2-13 1-28-4-33Z" fill="#ffc83d"/><path d="M13 34l1.5 6h5l1.5-6Z" fill="#fff"/><path d="M14.5 40v3M19.5 40v3" stroke="#6b4a2f" stroke-width="1.2"/><rect x="13.5" y="43" width="7" height="5" rx="1.5" fill="#e8590c"/></svg></span><svg class="fv-ave v1" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-ave v2" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg></div>
+
 <title>Colabora, Prof · Avaliação</title>
+<meta name="claude:search" content="Questionário de avaliação da experiência da plataforma Colabora, Prof. O professor entra com a conta do Google, escolhe se quer se identificar ou responder de forma anônima e responde às perguntas em cartões. Visual colorido em verde-água e laranja, pensado para celular. Também chamada de pesquisa de satisfação ou formulário de feedback.">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
@@ -215,6 +218,44 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .prof-todo,.cabeca,.maos,.olhos,.brilho-olho,.sobr,.sol-raios,.sol-cara,.nuvem,.confete,.cora,.balao,.xicara,.fumaca,.pedido h2 em,.pedido h2 .coracao,.pedido .cafe-linha,.pedido #pedido-ok{animation:none}
   .cora{opacity:.9}.confete{opacity:.9}
 }
+
+/* ===== Céu do site (igual ao da tela de atividades): sol, nuvens, balão e passarinhos atrás do cabeçalho ===== */
+.cp-ceu{position:absolute;left:0;right:0;top:0;height:min(46dvh,340px);z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#bfece8 0%,#d9f4f0 34%,#eef9f4 62%,rgba(255,250,243,0) 100%)}
+.cp-ceu .fv-sol{position:absolute;right:22px;top:calc(78px + env(safe-area-inset-top,0px));width:44px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6bf 0%,#ffd45e 62%,#ffbf2f 100%);box-shadow:0 0 0 8px rgba(255,214,102,.28),0 0 0 17px rgba(255,214,102,.14);animation:ceuSol 5s ease-in-out infinite}
+.cp-ceu .fv-nv{position:absolute;left:0;display:block;will-change:transform;filter:drop-shadow(0 4px 5px rgba(15,139,141,.16))}
+.cp-ceu .fv-nv svg{display:block;width:100%;height:auto;fill:#fff;stroke:none}
+.cp-ceu .fv-nv.f2 svg{opacity:.8}
+.cp-ceu .fv-nv.a{top:56px;width:112px;animation:nuvD 82s linear -30s infinite}
+.cp-ceu .fv-nv.b{top:112px;width:84px;animation:nuvE 98s linear -55s infinite}
+.cp-ceu .fv-nv.c{top:170px;width:138px;animation:nuvD 94s linear -70s infinite}
+.cp-ceu .fv-nv.d{top:236px;width:96px;animation:nuvE 88s linear -15s infinite}
+.cp-ceu .fv-nv.e{top:20px;width:76px;animation:nuvE 104s linear -40s infinite}
+.cp-ceu .fv-balao{position:absolute;right:104px;top:calc(96px + env(safe-area-inset-top,0px));width:34px;animation:fvBalao 6s ease-in-out infinite}
+.cp-ceu .fv-balao svg{display:block;width:100%;height:auto;overflow:visible}
+.cp-ceu .fv-ave{position:absolute;width:22px;height:10px;overflow:visible}
+.cp-ceu .fv-ave path{fill:none;stroke:#2f7f86;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:50% 100%;animation:fvAsa .9s ease-in-out infinite}
+.cp-ceu .fv-ave.v1{left:30%;top:calc(104px + env(safe-area-inset-top,0px));animation:fvVoa 24s ease-in-out infinite}
+.cp-ceu .fv-ave.v2{left:40%;top:calc(126px + env(safe-area-inset-top,0px));width:16px;animation:fvVoa 28s ease-in-out -9s infinite}
+.cp-ceu .fv-ave.v2 path{animation-delay:-.4s}
+@keyframes nuvD{from{transform:translateX(-24vw)}to{transform:translateX(112vw)}}
+@keyframes nuvE{from{transform:translateX(112vw)}to{transform:translateX(-24vw)}}
+@keyframes ceuSol{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes fvBalao{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes fvAsa{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+@keyframes fvVoa{0%,100%{transform:translate(0,0)}50%{transform:translate(42px,-10px)}}
+@media (prefers-reduced-motion:reduce){.cp-ceu .fv-sol,.cp-ceu .fv-nv,.cp-ceu .fv-balao,.cp-ceu .fv-ave,.cp-ceu .fv-ave path{animation:none!important}.cp-ceu .fv-nv.a{transform:translateX(8vw)}.cp-ceu .fv-nv.b{transform:translateX(62vw)}.cp-ceu .fv-nv.c{transform:translateX(30vw)}.cp-ceu .fv-nv.d{transform:translateX(76vw)}.cp-ceu .fv-nv.e{transform:translateX(48vw)}}
+
+
+body{position:relative;background:var(--creme)}
+body::before{background:transparent!important}
+main{position:relative;z-index:1}
+.topo{position:sticky!important;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(238,249,244,.55)!important;-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);border-bottom:1px solid rgba(15,139,141,.16)!important;box-shadow:0 6px 18px rgba(15,139,141,.10)}
+.topo::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(217,244,240,.72) 0%,rgba(238,249,244,.62) 100%)}
+.topo .marca-topo,.topo h1{text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.topo .sep-topo{background:rgba(15,139,141,.45)}
+.topo .menu-b{background:rgba(255,255,255,.82);box-shadow:0 3px 10px rgba(15,139,141,.18)}
+.topo .prog{background:rgba(255,255,255,.55)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.topo{background:rgba(238,249,244,.94)!important}}
 </style>
 
 <header class="topo">
@@ -394,7 +435,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     </div>
   </section>
 </main>
-<svg class="onda" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28c50-22 100-22 150-6s100 22 160 2 70-8 90-2v48H0z" fill="#9fd6d4"/><path d="M0 44c60-20 120-12 180 0s130 16 220-6v32H0z" fill="#0f8b8d"/></svg>
 <div class="rodape-fim"></div>
 
 <script>
@@ -775,9 +815,10 @@ document.getElementById('enviar').addEventListener('click',async function(){
      Ele procura sozinho o botão das três barrinhas (aria-label="Menu").
      Nomes de arquivo que você deve usar no GitHub (tudo minúsculo, sem acento):
        index.html          -> Início (esta tela)
-       atividades.html     -> Buscar atividade
+       buscar.html         -> Buscar atividade
        enviar.html         -> Enviar atividade
-       planejamento.html   -> Gerador de planejamento
+       gerador.html        -> Gerador de planejamento
+       gamificacao.html    -> Gamificação Pedagógica
      =================================================================== -->
 <style>
 .cm-caixa{position:fixed;z-index:80;width:min(268px,calc(100vw - 24px));padding:8px;background:#fdf1e0;border:1.5px solid rgba(15,139,141,.22);border-radius:20px;box-shadow:0 14px 34px rgba(40,25,5,.28);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top right;transition:opacity .22s ease,transform .28s cubic-bezier(.22,.8,.3,1),visibility 0s linear .28s;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -794,7 +835,7 @@ document.getElementById('enviar').addEventListener('click',async function(){
 <script>
 (function(){
   /* ---------- 1) NOMES DAS PÁGINAS (mude aqui se um dia renomear no GitHub) ---------- */
-  var PAGINAS={ inicio:'index.html', buscar:'atividades.html', enviar:'enviar.html', gerador:'planejamento.html' };
+  var PAGINAS={ inicio:'index.html', buscar:'buscar.html', enviar:'enviar.html', gerador:'gerador.html', gamif:'gamificacao.html' };  /* nomes dos arquivos de cada página */
 
   /* ---------- 2) ITENS DO MENU, NA ORDEM DE USO ----------
      botao  = id de um botão que já existe na página (se existir, o menu apenas "aperta" ele)
@@ -810,6 +851,7 @@ document.getElementById('enviar').addEventListener('click',async function(){
     sobre:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/>',
     qr:'<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h2.5v2.5H14zM18.5 14H20.5M14 19h2.5M19 18.5v2"/>',
     contato:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
+    gamif:'<path d="M6.5 8h11a4 4 0 0 1 3.9 4.9l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L15 16H9l-1.5 1.6a2.4 2.4 0 0 1-4.1-1.1l-.8-3.6A4 4 0 0 1 6.5 8z"/><path d="M8 10.5v3M6.5 12h3"/><path d="M15.5 11.2h.01M17.5 12.8h.01"/>',
     gerenciar:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'
   };
   var ITENS=[
@@ -818,6 +860,7 @@ document.getElementById('enviar').addEventListener('click',async function(){
     {k:'enviar',   t:'Enviar atividade',       botao:'btn-enviar',     pagina:PAGINAS.enviar, destaque:true},
     {k:'fav',      t:'Favoritos',              botao:'nav-favoritos',  pagina:PAGINAS.inicio+'#favoritos'},
     {k:'gerador',  t:'Gerador de planejamento',                        pagina:PAGINAS.gerador},
+    {k:'gamif',    t:'Gamificação Pedagógica',                         pagina:PAGINAS.gamif},
     {sep:true},
     {k:'avaliar',  t:'Avaliar a experiência',  botao:'btn-avaliar',    pagina:PAGINAS.inicio+'#avaliar'},
     {k:'sobre',    t:'Sobre a plataforma',     botao:'nav-sobre',      pagina:PAGINAS.inicio+'#sobre'},
