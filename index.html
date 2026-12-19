@@ -3744,7 +3744,7 @@ function qrMatriz(texto){
         }
         var pacote={versao:1,criadoEm:new Date().toISOString(),data:iso(dataD),diaDaSemana:DIAS[diaSel],blocos:blocosD};
         try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }catch(x){}
-        var PAGINA_GERADOR=''; /* quando a página do gerador existir, coloque aqui o nome dela (ex.: 'planejamento.html') e o botão passa a abrir ela */
+        var PAGINA_GERADOR=''; /* quando a página do gerador existir, coloque aqui o nome dela (ex.: 'gerador.html') e o botão passa a abrir ela */
         if(PAGINA_GERADOR){ location.href=PAGINA_GERADOR; return; }
         if(av){ av.textContent='Dados de '+DIAS[diaSel]+' prontos. O gerador de planejamento chega em breve.'; av.hidden=false; clearTimeout(av._t); av._t=setTimeout(function(){ av.hidden=true; },3500); }
         return;
@@ -4759,9 +4759,9 @@ function qrMatriz(texto){
 })();
 </script>
 <script>
-/* Ligação com a página das atividades (atividades.html): o botão "Buscar atividade" e a lupa do topo abrem a página separada */
+/* Ligação com a página das atividades (buscar.html): o botão "Buscar atividade" e a lupa do topo abrem a página separada */
 (function(){
-  var PAGINA='atividades.html';
+  var PAGINA='buscar.html';
   function abrir(texto){
     var u=PAGINA+(texto?('?q='+encodeURIComponent(texto)):'');
     window.location.href=u;
@@ -4772,9 +4772,9 @@ function qrMatriz(texto){
 })();
 </script>
 <script>
-/* Ligação com a página das atividades (atividades.html): o botão "Buscar atividade" e a lupa do topo abrem a página separada */
+/* Ligação com a página das atividades (buscar.html): o botão "Buscar atividade" e a lupa do topo abrem a página separada */
 (function(){
-  var PAGINA='atividades.html';
+  var PAGINA='buscar.html';
   function abrir(texto){
     var u=PAGINA+(texto?('?q='+encodeURIComponent(texto)):'');
     window.location.href=u;
@@ -5178,9 +5178,10 @@ function qrMatriz(texto){
      Ele procura sozinho o botão das três barrinhas (aria-label="Menu").
      Nomes de arquivo que você deve usar no GitHub (tudo minúsculo, sem acento):
        index.html          -> Início (esta tela)
-       atividades.html     -> Buscar atividade
+       buscar.html     -> Buscar atividade
        enviar.html         -> Enviar atividade
-       planejamento.html   -> Gerador de planejamento
+       gerador.html        -> Gerador de planejamento
+       gamificacao.html    -> Gamificação Pedagógica (ainda não existe)
      =================================================================== -->
 <style>
 .cm-caixa{position:fixed;z-index:80;width:min(268px,calc(100vw - 24px));padding:8px;background:#fdf1e0;border:1.5px solid rgba(15,139,141,.22);border-radius:20px;box-shadow:0 14px 34px rgba(40,25,5,.28);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top right;transition:opacity .22s ease,transform .28s cubic-bezier(.22,.8,.3,1),visibility 0s linear .28s;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -5197,7 +5198,7 @@ function qrMatriz(texto){
 <script>
 (function(){
   /* ---------- 1) NOMES DAS PÁGINAS (mude aqui se um dia renomear no GitHub) ---------- */
-  var PAGINAS={ inicio:'index.html', buscar:'atividades.html', enviar:'enviar.html', gerador:'planejamento.html',
+  var PAGINAS={ inicio:'index.html', buscar:'buscar.html', enviar:'enviar.html', gerador:'gerador.html',
     /* >>> PARA LIGAR "Gamificação Pedagógica": troque o texto vazio abaixo pelo endereço da sua página no GitHub.
        Exemplos: 'gamificacao.html' (arquivo na mesma pasta do site)  ou  'https://seuusuario.github.io/gamificacao/' (site separado).
        Deixando vazio (''), o item do menu avisa que a página ainda vai chegar. */
