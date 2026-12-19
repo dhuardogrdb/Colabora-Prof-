@@ -1,0 +1,1931 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Administrador · Colabora, Prof</title>
+<meta name="claude:search" content="Painel do administrador do Colabora, Prof: libera a avaliação da experiência, gerencia professores participantes, tentativas de entrada, mensagens, denúncias e horários. Página interna, aberta dentro do site pelo botão Gerenciar.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--verde:#00695f;--creme:#fdf1e0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--creme);color:#3a3a3a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit}
+</style>
+<style>
+.ger{position:fixed;left:0;right:0;top:0;bottom:var(--nav-h,0px);z-index:37;display:flex;flex-direction:column;background:var(--creme);color:#3a3a3a;transform:translateX(100%);visibility:hidden;box-shadow:-10px 0 30px rgba(80,50,10,.18);transition:transform .45s cubic-bezier(.22,.8,.3,1),visibility 0s linear .45s}
+.ger.aberto{transform:translateX(0);visibility:visible;transition:transform .45s cubic-bezier(.22,.8,.3,1),visibility 0s}
+.ger-topo{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px 8px;background:var(--creme);border-bottom:1.5px solid rgba(15,139,141,.18)}
+.ger-voltar{width:44px;height:44px;display:grid;place-items:center;padding:0;background:none;border:0;border-radius:50%;color:#0f8b8d;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ger-voltar svg{width:26px;height:26px;display:block}
+.ger-voltar:active{background:rgba(15,139,141,.12)}
+.ger-topo h2{margin:0;font:700 1.25rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.ger-corpo{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 28px}
+.ger-vazio{margin:20px 0;padding:22px 18px;text-align:center;background:rgba(255,255,255,.7);border:1.5px dashed rgba(15,139,141,.35);border-radius:16px;color:#6b5a45;font:500 .98rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){.ger,.ger.aberto{transition:none}}
+</style>
+<style>
+.pt-box{margin:14px 14px 0;padding:0;background:transparent;border:0}
+.pt-linha{display:flex;gap:8px}
+.pt-linha input{flex:1 1 auto;min-width:0;padding:10px 12px;border:1.5px solid rgba(15,139,141,.35);border-radius:12px;font:400 1rem system-ui,sans-serif}
+.pt-add{flex:0 0 auto;padding:0 16px;min-height:44px;border:0;border-radius:999px;background:#0f8b8d;color:#fff;font:700 .95rem "Fredoka",system-ui,sans-serif;cursor:pointer}
+.pt-lista{list-style:none;margin:12px 0 0;padding:0}
+.pt-lista li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;border-top:1px solid rgba(15,139,141,.15);font:400 .92rem system-ui,sans-serif;overflow-wrap:anywhere}
+.pt-lista button{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:rgba(192,57,43,.1);color:#c0392b;font-size:1.1rem;cursor:pointer}
+.pt-info{margin-top:8px;font:600 .85rem system-ui,sans-serif;color:#0f8b8d;min-height:1.2em}
+.pt-info.erro{color:#c0392b}
+/* --- Administrador: cartão verde com texto bem legível (contraste alto, sem transparência) --- */
+.pt-box .pt-admin{margin:0 0 22px;padding:18px 18px 16px;background:linear-gradient(135deg,#0b6e70,#063f41);color:#ffffff;border-radius:18px;box-shadow:0 6px 18px rgba(6,63,65,.35)}
+.pt-box .pt-admin .pt-ad-tag{display:inline-block;padding:5px 14px;margin:0 0 10px;background:#ffd166;color:#3b2800;border-radius:999px;font:800 .95rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.pt-box .pt-admin .pt-ad-titulo{margin:0 0 6px;font:700 1.6rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pt-box .pt-admin .pt-ad-mail{margin:0;padding:8px 12px;display:block;background:rgba(255,255,255,.16);border-radius:10px;font:700 1.02rem/1.3 system-ui,sans-serif;color:#ffffff;word-break:break-all;opacity:1}
+.pt-box .pt-admin .pt-ad-nota{margin:10px 0 0;font:600 .92rem/1.4 system-ui,sans-serif;color:#fff3cf;opacity:1}
+/* --- Professores participantes: seção própria, separada do administrador --- */
+.pt-prof,.pt-adms{padding:16px 16px 14px;background:#ffffff;border:1.5px solid rgba(15,139,141,.28);border-radius:18px;box-shadow:0 3px 10px rgba(80,50,10,.08)}
+.pt-prof h3,.pt-adms h3{margin:0 0 6px;font:700 1.25rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.pt-prof p,.pt-adms p{margin:0 0 12px;font:400 .92rem/1.45 system-ui,sans-serif;color:#3f3427}
+.pt-box .pt-admin .pt-ad-linha{display:flex;align-items:center;gap:12px;margin-top:10px}
+.pt-box .pt-admin .pt-ad-linha .pt-ad-nota{margin:0;flex:1 1 auto}
+.pt-ad-mais{flex:0 0 auto;width:46px;height:46px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#ffd166;color:#3b2800;font:700 1.9rem/1 "Fredoka",system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .25s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pt-ad-mais.aberto{transform:rotate(45deg)}
+.pt-ad-mais[hidden],.pt-ad-novo[hidden],.pt-ad-lista[hidden]{display:none}
+.pt-ad-novo{margin-top:14px}
+.pt-prof-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ger .pt-prof .pt-prof-topo h3,.ger-corpo .pt-prof .pt-prof-topo h3,.pt-prof .pt-prof-topo h3{margin:0}
+.pt-prof .pt-ad-mais{width:42px;height:42px}
+.pt-ad-largo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:10px 18px;border:0;border-radius:999px;background:#ffd166;color:#3b2800;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pt-ad-largo:active{transform:scale(.98)}
+.pt-largo-mais{display:inline-block;font:700 1.7rem/1 "Fredoka",system-ui,sans-serif;transition:transform .25s ease}
+.pt-ad-largo.aberto .pt-largo-mais{transform:rotate(45deg)}
+.pt-lista-rot{margin:16px 2px 0}
+.pt-add-adm{background:#ffd166;color:#3b2800}
+.pt-ad-info{margin-top:10px;font:700 .92rem/1.35 system-ui,sans-serif;color:#fff3cf}
+.pt-ad-info:empty{display:none}
+.pt-ad-info.erro{color:#ffc2b8}
+.pt-ad-lista{list-style:none;margin:12px 0 0;padding:0}
+.pt-ad-lista:empty{display:none}
+.pt-ad-lista li{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:10px 12px;background:rgba(255,255,255,.16);border-radius:12px;color:#fff;font:700 .98rem/1.3 system-ui,sans-serif;overflow-wrap:anywhere}
+.pt-ad-lista li small{display:block;margin-top:2px;font:700 .72rem/1.1 system-ui,sans-serif;color:#ffd166;text-transform:uppercase;letter-spacing:.04em}
+.pt-ad-lista button{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:1.2rem;cursor:pointer}
+.pt-quem small.fixo{color:#0a5a5c}
+.pt-resumo-linha{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:8px 0 10px}
+.pt-resumo-linha .pt-info,.pt-resumo-linha .pt-status{margin:0;min-height:0}
+.pt-lista li.pt-conf{background:rgba(214,72,58,.08);border-radius:10px;padding:10px}
+.pt-lista .pt-conf-q{flex:1 1 auto;color:#7a2a20;font:700 .92rem/1.3 system-ui,sans-serif}
+.pt-conf-q small{display:block;margin-top:2px;font:600 .8rem/1.2 system-ui,sans-serif;opacity:.85;overflow-wrap:anywhere}
+.pt-conf-b{flex:0 0 auto;display:flex;gap:8px}
+.pt-lista .pt-conf-b button,.pt-ad-lista .pt-conf-b button{width:auto;min-width:58px;height:38px;padding:0 14px;border:0;border-radius:999px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.pt-lista .pt-conf-b .sim{background:#c0392b;color:#fff}
+.pt-lista .pt-conf-b .nao{background:rgba(15,139,141,.14);color:#0a5a5c}
+.pt-ad-lista li.pt-conf{background:rgba(255,255,255,.22)}
+.pt-ad-lista .pt-conf-q{flex:1 1 auto;color:#fff;font:700 .92rem/1.3 system-ui,sans-serif}
+.pt-ad-lista .pt-conf-b .sim{background:#ffd166;color:#3b2800}
+.pt-ad-lista .pt-conf-b .nao{background:rgba(255,255,255,.25);color:#fff}
+.pt-status{display:flex;align-items:center;gap:8px;min-height:24px;margin:0 0 10px;font:700 .9rem/1.2 system-ui,sans-serif;color:#0a5a5c}
+.pt-status .pt-spin{width:16px;height:16px;border-width:2.5px}
+.pt-status.ok{color:#1d7a45}
+.pt-status.erro{color:#b3501a}
+.pt-status .pt-check{flex:0 0 auto;font-size:1rem;line-height:1}
+.pt-bola{flex:0 0 auto;width:12px;height:12px;margin-right:2px;border-radius:50%;background:#d6483a;box-shadow:0 0 0 3px rgba(214,72,58,.18)}
+.pt-bola.on{background:#2e9e5b;box-shadow:0 0 0 3px rgba(46,158,91,.25)}
+.pt-quem{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.pt-quem small{display:block;font:700 .72rem/1.1 system-ui,sans-serif;color:#d6483a}
+.pt-quem small.on{color:#1d7a45}
+.pt-resumo{margin:0 0 6px;font:700 .85rem/1.3 system-ui,sans-serif;color:#1d7a45}
+.pt-carrega{display:flex;align-items:center;gap:10px;padding:14px 12px;background:rgba(15,139,141,.08);border-radius:12px;color:#0a5a5c;font:700 1rem/1.3 system-ui,sans-serif;list-style:none}
+.pt-spin{flex:0 0 auto;width:22px;height:22px;border:3px solid rgba(15,139,141,.25);border-top-color:#0f8b8d;border-radius:50%;animation:ptgira .8s linear infinite}
+@keyframes ptgira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.pt-spin{animation-duration:2.4s}}
+</style>
+<style>
+body.sem-avaliacao #btn-avaliar{display:none!important}
+.cm-item[data-k="avaliar"][hidden]{display:none!important}
+
+/* ---------- JANELA ÚNICA: Avaliação da experiência (abre e fecha) ---------- */
+.lib-av{margin:14px 16px;background:#fff;border:1.5px solid rgba(15,139,141,.22);border-radius:22px;box-shadow:0 4px 14px rgba(80,50,10,.07);overflow:hidden;font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif}
+.ger-corpo details.lib-av{margin:0;padding:0;flex:0 0 auto}
+.lib-av>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:68px;padding:14px 16px 14px 18px;-webkit-tap-highlight-color:transparent;user-select:none}
+.lib-av>summary::-webkit-details-marker{display:none}
+.lav-ico{flex:0 0 auto;width:28px;height:28px;display:block;color:#0f8b8d}
+.lav-tt{flex:1 1 auto;min-width:0}
+.lav-tit{display:block;font:700 1.2rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.lav-sub{display:block;margin-top:3px;font:600 .82rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#7a6a52}
+#lav-sub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:24px}
+.lav-num{font:700 1.15rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;font-variant-numeric:tabular-nums}
+.lav-profs{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.lav-prof{width:20px;height:20px;display:block;color:#b9b2a4}
+.lav-prof svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.lav-prof.ok{color:#0f8b8d}
+.lav-prof.ok svg{fill:currentColor}
+.lav-mais{font:700 .8rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#7a6a52}
+.ger-corpo details.lib-av.ligada{background:#eaf7ef;border-color:rgba(46,158,91,.55)}
+.lib-av.ligada .lav-num,.lib-av.ligada .lav-prof.ok{color:#1d7a45}
+.lib-av.ligada .lav-bloco{background:rgba(255,255,255,.75)}
+.lav-badge{flex:0 0 auto;max-width:42%;padding:6px 11px;border-radius:999px;background:rgba(138,138,138,.16);color:#5f5f5f;font:700 .76rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-align:center}
+.lav-badge.cont{background:rgba(15,139,141,.12);color:#0a5a5c}
+.lav-badge.pode{background:rgba(232,89,12,.15);color:#b8470a}
+.lav-badge.lib{background:rgba(46,158,91,.16);color:#1d7a45}
+.lav-seta{flex:0 0 auto;width:20px;height:20px;display:block;color:#0a5a5c;transition:transform .25s ease}
+.lib-av[open] .lav-seta{transform:rotate(180deg)}
+.lav-corpo{padding:0 12px 16px;display:flex;flex-direction:column;gap:14px}
+.lav-bloco{padding:16px;background:#fdf8ee;border-radius:18px}
+.lav-bloco h4,.lav-h4{margin:0 0 4px;font:700 1.05rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.lav-txt{margin:0 0 12px;font:400 .88rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.lav-bloco.pronto{background:rgba(232,89,12,.1)}
+.lav-bloco.pronto h4{color:#b8470a}
+
+/* contagem regressiva */
+.lav-rel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+.lav-un{padding:11px 2px 9px;text-align:center;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(80,50,10,.07)}
+.lav-un b{display:block;font:700 1.7rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;font-variant-numeric:tabular-nums}
+.lav-un span{display:block;margin-top:5px;font:700 .68rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62;text-transform:uppercase;letter-spacing:.05em}
+.lav-prog{height:10px;border-radius:999px;background:rgba(15,139,141,.15);overflow:hidden}
+.lav-prog i{display:block;height:100%;width:0;border-radius:999px;background:#0f8b8d;transition:width .6s ease}
+.lav-data{margin:9px 0 0;font:600 .84rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.lav-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.lav-bt{min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(15,139,141,.4);background:#fff;color:#0f8b8d;font:700 .9rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lav-bt:active{transform:scale(.97)}
+.lav-bt.pri{background:#0f8b8d;border-color:#0f8b8d;color:#fff}
+.lav-bt.perigo{border-color:rgba(192,57,43,.4);color:#b03a2e}
+.lav-bt.sim{background:#c0392b;border-color:#c0392b;color:#fff}
+.lav-bt:disabled{opacity:.55}
+.lav-conf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:700 .9rem/1.3 system-ui,sans-serif;color:#7a2a20}
+.lav-form{display:grid;gap:12px}
+.lav-form-l{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.lav-form label{display:grid;gap:5px;font:700 .82rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a3d2c}
+.lav-form input,.lav-form select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid rgba(15,139,141,.3);border-radius:12px;background:#fff;color:#2f2a22;font:500 1rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.lav-form input:focus,.lav-form select:focus{outline:3px solid rgba(15,139,141,.3);outline-offset:1px}
+
+/* chave de liberar */
+.lib-av-linha{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lib-av-linha .lav-h4{margin:0}
+.lav-h4-tempo{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.lav-amp{flex:0 0 auto;width:24px;height:24px;display:block;color:#0f8b8d}
+.lav-bloco .lav-rel{margin-top:0}
+.lib-chave{position:relative;flex:0 0 auto;width:58px;height:34px;border:0;border-radius:999px;background:#c9c2b6;cursor:pointer;transition:background .3s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.lib-chave::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.lib-av.ligada .lib-chave{background:#0f8b8d}
+.lib-av.ligada .lib-chave::after{transform:translateX(24px)}
+.lib-chave[disabled]{opacity:.55}
+.lib-av-msg{min-height:1.2em;margin-top:8px;font:400 .85rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.lib-av-msg.erro{color:#b71c1c}
+.lib-av-msg:empty{display:none}
+
+/* "Quem já avaliou" dentro da janela: sem moldura própria */
+.ger-corpo .lav-corpo .ac-av{padding:16px 12px;background:#fff;border:1.5px solid rgba(15,139,141,.16);border-radius:18px;box-shadow:none}
+@media (max-width:360px){.lav-rel{gap:5px}.lav-un b{font-size:1.4rem}.lav-form-l{grid-template-columns:1fr}.lav-badge{max-width:36%}}
+@media (prefers-reduced-motion:reduce){.lib-chave,.lib-chave::after,.lav-seta,.lav-prog i{transition:none}}
+</style>
+<style>
+#nav-gerenciar{position:relative}
+.ger-bolinha{position:absolute;top:1px;left:calc(50% + 4px);min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#d64a1c;color:#fff;font:700 .72rem/19px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.ger-bolinha[hidden]{display:none}
+.tt-aviso{position:fixed;z-index:9999;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-140%);width:min(92vw,420px);display:flex;align-items:center;gap:10px;padding:12px 14px;border:0;border-radius:18px;background:#7a2e0b;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;text-align:left;font:600 .92rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
+.tt-aviso.on{transform:translate(-50%,0)}
+.tt-aviso b{display:block;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.tt-aviso span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.tt-aviso i{flex:0 0 auto;font-style:normal;padding:6px 12px;border-radius:999px;background:#ffd166;color:#3b2800;font:800 .82rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+
+.ger-corpo .tt-box{padding:18px 18px 14px;background:#fff7ef;border:1.5px solid rgba(232,89,12,.35);border-radius:22px;box-shadow:0 4px 14px rgba(80,50,10,.07)}
+.tt-box[hidden]{display:none}
+.tt-topo{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.tt-topo h3{margin:0;flex:1 1 auto;font:700 1.2rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#b8470a}
+.tt-num{flex:0 0 auto;min-width:26px;padding:3px 9px;border-radius:999px;background:#d64a1c;color:#fff;font:700 .85rem/1.4 system-ui,sans-serif;text-align:center}
+.tt-sub{margin:0 0 10px;font:400 .88rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.tt-info{min-height:1.2em;margin:0 0 4px;font:600 .85rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d7a45}
+.tt-info.erro{color:#b3261e}
+.tt-lista{list-style:none;margin:0;padding:0}
+.tt-item{margin-top:10px;padding:12px;background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(40,25,5,.08)}
+.tt-quem{display:flex;align-items:center;gap:12px}
+.tt-ini{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#e8c9a8;color:#7a4a1c;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-transform:uppercase}
+.tt-txt{flex:1 1 auto;min-width:0}
+.tt-nome{display:block;font:700 .98rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2f2a22;overflow-wrap:anywhere}
+.tt-mail{display:block;margin-top:1px;font:500 .86rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45;overflow-wrap:anywhere}
+.tt-quando{display:block;margin-top:3px;font:600 .76rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#b8470a}
+.tt-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tt-bt{flex:1 1 auto;min-height:42px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(15,139,141,.4);background:#fff;color:#0f8b8d;font:700 .92rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tt-bt:active{transform:scale(.97)}
+.tt-bt.sim{background:#0f8b8d;border-color:#0f8b8d;color:#fff}
+.tt-bt.fraco{border-color:rgba(138,122,98,.45);color:#6b5a45}
+.tt-bt:disabled{opacity:.55}
+.tt-bt svg{display:block;width:22px;height:22px;margin:0 auto}
+.tt-troca{margin-top:12px;display:grid;gap:8px}
+.tt-troca label{font:700 .84rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a3d2c}
+.tt-troca select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid rgba(15,139,141,.3);border-radius:12px;background:#fff;color:#2f2a22;font:500 1rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){.tt-aviso{transition:none}}
+</style>
+<style>
+/* ---------- base comum do painel ---------- */
+.ger-corpo{padding:16px 16px 36px;display:flex;flex-direction:column;gap:16px}
+.ger-corpo>*{margin:0!important}
+.ger-corpo .pt-box{display:flex;flex-direction:column;gap:16px;margin:0;padding:0}
+.ger-corpo .pt-box .pt-admin{margin:0}
+.ger-corpo .pt-prof,.ger-corpo .lib-av,.ger-corpo .ac-av,.ger-corpo .ms-det{
+  background:#fff;border:1.5px solid rgba(15,139,141,.2);border-radius:22px;box-shadow:0 4px 14px rgba(80,50,10,.07)}
+.ger-corpo .lib-av{padding:18px 18px 14px}
+.ger-corpo .pt-prof{padding:18px 18px 14px}
+.ger-corpo .pt-prof h3,.ger-corpo .lib-av h3{margin:0 0 6px;font:700 1.2rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.ger-corpo .pt-prof>p,.ger-corpo .lib-av>p{margin:0 0 14px;font:400 .9rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.ger-corpo .ms-box{margin:0}
+.ger-corpo .ms-det>summary{font-size:1.2rem;color:#0a5a5c}
+
+/* ---------- selo de seção (pequena etiqueta acima dos títulos) ---------- */
+.ger-selo{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:4px 11px;border-radius:999px;background:rgba(232,89,12,.12);color:#c2410c;font:700 .72rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- ACOMPANHAMENTO DA AVALIAÇÃO ---------- */
+.ac-av{padding:18px 18px 16px}
+.ac-av h3{margin:0 0 4px;font:700 1.2rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.ac-av .ac-sub{margin:0 0 14px;font:400 .88rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.ac-topo{display:flex;align-items:center;gap:16px;margin:0 0 14px}
+.ac-anel{position:relative;flex:0 0 auto;width:84px;height:84px}
+.ac-anel svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.ac-anel .f{fill:none;stroke:rgba(15,139,141,.14);stroke-width:9}
+.ac-anel .p{fill:none;stroke:#0f8b8d;stroke-width:9;stroke-linecap:round;stroke-dasharray:226.2;stroke-dashoffset:226.2;transition:stroke-dashoffset .8s cubic-bezier(.22,.8,.3,1)}
+.ac-anel b{position:absolute;inset:0;display:grid;place-items:center;font:700 1.35rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.ac-num{min-width:0}
+.ac-num strong{display:block;font:700 2rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.ac-num strong small{font-size:1.05rem;color:#8a7a62;font-weight:600}
+.ac-num span{display:block;margin-top:3px;font:600 .9rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.ac-resumo{display:flex;gap:8px;margin:0 0 14px}
+.ac-chip{flex:1 1 0;min-width:0;padding:9px 6px;text-align:center;border-radius:14px;font:700 .78rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ac-chip b{display:block;font:700 1.3rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.ac-chip.ok{background:rgba(46,158,91,.12);color:#1d7a45}
+.ac-chip.fal{background:rgba(232,89,12,.11);color:#b8470a}
+.ac-chip.ide{background:rgba(15,139,141,.1);color:#0a5a5c}
+.ac-barra{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.ac-info{flex:1 1 auto;font:600 .82rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
+.ac-info.erro{color:#b3261e}
+.ac-atualiza{flex:0 0 auto;min-height:36px;padding:6px 14px;background:#fff;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;color:#0f8b8d;cursor:pointer;font:700 .88rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ac-atualiza:active{transform:scale(.96)}
+.ac-atualiza:disabled{opacity:.5;cursor:default}
+.ac-abas{display:flex;gap:4px;margin:12px 0 10px;padding:4px;background:rgba(15,139,141,.09);border-radius:999px}
+.ac-aba{flex:1 1 0;min-height:40px;padding:6px 8px;border:0;border-radius:999px;background:none;color:#0a5a5c;cursor:pointer;font:700 .9rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+.ac-aba[aria-selected="true"]{background:#0f8b8d;color:#fff;box-shadow:0 3px 8px rgba(15,139,141,.3)}
+.ac-lista{list-style:none;margin:0;padding:0}
+.ac-lista[hidden]{display:none}
+.ac-item{display:flex;align-items:center;gap:12px;margin-top:8px;padding:11px 12px;background:#fdf8ee;border-radius:16px}
+.ac-av-ini{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#0f8b8d;color:#fff;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-transform:uppercase}
+.ac-item.falta .ac-av-ini{background:#e8c9a8;color:#7a4a1c}
+.ac-quem{flex:1 1 auto;min-width:0}
+.ac-nome{display:block;font:700 .98rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2f2a22;overflow-wrap:anywhere}
+.ac-mail{display:block;margin-top:1px;font:500 .84rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45;overflow-wrap:anywhere}
+.ac-data{display:block;margin-top:3px;font:600 .76rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d7a45}
+.ac-item.falta .ac-data{color:#b8470a}
+.ac-tag{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:rgba(46,158,91,.14);color:#1d7a45;font:700 .72rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.03em}
+.ac-item.falta .ac-tag{background:rgba(232,89,12,.12);color:#b8470a}
+.ac-apaga{flex:0 0 auto;min-height:34px;padding:0 12px;border:1.5px solid rgba(192,57,43,.35);border-radius:999px;background:#fff;color:#b03a2e;font:700 .78rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ac-apaga:active{background:rgba(192,57,43,.1)}
+.ac-item.ac-conf{background:rgba(214,72,58,.09)}
+.ac-conf-q{flex:1 1 auto;min-width:0;color:#7a2a20;font:700 .92rem/1.3 system-ui,sans-serif}
+.ac-conf-q small{display:block;margin-top:2px;font:600 .8rem/1.25 system-ui,sans-serif;opacity:.9;overflow-wrap:anywhere}
+.ac-conf-b{flex:0 0 auto;display:flex;gap:8px}
+.ac-conf-b button{min-width:58px;height:38px;padding:0 14px;border:0;border-radius:999px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.ac-conf-b .sim{background:#c0392b;color:#fff}
+.ac-conf-b .nao{background:rgba(15,139,141,.14);color:#0a5a5c}
+.ac-conf-b button:disabled{opacity:.6}
+.ac-vazio{margin:10px 0 0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .92rem/1.4 system-ui,sans-serif}
+.ac-baixa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:16px;padding:10px 18px;border:0;border-radius:999px;background:#0f8b8d;color:#fff;cursor:pointer;font:700 1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 4px 12px rgba(15,139,141,.3);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ac-baixa svg{flex:0 0 auto;width:22px;height:22px}
+.ac-baixa:active{transform:scale(.98)}
+.ac-baixa:disabled{opacity:.6;cursor:default}
+.ac-limpa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:10px;padding:10px 18px;border:0;border-radius:999px;background:#c0392b;color:#fff;cursor:pointer;font:700 1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 4px 12px rgba(192,57,43,.3);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ac-limpa svg{flex:0 0 auto;width:22px;height:22px}
+.ac-limpa:active{transform:scale(.98)}
+.ac-limpa:disabled{opacity:.6;cursor:default}
+.ac-limpa.confirma{background:#7a1f15;box-shadow:0 0 0 3px rgba(192,57,43,.35)}
+.ac-nota{margin:12px 2px 0;font:400 .8rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
+@media (max-width:360px){.ac-topo{gap:12px}.ac-anel{width:72px;height:72px}.ac-num strong{font-size:1.7rem}}
+@media (prefers-reduced-motion:reduce){.ac-anel .p,.ac-aba{transition:none}}
+</style>
+<style>
+/* ---------- fundo e ritmo do painel ---------- */
+#ger{background:linear-gradient(180deg,#fdf1e0 0%,#f8ead2 100%)}
+#ger .ger-topo{position:relative;gap:10px;box-shadow:0 2px 10px rgba(80,50,10,.06)}
+#ger .ger-topo h2{font-size:1.3rem;letter-spacing:.01em}
+#ger .ger-corpo{padding:18px 16px 44px;gap:18px;scroll-behavior:smooth}
+
+/* ---------- entrada suave dos cartões ---------- */
+@keyframes gvSobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#ger.aberto .ger-corpo>*,#ger.aberto .ger-corpo .pt-box>*{animation:gvSobe .5s cubic-bezier(.22,.8,.3,1) both}
+#ger.aberto .ger-corpo .pt-box>*:nth-child(1){animation-delay:.05s}
+#ger.aberto .ger-corpo .pt-box>*:nth-child(2){animation-delay:.12s}
+#ger.aberto .ger-corpo .pt-box>*:nth-child(3){animation-delay:.19s}
+#ger.aberto .ger-corpo .pt-box>*:nth-child(4){animation-delay:.26s}
+#ger.aberto .ger-corpo>*:nth-child(2){animation-delay:.18s}
+#ger.aberto .ger-corpo>*:nth-child(3){animation-delay:.26s}
+#ger.aberto .ger-corpo>*:nth-child(4){animation-delay:.34s}
+#ger.aberto .ger-corpo>*:nth-child(5){animation-delay:.42s}
+
+/* ---------- cartão do administrador ---------- */
+#ger .pt-box .pt-admin{position:relative;overflow:hidden;padding:20px 20px 18px;border-radius:24px;background:linear-gradient(135deg,#0f8b8d 0%,#0a6466 55%,#074b4d 100%);box-shadow:0 10px 26px rgba(7,75,77,.32)}
+#ger .pt-box .pt-admin::before{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,102,.30),rgba(255,209,102,0) 70%);pointer-events:none}
+#ger .pt-box .pt-admin::after{content:"";position:absolute;left:-30px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,0) 70%);pointer-events:none}
+#ger .pt-box .pt-admin>*{position:relative;z-index:1}
+#ger .pt-ad-titulo{font-size:1.5rem}
+#ger .pt-ad-mail{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:12px}
+
+/* linha da nota + botão de mais: tudo alinhado ao centro */
+#ger .pt-ad-linha{display:flex;align-items:center;gap:14px;margin-top:14px}
+#ger .pt-ad-linha .pt-ad-nota{flex:1 1 auto;margin:0}
+
+/* BOTÃO DE MAIS: duas barrinhas desenhadas, exatamente no centro */
+#ger .pt-ad-mais{position:relative;flex:0 0 auto;width:48px;height:48px;padding:0;display:block;border:0;border-radius:50%;
+  background:#ffd166;color:transparent;font-size:0;line-height:0;overflow:hidden;
+  box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 -2px 0 rgba(0,0,0,.08);
+  transition:transform .3s cubic-bezier(.22,.8,.3,1),background .25s ease,box-shadow .25s ease}
+#ger .pt-ad-mais::before,#ger .pt-ad-mais::after{content:"";position:absolute;left:50%;top:50%;background:#3b2800;border-radius:3px;transform:translate(-50%,-50%);transition:transform .3s cubic-bezier(.22,.8,.3,1)}
+#ger .pt-ad-mais::before{width:20px;height:3.5px}
+#ger .pt-ad-mais::after{width:3.5px;height:20px}
+#ger .pt-ad-mais:active{transform:scale(.92)}
+#ger .pt-ad-mais.aberto{transform:none;background:#fff3cf}
+#ger .pt-ad-mais.aberto::before{transform:translate(-50%,-50%) rotate(45deg)}
+#ger .pt-ad-mais.aberto::after{transform:translate(-50%,-50%) rotate(45deg)}
+#ger .pt-ad-mais.aberto:active{transform:scale(.92)}
+
+/* área de adicionar outro administrador abre deslizando */
+#ger .pt-ad-novo{margin-top:14px;animation:gvAbre .3s ease both}
+@keyframes gvAbre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#ger .pt-ad-lista li{border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.12)}
+#ger .pt-ad-lista button{display:grid;place-items:center;line-height:1}
+
+/* ---------- campos e botões de adicionar (mesmo padrão em todo o painel) ---------- */
+#ger .pt-linha{align-items:center;gap:10px}
+#ger .pt-linha input{min-height:48px;padding:10px 14px;border:1.5px solid rgba(15,139,141,.32);border-radius:14px;background:#fff;color:#2f2a22;transition:border-color .2s ease,box-shadow .2s ease}
+#ger .pt-linha input:focus{outline:none;border-color:#0f8b8d;box-shadow:0 0 0 4px rgba(15,139,141,.15)}
+#ger .pt-add{min-height:48px;padding:0 20px;border-radius:999px;box-shadow:0 3px 9px rgba(15,139,141,.28);transition:transform .15s ease,box-shadow .2s ease}
+#ger .pt-add:active{transform:scale(.95);box-shadow:0 1px 4px rgba(15,139,141,.28)}
+#ger .pt-add.pt-add-adm{box-shadow:0 3px 9px rgba(0,0,0,.25)}
+
+/* ---------- cartões brancos: mesma borda, mesma sombra, mesmo canto ---------- */
+#ger .pt-prof,#ger .lib-av,#ger .ac-av,#ger .ms-det,#ger .tt-box{border-radius:24px;box-shadow:0 6px 18px rgba(80,50,10,.08);transition:box-shadow .25s ease}
+#ger .pt-prof h3,#ger .tt-topo h3{font-size:1.25rem}
+
+/* ---------- lista de professores: linhas em "pílulas" ---------- */
+#ger .pt-lista{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+#ger .pt-lista li{padding:10px 12px;border:0;border-radius:14px;background:#fdf8ee;transition:background .2s ease}
+#ger .pt-lista li:active{background:#f8efdb}
+#ger .pt-lista li.pt-carrega{background:rgba(15,139,141,.08)}
+#ger .pt-lista button{display:grid;place-items:center;width:36px;height:36px;line-height:1;transition:transform .15s ease,background .2s ease}
+#ger .pt-lista button:active{transform:scale(.9);background:rgba(192,57,43,.2)}
+
+/* ---------- abinhas (Mensagens e Avaliação): cabeçalho maior, seta e corpo que desliza ---------- */
+#ger .ms-det>summary,#ger .lib-av>summary{min-height:64px;transition:background .2s ease}
+#ger .ms-det>summary:active,#ger .lib-av>summary:active{background:rgba(15,139,141,.07)}
+#ger .ms-seta,#ger .lav-seta{transition:transform .35s cubic-bezier(.22,.8,.3,1)}
+#ger .ms-det[open] .ms-corpo,#ger .lib-av[open] .lav-corpo{animation:gvAbre .35s ease both}
+#ger .ms-det[open],#ger .lib-av[open]{box-shadow:0 10px 26px rgba(80,50,10,.12)}
+
+/* ---------- mensagens: cada uma num cartãozinho com faixa laranja ---------- */
+#ger .ms-item{position:relative;padding:14px 14px 12px 18px;border-radius:16px;background:#fff;overflow:hidden;animation:gvSobe .4s ease both}
+#ger .ms-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#f59e0b,#e8590c)}
+#ger .ms-lista .ms-item:nth-child(2){animation-delay:.05s}
+#ger .ms-lista .ms-item:nth-child(3){animation-delay:.1s}
+#ger .ms-lista .ms-item:nth-child(4){animation-delay:.15s}
+#ger .ms-rodape{margin-top:12px;padding-top:10px;border-top:1px solid rgba(15,139,141,.12)}
+#ger .ms-apaga,#ger .ms-conf-b,#ger .tt-bt,#ger .ac-apaga,#ger .lav-bt{transition:transform .15s ease,background .2s ease}
+#ger .ms-conf-b:active,#ger .ac-conf-b button:active{transform:scale(.95)}
+
+/* ---------- tentativas e acompanhamento: itens entram suavemente ---------- */
+#ger .tt-item,#ger .ac-item{animation:gvSobe .4s ease both;transition:background .2s ease}
+#ger .tt-bt{min-height:44px}
+#ger .tt-bt.sim{box-shadow:0 3px 9px rgba(15,139,141,.28)}
+#ger .tt-num,#ger .ms-num{box-shadow:0 2px 6px rgba(0,0,0,.18)}
+
+/* ---------- abas Já avaliaram / Ainda faltam ---------- */
+#ger .ac-abas{padding:5px}
+#ger .ac-aba{min-height:42px}
+#ger .ac-aba[aria-selected="true"]{transform:scale(1.02)}
+
+/* ---------- avisos de status (carregando, salvo, erro) ---------- */
+#ger .pt-info,#ger .ms-info,#ger .ac-info,#ger .tt-info{transition:color .2s ease}
+#ger .ms-atualiza,#ger .ac-atualiza{transition:transform .15s ease,background .2s ease}
+#ger .ms-atualiza:active,#ger .ac-atualiza:active{background:rgba(15,139,141,.1)}
+
+/* ---------- respeita quem prefere menos movimento ---------- */
+@media (prefers-reduced-motion:reduce){
+  #ger.aberto .ger-corpo>*,#ger.aberto .ger-corpo .pt-box>*,#ger .ms-item,#ger .tt-item,#ger .ac-item,#ger .pt-ad-novo,
+  #ger .ms-det[open] .ms-corpo,#ger .lib-av[open] .lav-corpo{animation:none}
+  #ger .pt-ad-mais,#ger .pt-ad-mais::before,#ger .pt-ad-mais::after,#ger .ms-seta,#ger .lav-seta{transition:none}
+}
+</style>
+<style>
+/* ===== GERENCIAR: "Tentaram entrar" e "Professores participantes" viram abas fechadas (mesmo jeito de "Mensagens") ===== */
+#ger .pt-aba,#ger .tt-aba{padding:0;overflow:hidden}
+#ger .pt-aba>summary,#ger .tt-aba>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:64px;padding:14px 18px;font:700 1.2rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .2s ease}
+#ger .pt-aba>summary{color:#0a5a5c}
+#ger .tt-aba>summary{color:#b8470a}
+#ger .pt-aba>summary::-webkit-details-marker,#ger .tt-aba>summary::-webkit-details-marker{display:none}
+#ger .pt-aba>summary:active{background:rgba(15,139,141,.07)}
+#ger .tt-aba>summary:active{background:rgba(232,89,12,.08)}
+#ger .pt-aba>summary .ms-ico,#ger .tt-aba>summary .ms-ico{width:26px;height:26px}
+#ger .tt-aba>summary .tt-tit{flex:1 1 auto;min-width:0}
+#ger .pt-aba>summary>span:first-of-type{flex:1 1 auto;min-width:0}
+#ger .pt-aba>summary .ms-seta,#ger .tt-aba>summary .ms-seta{flex:0 0 auto;width:20px;height:20px;transition:transform .25s ease}
+#ger .pt-aba[open]>summary .ms-seta,#ger .tt-aba[open]>summary .ms-seta{transform:rotate(180deg)}
+#ger .pt-aba-corpo,#ger .tt-aba-corpo{padding:0 18px 16px}
+#ger .pt-prof-rot{font:700 .95rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+#ger .pt-aba[open] .pt-aba-corpo,#ger .tt-aba[open] .tt-aba-corpo{animation:gvAbre .35s ease both}
+@media (prefers-reduced-motion:reduce){#ger .pt-aba>summary .ms-seta,#ger .tt-aba>summary .ms-seta{transition:none}#ger .pt-aba[open] .pt-aba-corpo,#ger .tt-aba[open] .tt-aba-corpo{animation:none}}
+</style>
+<style>
+/* Aqui o painel não desliza: ele É a página. Dentro do index (moldura) o título e o voltar ficam por conta do index. */
+#ger.ger{position:fixed;inset:0;bottom:0;z-index:1;transform:none!important;visibility:visible!important;box-shadow:none;transition:none}
+body.embutido .ger-topo{display:none}
+body.embutido .tt-aviso{display:none!important}
+#nav-gerenciar{display:none}
+.ger-bloqueio{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;background:var(--creme);color:#0a5a5c;font:600 1.05rem/1.4 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.ger-bloqueio[hidden]{display:none}
+.ger-bloqueio small{display:block;max-width:300px;font:500 .9rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
+.ger-bloqueio a{color:#e8590c;font-weight:700}
+</style>
+</head>
+<body>
+<section class="ger aberto" id="ger" role="main" aria-label="Gerenciar o site">
+  <header class="ger-topo">
+    <button class="ger-voltar" id="ger-voltar" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2>Gerenciar</h2>
+  </header>
+  <div class="ger-corpo" id="ger-corpo">
+    <div class="ger-vazio" id="ger-conteudo">Carregando...</div>
+  </div>
+</section>
+<button id="nav-gerenciar" type="button" hidden aria-hidden="true" tabindex="-1"></button>
+<div class="ger-bloqueio" id="ger-bloqueio"><div id="ger-bloq-t">Verificando seu acesso…</div><small id="ger-bloq-s"></small></div>
+<script>
+/* Antes de tudo: o Firebase (mais abaixo) chama window.colaboraAdmin(true/false) quando descobre quem está logado. */
+(function(){
+  var emb=false; try{ emb=window.parent!==window; }catch(e){ emb=true; }
+  if(emb) document.documentElement.className+=' ';
+  document.addEventListener('DOMContentLoaded',function(){ if(emb) document.body.classList.add('embutido'); });
+  var ALVO=(location.origin==='null')?'*':location.origin;
+  function envia(m){ if(!emb) return; m.colabora='admin'; try{ window.parent.postMessage(m,ALVO); }catch(e){} }
+  var respondeu=false;
+  function bloqueio(t,s){ var b=document.getElementById('ger-bloqueio'); if(!b) return; document.getElementById('ger-bloq-t').textContent=t||''; var sub=document.getElementById('ger-bloq-s'); sub.innerHTML=''; if(s) sub.textContent=s; b.hidden=false; }
+  window.colaboraAdmin=function(ehAdmin){
+    respondeu=true;
+    var b=document.getElementById('ger-bloqueio');
+    if(ehAdmin){ if(b) b.hidden=true; envia({tipo:'pronto'}); }
+    else { bloqueio('Área só para o administrador','Entre com a conta de administrador no Colabora, Prof e abra esta área de novo.'); envia({tipo:'pronto'}); }
+  };
+  /* se o login nunca responder (sem internet, sem firebase-config.js), avisa em vez de ficar carregando para sempre */
+  setTimeout(function(){ if(respondeu) return; bloqueio('Não consegui confirmar o seu acesso','Confira a internet e abra esta área de novo.'); envia({tipo:'pronto'}); },12000);
+
+  document.addEventListener('DOMContentLoaded',function(){
+    var v=document.getElementById('ger-voltar');
+    if(v) v.addEventListener('click',function(){ if(!emb) location.href='index.html'; });
+  });
+
+  /* ---- ponte com o index (só quando está dentro da moldura) ---- */
+  if(!emb) return;
+  window.addEventListener('DOMContentLoaded',function(){
+    /* bolinha vermelha do botão Gerenciar: o script das tentativas escreve num botão de mentirinha daqui; repassamos o número */
+    var nav=document.getElementById('nav-gerenciar'), ultimo=-1;
+    function lerBolinha(){
+      var o=document.getElementById('ger-bolinha'), n=(o&&!o.hidden)?(parseInt(o.textContent,10)||0):0;
+      if(n!==ultimo){ ultimo=n; envia({tipo:'bolinha',n:n}); }
+    }
+    if(nav&&window.MutationObserver) new MutationObserver(lerBolinha).observe(nav,{subtree:true,childList:true,characterData:true,attributes:true});
+    /* faixa de aviso "Alguém tentou entrar": o index é quem mostra; aqui só repassamos o texto */
+    var vigia=null;
+    function lerAviso(el){
+      var on=el.classList.contains('on'), t='', s='';
+      if(on){ var b=el.querySelector('b'); t=b?b.textContent:''; var sp=el.querySelector('span'); s=sp&&sp.lastChild?sp.lastChild.textContent:''; }
+      envia({tipo:'aviso',on:on,titulo:t,sub:s});
+    }
+    new MutationObserver(function(){
+      var el=document.getElementById('tt-aviso');
+      if(el&&!vigia){ vigia=new MutationObserver(function(){ lerAviso(el); }); vigia.observe(el,{attributes:true,attributeFilter:['class']}); lerAviso(el); }
+    }).observe(document.body,{childList:true});
+  });
+  window.addEventListener('message',function(e){
+    if(e.source!==window.parent) return;
+    var d=e.data; if(!d||d.colabora!=='admin-cmd') return;
+    if(d.tipo==='clicaAviso'){ var el=document.getElementById('tt-aviso'); if(el) el.click(); }
+  });
+})();
+</script>
+<script>
+/* ===== GERENCIAR: lista de e-mails dos professores participantes (só o administrador vê esta área) ===== */
+(function(){
+  function monta(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('pt-box')) return;
+    var d=document.createElement('div'); d.className='pt-box'; d.id='pt-box';
+    d.innerHTML='<div class="pt-admin" id="pt-admin"><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail" id="pt-ad-mail">dhuardogrdb@gmail.com</p>'
+      +'<div class="pt-ad-linha"><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p><button class="pt-ad-mais" id="pt-adm-mais" type="button" hidden aria-expanded="false" aria-label="Adicionar outro administrador">+</button></div>'
+      +'<div class="pt-ad-novo" id="pt-adm-novo" hidden><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="e-mail do outro administrador" autocomplete="off" autocapitalize="none"><button class="pt-add pt-add-adm" id="pt-adm-add" type="button">Adicionar</button></div></div>'
+      +'<div class="pt-ad-info" id="pt-adm-info" role="status" aria-live="polite"></div>'
+      +'<ul class="pt-ad-lista" id="pt-adm-lista"></ul></div>'
+      +'<details class="pt-prof pt-aba" id="pt-prof"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Professores participantes</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pt-aba-corpo"><button class="pt-ad-largo" id="pt-prof-mais" type="button" aria-expanded="false"><span class="pt-largo-mais" aria-hidden="true">+</span><span>Adicionar novos participantes</span></button>'
+      +'<div class="pt-ad-novo" id="pt-prof-novo" hidden><p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
+      +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div></div>'
+      +'<div class="pt-prof-rot pt-lista-rot">Lista de professores participantes</div>'
+      +'<div class="pt-resumo-linha"><div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" role="status" aria-live="polite"></div></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div></details>';
+    c.insertBefore(d,c.firstChild);
+    var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
+    var profMais=d.querySelector('#pt-prof-mais'), profNovo=d.querySelector('#pt-prof-novo');
+    function fechaProf(){ profNovo.hidden=true; profMais.classList.remove('aberto'); profMais.setAttribute('aria-expanded','false'); }
+    profMais.addEventListener('click',function(){
+      var abre=profNovo.hidden; profNovo.hidden=!abre; profMais.classList.toggle('aberto',abre); profMais.setAttribute('aria-expanded',abre?'true':'false');
+      info(''); if(abre) inp.focus();
+    });
+    var ADMIN_EMAIL='dhuardogrdb@gmail.com';
+    function info(t,e){ inf.textContent=t; inf.className='pt-info'+(e?' erro':''); }
+    function carregando(t){ ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span></span></li>'; ul.querySelector('li span:last-child').textContent=t; }
+    /* pergunta "Quer mesmo apagar?" dentro da própria linha; enquanto ela está aberta a lista não se redesenha sozinha */
+    function confirmar(li,texto,detalhe,sim){
+      var ant=[].slice.call(li.childNodes); confirmando=true; li.innerHTML=''; li.classList.add('pt-conf');
+      var q=document.createElement('span'); q.className='pt-conf-q'; q.appendChild(document.createTextNode(texto));
+      var sm=document.createElement('small'); sm.textContent=detalhe; q.appendChild(sm);
+      var bs=document.createElement('span'); bs.className='pt-conf-b';
+      var s=document.createElement('button'); s.type='button'; s.className='sim'; s.textContent='Sim';
+      var n=document.createElement('button'); n.type='button'; n.className='nao'; n.textContent='Não';
+      n.addEventListener('click',function(){ confirmando=false; li.innerHTML=''; li.classList.remove('pt-conf'); ant.forEach(function(x){ li.appendChild(x); }); });
+      s.addEventListener('click',function(){ confirmando=false; sim(); });
+      bs.appendChild(s); bs.appendChild(n); li.appendChild(q); li.appendChild(bs);
+    }
+    function estaOnline(m){ var t=presenca[m]; return !!t&&(Date.now()-t)<ONLINE_MS; }
+    function desenha(){
+      ul.innerHTML='';
+      var ordem=lista.map(function(m,i){return {m:m,i:i};}).filter(function(x){return !ehAdm(x.m);});
+      ordem.sort(function(a,b){ return (estaOnline(b.m)?1:0)-(estaOnline(a.m)?1:0); });
+      ordem.forEach(function(x){ var m=x.m, i=x.i, on=estaOnline(m);
+        var li=document.createElement('li');
+        var quem=document.createElement('span'); quem.className='pt-quem';
+        var bola=document.createElement('i'); bola.className='pt-bola'+(on?' on':''); bola.setAttribute('aria-hidden','true');
+        var tx=document.createElement('span'); var em=document.createElement('span'); em.textContent=m;
+        var sm=document.createElement('small'); sm.className=on?'on':''; sm.textContent=on?'Online agora':'Não está online';
+        tx.appendChild(em); tx.appendChild(sm); quem.appendChild(bola); quem.appendChild(tx);
+        var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
+        b.addEventListener('click',function(){ confirmar(li,'Quer mesmo apagar este participante?',m,function(){ salva(lista.filter(function(x){return x!==m;}),'Removido.'); }); });
+        li.appendChild(quem); li.appendChild(b); ul.appendChild(li); });
+      var np=ordem.length, on=ordem.filter(function(x){return estaOnline(x.m);}).length;
+      info(np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante':' professores participantes')+'');
+    }
+    function salva(nova,ok){
+      if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
+      info('Salvando...'); ocupadoGravando=true;
+      nova=nova.filter(function(x){return !ehAdm(x);});
+      window.colaboraGravaLista(nova).then(function(){ lista=nova; ocupadoGravando=false; desenha(); info(ok); agenda(INTERVALO); }).catch(function(){ ocupadoGravando=false; info('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
+    }
+    d.querySelector('#pt-add').addEventListener('click',function(){
+      var m=inp.value.trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ info('Esse e-mail não parece certo.',true); return; }
+      if(ehAdm(m)){ info('Esse e-mail é de administrador, que não entra como participante.',true); return; }
+      if(lista.indexOf(m)>=0){ info('Esse e-mail já está na lista.',true); return; }
+      var nova=lista.concat([m]); inp.value=''; fechaProf(); salva(nova,'Adicionado.');
+    });
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
+    /* ---- administradores extras (só o administrador principal vê e mexe neste cartão) ---- */
+    var admBox=d.querySelector('#pt-adm-mais'), novoBox=d.querySelector('#pt-adm-novo'), admUl=d.querySelector('#pt-adm-lista'), admInf=d.querySelector('#pt-adm-info'), admInp=d.querySelector('#pt-adm-email'), admMailEl=d.querySelector('#pt-ad-mail');
+    var admins=[];
+    function admInfo(t,e){ admInf.textContent=t; admInf.className='pt-ad-info'+(e?' erro':''); }
+    function ehAdm(m){ return m===ADMIN_EMAIL||admins.indexOf(m)>=0; }
+    function desenhaAdm(){
+      admUl.innerHTML='';
+      admins.forEach(function(m){
+        var li=document.createElement('li'), tx=document.createElement('span'), em=document.createElement('span'), sm=document.createElement('small');
+        em.textContent=m; sm.textContent='Administrador'; tx.appendChild(em); tx.appendChild(sm); li.appendChild(tx);
+        var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover administrador '+m); b.textContent='×';
+        b.addEventListener('click',function(){
+          if(typeof window.colaboraRemoveAdmin!=='function'){ admInfo('O Firebase ainda está conectando. Tente de novo.',true); return; }
+          confirmar(li,'Quer mesmo apagar este administrador?',m,function(){
+            admInfo('Removendo...');
+            window.colaboraRemoveAdmin(m).then(function(){ admins=admins.filter(function(x){return x!==m;}); desenhaAdm(); desenha(); admInfo('Removido.'); }).catch(function(){ admInfo('Não consegui remover. Confira a internet.',true); desenhaAdm(); });
+          });
+        });
+        li.appendChild(b); admUl.appendChild(li);
+      });
+    }
+    function fechaNovo(){ novoBox.hidden=true; admBox.classList.remove('aberto'); admBox.setAttribute('aria-expanded','false'); }
+    admBox.addEventListener('click',function(){
+      var abre=novoBox.hidden; novoBox.hidden=!abre; admBox.classList.toggle('aberto',abre); admBox.setAttribute('aria-expanded',abre?'true':'false');
+      if(abre){ admInfo(''); admInp.focus(); } else admInfo('');
+    });
+    d.querySelector('#pt-adm-add').addEventListener('click',function(){
+      var m=admInp.value.trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ admInfo('Esse e-mail não parece certo.',true); return; }
+      if(ehAdm(m)){ admInfo('Esse e-mail já é de administrador.',true); return; }
+      if(lista.indexOf(m)>=0){ admInfo('Esse e-mail está na lista de professores. Remova de lá primeiro.',true); return; }
+      if(typeof window.colaboraAdicionaAdmin!=='function'){ admInfo('O Firebase ainda está conectando. Tente de novo.',true); return; }
+      admInfo('Salvando...');
+      window.colaboraAdicionaAdmin(m).then(function(){ admins=admins.concat([m]).sort(); admInp.value=''; fechaNovo(); desenhaAdm(); desenha(); admInfo('Adicionado. Essa pessoa já pode entrar como administradora.'); }).catch(function(){ admInfo('Não consegui salvar. Confira a internet e se você está logado como administrador principal.',true); });
+    });
+    admInp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-adm-add').click(); } });
+    desenhaAdm();
+
+    /* ---- carregamento com atualização automática: nunca precisa sair e entrar no site ---- */
+    var st=d.querySelector('#pt-status'), presenca={}, ONLINE_MS=60000;
+    /* três estados só: atualizando (girozinho) · lista atualizada · não encontrou o Firebase */
+    function status(tipo){
+      st.className='pt-status'+(tipo==='ok'?' ok':tipo==='erro'?' erro':'');
+      if(tipo==='ok') st.innerHTML='<span class="pt-check" aria-hidden="true">✓</span><span>Lista atualizada</span>';
+      else if(tipo==='erro') st.innerHTML='<span class="pt-spin" aria-hidden="true"></span><span>Não encontrou o Firebase. Ainda atualizando...</span>';
+      else st.innerHTML='<span class="pt-spin" aria-hidden="true"></span><span>Atualizando...</span>';
+    }
+    status('carregando');
+    var confirmando=false, jaLeu=false, lendo=false, ocupadoGravando=false, timer=null, tent=0, INTERVALO=5000;
+    function agenda(ms){ clearTimeout(timer); timer=setTimeout(carrega,ms||INTERVALO); }
+    function carrega(){
+      clearTimeout(timer);
+      if(document.hidden||!painelAberto()){ agenda(INTERVALO); return; }   /* só trabalha com o painel aberto e a tela visível */
+      if(lendo) return;
+      if(typeof window.colaboraLeLista!=='function'){
+        tent++;
+        if(!jaLeu){ status(tent<=6?'carregando':'erro'); if(tent>40){ ul.innerHTML=''; } else if(!ul.children.length) carregando('Conectando ao banco de dados...'); }
+        else status('erro');
+        agenda(tent<=40?500:INTERVALO); return;
+      }
+      lendo=true;
+      if(!jaLeu){ info(''); carregando('Carregando professores participantes...'); status('carregando'); }
+      var pPres=(typeof window.colaboraLePresenca==='function')?window.colaboraLePresenca().catch(function(){ return presenca; }):Promise.resolve(presenca);
+      var principal=!!(window.colaboraEhPrincipal&&window.colaboraEhPrincipal());
+      var pAdm=(principal&&window.colaboraLeAdmins)?window.colaboraLeAdmins().catch(function(){ return admins; }):Promise.resolve(admins);
+      Promise.all([window.colaboraLeLista(),pPres,pAdm]).then(function(r){
+        lendo=false; jaLeu=true; tent=0;
+        if(!ocupadoGravando&&!confirmando){ admins=(r[2]||[]).filter(function(x){return x!==ADMIN_EMAIL;}); lista=r[0]; presenca=r[1]||{}; desenhaAdm(); desenha(); }
+        admBox.hidden=!principal; admUl.hidden=!principal; if(!principal) fechaNovo();
+        if(window.colaboraEmailAtual&&admMailEl){ var em=window.colaboraEmailAtual(); if(em) admMailEl.textContent=em; }
+        status('ok');
+        agenda(INTERVALO);
+      }).catch(function(){
+        lendo=false;
+        if(!jaLeu) ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Tentando de novo...</span></li>';
+        status('erro');
+        agenda(INTERVALO);
+      });
+    }
+    function painelAberto(){ var p=document.getElementById('ger'); return !!(p&&p.classList.contains('aberto')); }
+    /* ao abrir o painel, volta a ler na hora; ao voltar para a aba, também */
+    var pg=document.getElementById('ger');
+    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(painelAberto()) agenda(50); }).observe(pg,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) agenda(50); });
+    window.addEventListener('online',function(){ agenda(50); });
+    carrega();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+  window.addEventListener('load',function(){ setTimeout(monta,300); });
+})();
+</script>
+<script type="module">
+/* ===== v32: LOGIN COM O GOOGLE + NUVEM (Firebase Auth + Firestore) =====
+   Enquanto o arquivo firebase-config.js não existir (ou estiver vazio), NADA aqui liga: o site segue em modo
+   demonstração, os dados ficam só no aparelho, e a trava dos favoritos fica desligada. Nada quebra.
+
+   Quando o Firebase estiver configurado:
+   - ENTRAR: os dados do aparelho sobem para a conta (mescla); se a conta já tem dados, eles descem para o aparelho.
+   - SAIR: o aparelho volta ao estado de fábrica, para o próximo professor não ver nada do anterior.
+             Os dados continuam guardados na nuvem.
+   - Opiniões: vão para o Firestore (coleção "opinioes"). Sem internet, ficam no aparelho e são reenviadas depois.
+   - Administrador: vem da "claim" admin do usuário (sem lista de e-mails escrita no código). */
+(async function(){
+  var cfg;
+  /* sem Firebase configurado ou sem conseguir carregar: a porta continua fechada (ninguém entra sem login de verdade) */
+  try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
+  if(!cfg||!cfg.apiKey||!cfg.projectId){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
+
+  var V='10.12.2', G='https://www.gstatic.com/firebasejs/'+V+'/';
+  var appMod=await import(G+'firebase-app.js');
+  var authMod=await import(G+'firebase-auth.js');
+  var fsMod=await import(G+'firebase-firestore.js');
+  var app=appMod.initializeApp(cfg);
+  var auth=authMod.getAuth(app);
+  var db=fsMod.getFirestore(app);
+  var provedor=new authMod.GoogleAuthProvider();
+  provedor.setCustomParameters({prompt:'select_account'});
+
+  /* a partir daqui o Firebase existe: liga a trava dos favoritos */
+  window.colaboraNuvemAtiva=true;
+  if(window.colaboraTrava) window.colaboraTrava.ativa(true);
+
+  var CAMPOS=['itens','agenda','turmas','rotina','semanas','cancelados'];   /* o que fica vinculado à conta */
+  var uid=null, aplicando=false, tEnvio=null;
+
+  function dados(u){ return {nome:u.displayName||'Conta Google', email:u.email||'', foto:u.photoURL||''}; }
+  function refUsuario(id){ return fsMod.doc(db,'usuarios',id,'dados','favoritos'); }
+  function vazio(e){
+    if(!e) return true;
+    return !(e.itens&&e.itens.length) && !Object.keys(e.agenda||{}).length && !(e.turmas&&e.turmas.length)
+        && !Object.keys(e.rotina||{}).length && !Object.keys(e.cancelados||{}).length;
+  }
+  function recorta(e){ var o={}; CAMPOS.forEach(function(c){ o[c]=e&&e[c]!==undefined?e[c]:(c==='itens'||c==='turmas'?[]:{}); }); return o; }
+
+  /* Mescla simples e segura: nunca apaga o que já existe na nuvem. Favoritos juntam por id; o resto, a nuvem manda
+     e o aparelho completa o que faltar. */
+  function mescla(nuvem,local){
+    var r=recorta(nuvem), l=recorta(local);
+    var ids={}; r.itens.forEach(function(f){ ids[f.id]=1; });
+    l.itens.forEach(function(f){ if(!ids[f.id]) r.itens.push(f); });
+    l.turmas.forEach(function(t){ if(r.turmas.indexOf(t)<0) r.turmas.push(t); });
+    ['agenda','rotina','semanas','cancelados'].forEach(function(c){
+      Object.keys(l[c]).forEach(function(k){ if(r[c][k]===undefined) r[c][k]=l[c][k]; });
+    });
+    return r;
+  }
+
+  /* ---- envia o estado atual para a nuvem (com uma pequena espera, para não gravar a cada toque) ---- */
+  function agendaEnvio(){
+    if(!uid||aplicando) return;
+    clearTimeout(tEnvio);
+    tEnvio=setTimeout(enviaAgora,900);
+  }
+  function enviaAgora(){
+    if(!uid||aplicando||!window.ColaboraFav||!window.ColaboraFav.lerTudo) return Promise.resolve();
+    var corpo=recorta(window.ColaboraFav.lerTudo());
+    corpo.atualizadoEm=fsMod.serverTimestamp();
+    return fsMod.setDoc(refUsuario(uid),corpo).catch(function(){ /* sem internet: o Firestore reenvia sozinho */ });
+  }
+  window.addEventListener('pagehide',function(){ clearTimeout(tEnvio); enviaAgora(); });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ clearTimeout(tEnvio); enviaAgora(); } });
+
+  /* ---- ao entrar: junta aparelho + conta ---- */
+  async function aoEntrar(u){
+    uid=u.uid;
+    var F=window.ColaboraFav; if(!F||!F.lerTudo) return;
+    var local=F.lerTudo(), nuvem=null;
+    try{ var snap=await fsMod.getDoc(refUsuario(uid)); if(snap.exists()) nuvem=snap.data(); }catch(e){ return; }   /* sem rede: não mexe em nada */
+    var final;
+    if(nuvem&&!vazio(nuvem)) final=mescla(nuvem,F.eExemplo&&F.eExemplo()?null:local);
+    else final=F.eExemplo&&F.eExemplo()?recorta(null):recorta(local);
+    aplicando=true; try{ F.trocarTudo(final); }finally{ aplicando=false; }
+    await fsMod.setDoc(refUsuario(uid),Object.assign(recorta(final),{atualizadoEm:fsMod.serverTimestamp()})).catch(function(){});
+    /* escuta mudanças vindas de outro celular da mesma conta */
+    if(window._colaboraOuvinte) window._colaboraOuvinte();
+    window._colaboraOuvinte=fsMod.onSnapshot(refUsuario(uid),function(s){
+      if(!s.exists()||s.metadata.hasPendingWrites) return;
+      aplicando=true; try{ F.trocarTudo(recorta(s.data())); }finally{ aplicando=false; }
+    });
+  }
+
+  /* ---- ao sair: guarda na nuvem o que falta e limpa o aparelho (estado de fábrica) ---- */
+  async function aoSair(){
+    if(window._colaboraOuvinte){ window._colaboraOuvinte(); window._colaboraOuvinte=null; }
+    clearTimeout(tEnvio);
+    var F=window.ColaboraFav;
+    if(uid&&F&&F.lerTudo){ try{ await enviaAgora(); }catch(e){} }
+    uid=null;
+    if(F&&F.fabrica){ aplicando=true; try{ F.fabrica(); }finally{ aplicando=false; } }
+  }
+
+  /* ---- gancho: qualquer salvamento dos favoritos avisa a nuvem ---- */
+  if(window.ColaboraFav) window.ColaboraFav.aoSalvar=agendaEnvio;
+  else window.addEventListener('load',function(){ if(window.ColaboraFav) window.ColaboraFav.aoSalvar=agendaEnvio; });
+
+  /* ---- opiniões: Firestore; sem rede, ficam no aparelho e são reenviadas ---- */
+  var CH_PEND='colabora-opinioes-pendentes';
+  function lePend(){ try{ return JSON.parse(localStorage.getItem(CH_PEND)||'[]'); }catch(e){ return []; } }
+  function gravaPend(l){ try{ localStorage.setItem(CH_PEND,JSON.stringify(l)); }catch(e){} }
+  function mandaUma(r){
+    return fsMod.addDoc(fsMod.collection(db,'opinioes'),{
+      texto:String(r.texto||'').slice(0,1500), data:r.data||new Date().toISOString(), origem:r.origem||'',
+      criadoEm:fsMod.serverTimestamp()
+    });
+  }
+  async function reenvia(){
+    var l=lePend(); if(!l.length) return;
+    var resto=[];
+    for(var i=0;i<l.length;i++){ try{ await mandaUma(l[i]); }catch(e){ resto.push(l[i]); } }
+    gravaPend(resto);
+  }
+  window.colaboraEnviaOpiniao=function(registro){
+    return mandaUma(registro).catch(function(){ var l=lePend(); l.push(registro); gravaPend(l); });   /* nunca perde a opinião */
+  };
+  window.addEventListener('online',reenvia);
+  reenvia();
+
+  /* ---- login e saída de verdade (a janelinha de login já chama estes nomes) ---- */
+  window.colaboraLoginGoogle=function(){
+    return authMod.signInWithPopup(auth,provedor).then(function(r){ return dados(r.user); });
+  };
+  window.colaboraSair=function(){ return authMod.signOut(auth); };
+  /* participante: código P1, P2... gravado em "participantes/{uid}" (a tabela que liga código, nome e e-mail fica só no Firestore) */
+  /* lista de e-mails autorizados: documento config/participantes {emails:[...]}. Sem lista cadastrada = ninguém barrado (modo de montagem). */
+  var refLista=fsMod.doc(db,'config','participantes');
+  window.colaboraEmailAutorizado=function(mail){
+    var u=auth.currentUser;
+    window.colaboraAutFalhou=false;
+    return fsMod.getDoc(refLista).then(function(sn){
+      var L=(sn.exists()&&sn.data().emails)||[];
+      if(!L.length) return true;
+      return L.indexOf(String(mail||'').toLowerCase())>=0;
+    }).catch(function(){ window.colaboraAutFalhou=true; return false; });   /* falhou ler a lista (rede): não conta como "e-mail não cadastrado" */
+  };
+  window.colaboraLeLista=function(){ return fsMod.getDocFromServer(refLista).then(function(sn){ return (sn.exists()&&sn.data().emails)||[]; }); };
+  window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
+  /* ---- PRESENÇA: cada professor logado grava "presenca/{e-mail}" com a hora, a cada 20 s. O administrador lê. ---- */
+  var ADM_MAIL='dhuardogrdb@gmail.com', timerPres=null, mailPres=null;
+  function batePresenca(){
+    if(!mailPres||document.hidden) return;
+    fsMod.setDoc(fsMod.doc(db,'presenca',mailPres),{email:mailPres,visto:fsMod.serverTimestamp()}).catch(function(){});
+  }
+  window.colaboraPresencaLiga=function(mail){
+    mail=String(mail||'').toLowerCase(); if(!mail||mail===ADM_MAIL) return;
+    mailPres=mail; clearInterval(timerPres); batePresenca(); timerPres=setInterval(batePresenca,20000);
+  };
+  window.colaboraPresencaDesliga=function(){
+    var m=mailPres; mailPres=null; clearInterval(timerPres);
+    if(m) fsMod.setDoc(fsMod.doc(db,'presenca',m),{email:m,visto:fsMod.Timestamp.fromMillis(0)}).catch(function(){});
+  };
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) batePresenca(); });
+  window.addEventListener('online',batePresenca);
+  /* administrador: devolve {e-mail: milissegundos da última vez visto} */
+  window.colaboraLePresenca=function(){
+    return fsMod.getDocsFromServer(fsMod.collection(db,'presenca')).then(function(q){
+      var o={}; q.forEach(function(d){ var v=d.data().visto; o[d.id]=(v&&v.toMillis)?v.toMillis():0; }); return o;
+    });
+  };
+  /* administrador: devolve as opiniões que os professores enviaram (Mais > Opinião), da mais nova para a mais antiga */
+  window.colaboraLeOpinioes=function(){
+    return fsMod.getDocsFromServer(fsMod.query(fsMod.collection(db,'opinioes'),fsMod.orderBy('criadoEm','desc'),fsMod.limit(200))).then(function(q){
+      var l=[]; q.forEach(function(d){
+        var x=d.data(), t=(x.criadoEm&&x.criadoEm.toMillis)?x.criadoEm.toMillis():(Date.parse(x.data)||0);
+        l.push({id:d.id,texto:String(x.texto||''),origem:String(x.origem||''),email:String(x.email||''),uid:String(x.uid||''),quando:t});
+      });
+      return l;
+    });
+  };
+  /* administrador: apaga uma mensagem (opinião) já lida */
+  window.colaboraApagaOpiniao=function(id){ return fsMod.deleteDoc(fsMod.doc(db,'opinioes',String(id||''))); };
+  /* administrador: autoriza uma nova avaliação. Apaga o registro "concluiram" da pessoa (por uid e por e-mail) para a tela dela destravar,
+     e apaga a resposta anterior ("avaliacoes/{uid}") para a nova substituir de verdade, sem duplicar. Depois apaga o pedido. */
+  window.colaboraAutorizaReavaliacao=async function(pedidoId,uid,mail){
+    mail=String(mail||'').toLowerCase(); uid=String(uid||'');
+    var tarefas=[];
+    if(uid){ tarefas.push(fsMod.deleteDoc(fsMod.doc(db,'concluiram',uid))); tarefas.push(fsMod.deleteDoc(fsMod.doc(db,'avaliacoes',uid)).catch(function(){})); }
+    if(mail){
+      tarefas.push(fsMod.getDocs(fsMod.query(fsMod.collection(db,'concluiram'),fsMod.where('email','==',mail))).then(function(q){
+        var p=[]; q.forEach(function(d){ p.push(fsMod.deleteDoc(d.ref)); }); return Promise.all(p);
+      }));
+    }
+    await Promise.all(tarefas);
+    if(pedidoId) await fsMod.deleteDoc(fsMod.doc(db,'opinioes',String(pedidoId)));
+  };
+  /* ---- ADMINISTRADORES EXTRAS: documento "administradores/{e-mail}". O principal (no código) é o único que adiciona e remove. ---- */
+  function admRef(m){ return fsMod.doc(db,'administradores',m); }
+  window.colaboraEmailAtual=function(){ var u=auth.currentUser; return u?String(u.email||'').toLowerCase():''; };
+  window.colaboraEhPrincipal=function(){ return window.colaboraEmailAtual()===ADM_MAIL; };
+  window.colaboraEhAdmin=function(mail){
+    mail=String(mail||'').toLowerCase(); if(!mail) return Promise.resolve(false);
+    if(mail===ADM_MAIL) return Promise.resolve(true);
+    return fsMod.getDoc(admRef(mail)).then(function(s){ return s.exists(); }).catch(function(){ return false; });
+  };
+  /* administrador: horários (rotina) de cada professor. Lê usuarios/{uid}/dados/favoritos de todos e cruza com participantes/{uid} para o nome */
+  window.colaboraLeHorarios=function(){
+    return Promise.all([
+      fsMod.getDocsFromServer(fsMod.collectionGroup(db,'dados')),
+      fsMod.getDocsFromServer(fsMod.collection(db,'participantes')).catch(function(){ return null; })
+    ]).then(function(r){
+      var nomes={}; if(r[1]) r[1].forEach(function(d){ var x=d.data(); nomes[d.id]={nome:String(x.nome||''),email:String(x.email||'')}; });
+      var l=[];
+      r[0].forEach(function(d){
+        if(d.id!=='favoritos') return;
+        var pai=d.ref.parent&&d.ref.parent.parent; if(!pai) return;
+        var x=d.data()||{}, n=nomes[pai.id]||{};
+        l.push({uid:pai.id,nome:n.nome||'',email:n.email||'',rotina:x.rotina||{},turmas:x.turmas||[]});
+      });
+      return l;
+    });
+  };
+  /* materiais de uma ficha (coleção atividades): procura qualquer campo cujo nome tenha "material", inclusive dentro de objetos (ex.: o que a IA categorizou) */
+  window.colaboraLeMateriais=function(id){
+    return fsMod.getDoc(fsMod.doc(db,'atividades',String(id))).then(function(sn){
+      if(!sn.exists()) return [];
+      var out=[];
+      function junta(v){
+        if(v==null) return;
+        if(Array.isArray(v)){ v.forEach(junta); return; }
+        if(typeof v==='object'){ var n=v.nome||v.item||v.titulo||v.material; if(n) junta(n); return; }
+        String(v).split(/[;\n]/).forEach(function(x){ x=x.replace(/^[\s\-•*]+/,'').trim(); if(x&&out.indexOf(x)<0) out.push(x); });
+      }
+      function varre(o,prof){
+        if(!o||typeof o!=='object'||prof>3) return;
+        Object.keys(o).forEach(function(k){
+          var kn=k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+          if(kn.indexOf('material')>-1) junta(o[k]);
+          else if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])) varre(o[k],prof+1);
+        });
+      }
+      varre(sn.data(),0);
+      return out;
+    });
+  };
+  window.colaboraLeAdmins=function(){ return fsMod.getDocsFromServer(fsMod.collection(db,'administradores')).then(function(q){ var a=[]; q.forEach(function(d){ a.push(d.id); }); return a.sort(); }); };
+  window.colaboraAdicionaAdmin=function(m){ m=String(m||'').toLowerCase(); return fsMod.setDoc(admRef(m),{email:m,criadoEm:new Date().toISOString()}); };
+  window.colaboraRemoveAdmin=function(m){ return fsMod.deleteDoc(admRef(String(m||'').toLowerCase())); };
+
+  /* ---- TENTATIVAS DE ENTRADA: alguém entrou com o Google, mas o e-mail NÃO está na lista de participantes.
+     O aviso vai para "tentativas/{e-mail}" (o professor ainda está logado nesse instante; depois a porta fecha e ele sai).
+     O administrador recebe na hora (onSnapshot), com bolinha no botão Gerenciar. ---- */
+  var tentVoando={};
+  window.colaboraAvisaTentativa=function(c){
+    var u=auth.currentUser, mail=String((c&&c.email)||(u&&u.email)||'').toLowerCase();
+    if(!u||!mail||window.colaboraAutFalhou) return Promise.resolve();
+    if(tentVoando[mail]) return tentVoando[mail];
+    tentVoando[mail]=fsMod.setDoc(fsMod.doc(db,'tentativas',mail),{
+      email:mail, nome:String((c&&c.nome)||u.displayName||'').slice(0,120), ultima:fsMod.serverTimestamp(), qtd:fsMod.increment(1)
+    },{merge:true}).catch(function(){}).then(function(){ setTimeout(function(){ delete tentVoando[mail]; },15000); });
+    return tentVoando[mail];
+  };
+  /* administrador: acompanha as tentativas em tempo real; devolve a função que desliga a escuta */
+  window.colaboraOuveTentativas=function(cb){
+    return fsMod.onSnapshot(fsMod.collection(db,'tentativas'),function(q){
+      var l=[]; q.forEach(function(d){
+        var x=d.data(), t=(x.ultima&&x.ultima.toMillis)?x.ultima.toMillis():Date.now();
+        l.push({email:String(x.email||d.id).toLowerCase(),nome:String(x.nome||''),qtd:Number(x.qtd)||1,quando:t});
+      });
+      l.sort(function(a,b){ return b.quando-a.quando; }); cb(l);
+    },function(){ /* sem permissão ou sem rede: nada a mostrar */ });
+  };
+  window.colaboraApagaTentativa=function(m){ return fsMod.deleteDoc(fsMod.doc(db,'tentativas',String(m||'').toLowerCase())); };
+  /* administrador: cadastra o e-mail na lista de participantes (se "troca" vier preenchido, tira esse e-mail antigo) e apaga o aviso */
+  window.colaboraPermiteTentativa=function(novo,troca){
+    novo=String(novo||'').toLowerCase(); troca=String(troca||'').toLowerCase();
+    return fsMod.getDoc(refLista).then(function(sn){
+      var L=((sn.exists()&&sn.data().emails)||[]).slice();
+      if(troca) L=L.filter(function(x){ return x!==troca; });
+      if(L.indexOf(novo)<0) L.push(novo);
+      return fsMod.setDoc(refLista,{emails:L,atualizadoEm:new Date().toISOString()});
+    }).then(function(){ return window.colaboraApagaTentativa(novo); });
+  };
+  window.colaboraRegistraParticipante=function(c){
+    var u=auth.currentUser; if(!u) return Promise.resolve(null);
+    /* o administrador não é participante da pesquisa: não recebe código P1, P2... e não conta */
+    return window.colaboraEhAdmin(String((c&&c.email)||u.email||'')).then(function(adm){
+    if(adm) return 'ADM';
+    var rp=fsMod.doc(db,'participantes',u.uid), rc=fsMod.doc(db,'config','contador');
+    return fsMod.runTransaction(db,async function(t){
+      var s=await t.get(rp); if(s.exists()) return s.data().codigo;
+      var n=await t.get(rc), k=(n.exists()?n.data().ultimo:0)+1, cod='P'+k;
+      t.set(rc,{ultimo:k}); t.set(rp,{codigo:cod,email:c.email||'',nome:c.nome||'',aceiteEm:new Date().toISOString()});
+      return cod;
+    });
+    });
+  };
+
+  /* ---- vale para entrada, saída e para quem volta ao site já logado ---- */
+  authMod.onAuthStateChanged(auth,async function(u){
+    if(!u){
+      if(window.colaboraPortaFecha) window.colaboraPortaFecha();   /* sem login de verdade: a porta fecha */
+      if(window.colaboraTrava) window.colaboraTrava.logada(false);
+      if(window.colaboraMostraConta) window.colaboraMostraConta(null);
+      if(window.colaboraAdmin) window.colaboraAdmin(false);
+      if(window._colaboraOuveTent){ window._colaboraOuveTent(); window._colaboraOuveTent=null; }
+      if(window.colaboraAplicaTentativas) window.colaboraAplicaTentativas([]);
+      if(window.colaboraPresencaDesliga) window.colaboraPresencaDesliga();
+      await aoSair();
+      return;
+    }
+    if(window.colaboraMostraConta) window.colaboraMostraConta(dados(u));
+    /* há um usuário logado: só libera a porta se o e-mail for administrador ou participante autorizado */
+    try{
+      var mailU=String(u.email||'').toLowerCase();
+      var okAdm=(mailU==='dhuardogrdb@gmail.com')||await window.colaboraEhAdmin(mailU);
+      var okPart=okAdm||await window.colaboraEmailAutorizado(mailU);
+      if(okPart){ try{ localStorage.setItem('colabora-participante',localStorage.getItem('colabora-participante')||JSON.stringify({codigo:null,aceiteEm:new Date().toISOString()})); }catch(e){} if(window.colaboraPortaLibera) window.colaboraPortaLibera(u.displayName); }
+      else {
+        if(window.colaboraPortaFecha) window.colaboraPortaFecha();
+        try{ if(window.colaboraAvisaTentativa) await window.colaboraAvisaTentativa(dados(u)); }catch(e){}   /* avisa o administrador enquanto ainda está logado */
+        try{ await authMod.signOut(auth); }catch(e){}
+        if(window.colaboraGateAviso) window.colaboraGateAviso(mailU);
+        return;
+      }
+    }catch(e){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
+    await aoEntrar(u);
+    if(window.colaboraTrava) window.colaboraTrava.logada(true);   /* libera os favoritos só depois dos dados chegarem */
+    var ehAdmin=false;
+    try{ var tk=await u.getIdTokenResult(); ehAdmin=((tk.claims&&tk.claims.admin===true)||String(u.email||'').toLowerCase()==='dhuardogrdb@gmail.com')&&u.emailVerified===true; }catch(e){}
+    if(!ehAdmin&&u.emailVerified===true){ try{ ehAdmin=await window.colaboraEhAdmin(u.email); }catch(e){} }
+    if(window.colaboraAdmin) window.colaboraAdmin(ehAdmin);
+    if(window._colaboraOuveTent){ window._colaboraOuveTent(); window._colaboraOuveTent=null; }
+    if(ehAdmin&&window.colaboraOuveTentativas){ window._colaboraOuveTent=window.colaboraOuveTentativas(function(l){ if(window.colaboraAplicaTentativas) window.colaboraAplicaTentativas(l); }); }
+    if(!ehAdmin&&window.colaboraPresencaLiga) window.colaboraPresencaLiga(u.email);
+  });
+})();
+</script>
+<script>
+(function(){
+  var liberada=false;           /* padrão: escondida */
+  var corpo=document.body;
+  var periodo={inicio:null,semanas:null};   /* período de uso: data de início (aaaa-mm-dd) e quantas semanas */
+  var editando=false, zerando=false, faseAtual='';
+  var AMPULHETA='<svg class="lav-amp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12"/><path d="M7.5 3v3.5c0 2 1.6 3.4 3.2 4.6.8.6 1.3.9 1.3.9s.5-.3 1.3-.9c1.6-1.2 3.2-2.6 3.2-4.6V3"/><path d="M7.5 21v-3.5c0-2 1.6-3.4 3.2-4.6.8-.6 1.3-.9 1.3-.9s.5.3 1.3.9c1.6 1.2 3.2 2.6 3.2 4.6V21"/></svg>';
+
+  /* ---------- aplica "liberada": mostra ou esconde o botão da tela inicial, o item do menu e acerta a chave ---------- */
+  function aplica(v){
+    liberada=(v===true);
+    corpo.classList.toggle('sem-avaliacao',!liberada);
+    var item=document.querySelector('.cm-item[data-k="avaliar"]'); if(item) item.hidden=!liberada;
+    var painel=document.getElementById('lib-av');
+    if(painel){
+      painel.classList.toggle('ligada',liberada);
+      var ch=painel.querySelector('.lib-chave'); if(ch){ ch.setAttribute('aria-checked',liberada?'true':'false'); }
+    }
+    resumo();
+  }
+  corpo.classList.add('sem-avaliacao');
+  window.colaboraAvaliacaoLiberada=function(){ return liberada; };
+  window.colaboraAplicaAvaliacao=aplica;
+
+  /* o menu é criado depois; quando ele aparecer, esconde o item se ainda não estiver liberada */
+  var mo=new MutationObserver(function(){ var item=document.querySelector('.cm-item[data-k="avaliar"]'); if(item){ item.hidden=!liberada; } });
+  mo.observe(corpo,{childList:true});
+  window.addEventListener('load',function(){ aplica(liberada); });
+
+  /* ---- modo de teste, sem Firebase: #avaliacao-teste mostra a avaliação liberada ---- */
+  if(location.hash==='#avaliacao-teste') aplica(true);
+
+  /* ---------- tempo: contas do período de uso ---------- */
+  function hojeISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function limites(){
+    if(!periodo.inicio||!periodo.semanas) return null;
+    var p=String(periodo.inicio).split('-'); if(p.length!==3) return null;
+    var ini=new Date(+p[0],+p[1]-1,+p[2],0,0,0), fim=new Date(ini); fim.setDate(fim.getDate()+periodo.semanas*7);
+    if(isNaN(ini.getTime())) return null;
+    return {ini:ini,fim:fim};
+  }
+  function fase(){
+    var L=limites(); if(!L) return 'nenhum';
+    var agora=Date.now();
+    if(agora<L.ini.getTime()) return 'antes';
+    if(agora>=L.fim.getTime()) return 'fim';
+    return 'andando';
+  }
+  function dataExt(d){ try{ return d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ return d.toDateString(); } }
+  function partes(ms){
+    ms=Math.max(0,ms);
+    return {d:Math.floor(ms/864e5),h:Math.floor(ms%864e5/36e5),m:Math.floor(ms%36e5/6e4),s:Math.floor(ms%6e4/1e3)};
+  }
+  function dois(n){ return n<10?'0'+n:String(n); }
+  function plural(n,um,varios){ return n+' '+(n===1?um:varios); }
+
+  /* ---------- fileira de professores (janela fechada): colorido = já avaliou, contorno = falta ---------- */
+  var PROF='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>';
+  function desenhaProfs(sub){
+    sub.innerHTML='';
+    var n=window._lavN, t=window._lavTotal;
+    if(typeof n!=='number') return;
+    var tot=Math.max(t||0,n), max=10, mostra=Math.min(tot,max);
+    var num=document.createElement('b'); num.className='lav-num'; num.textContent=n+(tot?'/'+tot:'');
+    var fila=document.createElement('span'); fila.className='lav-profs';
+    for(var i=0;i<mostra;i++){ var p=document.createElement('span'); p.className='lav-prof'+(i<n?' ok':''); p.innerHTML=PROF; fila.appendChild(p); }
+    if(tot>max){ var mais=document.createElement('span'); mais.className='lav-mais'; mais.textContent='+'+(tot-max); fila.appendChild(mais); }
+    sub.appendChild(num); sub.appendChild(fila);
+  }
+
+  /* ---------- resumo da janela fechada: selo + linha de baixo ---------- */
+  function resumo(){
+    var b=document.getElementById('lav-badge'), sub=document.getElementById('lav-sub'); if(!b||!sub) return;
+    var f=fase(), L=limites(), txt, cls, base;
+    if(liberada){ txt='Liberada'; cls='lib'; base='Visível para todos os professores'; }
+    else if(f==='fim'){ txt='Pode liberar'; cls='pode'; base='O período de uso terminou'; }
+    else if(f==='andando'){
+      var p=partes(L.fim.getTime()-Date.now());
+      txt=p.d>=1?(p.d===1?'Falta 1 dia':'Faltam '+p.d+' dias'):'Falta menos de 1 dia'; cls='cont'; base='Professores ainda no período de uso';
+    }
+    else if(f==='antes'){ var q=partes(L.ini.getTime()-Date.now()); txt='Começa em '+plural(q.d+1,'dia','dias'); cls='cont'; base='Período de uso ainda não comecou'; }
+    else { txt='Escondida'; cls=''; base='Defina o período de uso dos professores'; }
+    b.textContent=txt; b.className='lav-badge'+(cls?' '+cls:'');
+    desenhaProfs(sub);
+  }
+  window.colaboraAtualizaResumoAv=resumo;
+
+  /* ---------- bloco "Período de uso" ---------- */
+  function fala(t,erro){ var m=document.getElementById('lav-msg'); if(!m) return; m.textContent=t; m.className='lib-av-msg'+(erro?' erro':''); }
+  function mkBt(txt,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='lav-bt'+(cls?' '+cls:''); b.textContent=txt; b.addEventListener('click',fn); return b; }
+
+  function salvaPeriodo(ini,sem){
+    if(typeof window.colaboraGravaPeriodo!=='function'){
+      periodo={inicio:ini,semanas:sem}; editando=false; desenhaTempo();
+      fala('Para valer para todos, o Firebase precisa estar configurado. Por enquanto só mudou neste aparelho.',true); return;
+    }
+    fala('Salvando...');
+    window.colaboraGravaPeriodo(ini,sem).then(function(){
+      periodo={inicio:ini,semanas:sem}; editando=false; desenhaTempo(); fala('Pronto! A contagem regressiva comecou.');
+    }).catch(function(){ fala('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
+  }
+  function zeraPeriodo(){
+    if(typeof window.colaboraLimpaPeriodo!=='function'){ periodo={inicio:null,semanas:null}; zerando=false; desenhaTempo(); return; }
+    fala('Salvando...');
+    window.colaboraLimpaPeriodo().then(function(){ periodo={inicio:null,semanas:null}; zerando=false; editando=false; desenhaTempo(); fala('Contagem zerada.'); })
+      .catch(function(){ zerando=false; desenhaTempo(); fala('Não consegui zerar. Confira a internet e se você está logado como administrador.',true); });
+  }
+
+  function formulario(bloco,temPeriodo){
+    var f=document.createElement('div'); f.className='lav-form';
+    var l=document.createElement('div'); l.className='lav-form-l';
+    var l1=document.createElement('label'); l1.appendChild(document.createTextNode('Começa em'));
+    var inp=document.createElement('input'); inp.type='date'; inp.value=periodo.inicio||hojeISO(); l1.appendChild(inp);
+    var l2=document.createElement('label'); l2.appendChild(document.createTextNode('Duração'));
+    var sel=document.createElement('select');
+    for(var k=1;k<=12;k++){ var o=document.createElement('option'); o.value=String(k); o.textContent=plural(k,'semana','semanas'); if(k===(periodo.semanas||4)) o.selected=true; sel.appendChild(o); }
+    l2.appendChild(sel); l.appendChild(l1); l.appendChild(l2); f.appendChild(l);
+    var ac=document.createElement('div'); ac.className='lav-acoes'; ac.style.marginTop='2px';
+    ac.appendChild(mkBt(temPeriodo?'Salvar':'Iniciar contagem','pri',function(){
+      if(!inp.value){ fala('Escolha a data de início.',true); return; }
+      salvaPeriodo(inp.value,+sel.value);
+    }));
+    if(temPeriodo) ac.appendChild(mkBt('Cancelar','',function(){ editando=false; desenhaTempo(); }));
+    f.appendChild(ac); bloco.appendChild(f);
+  }
+
+  function desenhaTempo(){
+    var bloco=document.getElementById('lav-tempo'); if(!bloco) return;
+    bloco.innerHTML=''; bloco.className='lav-bloco';
+    var f=fase(), L=limites(); faseAtual=f;
+    var h=document.createElement('h4'), tx=document.createElement('p'); tx.className='lav-txt';
+    h.className='lav-h4 lav-h4-tempo'; h.innerHTML=AMPULHETA+'<span></span>';
+    bloco.appendChild(h); bloco.appendChild(tx); tx.hidden=true;
+    function titulo(t){ h.lastChild.textContent=t; }
+
+    if(f==='nenhum'||editando){
+      titulo('Período de uso');
+      formulario(bloco,f!=='nenhum'); resumo(); return;
+    }
+
+    if(f==='fim'){
+      bloco.classList.add('pronto');
+      titulo('Período de uso terminou');
+    } else {
+      titulo('Período de uso');
+      var rel=document.createElement('div'); rel.className='lav-rel'; rel.setAttribute('role','timer'); rel.setAttribute('aria-label','Contagem regressiva');
+      [['d','dias'],['h','horas'],['m','min'],['s','seg']].forEach(function(u){
+        var c=document.createElement('div'); c.className='lav-un'; var b=document.createElement('b'); b.id='lav-u-'+u[0]; b.textContent='0'; var s=document.createElement('span'); s.textContent=u[1]; c.appendChild(b); c.appendChild(s); rel.appendChild(c);
+      });
+      bloco.appendChild(rel);
+      if(f==='andando'){
+        var pr=document.createElement('div'); pr.className='lav-prog'; pr.setAttribute('aria-hidden','true'); var i=document.createElement('i'); i.id='lav-pr'; pr.appendChild(i); bloco.appendChild(pr);
+        var dt=document.createElement('p'); dt.className='lav-data'; dt.id='lav-dt'; bloco.appendChild(dt);
+      }
+    }
+    var ac=document.createElement('div'); ac.className='lav-acoes';
+    if(zerando){
+      var q=document.createElement('span'); q.className='lav-conf'; q.appendChild(document.createTextNode('Zerar a contagem?'));
+      q.appendChild(mkBt('Sim','sim',zeraPeriodo)); q.appendChild(mkBt('Não','',function(){ zerando=false; desenhaTempo(); }));
+      ac.appendChild(q);
+    } else {
+      ac.appendChild(mkBt('Mudar período','',function(){ editando=true; desenhaTempo(); }));
+      ac.appendChild(mkBt('Zerar','perigo',function(){ zerando=true; desenhaTempo(); }));
+    }
+    bloco.appendChild(ac);
+    tick(); resumo();
+  }
+
+  function tick(){
+    var f=fase(), L=limites();
+    if(f!==faseAtual){ if(!editando&&!zerando) desenhaTempo(); else { faseAtual=f; resumo(); } return; }
+    if(f==='andando'||f==='antes'){
+      var alvo=(f==='antes'?L.ini:L.fim).getTime(), p=partes(alvo-Date.now());
+      var d=document.getElementById('lav-u-d'); if(!d) return;
+      d.textContent=String(p.d); document.getElementById('lav-u-h').textContent=dois(p.h); document.getElementById('lav-u-m').textContent=dois(p.m); document.getElementById('lav-u-s').textContent=dois(p.s);
+      if(f==='andando'){
+        var tot=L.fim.getTime()-L.ini.getTime(), pct=Math.max(0,Math.min(100,(Date.now()-L.ini.getTime())/tot*100));
+        var bar=document.getElementById('lav-pr'); if(bar) bar.style.width=pct.toFixed(1)+'%';
+        var dt=document.getElementById('lav-dt'); if(dt) dt.textContent=plural(periodo.semanas,'semana','semanas')+' de uso · '+Math.floor(pct)+'% do período já passou';
+      }
+    }
+    if(typeof p==='undefined'||p.s===0) resumo();
+  }
+  setInterval(function(){ if(!document.hidden) tick(); },1000);
+
+  /* chamado quando chegam os dados do Firebase (config/avaliacao) */
+  window.colaboraAplicaPeriodo=function(dados){
+    var ini=dados&&dados.inicioUso?String(dados.inicioUso):null, sem=dados&&dados.semanas?Number(dados.semanas):null;
+    periodo=(ini&&sem)?{inicio:ini,semanas:sem}:{inicio:null,semanas:null};
+    if(!editando&&!zerando) desenhaTempo(); else resumo();
+  };
+
+  /* ---------- a janela única dentro de "Gerenciar" ---------- */
+  var ICO='<svg class="lav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 11l2 2 4-4M9 17h6"/></svg>';
+  var SETA='<svg class="lav-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  function montaPainel(){
+    var conteudo=document.getElementById('ger-conteudo'); if(!conteudo||document.getElementById('lib-av')) return;
+    var d=document.createElement('details'); d.className='lib-av'; d.id='lib-av';
+    d.innerHTML='<summary>'+ICO+'<span class="lav-tt"><span class="lav-tit">Avaliação da experiência</span><span class="lav-sub" id="lav-sub"></span></span><span class="lav-badge" id="lav-badge">Escondida</span>'+SETA+'</summary>'
+      +'<div class="lav-corpo" id="lib-av-corpo">'
+      +'<div class="lav-bloco"><div class="lib-av-linha"><h4 class="lav-h4">Liberar a avaliação</h4>'
+      +'<button class="lib-chave" type="button" role="switch" aria-checked="false" aria-label="Liberar a avaliação da experiência"></button></div>'
+      +'<div class="lib-av-msg" id="lav-msg" role="status" aria-live="polite"></div></div>'
+      +'<div class="lav-bloco" id="lav-tempo"></div>'
+      +'</div>';
+    conteudo.parentNode.insertBefore(d,conteudo);
+    conteudo.style.display='none';
+    var ch=d.querySelector('.lib-chave'), msg=d.querySelector('#lav-msg');
+
+    function grava(novo){
+      if(typeof window.colaboraGravaAvaliacao!=='function'){
+        msg.classList.add('erro'); msg.textContent='Para valer para todos, o Firebase precisa estar configurado. Por enquanto só mudou neste aparelho.';
+        aplica(novo); return;
+      }
+      ch.disabled=true; msg.classList.remove('erro'); msg.textContent='Salvando...';
+      window.colaboraGravaAvaliacao(novo).then(function(){
+        aplica(novo); msg.textContent=novo?'Pronto! A avaliação está liberada para todos.':'Pronto! A avaliação voltou a ficar escondida.';
+      }).catch(function(){
+        msg.classList.add('erro'); msg.textContent='Não consegui salvar. Confira a internet e se você está logado como administrador.';
+      }).then(function(){ ch.disabled=false; });
+    }
+    ch.addEventListener('click',function(){
+      var novo=!liberada, f=fase();
+      /* ligar antes de o período acabar pede uma confirmação */
+      if(novo&&(f==='andando'||f==='antes')){
+        var L=limites(), p=partes(L.fim.getTime()-Date.now());
+        var falta=p.d>=2?('faltam '+p.d+' dias'):(p.d===1?'falta 1 dia':'falta menos de 1 dia');
+        msg.className='lib-av-msg'; msg.textContent='';
+        var q=document.createElement('span'); q.className='lav-conf';
+        q.appendChild(document.createTextNode('O período de uso ainda não terminou ('+falta+'). Liberar mesmo assim?'));
+        q.appendChild(mkBt('Sim','sim',function(){ msg.textContent=''; grava(true); }));
+        q.appendChild(mkBt('Não','',function(){ msg.textContent=''; }));
+        msg.appendChild(q); return;
+      }
+      grava(novo);
+    });
+    desenhaTempo(); aplica(liberada);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',montaPainel); else montaPainel();
+})();
+</script>
+<script type="module">
+/* ---- ligação com o Firestore: LÊ para todo mundo, GRAVA só se for administrador ---- */
+(async function(){
+  var cfg; try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ return; }
+  if(!cfg||!cfg.apiKey||!cfg.projectId) return;
+  var G='https://www.gstatic.com/firebasejs/10.12.2/';
+  var appMod=await import(G+'firebase-app.js'), fs=await import(G+'firebase-firestore.js');
+  var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
+  var db=fs.getFirestore(app), ref=fs.doc(db,'config','avaliacao');
+  window.colaboraGravaAvaliacao=function(v){ return fs.setDoc(ref,{liberada:v===true,atualizadoEm:new Date().toISOString()},{merge:true}); };
+  /* período de uso (contagem regressiva): "inicioUso" (aaaa-mm-dd) e "semanas" no mesmo documento config/avaliacao */
+  window.colaboraGravaPeriodo=function(ini,sem){ return fs.setDoc(ref,{inicioUso:String(ini),semanas:Number(sem),atualizadoEm:new Date().toISOString()},{merge:true}); };
+  window.colaboraLimpaPeriodo=function(){ return fs.setDoc(ref,{inicioUso:fs.deleteField(),semanas:fs.deleteField(),atualizadoEm:new Date().toISOString()},{merge:true}); };
+  /* administrador: quem já concluiu a avaliação (só e-mail, nome se a pessoa quis e data; NENHUMA resposta) */
+  window.colaboraLeConcluidos=function(){
+    return fs.getDocsFromServer(fs.collection(db,'concluiram')).then(function(q){
+      var l=[]; q.forEach(function(d){ var x=d.data(), t=(x.criadoEm&&x.criadoEm.toMillis)?x.criadoEm.toMillis():0;
+        l.push({id:d.id,email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t}); });
+      return l;
+    });
+  };
+  /* administrador: todas as respostas da avaliação (coleção "avaliacoes"), para baixar. Devolve cada documento inteiro, com o que existir nele. */
+  window.colaboraLeRespostas=function(){
+    return fs.getDocsFromServer(fs.collection(db,'avaliacoes')).then(function(q){
+      var l=[]; q.forEach(function(d){ l.push({id:d.id,dados:d.data()}); }); return l;
+    });
+  };
+  /* professor: este e-mail já concluiu a avaliação? (lê só a lista "concluiram"; nenhuma resposta) */
+  window.colaboraJaConcluiu=function(mail){
+    mail=String(mail||'').toLowerCase(); if(!mail) return Promise.resolve(false);
+    return fs.getDocs(fs.query(fs.collection(db,'concluiram'),fs.where('email','==',mail),fs.limit(1)))
+      .then(function(q){ return !q.empty; }).catch(function(){ return false; });
+  };
+  /* administrador: apaga o registro "concluiu" de uma pessoa (ela volta a poder avaliar). Não mexe nas respostas, que ficam à parte e sem nome. */
+  window.colaboraApagaConcluido=function(id,mail){
+    mail=String(mail||'').toLowerCase();
+    var apaga=[];
+    if(id) apaga.push(fs.deleteDoc(fs.doc(db,'concluiram',id)));
+    /* garante: apaga também qualquer outro registro com o mesmo e-mail */
+    if(mail) apaga.push(fs.getDocs(fs.query(fs.collection(db,'concluiram'),fs.where('email','==',mail))).then(function(q){
+      var p=[]; q.forEach(function(d){ if(d.id!==id) p.push(fs.deleteDoc(d.ref)); }); return Promise.all(p);
+    }));
+    return Promise.all(apaga);
+  };
+  /* administrador: ZERA a avaliação para começar do zero. Apaga TODAS as respostas ("avaliacoes") e TODOS os registros de quem concluiu ("concluiram").
+     Não mexe em professores participantes, administradores, opiniões nem na chave liberada/período. Devolve quantos documentos apagou. */
+  window.colaboraLimpaAvaliacao=function(){
+    function esvazia(nome){
+      return fs.getDocsFromServer(fs.collection(db,nome)).then(function(q){
+        var p=[]; q.forEach(function(d){ p.push(fs.deleteDoc(d.ref)); });
+        return Promise.all(p).then(function(){ return p.length; });
+      });
+    }
+    return Promise.all([esvazia('avaliacoes'),esvazia('concluiram')]).then(function(r){ return {respostas:r[0],concluiram:r[1]}; });
+  };
+  /* administrador: fichas denunciadas. Junta a coleção "denuncias" (quem denunciou e quando) com a ficha em "atividades".
+     Devolve só as fichas com pelo menos 1 denúncia, as mais denunciadas primeiro. A ficha NUNCA é apagada sozinha. */
+  window.colaboraLeDenunciadas=function(){
+    return fs.getDocsFromServer(fs.collection(db,'denuncias')).then(function(q){
+      var por={};
+      q.forEach(function(d){ var x=d.data(), id=String(x.fichaId||''); if(!id) return;
+        var t=(x.criadoEm&&x.criadoEm.toMillis)?x.criadoEm.toMillis():0;
+        (por[id]=por[id]||[]).push({email:String(x.email||''),quando:t,docId:d.id}); });
+      var ids=Object.keys(por);
+      return Promise.all(ids.map(function(id){
+        return fs.getDoc(fs.doc(db,'atividades',id)).then(function(s){
+          var f=s.exists()?s.data():null;
+          por[id].sort(function(a,b){ return b.quando-a.quando; });
+          return {id:id,existe:!!f,titulo:f?String(f.titulo||''):'(ficha já apagada)',autor:f?String(f.autor||''):'',
+                  seq:f?String(f.seq||''):'',curtidas:f?(+f.curtidas||0):0,denuncias:por[id]};
+        });
+      })).then(function(l){ l.sort(function(a,b){ return b.denuncias.length-a.denuncias.length; }); return l; });
+    });
+  };
+  /* administrador: apaga a ficha de vez (e as outras da mesma sequência didática), junto com todas as denúncias dela. */
+  window.colaboraApagaFicha=function(f){
+    var ids=[f.id];
+    var pronto=Promise.resolve();
+    if(f.seq){
+      pronto=fs.getDocs(fs.query(fs.collection(db,'atividades'),fs.where('seq','==',f.seq))).then(function(q){
+        q.forEach(function(d){ if(ids.indexOf(d.id)<0) ids.push(d.id); });
+      });
+    }
+    return pronto.then(function(){
+      return Promise.all(ids.map(function(id){
+        return fs.getDocs(fs.query(fs.collection(db,'denuncias'),fs.where('fichaId','==',id))).then(function(q){
+          var p=[]; q.forEach(function(d){ p.push(fs.deleteDoc(d.ref)); });
+          return Promise.all(p);
+        }).then(function(){ return fs.deleteDoc(fs.doc(db,'atividades',id)); });
+      }));
+    }).then(function(){ return ids.length; });
+  };
+  /* administrador: apaga só os registros de denúncia de uma ficha que já não existe mais (limpeza). */
+  window.colaboraLimpaRegistros=function(fichaId){
+    return fs.getDocs(fs.query(fs.collection(db,'denuncias'),fs.where('fichaId','==',fichaId))).then(function(q){
+      var p=[]; q.forEach(function(d){ p.push(fs.deleteDoc(d.ref)); });
+      return Promise.all(p);
+    });
+  };
+  /* administrador: só tira as denúncias (a ficha volta para a vitrine). Para quando você analisa e decide que está tudo certo. */
+  window.colaboraLimpaDenuncias=function(f){
+    return fs.getDocs(fs.query(fs.collection(db,'denuncias'),fs.where('fichaId','==',f.id))).then(function(q){
+      var p=[]; q.forEach(function(d){ p.push(fs.deleteDoc(d.ref)); });
+      return Promise.all(p);
+    }).then(function(){ return fs.updateDoc(fs.doc(db,'atividades',f.id),{denuncias:0}); });
+  };
+  fs.onSnapshot(ref,function(s){
+    var v=!!(s.exists()&&s.data().liberada===true);
+    if(window.colaboraAplicaPeriodo) window.colaboraAplicaPeriodo(s.exists()?s.data():{});
+    if(window.colaboraAplicaAvaliacao) window.colaboraAplicaAvaliacao(v);
+  },function(){ /* sem permissão ou sem rede: continua escondida */ });
+})();
+</script>
+<script>
+(function(){
+  var lista=[], estado={}, escolha={}, cadastrados=[], primeira=true, vistos={}, boxEl=null, ulEl=null, infoEl=null, numEl=null, tToast=0;
+  function $(i){ return document.getElementById(i); }
+  function atras(ms){
+    var s=Math.max(0,Math.round((Date.now()-ms)/1000)); if(s<60) return 'agora há pouco';
+    var m=Math.round(s/60); if(m<60) return 'há '+m+' min';
+    var h=Math.round(m/60); if(h<24) return 'há '+h+(h===1?' hora':' horas');
+    var d=Math.round(h/24); return 'há '+d+(d===1?' dia':' dias');
+  }
+  function fala(t,erro){ if(!infoEl) return; infoEl.textContent=t; infoEl.className='tt-info'+(erro?' erro':''); }
+  function bt(txt,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='tt-bt'+(cls?' '+cls:''); b.textContent=txt; b.addEventListener('click',fn); return b; }
+  /* botão só com ícone (o nome fica no aria-label e no title) */
+  var ICONES={ok:'<path d="M5 12.5l5 5 9-10"/>',troca:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+  function btI(rot,ico,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='tt-bt'+(cls?' '+cls:''); b.setAttribute('aria-label',rot); b.title=rot;
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONES[ico]+'</svg>'; b.addEventListener('click',fn); return b; }
+
+  /* ---------- bolinha no botão "Gerenciar" ---------- */
+  function bolinha(n){
+    var b=$('nav-gerenciar'); if(!b) return;
+    var o=$('ger-bolinha');
+    if(!o){ o=document.createElement('span'); o.id='ger-bolinha'; o.className='ger-bolinha'; o.setAttribute('aria-hidden','true'); b.appendChild(o); }
+    o.textContent=String(n); o.hidden=!n;
+    var base=b.getAttribute('data-rot')||'Gerenciar'; b.setAttribute('data-rot',base);
+    b.setAttribute('aria-label',n?base+' ('+n+(n===1?' pessoa tentou entrar':' pessoas tentaram entrar')+')':base);
+  }
+
+  /* ---------- faixa de aviso no topo da tela (some sozinha) ---------- */
+  function aviso(novos){
+    var el=$('tt-aviso');
+    if(!el){
+      el=document.createElement('button'); el.type='button'; el.id='tt-aviso'; el.className='tt-aviso'; el.setAttribute('role','status');
+      el.addEventListener('click',function(){ el.classList.remove('on'); var g=$('nav-gerenciar'); if(g&&!g.hidden) g.click(); setTimeout(function(){ if(boxEl){ boxEl.open=true; if(boxEl.scrollIntoView) boxEl.scrollIntoView({block:'start',behavior:'smooth'}); } },450); });
+      document.body.appendChild(el);
+    }
+    el.innerHTML='';
+    var sp=document.createElement('span'), t=document.createElement('b');
+    t.textContent=novos.length===1?'Alguém tentou entrar':novos.length+' pessoas tentaram entrar';
+    sp.appendChild(t); sp.appendChild(document.createTextNode(novos.length===1?(novos[0].nome?novos[0].nome+' · ':'')+novos[0].email:'Veja em Gerenciar'));
+    var ver=document.createElement('i'); ver.textContent='Ver'; el.appendChild(sp); el.appendChild(ver);
+    void el.offsetWidth; el.classList.add('on');
+    clearTimeout(tToast); tToast=setTimeout(function(){ el.classList.remove('on'); },9000);
+  }
+
+  /* ---------- ações ---------- */
+  function permitir(o,troca){
+    if(typeof window.colaboraPermiteTentativa!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
+    fala('Salvando...');
+    window.colaboraPermiteTentativa(o.email,troca||'').then(function(){
+      delete estado[o.email]; delete escolha[o.email];
+      fala(troca?o.email+' entrou no lugar de '+troca+'.':o.email+' agora pode entrar.');
+    }).catch(function(){ fala('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
+  }
+  function dispensar(o){
+    if(typeof window.colaboraApagaTentativa!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
+    window.colaboraApagaTentativa(o.email).then(function(){ delete estado[o.email]; fala('Aviso apagado.'); })
+      .catch(function(){ fala('Não consegui apagar. Confira a internet e as regras do Firestore para "tentativas".',true); });
+  }
+  function abreTroca(o){
+    if(typeof window.colaboraLeLista!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
+    fala('Carregando a lista...');
+    window.colaboraLeLista().then(function(L){
+      cadastrados=(L||[]).filter(function(m){ return m!=='dhuardogrdb@gmail.com'; }).sort();
+      if(!cadastrados.length){ fala('Ainda não há e-mails cadastrados para trocar. Use "Permitir".',true); return; }
+      estado[o.email]='troca'; fala(''); desenha();
+    }).catch(function(){ fala('Não consegui ler a lista agora.',true); });
+  }
+
+  /* ---------- desenho da lista ---------- */
+  function desenha(){
+    if(!boxEl) return;
+    boxEl.hidden=false; numEl.textContent=String(lista.length);
+    ulEl.innerHTML='';
+    lista.forEach(function(o){
+      var li=document.createElement('li'); li.className='tt-item';
+      var q=document.createElement('div'); q.className='tt-quem';
+      var ini=document.createElement('span'); ini.className='tt-ini'; ini.setAttribute('aria-hidden','true'); ini.textContent=String(o.nome||o.email||'?').trim().charAt(0)||'?';
+      var tx=document.createElement('span'); tx.className='tt-txt';
+      if(o.nome){ var n=document.createElement('span'); n.className='tt-nome'; n.textContent=o.nome; tx.appendChild(n); }
+      var m=document.createElement('span'); m.className=o.nome?'tt-mail':'tt-nome'; m.textContent=o.email; tx.appendChild(m);   /* textContent: nada que vem do banco vira código */
+      var w=document.createElement('span'); w.className='tt-quando'; w.textContent=atras(o.quando)+(o.qtd>1?' · '+o.qtd+'×':''); tx.appendChild(w);
+      q.appendChild(ini); q.appendChild(tx); li.appendChild(q);
+      if(estado[o.email]==='troca'){
+        var t=document.createElement('div'); t.className='tt-troca';
+        var sel=document.createElement('select'); sel.id='tt-sel-'+o.email; sel.setAttribute('aria-label','Este e-mail entra no lugar de qual e-mail cadastrado?');
+        var p0=document.createElement('option'); p0.value=''; p0.textContent='Escolha o e-mail que sai da lista'; sel.appendChild(p0);
+        cadastrados.forEach(function(c){ var op=document.createElement('option'); op.value=c; op.textContent=c; if(escolha[o.email]===c) op.selected=true; sel.appendChild(op); });
+        sel.addEventListener('change',function(){ escolha[o.email]=sel.value; });
+        var ac=document.createElement('div'); ac.className='tt-acoes'; ac.style.marginTop='2px';
+        ac.appendChild(btI('Trocar','troca','sim',function(){ if(!sel.value){ fala('Escolha qual e-mail sai da lista.',true); return; } permitir(o,sel.value); }));
+        ac.appendChild(btI('Cancelar','x','fraco',function(){ delete estado[o.email]; desenha(); }));
+        t.appendChild(sel); t.appendChild(ac); li.appendChild(t);
+      } else {
+        var a=document.createElement('div'); a.className='tt-acoes';
+        a.appendChild(btI('Permitir','ok','sim',function(){ permitir(o,''); }));
+        a.appendChild(btI('Trocar','troca','',function(){ abreTroca(o); }));
+        a.appendChild(btI('Dispensar','x','fraco',function(){ dispensar(o); }));
+        li.appendChild(a);
+      }
+      ulEl.appendChild(li);
+    });
+  }
+
+  /* chamado pelo login do administrador a cada mudança em "tentativas" */
+  window.colaboraAplicaTentativas=function(l){
+    lista=l||[]; bolinha(lista.length);
+    var novos=lista.filter(function(o){ return !vistos[o.email+'|'+o.quando]; });
+    lista.forEach(function(o){ vistos[o.email+'|'+o.quando]=1; });
+    if(!primeira&&novos.length) aviso(novos);
+    primeira=false;
+    desenha();
+  };
+
+  /* ---------- monta o cartão (entre o cartão do administrador e a lista de professores) ---------- */
+  function monta(tent){
+    var c=$('ger-corpo'); if(!c||$('tt-box')) return;
+    var alvo=$('pt-prof');
+    if(!alvo&&tent<25){ setTimeout(function(){ monta(tent+1); },300); return; }
+    boxEl=document.createElement('details'); boxEl.className='tt-box tt-aba'; boxEl.id='tt-box'; boxEl.hidden=false;
+    boxEl.innerHTML='<summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span class="tt-tit">Tentaram entrar</span><span class="tt-num" id="tt-num">0</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tt-aba-corpo">'
+      +'<div class="tt-info" id="tt-info" role="status" aria-live="polite"></div><ul class="tt-lista" id="tt-lista"></ul></div>';
+    if(alvo&&alvo.parentNode) alvo.parentNode.insertBefore(boxEl,alvo); else c.insertBefore(boxEl,c.firstChild);
+    numEl=$('tt-num'); ulEl=$('tt-lista'); infoEl=$('tt-info');
+    desenha(); bolinha(lista.length);
+    setInterval(function(){ if(lista.length&&!document.hidden&&!Object.keys(estado).length) desenha(); },60000);   /* mantém o "há 5 min" em dia */
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ monta(0); }); else monta(0);
+})();
+</script>
+<script>
+(function(){
+  function monta(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('ms-box')) return;
+    var box=document.createElement('div'); box.className='ms-box'; box.id='ms-box';
+    box.innerHTML='<details class="ms-det" id="ms-det"><summary>'
+      +'<svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg>'
+      +'<span>Mensagens dos professores</span><span class="ms-num" id="ms-num" hidden></span>'
+      +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
+      +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="ms-info" role="status" aria-live="polite"></div>'
+      +'<button class="ms-atualiza" id="ms-atualiza" type="button">Atualizar</button></div><ul class="ms-lista" id="ms-lista"></ul></div></details>';
+    c.appendChild(box);
+
+    var det=box.querySelector('#ms-det'), num=box.querySelector('#ms-num'), info=box.querySelector('#ms-info'),
+        ul=box.querySelector('#ms-lista'), bt=box.querySelector('#ms-atualiza'), lendo=false;
+
+    function msg(t,erro){ info.textContent=t; info.className='ms-info'+(erro?' erro':''); }
+    function quando(ms){
+      if(!ms) return 'Sem data';
+      try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
+    }
+    function desenha(l){
+      ul.innerHTML='';
+      num.textContent=String(l.length); num.hidden=!l.length;
+      if(!l.length){
+        msg('');
+        var v=document.createElement('li'); v.className='ms-vazio'; v.textContent='Ainda não chegou nenhuma mensagem.'; ul.appendChild(v); return;
+      }
+      msg(l.length===1?'1 mensagem, da mais nova para a mais antiga':l.length+' mensagens, da mais nova para a mais antiga');
+      l.forEach(function(m){
+        var li=document.createElement('li'); li.className='ms-item';
+        var d=document.createElement('p'); d.className='ms-data'; d.textContent=quando(m.quando);
+        var t=document.createElement('p'); t.className='ms-txt'; t.textContent=m.texto;   /* textContent: o que o professor escreve nunca vira código */
+        li.appendChild(d); li.appendChild(t);
+        var rod=document.createElement('div'); rod.className='ms-rodape';
+        var ehPedido=(m.origem==='pedido-reavaliacao');
+        if(ehPedido){
+          li.classList.add('ms-pedido'); t.textContent='Pedido para avaliar de novo: '+(m.email||'(sem e-mail)');
+          var au=document.createElement('button'); au.type='button'; au.className='ms-conf-b sim ms-autoriza'; au.textContent='Autorizar nova avaliação';
+          au.addEventListener('click',function(){
+            var rodAut=rod; rodAut.innerHTML='';
+            var q2=document.createElement('span'); q2.className='ms-conf-q'; q2.textContent='Liberar a avaliação para '+(m.email||'esta pessoa')+'? A resposta anterior será apagada.';
+            var s2=document.createElement('button'); s2.type='button'; s2.className='ms-conf-b sim'; s2.textContent='Sim, autorizar';
+            var n3=document.createElement('button'); n3.type='button'; n3.className='ms-conf-b nao'; n3.textContent='Não';
+            n3.addEventListener('click',function(){ rodAut.innerHTML=''; rodAut.appendChild(au); rodAut.appendChild(ap); });
+            s2.addEventListener('click',function(){
+              if(typeof window.colaboraAutorizaReavaliacao!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
+              s2.disabled=true; n3.disabled=true;
+              window.colaboraAutorizaReavaliacao(m.id,m.uid,m.email).then(function(){
+                li.remove();
+                var resta=ul.querySelectorAll('.ms-item').length;
+                num.textContent=String(resta); num.hidden=!resta;
+                msg('Nova avaliação liberada para '+(m.email||'a pessoa')+'. A tela dela destrava na próxima vez que abrir.');
+                if(!resta){ var v=document.createElement('li'); v.className='ms-vazio'; v.textContent='Ainda não chegou nenhuma mensagem.'; ul.appendChild(v); }
+              }).catch(function(){
+                msg('Não consegui liberar. Confira a internet e se as regras do Firestore deixam o administrador apagar "concluiram" e "avaliacoes".',true);
+                s2.disabled=false; n3.disabled=false;
+              });
+            });
+            rodAut.appendChild(q2); rodAut.appendChild(s2); rodAut.appendChild(n3);
+          });
+          rod.appendChild(au);
+        }
+        var ap=document.createElement('button'); ap.type='button'; ap.className='ms-apaga'; ap.textContent='Já li, apagar';
+        ap.setAttribute('aria-label','Apagar esta mensagem, já foi lida');
+        ap.addEventListener('click',function(){
+          rod.innerHTML='';
+          var q=document.createElement('span'); q.className='ms-conf-q'; q.textContent='Apagar esta mensagem?';
+          var sim=document.createElement('button'); sim.type='button'; sim.className='ms-conf-b sim'; sim.textContent='Sim';
+          var nao=document.createElement('button'); nao.type='button'; nao.className='ms-conf-b nao'; nao.textContent='Não';
+          nao.addEventListener('click',function(){ rod.innerHTML=''; rod.appendChild(ap); });
+          sim.addEventListener('click',function(){
+            if(typeof window.colaboraApagaOpiniao!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
+            sim.disabled=true; nao.disabled=true;
+            window.colaboraApagaOpiniao(m.id).then(function(){
+              li.remove();
+              var resta=ul.querySelectorAll('.ms-item').length;
+              num.textContent=String(resta); num.hidden=!resta;
+              if(!resta){ msg(''); var v=document.createElement('li'); v.className='ms-vazio'; v.textContent='Ainda não chegou nenhuma mensagem.'; ul.appendChild(v); }
+              else msg(resta===1?'1 mensagem, da mais nova para a mais antiga':resta+' mensagens, da mais nova para a mais antiga');
+            }).catch(function(){
+              msg('Não consegui apagar. Confira a internet e se as regras do Firestore deixam o administrador apagar em "opinioes".',true);
+              sim.disabled=false; nao.disabled=false;
+            });
+          });
+          rod.appendChild(q); rod.appendChild(sim); rod.appendChild(nao);
+        });
+        rod.appendChild(ap); li.appendChild(rod); ul.appendChild(li);
+      });
+    }
+    function le(){
+      if(lendo) return;
+      if(typeof window.colaboraLeOpinioes!=='function'){ msg('As mensagens só aparecem no site publicado, ligado ao Firebase.',true); return; }
+      lendo=true; bt.disabled=true; msg('Carregando...');
+      window.colaboraLeOpinioes().then(desenha).catch(function(){
+        msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler a coleção "opinioes".',true);
+      }).then(function(){ lendo=false; bt.disabled=false; });
+    }
+    bt.addEventListener('click',le);
+    det.addEventListener('toggle',function(){ if(det.open) le(); });
+    /* ao abrir o painel Gerenciar, já lê para mostrar quantas mensagens existem na bolinha */
+    var pg=document.getElementById('ger');
+    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(pg.classList.contains('aberto')) le(); }).observe(pg,{attributes:true,attributeFilter:['class']});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+})();
+</script>
+<script>
+(function(){
+  var LIMITE=3;   /* mesmo limite da página de atividades: com 3 denúncias a ficha sai da vitrine */
+  function monta(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('fd-box')) return;
+    var box=document.createElement('div'); box.className='fd-box'; box.id='fd-box';
+    box.innerHTML='<details class="fd-det" id="fd-det"><summary>'
+      +'<svg class="fd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3"/><path class="fd-pano" d="M5 4h13l-3 4.5 3 4.5H5z" fill="currentColor"/></svg>'
+      +'<span>Fichas denunciadas</span><span class="fd-num" id="fd-num" hidden></span>'
+      +'<svg class="fd-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
+      +'<div class="fd-corpo"><div class="fd-barra"><div class="fd-info" id="fd-info" role="status" aria-live="polite"></div>'
+      +'<button class="fd-atualiza" id="fd-atualiza" type="button">Atualizar</button></div><ul class="fd-lista" id="fd-lista"></ul></div></details>';
+    var ref=document.getElementById('ms-box');
+    if(ref&&ref.parentNode===c) c.insertBefore(box,ref); else c.appendChild(box);
+
+    var det=box.querySelector('#fd-det'), num=box.querySelector('#fd-num'), info=box.querySelector('#fd-info'),
+        ul=box.querySelector('#fd-lista'), bt=box.querySelector('#fd-atualiza'), lendo=false;
+
+    function msg(t,erro){ info.textContent=t; info.className='fd-info'+(erro?' erro':''); }
+    function quando(ms){
+      if(!ms) return 'sem data';
+      try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
+    }
+    function vazio(){ var v=document.createElement('li'); v.className='fd-vazio'; v.textContent='Nenhuma ficha foi denunciada até agora.'; ul.appendChild(v); }
+    function conta(){ var n=ul.querySelectorAll('.fd-item').length; num.textContent=String(n); num.hidden=!n; det.classList.toggle('alerta',n>0); if(!n){ ul.innerHTML=''; vazio(); msg(''); } return n; }
+
+    function item(f){
+      var n=f.denuncias.length, fora=n>=LIMITE;
+      var li=document.createElement('li'); li.className='fd-item'+(fora?' fora':'');
+      var t=document.createElement('p'); t.className='fd-tit'; t.textContent=f.titulo||'(sem título)';   /* textContent: nada do que vem do banco vira código */
+      var m=document.createElement('p'); m.className='fd-meta';
+      var tg=document.createElement('span'); tg.className='fd-tag'; tg.textContent=n+(n===1?' denúncia':' denúncias'); m.appendChild(tg);
+      var st=document.createElement('span'); st.className='fd-tag'+(fora?'':' ok'); st.textContent=!f.existe?'ficha já apagada':(fora?'fora da vitrine':'ainda na vitrine'); m.appendChild(st);
+      var extra=[]; if(f.autor) extra.push('por '+f.autor); extra.push(f.curtidas+(f.curtidas===1?' coração':' corações'));
+      m.appendChild(document.createTextNode(extra.join(' · ')));
+      li.appendChild(t); li.appendChild(m);
+      var q=document.createElement('ul'); q.className='fd-quem';
+      f.denuncias.forEach(function(d){ var r=document.createElement('li'); r.textContent=(d.email||'(sem e-mail)')+' '; var s=document.createElement('span'); s.textContent='· '+quando(d.quando); r.appendChild(s); q.appendChild(r); });
+      li.appendChild(q);
+
+      var rod=document.createElement('div'); rod.className='fd-rodape'; li.appendChild(rod);
+      function botoes(){
+        rod.innerHTML='';
+        if(f.existe){
+          var lib=document.createElement('button'); lib.type='button'; lib.className='fd-b'; lib.textContent='Está tudo certo, liberar';
+          lib.addEventListener('click',function(){ confirma('Liberar a ficha? As denúncias dela serão apagadas e ela volta para a vitrine.','Sim, liberar',function(){ return window.colaboraLimpaDenuncias(f); },'Ficha liberada e denúncias apagadas.'); });
+          rod.appendChild(lib);
+        }
+        var ap=document.createElement('button'); ap.type='button'; ap.className='fd-b apaga'; ap.textContent=f.existe?'Apagar a ficha':'Limpar denúncias';
+        ap.addEventListener('click',function(){
+          if(f.existe) confirma('Apagar esta ficha de vez'+(f.seq?' (e as outras da mesma sequência)':'')+'? Não tem como desfazer.','Sim, apagar',function(){ return window.colaboraApagaFicha(f); },'Ficha apagada.');
+          else confirma('Apagar os registros de denúncia desta ficha?','Sim, limpar',function(){ return window.colaboraLimpaRegistros(f.id); },'Registros apagados.');
+        });
+        rod.appendChild(ap);
+      }
+      function confirma(pergunta,rotuloSim,acao,ok){
+        rod.innerHTML='';
+        var q2=document.createElement('span'); q2.className='fd-conf-q'; q2.textContent=pergunta;
+        var sim=document.createElement('button'); sim.type='button'; sim.className='fd-conf-b sim'; sim.textContent=rotuloSim;
+        var nao=document.createElement('button'); nao.type='button'; nao.className='fd-conf-b nao'; nao.textContent='Não';
+        nao.addEventListener('click',botoes);
+        sim.addEventListener('click',function(){
+          if(typeof window.colaboraApagaFicha!=='function'||typeof window.colaboraLimpaRegistros!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
+          sim.disabled=true; nao.disabled=true; msg('Aguarde...');
+          acao().then(function(){ li.remove(); conta(); msg(ok); })
+            .catch(function(){ msg('Não consegui. Confira a internet e se as regras do Firestore deixam o administrador apagar em "atividades" e "denuncias".',true); sim.disabled=false; nao.disabled=false; });
+        });
+        rod.appendChild(q2); rod.appendChild(sim); rod.appendChild(nao);
+      }
+      botoes();
+      return li;
+    }
+
+    function desenha(l){
+      ul.innerHTML='';
+      num.textContent=String(l.length); num.hidden=!l.length; det.classList.toggle('alerta',l.length>0);
+      if(!l.length){ msg(''); vazio(); return; }
+      var fora=l.filter(function(f){ return f.denuncias.length>=LIMITE; }).length;
+      msg(l.length+(l.length===1?' ficha denunciada':' fichas denunciadas')+(fora?', '+fora+(fora===1?' já fora da vitrine':' já fora da vitrine'):''));
+      l.forEach(function(f){ ul.appendChild(item(f)); });
+    }
+    function le(){
+      if(lendo) return;
+      if(typeof window.colaboraLeDenunciadas!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
+      lendo=true; bt.disabled=true; msg('Carregando...');
+      window.colaboraLeDenunciadas().then(desenha).catch(function(){
+        msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler "denuncias" e "atividades".',true);
+      }).then(function(){ lendo=false; bt.disabled=false; });
+    }
+    bt.addEventListener('click',le);
+    det.addEventListener('toggle',function(){ if(det.open) le(); });
+    /* ao abrir o painel Gerenciar, já lê para mostrar na bolinha vermelha quantas fichas foram denunciadas */
+    var pg=document.getElementById('ger');
+    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(pg.classList.contains('aberto')) le(); }).observe(pg,{attributes:true,attributeFilter:['class']});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+  window.addEventListener('load',function(){ setTimeout(monta,700); });
+})();
+</script>
+<script>
+(function(){
+  function monta(){
+    var c=document.getElementById('ger-corpo'), host=document.getElementById('lib-av-corpo');
+    if(!c||!host||document.getElementById('ac-av')) return;   /* espera a janela única da avaliação existir */
+    var box=document.createElement('section'); box.className='ac-av'; box.id='ac-av';
+    box.innerHTML='<h4 class="lav-h4">Quem já avaliou</h4>'
+      +'<div class="ac-topo"><div class="ac-anel" aria-hidden="true"><svg viewBox="0 0 84 84"><circle class="f" cx="42" cy="42" r="36"/><circle class="p" id="ac-arco" cx="42" cy="42" r="36"/></svg><b id="ac-pct">0%</b></div>'
+      +'<div class="ac-num"><strong id="ac-n">0<small id="ac-de"></small></strong><span id="ac-leg">avaliações concluídas</span></div></div>'
+      +'<div class="ac-resumo"><div class="ac-chip ok"><b id="ac-c-ok">0</b>já avaliaram</div><div class="ac-chip fal"><b id="ac-c-fal">0</b>faltam</div><div class="ac-chip ide"><b id="ac-c-ide">0</b>se identificaram</div></div>'
+      +'<div class="ac-barra"><div class="ac-info" id="ac-info" role="status" aria-live="polite"></div><button class="ac-atualiza" id="ac-atualiza" type="button">Atualizar</button></div>'
+      +'<div class="ac-abas" role="tablist"><button class="ac-aba" id="ac-aba-ok" type="button" role="tab" aria-selected="true">Já avaliaram</button><button class="ac-aba" id="ac-aba-fal" type="button" role="tab" aria-selected="false">Ainda faltam</button></div>'
+      +'<ul class="ac-lista" id="ac-ok" role="tabpanel"></ul><ul class="ac-lista" id="ac-fal" role="tabpanel" hidden></ul>'
+      +'<button class="ac-baixa" id="ac-baixa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4.5 20h15"/></svg><span>Baixar dados da avaliação</span></button>'
+      +'<button class="ac-limpa" id="ac-limpa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Limpar dados do Firebase</span></button>';
+    /* dentro da janela única "Avaliação da experiência" */
+    host.appendChild(box);
+
+    function $(i){ return document.getElementById(i); }
+    var info=$('ac-info'), bt=$('ac-atualiza'), lendo=false;
+    function msg(t,erro){ info.textContent=t; info.className='ac-info'+(erro?' erro':''); }
+    function quando(ms){
+      if(!ms) return '';
+      try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
+    }
+    function inicial(s){ s=String(s||'').trim(); return s?s.charAt(0):'?'; }
+    function item(o,falta){
+      var li=document.createElement('li'); li.className='ac-item'+(falta?' falta':'');
+      var ini=document.createElement('span'); ini.className='ac-av-ini'; ini.setAttribute('aria-hidden','true'); ini.textContent=inicial(o.nome||o.email);
+      var q=document.createElement('span'); q.className='ac-quem';
+      if(o.nome){ var n=document.createElement('span'); n.className='ac-nome'; n.textContent=o.nome; q.appendChild(n); }
+      var m=document.createElement('span'); m.className=o.nome?'ac-mail':'ac-nome'; m.textContent=o.email; q.appendChild(m);   /* textContent: nada do que vem do banco vira código */
+      if(!falta&&o.quando){ var d=document.createElement('span'); d.className='ac-data'; d.textContent='Concluiu em '+quando(o.quando); q.appendChild(d); }
+      var tg=document.createElement('span'); tg.className='ac-tag'; tg.textContent=falta?'Falta':'Concluiu';
+      li.appendChild(ini); li.appendChild(q); li.appendChild(tg);
+      if(!falta){
+        var ap=document.createElement('button'); ap.type='button'; ap.className='ac-apaga'; ap.textContent='Apagar';
+        ap.setAttribute('aria-label','Apagar a avaliação concluída de '+(o.nome||o.email)+' para ela poder refazer');
+        ap.addEventListener('click',function(){ confirmaApaga(li,o); });
+        li.appendChild(ap);
+      }
+      return li;
+    }
+    /* troca a linha por "Apagar? Sim / Não"; o professor volta a poder avaliar e o botão roxo reaparece para ele */
+    function confirmaApaga(li,o){
+      var ant=[].slice.call(li.childNodes); li.innerHTML=''; li.classList.add('ac-conf');
+      var q=document.createElement('span'); q.className='ac-conf-q';
+      q.appendChild(document.createTextNode('Apagar esta avaliação concluída?'));
+      var sm=document.createElement('small'); sm.textContent=(o.nome?o.nome+' · ':'')+o.email+' poderá avaliar de novo.'; q.appendChild(sm);
+      var bs=document.createElement('span'); bs.className='ac-conf-b';
+      var sim=document.createElement('button'); sim.type='button'; sim.className='sim'; sim.textContent='Sim';
+      var nao=document.createElement('button'); nao.type='button'; nao.className='nao'; nao.textContent='Não';
+      nao.addEventListener('click',function(){ li.innerHTML=''; li.classList.remove('ac-conf'); ant.forEach(function(x){ li.appendChild(x); }); });
+      sim.addEventListener('click',function(){
+        if(typeof window.colaboraApagaConcluido!=='function'){ msg('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
+        sim.disabled=true; nao.disabled=true; msg('Apagando...');
+        window.colaboraApagaConcluido(o.id,o.email).then(function(){ msg('Apagado. '+o.email+' já pode avaliar de novo.'); le(); })
+          .catch(function(){ msg('Não consegui apagar. Confira a internet e se as regras do Firestore deixam o administrador apagar em "concluiram".',true); sim.disabled=false; nao.disabled=false; });
+      });
+      bs.appendChild(sim); bs.appendChild(nao); li.appendChild(q); li.appendChild(bs);
+    }
+    function vazio(ul,t){ var v=document.createElement('li'); v.className='ac-vazio'; v.textContent=t; ul.appendChild(v); }
+
+    function desenha(concluidos,participantes){
+      /* administradores não contam como participantes */
+      var ehAdm=function(m){ return m==='dhuardogrdb@gmail.com'; };
+      var feitos={}; concluidos.forEach(function(x){ if(x.email&&!ehAdm(x.email)) feitos[x.email]=x; });
+      var lista=concluidos.filter(function(x){ return x.email&&!ehAdm(x.email); }).sort(function(a,b){ return (b.quando||0)-(a.quando||0); });
+      var temLista=participantes&&participantes.length;
+      var faltam=temLista?participantes.filter(function(m){ return !ehAdm(m)&&!feitos[m]; }):[];
+      var total=temLista?participantes.filter(function(m){ return !ehAdm(m); }).length:0;
+      var n=lista.length, ide=lista.filter(function(x){ return !!x.nome; }).length;
+      var pct=total?Math.min(100,Math.round(n/total*100)):0;
+
+      $('ac-n').firstChild.nodeValue=String(n);
+      $('ac-de').textContent=total?' de '+total:'';
+      $('ac-leg').textContent=n===1?'avaliação concluída':'avaliações concluídas';
+      $('ac-pct').textContent=total?pct+'%':'';
+      $('ac-arco').style.strokeDashoffset=String(226.2*(1-(total?pct/100:0)));
+      $('ac-c-ok').textContent=String(n); $('ac-c-fal').textContent=temLista?String(faltam.length):'–'; $('ac-c-ide').textContent=String(ide);
+      $('ac-aba-ok').textContent='Já avaliaram ('+n+')';
+      $('ac-aba-fal').textContent='Ainda faltam ('+(temLista?faltam.length:0)+')';
+
+      var ulOk=$('ac-ok'), ulFal=$('ac-fal'); ulOk.innerHTML=''; ulFal.innerHTML='';
+      if(!lista.length) vazio(ulOk,'Ninguém concluiu a avaliação ainda.');
+      lista.forEach(function(o){ ulOk.appendChild(item(o,false)); });
+      if(!temLista) vazio(ulFal,'Cadastre os e-mails dos professores em "Professores participantes" para ver quem falta.');
+      else if(!faltam.length) vazio(ulFal,'Todos os participantes já avaliaram. 🎉');
+      else faltam.forEach(function(m){ ulFal.appendChild(item({email:m},true)); });
+      msg(n===0?'':'Atualizado agora há pouco');
+      window._lavN=n; window._lavTotal=total;
+      window._lavResumo=total?(n+' de '+total+' já avaliaram'):(n===1?'1 já avaliou':n+' já avaliaram');   /* aparece na linha de resumo da janela fechada */
+      if(window.colaboraAtualizaResumoAv) window.colaboraAtualizaResumoAv();
+    }
+
+    function aba(qual){
+      var ok=qual==='ok';
+      $('ac-aba-ok').setAttribute('aria-selected',ok?'true':'false'); $('ac-aba-fal').setAttribute('aria-selected',ok?'false':'true');
+      $('ac-ok').hidden=!ok; $('ac-fal').hidden=ok;
+    }
+    $('ac-aba-ok').addEventListener('click',function(){ aba('ok'); });
+    $('ac-aba-fal').addEventListener('click',function(){ aba('fal'); });
+
+    function le(){
+      if(lendo) return;
+      if(typeof window.colaboraLeConcluidos!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
+      lendo=true; bt.disabled=true; msg('Carregando...');
+      var pLista=(typeof window.colaboraLeLista==='function')?window.colaboraLeLista().catch(function(){ return []; }):Promise.resolve([]);
+      Promise.all([window.colaboraLeConcluidos(),pLista]).then(function(r){ desenha(r[0],r[1]||[]); })
+        .catch(function(){ msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler "concluiram".',true); })
+        .then(function(){ lendo=false; bt.disabled=false; });
+    }
+    bt.addEventListener('click',le);
+    /* ---- baixar todas as respostas da avaliação em planilha (CSV, abre no Excel / Google Planilhas) ---- */
+    function achata(v,pref,saida){
+      if(v==null) return;
+      if(v&&typeof v.toDate==='function'){ try{ saida[pref]=v.toDate().toLocaleString('pt-BR'); }catch(e){ saida[pref]=''; } return; }
+      if(Array.isArray(v)){
+        if(v.every(function(x){ return x==null||typeof x!=='object'; })){ saida[pref]=v.join('; '); return; }
+        v.forEach(function(x,i){ achata(x,pref+' '+(i+1),saida); }); return;
+      }
+      if(typeof v==='object'){ Object.keys(v).sort().forEach(function(k){ achata(v[k],pref?pref+' - '+k:k,saida); }); return; }
+      saida[pref]=String(v);
+    }
+    function celula(t){ t=(t==null?'':String(t)); return /[";\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; }
+    function montaCsv(respostas){
+      var linhas=respostas.map(function(r){ var o={}; achata(r.dados,'',o); return o; });
+      var cols=[], vistos={};
+      linhas.forEach(function(o){ Object.keys(o).forEach(function(k){ if(!vistos[k]){ vistos[k]=1; cols.push(k); } }); });
+      var out=[cols.map(celula).join(';')];
+      linhas.forEach(function(o){ out.push(cols.map(function(k){ return celula(o[k]); }).join(';')); });
+      return '\ufeff'+out.join('\r\n');
+    }
+    var baixando=false, btB=$('ac-baixa');
+    btB.addEventListener('click',function(){
+      if(baixando) return;
+      if(typeof window.colaboraLeRespostas!=='function'){ msg('Isto só funciona no site publicado, ligado ao Firebase.',true); return; }
+      baixando=true; btB.disabled=true; msg('Preparando a planilha...');
+      window.colaboraLeRespostas().then(function(r){
+        if(!r.length){ msg('Ainda não há respostas para baixar.'); return; }
+        var blob=new Blob([montaCsv(r)],{type:'text/csv;charset=utf-8'});
+        var a=document.createElement('a'), u=URL.createObjectURL(blob);
+        a.href=u; a.download='colabora-prof-avaliacao-da-experiencia.csv'; a.rel='noopener'; a.style.display='none';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(u); },4000);
+        msg('Planilha pronta: '+r.length+(r.length===1?' resposta.':' respostas.'));
+      }).catch(function(){ msg('Não consegui baixar agora. Confira a internet e se as regras do Firestore deixam o administrador ler "avaliacoes".',true); })
+        .then(function(){ baixando=false; btB.disabled=false; });
+    });
+    /* ---- limpar os dados da avaliação no Firebase (confirma em dois toques, para não apagar sem querer) ---- */
+    var btL=$('ac-limpa'), limpando=false, tmL=null, textoL=btL.querySelector('span').textContent;
+    function desarmaL(){ clearTimeout(tmL); btL.classList.remove('confirma'); btL.querySelector('span').textContent=textoL; }
+    btL.addEventListener('click',function(){
+      if(limpando) return;
+      if(typeof window.colaboraLimpaAvaliacao!=='function'){ msg('Isto só funciona no site publicado, ligado ao Firebase.',true); return; }
+      if(!btL.classList.contains('confirma')){
+        btL.classList.add('confirma'); btL.querySelector('span').textContent='Toque de novo para apagar TUDO';
+        msg('Isto apaga todas as respostas e zera o gráfico. Não tem como desfazer.',true);
+        tmL=setTimeout(function(){ desarmaL(); msg(''); },6000);
+        return;
+      }
+      desarmaL(); limpando=true; btL.disabled=true; msg('Limpando...');
+      window.colaboraLimpaAvaliacao().then(function(r){
+        msg('Pronto! Apaguei '+r.respostas+(r.respostas===1?' resposta':' respostas')+' e '+r.concluiram+(r.concluiram===1?' registro':' registros')+' de quem concluiu. Tudo limpo.');
+        lendo=false; le();
+      }).catch(function(){ msg('Não consegui limpar. Confira a internet e se as regras do Firestore deixam o administrador apagar em "avaliacoes" e "concluiram".',true); })
+        .then(function(){ limpando=false; btL.disabled=false; });
+    });
+    /* lê ao abrir o painel Gerenciar e se atualiza sozinho de tempos em tempos enquanto ele estiver aberto */
+    var pg=document.getElementById('ger'), tm=null;
+    function aberto(){ return !!(pg&&pg.classList.contains('aberto')); }
+    function ciclo(){ clearTimeout(tm); if(aberto()&&!document.hidden) le(); tm=setTimeout(ciclo,30000); }
+    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(aberto()) ciclo(); }).observe(pg,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden&&aberto()) le(); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+  window.addEventListener('load',function(){ setTimeout(monta,600); });
+})();
+</script>
+<script>
+(function(){
+  var DIAS=['Seg','Ter','Qua','Qui','Sex'], BL=['1ª e 2ª','3ª e 4ª','5ª e 6ª','7ª e 8ª'];
+  function monta(){
+    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('hr-box')) return;
+    var box=document.createElement('div'); box.className='ms-box hr-box'; box.id='hr-box';
+    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Horários dos professores</span><span class="ms-num" id="hr-num" hidden></span>'
+      +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
+      +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="hr-info" role="status" aria-live="polite"></div><button class="ms-atualiza" id="hr-atualiza" type="button">Atualizar</button></div><div id="hr-lista"></div></div></details>';
+    var ref=document.getElementById('ms-box');
+    if(ref&&ref.parentNode===c) c.insertBefore(box,ref); else c.appendChild(box);
+    var det=box.querySelector('#hr-det'), num=box.querySelector('#hr-num'), info=box.querySelector('#hr-info'), lista=box.querySelector('#hr-lista'), bt=box.querySelector('#hr-atualiza'), lendo=false;
+    function msg(t,erro){ info.textContent=t; info.className='ms-info'+(erro?' erro':''); }
+    function bloco(v){ return String(v||'').split('|').filter(Boolean).join(', '); }
+    function div(cls,txt){ var d=document.createElement('div'); if(cls) d.className=cls; d.textContent=txt; return d; }
+    function card(p){
+      var w=document.createElement('div'); w.className='hr-prof';
+      var n=document.createElement('p'); n.className='hr-nome'; n.textContent=p.nome||p.email||'(sem nome)'; w.appendChild(n);
+      if(p.nome&&p.email){ var m=document.createElement('p'); m.className='hr-mail'; m.textContent=p.email; w.appendChild(m); }
+      var g=document.createElement('div'); g.className='hr-grade'; g.appendChild(div('c',''));
+      DIAS.forEach(function(d){ g.appendChild(div('c',d)); });
+      var temAlgo=false;
+      for(var b=0;b<4;b++){
+        g.appendChild(div('c',BL[b]));
+        for(var d=0;d<5;d++){
+          var v=bloco(p.rotina&&p.rotina[d]&&p.rotina[d][b]);
+          if(v) temAlgo=true;
+          g.appendChild(v?div('',v):div('l','livre'));
+        }
+      }
+      if(!temAlgo){ var s=document.createElement('p'); s.className='hr-leg'; s.textContent='Ainda não montou o horário semanal.'; w.appendChild(s); }
+      else { w.appendChild(g); var lg=document.createElement('p'); lg.className='hr-leg'; lg.textContent='"livre" = aula sem turma marcada (possível horário de planejamento).'; w.appendChild(lg); }
+      return w;
+    }
+    function desenha(l){
+      l.sort(function(a,b){ return (a.nome||a.email).localeCompare(b.nome||b.email,'pt-BR'); });
+      lista.innerHTML=''; num.textContent=String(l.length); num.hidden=!l.length;
+      if(!l.length){ msg('Nenhum professor salvou horário ainda.'); return; }
+      msg(l.length+(l.length===1?' professor':' professores'));
+      l.forEach(function(p){ lista.appendChild(card(p)); });
+    }
+    function le(){
+      if(lendo) return;
+      if(typeof window.colaboraLeHorarios!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
+      lendo=true; bt.disabled=true; msg('Carregando...');
+      window.colaboraLeHorarios().then(desenha).catch(function(){ msg('Não consegui ler. Confira a internet e se as regras do Firestore deixam o administrador ler os dados dos professores.',true); })
+        .then(function(){ lendo=false; bt.disabled=false; });
+    }
+    bt.addEventListener('click',le);
+    det.addEventListener('toggle',function(){ if(det.open) le(); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
+  window.addEventListener('load',function(){ setTimeout(monta,900); });
+})();
+</script>
+</body>
+</html>
