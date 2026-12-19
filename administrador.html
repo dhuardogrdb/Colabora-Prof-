@@ -455,6 +455,76 @@ body.embutido .tt-aviso{display:none!important}
 <button id="nav-gerenciar" type="button" hidden aria-hidden="true" tabindex="-1"></button>
 <div class="ger-bloqueio" id="ger-bloqueio"><div id="ger-bloq-t">Verificando seu acesso…</div><small id="ger-bloq-s"></small></div>
 <script>
+/* ===== MODO TESTE (só para mexer no visual do painel fora do site publicado) =====
+   Liga sozinho quando a página abre numa pré-visualização (Claude, arquivo local, localhost) ou com ?teste no endereço
+   fora de um site real. No site publicado (GitHub Pages etc.) NUNCA liga: lá vale só o login de verdade.
+   Faz duas coisas: tira o bloqueio de "Área só para o administrador" e responde as leituras com dados de exemplo
+   guardados só na memória da página. Nada vai para o Firebase. */
+(function(){
+  var h=location.hostname||'', p=location.protocol;
+  var real=/(\.github\.io|\.web\.app|\.firebaseapp\.com|\.pages\.dev|\.netlify\.app|\.vercel\.app)$/i.test(h) || (h && h!=='localhost' && h!=='127.0.0.1' && !/(claude|anthropic|usercontent|artifacts?)/i.test(h) && p.indexOf('http')===0 && !/^\d+\.\d+\.\d+\.\d+$/.test(h));
+  var pre=(p==='file:'||p==='blob:'||p==='about:'||p==='data:'||h==='localhost'||h==='127.0.0.1'||/(claude|anthropic|usercontent|artifacts?)/i.test(h)||h==='');
+  var pede=/[?&]teste(=|&|$)/.test(location.search);
+  var liga = pre || (pede && !real);
+  window.COLABORA_MODO_TESTE = !!liga;
+  if(!liga) return;
+
+  /* dados de exemplo, só na memória */
+  var lista=['ana.exemplo@escola.com','bruno.exemplo@escola.com','carla.exemplo@escola.com'];
+  var admins=['segundo.admin@exemplo.com'];
+  var cfg={liberada:false,inicioUso:null,semanas:null};
+  var agora=Date.now();
+  var ok=function(v){ return Promise.resolve(v); };
+
+  /* o painel só olha estas funções; se o Firebase real existir, ele sobrescreve depois (o que não acontece fora do site) */
+  var F={
+    colaboraNuvemAtiva:true,
+    colaboraEmailAtual:function(){ return 'dhuardogrdb@gmail.com'; },
+    colaboraEhPrincipal:function(){ return true; },
+    colaboraEhAdmin:function(){ return ok(true); },
+    colaboraLeLista:function(){ return ok(lista.slice()); },
+    colaboraGravaLista:function(l){ lista=(l||[]).slice(); return ok(); },
+    colaboraLeAdmins:function(){ return ok(admins.slice()); },
+    colaboraAdicionaAdmin:function(m){ m=String(m||'').toLowerCase(); if(admins.indexOf(m)<0) admins.push(m); return ok(); },
+    colaboraRemoveAdmin:function(m){ admins=admins.filter(function(x){ return x!==String(m||'').toLowerCase(); }); return ok(); },
+    colaboraAvaliacaoLiberada:function(){ return cfg.liberada; },
+    colaboraGravaAvaliacao:function(v){ cfg.liberada=(v===true); return ok(); },
+    colaboraGravaPeriodo:function(i,s){ cfg.inicioUso=String(i); cfg.semanas=Number(s); return ok(); },
+    colaboraLimpaPeriodo:function(){ cfg.inicioUso=null; cfg.semanas=null; return ok(); },
+    colaboraLeRespostas:function(){ return ok([]); },
+    colaboraLeConcluidos:function(){ return ok([{id:'1',email:'ana.exemplo@escola.com',nome:'Ana Exemplo',quando:agora-864e5}]); },
+    colaboraLeOpinioes:function(){ return ok([{id:'o1',texto:'Exemplo de mensagem enviada por um professor.',quando:agora-36e5}]); },
+    colaboraLeDenunciadas:function(){ return ok([]); },
+    colaboraLeMateriais:function(){ return ok(['Bola','Cones','Cordas']); },
+    colaboraLePresenca:function(){ return ok([{email:'ana.exemplo@escola.com',quando:agora-15e3}]); },
+    colaboraLeHorarios:function(){ return ok([]); },
+    colaboraApagaOpiniao:function(){ return ok(); },
+    colaboraApagaFicha:function(){ return ok(); },
+    colaboraApagaTentativa:function(){ return ok(); },
+    colaboraApagaConcluido:function(){ return ok(); },
+    colaboraLimpaAvaliacao:function(){ return ok(); },
+    colaboraLimpaDenuncias:function(){ return ok(); },
+    colaboraLimpaRegistros:function(){ return ok(); }
+  };
+  Object.keys(F).forEach(function(k){ if(typeof window[k]==='undefined') window[k]=F[k]; });
+
+  /* libera a tela assim que ela existir */
+  function libera(){
+    var b=document.getElementById('ger-bloqueio'); if(b) b.hidden=true;
+    if(typeof window.colaboraAdmin==='function') window.colaboraAdmin(true);
+    var faixa=document.getElementById('modo-teste-faixa');
+    if(!faixa&&document.body){
+      faixa=document.createElement('div'); faixa.id='modo-teste-faixa';
+      faixa.textContent='MODO TESTE · dados de exemplo · nada é salvo';
+      faixa.style.cssText='position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;padding:5px 12px;border-radius:99px;background:#7a2e0b;color:#fff;font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;opacity:.92';
+      document.body.appendChild(faixa);
+    }
+  }
+  document.addEventListener('DOMContentLoaded',function(){ libera(); setTimeout(libera,300); setTimeout(libera,1500); });
+  window.addEventListener('load',function(){ setTimeout(libera,100); });
+})();
+</script>
+<script>
 /* Antes de tudo: o Firebase (mais abaixo) chama window.colaboraAdmin(true/false) quando descobre quem está logado. */
 (function(){
   var emb=false; try{ emb=window.parent!==window; }catch(e){ emb=true; }

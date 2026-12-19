@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1724,168 +1723,6 @@
 @keyframes ptgira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.pt-spin{animation-duration:2.4s}}
 </style>
-<script>
-/* ===== GERENCIAR: lista de e-mails dos professores participantes (só o administrador vê esta área) ===== */
-(function(){
-  function monta(){
-    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('pt-box')) return;
-    var d=document.createElement('div'); d.className='pt-box'; d.id='pt-box';
-    d.innerHTML='<div class="pt-admin" id="pt-admin"><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail" id="pt-ad-mail">dhuardogrdb@gmail.com</p>'
-      +'<div class="pt-ad-linha"><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p><button class="pt-ad-mais" id="pt-adm-mais" type="button" hidden aria-expanded="false" aria-label="Adicionar outro administrador">+</button></div>'
-      +'<div class="pt-ad-novo" id="pt-adm-novo" hidden><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="e-mail do outro administrador" autocomplete="off" autocapitalize="none"><button class="pt-add pt-add-adm" id="pt-adm-add" type="button">Adicionar</button></div></div>'
-      +'<div class="pt-ad-info" id="pt-adm-info" role="status" aria-live="polite"></div>'
-      +'<ul class="pt-ad-lista" id="pt-adm-lista"></ul></div>'
-      +'<details class="pt-prof pt-aba" id="pt-prof"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Professores participantes</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pt-aba-corpo"><button class="pt-ad-largo" id="pt-prof-mais" type="button" aria-expanded="false"><span class="pt-largo-mais" aria-hidden="true">+</span><span>Adicionar novos participantes</span></button>'
-      +'<div class="pt-ad-novo" id="pt-prof-novo" hidden><p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
-      +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div></div>'
-      +'<div class="pt-prof-rot pt-lista-rot">Lista de professores participantes</div>'
-      +'<div class="pt-resumo-linha"><div class="pt-info" id="pt-info" role="status" aria-live="polite"></div><div class="pt-status" id="pt-status" role="status" aria-live="polite"></div></div><ul class="pt-lista" id="pt-lista"><li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Carregando professores participantes...</span></li></ul></div></details>';
-    c.insertBefore(d,c.firstChild);
-    var lista=[], ul=d.querySelector('#pt-lista'), inf=d.querySelector('#pt-info'), inp=d.querySelector('#pt-email');
-    var profMais=d.querySelector('#pt-prof-mais'), profNovo=d.querySelector('#pt-prof-novo');
-    function fechaProf(){ profNovo.hidden=true; profMais.classList.remove('aberto'); profMais.setAttribute('aria-expanded','false'); }
-    profMais.addEventListener('click',function(){
-      var abre=profNovo.hidden; profNovo.hidden=!abre; profMais.classList.toggle('aberto',abre); profMais.setAttribute('aria-expanded',abre?'true':'false');
-      info(''); if(abre) inp.focus();
-    });
-    var ADMIN_EMAIL='dhuardogrdb@gmail.com';
-    function info(t,e){ inf.textContent=t; inf.className='pt-info'+(e?' erro':''); }
-    function carregando(t){ ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span></span></li>'; ul.querySelector('li span:last-child').textContent=t; }
-    /* pergunta "Quer mesmo apagar?" dentro da própria linha; enquanto ela está aberta a lista não se redesenha sozinha */
-    function confirmar(li,texto,detalhe,sim){
-      var ant=[].slice.call(li.childNodes); confirmando=true; li.innerHTML=''; li.classList.add('pt-conf');
-      var q=document.createElement('span'); q.className='pt-conf-q'; q.appendChild(document.createTextNode(texto));
-      var sm=document.createElement('small'); sm.textContent=detalhe; q.appendChild(sm);
-      var bs=document.createElement('span'); bs.className='pt-conf-b';
-      var s=document.createElement('button'); s.type='button'; s.className='sim'; s.textContent='Sim';
-      var n=document.createElement('button'); n.type='button'; n.className='nao'; n.textContent='Não';
-      n.addEventListener('click',function(){ confirmando=false; li.innerHTML=''; li.classList.remove('pt-conf'); ant.forEach(function(x){ li.appendChild(x); }); });
-      s.addEventListener('click',function(){ confirmando=false; sim(); });
-      bs.appendChild(s); bs.appendChild(n); li.appendChild(q); li.appendChild(bs);
-    }
-    function estaOnline(m){ var t=presenca[m]; return !!t&&(Date.now()-t)<ONLINE_MS; }
-    function desenha(){
-      ul.innerHTML='';
-      var ordem=lista.map(function(m,i){return {m:m,i:i};}).filter(function(x){return !ehAdm(x.m);});
-      ordem.sort(function(a,b){ return (estaOnline(b.m)?1:0)-(estaOnline(a.m)?1:0); });
-      ordem.forEach(function(x){ var m=x.m, i=x.i, on=estaOnline(m);
-        var li=document.createElement('li');
-        var quem=document.createElement('span'); quem.className='pt-quem';
-        var bola=document.createElement('i'); bola.className='pt-bola'+(on?' on':''); bola.setAttribute('aria-hidden','true');
-        var tx=document.createElement('span'); var em=document.createElement('span'); em.textContent=m;
-        var sm=document.createElement('small'); sm.className=on?'on':''; sm.textContent=on?'Online agora':'Não está online';
-        tx.appendChild(em); tx.appendChild(sm); quem.appendChild(bola); quem.appendChild(tx);
-        var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
-        b.addEventListener('click',function(){ confirmar(li,'Quer mesmo apagar este participante?',m,function(){ salva(lista.filter(function(x){return x!==m;}),'Removido.'); }); });
-        li.appendChild(quem); li.appendChild(b); ul.appendChild(li); });
-      var np=ordem.length, on=ordem.filter(function(x){return estaOnline(x.m);}).length;
-      info(np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante':' professores participantes')+'');
-    }
-    function salva(nova,ok){
-      if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
-      info('Salvando...'); ocupadoGravando=true;
-      nova=nova.filter(function(x){return !ehAdm(x);});
-      window.colaboraGravaLista(nova).then(function(){ lista=nova; ocupadoGravando=false; desenha(); info(ok); agenda(INTERVALO); }).catch(function(){ ocupadoGravando=false; info('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
-    }
-    d.querySelector('#pt-add').addEventListener('click',function(){
-      var m=inp.value.trim().toLowerCase();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ info('Esse e-mail não parece certo.',true); return; }
-      if(ehAdm(m)){ info('Esse e-mail é de administrador, que não entra como participante.',true); return; }
-      if(lista.indexOf(m)>=0){ info('Esse e-mail já está na lista.',true); return; }
-      var nova=lista.concat([m]); inp.value=''; fechaProf(); salva(nova,'Adicionado.');
-    });
-    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
-    /* ---- administradores extras (só o administrador principal vê e mexe neste cartão) ---- */
-    var admBox=d.querySelector('#pt-adm-mais'), novoBox=d.querySelector('#pt-adm-novo'), admUl=d.querySelector('#pt-adm-lista'), admInf=d.querySelector('#pt-adm-info'), admInp=d.querySelector('#pt-adm-email'), admMailEl=d.querySelector('#pt-ad-mail');
-    var admins=[];
-    function admInfo(t,e){ admInf.textContent=t; admInf.className='pt-ad-info'+(e?' erro':''); }
-    function ehAdm(m){ return m===ADMIN_EMAIL||admins.indexOf(m)>=0; }
-    function desenhaAdm(){
-      admUl.innerHTML='';
-      admins.forEach(function(m){
-        var li=document.createElement('li'), tx=document.createElement('span'), em=document.createElement('span'), sm=document.createElement('small');
-        em.textContent=m; sm.textContent='Administrador'; tx.appendChild(em); tx.appendChild(sm); li.appendChild(tx);
-        var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover administrador '+m); b.textContent='×';
-        b.addEventListener('click',function(){
-          if(typeof window.colaboraRemoveAdmin!=='function'){ admInfo('O Firebase ainda está conectando. Tente de novo.',true); return; }
-          confirmar(li,'Quer mesmo apagar este administrador?',m,function(){
-            admInfo('Removendo...');
-            window.colaboraRemoveAdmin(m).then(function(){ admins=admins.filter(function(x){return x!==m;}); desenhaAdm(); desenha(); admInfo('Removido.'); }).catch(function(){ admInfo('Não consegui remover. Confira a internet.',true); desenhaAdm(); });
-          });
-        });
-        li.appendChild(b); admUl.appendChild(li);
-      });
-    }
-    function fechaNovo(){ novoBox.hidden=true; admBox.classList.remove('aberto'); admBox.setAttribute('aria-expanded','false'); }
-    admBox.addEventListener('click',function(){
-      var abre=novoBox.hidden; novoBox.hidden=!abre; admBox.classList.toggle('aberto',abre); admBox.setAttribute('aria-expanded',abre?'true':'false');
-      if(abre){ admInfo(''); admInp.focus(); } else admInfo('');
-    });
-    d.querySelector('#pt-adm-add').addEventListener('click',function(){
-      var m=admInp.value.trim().toLowerCase();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ admInfo('Esse e-mail não parece certo.',true); return; }
-      if(ehAdm(m)){ admInfo('Esse e-mail já é de administrador.',true); return; }
-      if(lista.indexOf(m)>=0){ admInfo('Esse e-mail está na lista de professores. Remova de lá primeiro.',true); return; }
-      if(typeof window.colaboraAdicionaAdmin!=='function'){ admInfo('O Firebase ainda está conectando. Tente de novo.',true); return; }
-      admInfo('Salvando...');
-      window.colaboraAdicionaAdmin(m).then(function(){ admins=admins.concat([m]).sort(); admInp.value=''; fechaNovo(); desenhaAdm(); desenha(); admInfo('Adicionado. Essa pessoa já pode entrar como administradora.'); }).catch(function(){ admInfo('Não consegui salvar. Confira a internet e se você está logado como administrador principal.',true); });
-    });
-    admInp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-adm-add').click(); } });
-    desenhaAdm();
-
-    /* ---- carregamento com atualização automática: nunca precisa sair e entrar no site ---- */
-    var st=d.querySelector('#pt-status'), presenca={}, ONLINE_MS=60000;
-    /* três estados só: atualizando (girozinho) · lista atualizada · não encontrou o Firebase */
-    function status(tipo){
-      st.className='pt-status'+(tipo==='ok'?' ok':tipo==='erro'?' erro':'');
-      if(tipo==='ok') st.innerHTML='<span class="pt-check" aria-hidden="true">✓</span><span>Lista atualizada</span>';
-      else if(tipo==='erro') st.innerHTML='<span class="pt-spin" aria-hidden="true"></span><span>Não encontrou o Firebase. Ainda atualizando...</span>';
-      else st.innerHTML='<span class="pt-spin" aria-hidden="true"></span><span>Atualizando...</span>';
-    }
-    status('carregando');
-    var confirmando=false, jaLeu=false, lendo=false, ocupadoGravando=false, timer=null, tent=0, INTERVALO=5000;
-    function agenda(ms){ clearTimeout(timer); timer=setTimeout(carrega,ms||INTERVALO); }
-    function carrega(){
-      clearTimeout(timer);
-      if(document.hidden||!painelAberto()){ agenda(INTERVALO); return; }   /* só trabalha com o painel aberto e a tela visível */
-      if(lendo) return;
-      if(typeof window.colaboraLeLista!=='function'){
-        tent++;
-        if(!jaLeu){ status(tent<=6?'carregando':'erro'); if(tent>40){ ul.innerHTML=''; } else if(!ul.children.length) carregando('Conectando ao banco de dados...'); }
-        else status('erro');
-        agenda(tent<=40?500:INTERVALO); return;
-      }
-      lendo=true;
-      if(!jaLeu){ info(''); carregando('Carregando professores participantes...'); status('carregando'); }
-      var pPres=(typeof window.colaboraLePresenca==='function')?window.colaboraLePresenca().catch(function(){ return presenca; }):Promise.resolve(presenca);
-      var principal=!!(window.colaboraEhPrincipal&&window.colaboraEhPrincipal());
-      var pAdm=(principal&&window.colaboraLeAdmins)?window.colaboraLeAdmins().catch(function(){ return admins; }):Promise.resolve(admins);
-      Promise.all([window.colaboraLeLista(),pPres,pAdm]).then(function(r){
-        lendo=false; jaLeu=true; tent=0;
-        if(!ocupadoGravando&&!confirmando){ admins=(r[2]||[]).filter(function(x){return x!==ADMIN_EMAIL;}); lista=r[0]; presenca=r[1]||{}; desenhaAdm(); desenha(); }
-        admBox.hidden=!principal; admUl.hidden=!principal; if(!principal) fechaNovo();
-        if(window.colaboraEmailAtual&&admMailEl){ var em=window.colaboraEmailAtual(); if(em) admMailEl.textContent=em; }
-        status('ok');
-        agenda(INTERVALO);
-      }).catch(function(){
-        lendo=false;
-        if(!jaLeu) ul.innerHTML='<li class="pt-carrega"><span class="pt-spin" aria-hidden="true"></span><span>Tentando de novo...</span></li>';
-        status('erro');
-        agenda(INTERVALO);
-      });
-    }
-    function painelAberto(){ var p=document.getElementById('ger'); return !!(p&&p.classList.contains('aberto')); }
-    /* ao abrir o painel, volta a ler na hora; ao voltar para a aba, também */
-    var pg=document.getElementById('ger');
-    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(painelAberto()) agenda(50); }).observe(pg,{attributes:true,attributeFilter:['class']});
-    document.addEventListener('visibilitychange',function(){ if(!document.hidden) agenda(50); });
-    window.addEventListener('online',function(){ agenda(50); });
-    carrega();
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
-  window.addEventListener('load',function(){ setTimeout(monta,300); });
-})();
-</script>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt-t"><div class="gt-c">
 <div class="gt-ceu" aria-hidden="true">
 <span class="gt-sol"></span><span class="gt-nuvem gt-n1"></span><span class="gt-nuvem gt-n2"></span>
@@ -2875,6 +2712,21 @@ function qrMatriz(texto){
 .eu .boas-ola{white-space:normal!important;font-size:clamp(20px,5vw,34px)!important;line-height:1.05}
 .eu .boas-bem{white-space:normal!important;text-align:left!important;font-size:clamp(12px,3.1vw,15px)!important;line-height:1.5}
 .eu .boas-eu{overflow-wrap:break-word;font-size:clamp(12px,3.1vw,14.5px)!important;padding:12px 12px}
+
+/* ===== cartão "Olá, professor(a)!" em celular fino: empilha =====
+   Em tablet (600px ou mais) nada muda: texto à esquerda, tracejado vertical, foto à direita.
+   Em celular (menos de 600px): o texto fica em cima, o tracejado vira horizontal e a foto, o nome e o cargo vão embaixo. */
+@media (max-width:599.98px){
+  #eu .eu{flex-direction:column!important;align-items:stretch!important;gap:16px!important}
+  #eu .eu .boas{order:1!important;flex:0 0 auto!important;width:100%;padding-right:0!important;border-right:0!important;padding-bottom:16px;border-bottom:2px dashed rgba(255,250,240,.45);overflow:visible}
+  #eu .eu .boas-ola{font-size:clamp(26px,8vw,36px)!important}
+  #eu .eu .boas-bem{font-size:clamp(13px,3.8vw,16px)!important}
+  #eu .eu .boas-eu{font-size:clamp(13px,3.7vw,15px)!important;padding:12px 14px}
+  #eu .eu .eu-fig{order:2!important;margin:0 auto!important;width:100%;max-width:260px;flex:0 0 auto}
+  #eu .eu .foto{max-width:190px;margin:0 auto}
+  #eu .eu .eu-nome{font-size:clamp(20px,6vw,26px)}
+  #eu .eu .eu-cargo{font-size:12px}
+}
 </style>
 <main class="pagina">
 
@@ -5311,6 +5163,44 @@ olha();
   }
   function abrir(){ if(!painel.classList.contains('aberto')){ mostrar(true); carregaFrame(); } }
   function fechar(){ if(painel.classList.contains('aberto')) mostrar(false); }
+  /* ---------- ponte com o administrador.html (que roda dentro da moldura) ----------
+     O administrador manda mensagens: 'pronto' (acabou de carregar), 'bolinha' (quantas pessoas tentaram entrar)
+     e 'aviso' (faixa "Alguém tentou entrar"). Aqui o index só DESENHA a bolinha no botão Gerenciar e a faixa no topo.
+     Só aceita mensagem vinda do próprio iframe e da mesma origem. */
+  function bolinhaGer(q){
+    var o=document.getElementById('ger-bolinha');
+    if(!o){ o=document.createElement('span'); o.id='ger-bolinha'; o.className='ger-bolinha'; o.setAttribute('aria-hidden','true'); btn.appendChild(o); }
+    o.textContent=String(q); o.hidden=!q;
+    var base=btn.getAttribute('data-rot')||'Gerenciar'; btn.setAttribute('data-rot',base);
+    btn.setAttribute('aria-label',q?base+' ('+q+(q===1?' pessoa tentou entrar':' pessoas tentaram entrar')+')':base);
+  }
+  var tAviso=0;
+  function faixaAviso(on,titulo,sub){
+    var el=document.getElementById('tt-aviso');
+    if(!on){ if(el) el.classList.remove('on'); return; }
+    if(!el){
+      el=document.createElement('button'); el.type='button'; el.id='tt-aviso'; el.className='tt-aviso'; el.setAttribute('role','status');
+      el.addEventListener('click',function(){
+        el.classList.remove('on'); abrir();
+        setTimeout(function(){ try{ frame.contentWindow.postMessage({colabora:'admin-cmd',tipo:'clicaAviso'},location.origin==='null'?'*':location.origin); }catch(x){} },450);
+      });
+      document.body.appendChild(el);
+    }
+    el.innerHTML='';
+    var sp=document.createElement('span'), t=document.createElement('b'); t.textContent=titulo||'Alguém tentou entrar';
+    sp.appendChild(t); sp.appendChild(document.createTextNode(sub||''));
+    var ver=document.createElement('i'); ver.textContent='Ver'; el.appendChild(sp); el.appendChild(ver);
+    void el.offsetWidth; el.classList.add('on');
+    clearTimeout(tAviso); tAviso=setTimeout(function(){ el.classList.remove('on'); },9000);
+  }
+  window.addEventListener('message',function(e){
+    if(!frame||e.source!==frame.contentWindow) return;
+    if(location.origin!=='null'&&e.origin!==location.origin) return;
+    var d=e.data; if(!d||d.colabora!=='admin') return;
+    if(d.tipo==='bolinha') bolinhaGer(d.n|0);
+    else if(d.tipo==='aviso') faixaAviso(!!d.on,d.titulo,d.sub);
+    else if(d.tipo==='pronto'){ if(carrega) carrega.hidden=true; frame.hidden=false; }
+  });
   btn.addEventListener('click',abrir);
   btnInicio.addEventListener('click',fechar);
   if(voltar) voltar.addEventListener('click',fechar);
@@ -6319,135 +6209,6 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .tt-troca select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid rgba(15,139,141,.3);border-radius:12px;background:#fff;color:#2f2a22;font:500 1rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media (prefers-reduced-motion:reduce){.tt-aviso{transition:none}}
 </style>
-<script>
-(function(){
-  var lista=[], estado={}, escolha={}, cadastrados=[], primeira=true, vistos={}, boxEl=null, ulEl=null, infoEl=null, numEl=null, tToast=0;
-  function $(i){ return document.getElementById(i); }
-  function atras(ms){
-    var s=Math.max(0,Math.round((Date.now()-ms)/1000)); if(s<60) return 'agora há pouco';
-    var m=Math.round(s/60); if(m<60) return 'há '+m+' min';
-    var h=Math.round(m/60); if(h<24) return 'há '+h+(h===1?' hora':' horas');
-    var d=Math.round(h/24); return 'há '+d+(d===1?' dia':' dias');
-  }
-  function fala(t,erro){ if(!infoEl) return; infoEl.textContent=t; infoEl.className='tt-info'+(erro?' erro':''); }
-  function bt(txt,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='tt-bt'+(cls?' '+cls:''); b.textContent=txt; b.addEventListener('click',fn); return b; }
-  /* botão só com ícone (o nome fica no aria-label e no title) */
-  var ICONES={ok:'<path d="M5 12.5l5 5 9-10"/>',troca:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
-  function btI(rot,ico,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='tt-bt'+(cls?' '+cls:''); b.setAttribute('aria-label',rot); b.title=rot;
-    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONES[ico]+'</svg>'; b.addEventListener('click',fn); return b; }
-
-  /* ---------- bolinha no botão "Gerenciar" ---------- */
-  function bolinha(n){
-    var b=$('nav-gerenciar'); if(!b) return;
-    var o=$('ger-bolinha');
-    if(!o){ o=document.createElement('span'); o.id='ger-bolinha'; o.className='ger-bolinha'; o.setAttribute('aria-hidden','true'); b.appendChild(o); }
-    o.textContent=String(n); o.hidden=!n;
-    var base=b.getAttribute('data-rot')||'Gerenciar'; b.setAttribute('data-rot',base);
-    b.setAttribute('aria-label',n?base+' ('+n+(n===1?' pessoa tentou entrar':' pessoas tentaram entrar')+')':base);
-  }
-
-  /* ---------- faixa de aviso no topo da tela (some sozinha) ---------- */
-  function aviso(novos){
-    var el=$('tt-aviso');
-    if(!el){
-      el=document.createElement('button'); el.type='button'; el.id='tt-aviso'; el.className='tt-aviso'; el.setAttribute('role','status');
-      el.addEventListener('click',function(){ el.classList.remove('on'); var g=$('nav-gerenciar'); if(g&&!g.hidden) g.click(); setTimeout(function(){ if(boxEl){ boxEl.open=true; if(boxEl.scrollIntoView) boxEl.scrollIntoView({block:'start',behavior:'smooth'}); } },450); });
-      document.body.appendChild(el);
-    }
-    el.innerHTML='';
-    var sp=document.createElement('span'), t=document.createElement('b');
-    t.textContent=novos.length===1?'Alguém tentou entrar':novos.length+' pessoas tentaram entrar';
-    sp.appendChild(t); sp.appendChild(document.createTextNode(novos.length===1?(novos[0].nome?novos[0].nome+' · ':'')+novos[0].email:'Veja em Gerenciar'));
-    var ver=document.createElement('i'); ver.textContent='Ver'; el.appendChild(sp); el.appendChild(ver);
-    void el.offsetWidth; el.classList.add('on');
-    clearTimeout(tToast); tToast=setTimeout(function(){ el.classList.remove('on'); },9000);
-  }
-
-  /* ---------- ações ---------- */
-  function permitir(o,troca){
-    if(typeof window.colaboraPermiteTentativa!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
-    fala('Salvando...');
-    window.colaboraPermiteTentativa(o.email,troca||'').then(function(){
-      delete estado[o.email]; delete escolha[o.email];
-      fala(troca?o.email+' entrou no lugar de '+troca+'.':o.email+' agora pode entrar.');
-    }).catch(function(){ fala('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
-  }
-  function dispensar(o){
-    if(typeof window.colaboraApagaTentativa!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
-    window.colaboraApagaTentativa(o.email).then(function(){ delete estado[o.email]; fala('Aviso apagado.'); })
-      .catch(function(){ fala('Não consegui apagar. Confira a internet e as regras do Firestore para "tentativas".',true); });
-  }
-  function abreTroca(o){
-    if(typeof window.colaboraLeLista!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
-    fala('Carregando a lista...');
-    window.colaboraLeLista().then(function(L){
-      cadastrados=(L||[]).filter(function(m){ return m!=='dhuardogrdb@gmail.com'; }).sort();
-      if(!cadastrados.length){ fala('Ainda não há e-mails cadastrados para trocar. Use "Permitir".',true); return; }
-      estado[o.email]='troca'; fala(''); desenha();
-    }).catch(function(){ fala('Não consegui ler a lista agora.',true); });
-  }
-
-  /* ---------- desenho da lista ---------- */
-  function desenha(){
-    if(!boxEl) return;
-    boxEl.hidden=false; numEl.textContent=String(lista.length);
-    ulEl.innerHTML='';
-    lista.forEach(function(o){
-      var li=document.createElement('li'); li.className='tt-item';
-      var q=document.createElement('div'); q.className='tt-quem';
-      var ini=document.createElement('span'); ini.className='tt-ini'; ini.setAttribute('aria-hidden','true'); ini.textContent=String(o.nome||o.email||'?').trim().charAt(0)||'?';
-      var tx=document.createElement('span'); tx.className='tt-txt';
-      if(o.nome){ var n=document.createElement('span'); n.className='tt-nome'; n.textContent=o.nome; tx.appendChild(n); }
-      var m=document.createElement('span'); m.className=o.nome?'tt-mail':'tt-nome'; m.textContent=o.email; tx.appendChild(m);   /* textContent: nada que vem do banco vira código */
-      var w=document.createElement('span'); w.className='tt-quando'; w.textContent=atras(o.quando)+(o.qtd>1?' · '+o.qtd+'×':''); tx.appendChild(w);
-      q.appendChild(ini); q.appendChild(tx); li.appendChild(q);
-      if(estado[o.email]==='troca'){
-        var t=document.createElement('div'); t.className='tt-troca';
-        var sel=document.createElement('select'); sel.id='tt-sel-'+o.email; sel.setAttribute('aria-label','Este e-mail entra no lugar de qual e-mail cadastrado?');
-        var p0=document.createElement('option'); p0.value=''; p0.textContent='Escolha o e-mail que sai da lista'; sel.appendChild(p0);
-        cadastrados.forEach(function(c){ var op=document.createElement('option'); op.value=c; op.textContent=c; if(escolha[o.email]===c) op.selected=true; sel.appendChild(op); });
-        sel.addEventListener('change',function(){ escolha[o.email]=sel.value; });
-        var ac=document.createElement('div'); ac.className='tt-acoes'; ac.style.marginTop='2px';
-        ac.appendChild(btI('Trocar','troca','sim',function(){ if(!sel.value){ fala('Escolha qual e-mail sai da lista.',true); return; } permitir(o,sel.value); }));
-        ac.appendChild(btI('Cancelar','x','fraco',function(){ delete estado[o.email]; desenha(); }));
-        t.appendChild(sel); t.appendChild(ac); li.appendChild(t);
-      } else {
-        var a=document.createElement('div'); a.className='tt-acoes';
-        a.appendChild(btI('Permitir','ok','sim',function(){ permitir(o,''); }));
-        a.appendChild(btI('Trocar','troca','',function(){ abreTroca(o); }));
-        a.appendChild(btI('Dispensar','x','fraco',function(){ dispensar(o); }));
-        li.appendChild(a);
-      }
-      ulEl.appendChild(li);
-    });
-  }
-
-  /* chamado pelo login do administrador a cada mudança em "tentativas" */
-  window.colaboraAplicaTentativas=function(l){
-    lista=l||[]; bolinha(lista.length);
-    var novos=lista.filter(function(o){ return !vistos[o.email+'|'+o.quando]; });
-    lista.forEach(function(o){ vistos[o.email+'|'+o.quando]=1; });
-    if(!primeira&&novos.length) aviso(novos);
-    primeira=false;
-    desenha();
-  };
-
-  /* ---------- monta o cartão (entre o cartão do administrador e a lista de professores) ---------- */
-  function monta(tent){
-    var c=$('ger-corpo'); if(!c||$('tt-box')) return;
-    var alvo=$('pt-prof');
-    if(!alvo&&tent<25){ setTimeout(function(){ monta(tent+1); },300); return; }
-    boxEl=document.createElement('details'); boxEl.className='tt-box tt-aba'; boxEl.id='tt-box'; boxEl.hidden=false;
-    boxEl.innerHTML='<summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span class="tt-tit">Tentaram entrar</span><span class="tt-num" id="tt-num">0</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tt-aba-corpo">'
-      +'<div class="tt-info" id="tt-info" role="status" aria-live="polite"></div><ul class="tt-lista" id="tt-lista"></ul></div>';
-    if(alvo&&alvo.parentNode) alvo.parentNode.insertBefore(boxEl,alvo); else c.insertBefore(boxEl,c.firstChild);
-    numEl=$('tt-num'); ulEl=$('tt-lista'); infoEl=$('tt-info');
-    desenha(); bolinha(lista.length);
-    setInterval(function(){ if(lista.length&&!document.hidden&&!Object.keys(estado).length) desenha(); },60000);   /* mantém o "há 5 min" em dia */
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ monta(0); }); else monta(0);
-})();
-</script>
 
 <!-- ===================================================================
      GERENCIAR > "Mensagens dos professores" (abinha fechada, só o administrador vê)
@@ -6487,113 +6248,6 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .ms-vazio{margin:12px 0 0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .95rem/1.4 system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.ms-seta{transition:none}}
 </style>
-<script>
-(function(){
-  function monta(){
-    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('ms-box')) return;
-    var box=document.createElement('div'); box.className='ms-box'; box.id='ms-box';
-    box.innerHTML='<details class="ms-det" id="ms-det"><summary>'
-      +'<svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg>'
-      +'<span>Mensagens dos professores</span><span class="ms-num" id="ms-num" hidden></span>'
-      +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
-      +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="ms-info" role="status" aria-live="polite"></div>'
-      +'<button class="ms-atualiza" id="ms-atualiza" type="button">Atualizar</button></div><ul class="ms-lista" id="ms-lista"></ul></div></details>';
-    c.appendChild(box);
-
-    var det=box.querySelector('#ms-det'), num=box.querySelector('#ms-num'), info=box.querySelector('#ms-info'),
-        ul=box.querySelector('#ms-lista'), bt=box.querySelector('#ms-atualiza'), lendo=false;
-
-    function msg(t,erro){ info.textContent=t; info.className='ms-info'+(erro?' erro':''); }
-    function quando(ms){
-      if(!ms) return 'Sem data';
-      try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
-    }
-    function desenha(l){
-      ul.innerHTML='';
-      num.textContent=String(l.length); num.hidden=!l.length;
-      if(!l.length){
-        msg('');
-        var v=document.createElement('li'); v.className='ms-vazio'; v.textContent='Ainda não chegou nenhuma mensagem.'; ul.appendChild(v); return;
-      }
-      msg(l.length===1?'1 mensagem, da mais nova para a mais antiga':l.length+' mensagens, da mais nova para a mais antiga');
-      l.forEach(function(m){
-        var li=document.createElement('li'); li.className='ms-item';
-        var d=document.createElement('p'); d.className='ms-data'; d.textContent=quando(m.quando);
-        var t=document.createElement('p'); t.className='ms-txt'; t.textContent=m.texto;   /* textContent: o que o professor escreve nunca vira código */
-        li.appendChild(d); li.appendChild(t);
-        var rod=document.createElement('div'); rod.className='ms-rodape';
-        var ehPedido=(m.origem==='pedido-reavaliacao');
-        if(ehPedido){
-          li.classList.add('ms-pedido'); t.textContent='Pedido para avaliar de novo: '+(m.email||'(sem e-mail)');
-          var au=document.createElement('button'); au.type='button'; au.className='ms-conf-b sim ms-autoriza'; au.textContent='Autorizar nova avaliação';
-          au.addEventListener('click',function(){
-            var rodAut=rod; rodAut.innerHTML='';
-            var q2=document.createElement('span'); q2.className='ms-conf-q'; q2.textContent='Liberar a avaliação para '+(m.email||'esta pessoa')+'? A resposta anterior será apagada.';
-            var s2=document.createElement('button'); s2.type='button'; s2.className='ms-conf-b sim'; s2.textContent='Sim, autorizar';
-            var n3=document.createElement('button'); n3.type='button'; n3.className='ms-conf-b nao'; n3.textContent='Não';
-            n3.addEventListener('click',function(){ rodAut.innerHTML=''; rodAut.appendChild(au); rodAut.appendChild(ap); });
-            s2.addEventListener('click',function(){
-              if(typeof window.colaboraAutorizaReavaliacao!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
-              s2.disabled=true; n3.disabled=true;
-              window.colaboraAutorizaReavaliacao(m.id,m.uid,m.email).then(function(){
-                li.remove();
-                var resta=ul.querySelectorAll('.ms-item').length;
-                num.textContent=String(resta); num.hidden=!resta;
-                msg('Nova avaliação liberada para '+(m.email||'a pessoa')+'. A tela dela destrava na próxima vez que abrir.');
-                if(!resta){ var v=document.createElement('li'); v.className='ms-vazio'; v.textContent='Ainda não chegou nenhuma mensagem.'; ul.appendChild(v); }
-              }).catch(function(){
-                msg('Não consegui liberar. Confira a internet e se as regras do Firestore deixam o administrador apagar "concluiram" e "avaliacoes".',true);
-                s2.disabled=false; n3.disabled=false;
-              });
-            });
-            rodAut.appendChild(q2); rodAut.appendChild(s2); rodAut.appendChild(n3);
-          });
-          rod.appendChild(au);
-        }
-        var ap=document.createElement('button'); ap.type='button'; ap.className='ms-apaga'; ap.textContent='Já li, apagar';
-        ap.setAttribute('aria-label','Apagar esta mensagem, já foi lida');
-        ap.addEventListener('click',function(){
-          rod.innerHTML='';
-          var q=document.createElement('span'); q.className='ms-conf-q'; q.textContent='Apagar esta mensagem?';
-          var sim=document.createElement('button'); sim.type='button'; sim.className='ms-conf-b sim'; sim.textContent='Sim';
-          var nao=document.createElement('button'); nao.type='button'; nao.className='ms-conf-b nao'; nao.textContent='Não';
-          nao.addEventListener('click',function(){ rod.innerHTML=''; rod.appendChild(ap); });
-          sim.addEventListener('click',function(){
-            if(typeof window.colaboraApagaOpiniao!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
-            sim.disabled=true; nao.disabled=true;
-            window.colaboraApagaOpiniao(m.id).then(function(){
-              li.remove();
-              var resta=ul.querySelectorAll('.ms-item').length;
-              num.textContent=String(resta); num.hidden=!resta;
-              if(!resta){ msg(''); var v=document.createElement('li'); v.className='ms-vazio'; v.textContent='Ainda não chegou nenhuma mensagem.'; ul.appendChild(v); }
-              else msg(resta===1?'1 mensagem, da mais nova para a mais antiga':resta+' mensagens, da mais nova para a mais antiga');
-            }).catch(function(){
-              msg('Não consegui apagar. Confira a internet e se as regras do Firestore deixam o administrador apagar em "opinioes".',true);
-              sim.disabled=false; nao.disabled=false;
-            });
-          });
-          rod.appendChild(q); rod.appendChild(sim); rod.appendChild(nao);
-        });
-        rod.appendChild(ap); li.appendChild(rod); ul.appendChild(li);
-      });
-    }
-    function le(){
-      if(lendo) return;
-      if(typeof window.colaboraLeOpinioes!=='function'){ msg('As mensagens só aparecem no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; bt.disabled=true; msg('Carregando...');
-      window.colaboraLeOpinioes().then(desenha).catch(function(){
-        msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler a coleção "opinioes".',true);
-      }).then(function(){ lendo=false; bt.disabled=false; });
-    }
-    bt.addEventListener('click',le);
-    det.addEventListener('toggle',function(){ if(det.open) le(); });
-    /* ao abrir o painel Gerenciar, já lê para mostrar quantas mensagens existem na bolinha */
-    var pg=document.getElementById('ger');
-    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(pg.classList.contains('aberto')) le(); }).observe(pg,{attributes:true,attributeFilter:['class']});
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
-})();
-</script>
 
 
 
@@ -6660,105 +6314,6 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 @keyframes fdTrema{0%{transform:none}15%{transform:translateX(-7px) rotate(-.8deg)}30%{transform:translateX(7px) rotate(.8deg)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#ger .fd-det.alerta,#ger .fd-det.alerta .fd-ico,#ger .fd-det.alerta .fd-pano,#ger .fd-det.alerta .fd-num{animation:none}}
 </style>
-<script>
-(function(){
-  var LIMITE=3;   /* mesmo limite da página de atividades: com 3 denúncias a ficha sai da vitrine */
-  function monta(){
-    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('fd-box')) return;
-    var box=document.createElement('div'); box.className='fd-box'; box.id='fd-box';
-    box.innerHTML='<details class="fd-det" id="fd-det"><summary>'
-      +'<svg class="fd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3"/><path class="fd-pano" d="M5 4h13l-3 4.5 3 4.5H5z" fill="currentColor"/></svg>'
-      +'<span>Fichas denunciadas</span><span class="fd-num" id="fd-num" hidden></span>'
-      +'<svg class="fd-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
-      +'<div class="fd-corpo"><div class="fd-barra"><div class="fd-info" id="fd-info" role="status" aria-live="polite"></div>'
-      +'<button class="fd-atualiza" id="fd-atualiza" type="button">Atualizar</button></div><ul class="fd-lista" id="fd-lista"></ul></div></details>';
-    var ref=document.getElementById('ms-box');
-    if(ref&&ref.parentNode===c) c.insertBefore(box,ref); else c.appendChild(box);
-
-    var det=box.querySelector('#fd-det'), num=box.querySelector('#fd-num'), info=box.querySelector('#fd-info'),
-        ul=box.querySelector('#fd-lista'), bt=box.querySelector('#fd-atualiza'), lendo=false;
-
-    function msg(t,erro){ info.textContent=t; info.className='fd-info'+(erro?' erro':''); }
-    function quando(ms){
-      if(!ms) return 'sem data';
-      try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
-    }
-    function vazio(){ var v=document.createElement('li'); v.className='fd-vazio'; v.textContent='Nenhuma ficha foi denunciada até agora.'; ul.appendChild(v); }
-    function conta(){ var n=ul.querySelectorAll('.fd-item').length; num.textContent=String(n); num.hidden=!n; det.classList.toggle('alerta',n>0); if(!n){ ul.innerHTML=''; vazio(); msg(''); } return n; }
-
-    function item(f){
-      var n=f.denuncias.length, fora=n>=LIMITE;
-      var li=document.createElement('li'); li.className='fd-item'+(fora?' fora':'');
-      var t=document.createElement('p'); t.className='fd-tit'; t.textContent=f.titulo||'(sem título)';   /* textContent: nada do que vem do banco vira código */
-      var m=document.createElement('p'); m.className='fd-meta';
-      var tg=document.createElement('span'); tg.className='fd-tag'; tg.textContent=n+(n===1?' denúncia':' denúncias'); m.appendChild(tg);
-      var st=document.createElement('span'); st.className='fd-tag'+(fora?'':' ok'); st.textContent=!f.existe?'ficha já apagada':(fora?'fora da vitrine':'ainda na vitrine'); m.appendChild(st);
-      var extra=[]; if(f.autor) extra.push('por '+f.autor); extra.push(f.curtidas+(f.curtidas===1?' coração':' corações'));
-      m.appendChild(document.createTextNode(extra.join(' · ')));
-      li.appendChild(t); li.appendChild(m);
-      var q=document.createElement('ul'); q.className='fd-quem';
-      f.denuncias.forEach(function(d){ var r=document.createElement('li'); r.textContent=(d.email||'(sem e-mail)')+' '; var s=document.createElement('span'); s.textContent='· '+quando(d.quando); r.appendChild(s); q.appendChild(r); });
-      li.appendChild(q);
-
-      var rod=document.createElement('div'); rod.className='fd-rodape'; li.appendChild(rod);
-      function botoes(){
-        rod.innerHTML='';
-        if(f.existe){
-          var lib=document.createElement('button'); lib.type='button'; lib.className='fd-b'; lib.textContent='Está tudo certo, liberar';
-          lib.addEventListener('click',function(){ confirma('Liberar a ficha? As denúncias dela serão apagadas e ela volta para a vitrine.','Sim, liberar',function(){ return window.colaboraLimpaDenuncias(f); },'Ficha liberada e denúncias apagadas.'); });
-          rod.appendChild(lib);
-        }
-        var ap=document.createElement('button'); ap.type='button'; ap.className='fd-b apaga'; ap.textContent=f.existe?'Apagar a ficha':'Limpar denúncias';
-        ap.addEventListener('click',function(){
-          if(f.existe) confirma('Apagar esta ficha de vez'+(f.seq?' (e as outras da mesma sequência)':'')+'? Não tem como desfazer.','Sim, apagar',function(){ return window.colaboraApagaFicha(f); },'Ficha apagada.');
-          else confirma('Apagar os registros de denúncia desta ficha?','Sim, limpar',function(){ return window.colaboraLimpaRegistros(f.id); },'Registros apagados.');
-        });
-        rod.appendChild(ap);
-      }
-      function confirma(pergunta,rotuloSim,acao,ok){
-        rod.innerHTML='';
-        var q2=document.createElement('span'); q2.className='fd-conf-q'; q2.textContent=pergunta;
-        var sim=document.createElement('button'); sim.type='button'; sim.className='fd-conf-b sim'; sim.textContent=rotuloSim;
-        var nao=document.createElement('button'); nao.type='button'; nao.className='fd-conf-b nao'; nao.textContent='Não';
-        nao.addEventListener('click',botoes);
-        sim.addEventListener('click',function(){
-          if(typeof window.colaboraApagaFicha!=='function'||typeof window.colaboraLimpaRegistros!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
-          sim.disabled=true; nao.disabled=true; msg('Aguarde...');
-          acao().then(function(){ li.remove(); conta(); msg(ok); })
-            .catch(function(){ msg('Não consegui. Confira a internet e se as regras do Firestore deixam o administrador apagar em "atividades" e "denuncias".',true); sim.disabled=false; nao.disabled=false; });
-        });
-        rod.appendChild(q2); rod.appendChild(sim); rod.appendChild(nao);
-      }
-      botoes();
-      return li;
-    }
-
-    function desenha(l){
-      ul.innerHTML='';
-      num.textContent=String(l.length); num.hidden=!l.length; det.classList.toggle('alerta',l.length>0);
-      if(!l.length){ msg(''); vazio(); return; }
-      var fora=l.filter(function(f){ return f.denuncias.length>=LIMITE; }).length;
-      msg(l.length+(l.length===1?' ficha denunciada':' fichas denunciadas')+(fora?', '+fora+(fora===1?' já fora da vitrine':' já fora da vitrine'):''));
-      l.forEach(function(f){ ul.appendChild(item(f)); });
-    }
-    function le(){
-      if(lendo) return;
-      if(typeof window.colaboraLeDenunciadas!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; bt.disabled=true; msg('Carregando...');
-      window.colaboraLeDenunciadas().then(desenha).catch(function(){
-        msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler "denuncias" e "atividades".',true);
-      }).then(function(){ lendo=false; bt.disabled=false; });
-    }
-    bt.addEventListener('click',le);
-    det.addEventListener('toggle',function(){ if(det.open) le(); });
-    /* ao abrir o painel Gerenciar, já lê para mostrar na bolinha vermelha quantas fichas foram denunciadas */
-    var pg=document.getElementById('ger');
-    if(pg&&window.MutationObserver) new MutationObserver(function(){ if(pg.classList.contains('aberto')) le(); }).observe(pg,{attributes:true,attributeFilter:['class']});
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
-  window.addEventListener('load',function(){ setTimeout(monta,700); });
-})();
-</script>
 
 <!-- ===================================================================
      GERENCIAR > ACOMPANHAMENTO DA AVALIAÇÃO + VISUAL UNIFICADO DO PAINEL
@@ -8054,61 +7609,6 @@ html.dz-arrasta .nav-baixo{z-index:70}
 .hr-grade .l{background:#fff1e4;color:#b8470a}
 .hr-leg{margin:8px 0 0;font:600 .76rem/1.3 system-ui,sans-serif;color:#8a7a62}
 </style>
-<script>
-(function(){
-  var DIAS=['Seg','Ter','Qua','Qui','Sex'], BL=['1ª e 2ª','3ª e 4ª','5ª e 6ª','7ª e 8ª'];
-  function monta(){
-    var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('hr-box')) return;
-    var box=document.createElement('div'); box.className='ms-box hr-box'; box.id='hr-box';
-    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Horários dos professores</span><span class="ms-num" id="hr-num" hidden></span>'
-      +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
-      +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="hr-info" role="status" aria-live="polite"></div><button class="ms-atualiza" id="hr-atualiza" type="button">Atualizar</button></div><div id="hr-lista"></div></div></details>';
-    var ref=document.getElementById('ms-box');
-    if(ref&&ref.parentNode===c) c.insertBefore(box,ref); else c.appendChild(box);
-    var det=box.querySelector('#hr-det'), num=box.querySelector('#hr-num'), info=box.querySelector('#hr-info'), lista=box.querySelector('#hr-lista'), bt=box.querySelector('#hr-atualiza'), lendo=false;
-    function msg(t,erro){ info.textContent=t; info.className='ms-info'+(erro?' erro':''); }
-    function bloco(v){ return String(v||'').split('|').filter(Boolean).join(', '); }
-    function div(cls,txt){ var d=document.createElement('div'); if(cls) d.className=cls; d.textContent=txt; return d; }
-    function card(p){
-      var w=document.createElement('div'); w.className='hr-prof';
-      var n=document.createElement('p'); n.className='hr-nome'; n.textContent=p.nome||p.email||'(sem nome)'; w.appendChild(n);
-      if(p.nome&&p.email){ var m=document.createElement('p'); m.className='hr-mail'; m.textContent=p.email; w.appendChild(m); }
-      var g=document.createElement('div'); g.className='hr-grade'; g.appendChild(div('c',''));
-      DIAS.forEach(function(d){ g.appendChild(div('c',d)); });
-      var temAlgo=false;
-      for(var b=0;b<4;b++){
-        g.appendChild(div('c',BL[b]));
-        for(var d=0;d<5;d++){
-          var v=bloco(p.rotina&&p.rotina[d]&&p.rotina[d][b]);
-          if(v) temAlgo=true;
-          g.appendChild(v?div('',v):div('l','livre'));
-        }
-      }
-      if(!temAlgo){ var s=document.createElement('p'); s.className='hr-leg'; s.textContent='Ainda não montou o horário semanal.'; w.appendChild(s); }
-      else { w.appendChild(g); var lg=document.createElement('p'); lg.className='hr-leg'; lg.textContent='"livre" = aula sem turma marcada (possível horário de planejamento).'; w.appendChild(lg); }
-      return w;
-    }
-    function desenha(l){
-      l.sort(function(a,b){ return (a.nome||a.email).localeCompare(b.nome||b.email,'pt-BR'); });
-      lista.innerHTML=''; num.textContent=String(l.length); num.hidden=!l.length;
-      if(!l.length){ msg('Nenhum professor salvou horário ainda.'); return; }
-      msg(l.length+(l.length===1?' professor':' professores'));
-      l.forEach(function(p){ lista.appendChild(card(p)); });
-    }
-    function le(){
-      if(lendo) return;
-      if(typeof window.colaboraLeHorarios!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; bt.disabled=true; msg('Carregando...');
-      window.colaboraLeHorarios().then(desenha).catch(function(){ msg('Não consegui ler. Confira a internet e se as regras do Firestore deixam o administrador ler os dados dos professores.',true); })
-        .then(function(){ lendo=false; bt.disabled=false; });
-    }
-    bt.addEventListener('click',le);
-    det.addEventListener('toggle',function(){ if(det.open) le(); });
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
-  window.addEventListener('load',function(){ setTimeout(monta,900); });
-})();
-</script>
 <style>
 /* v45: tela do dia mais organizada: cada horário é um cartão limpo */
 .fav-bloco{margin:0 0 12px;padding:14px 14px 14px;background:#fff;border:0;border-left:0;border-radius:18px;box-shadow:0 0 0 1.5px rgba(15,139,141,.18),0 2px 8px rgba(15,60,62,.06);position:relative}
@@ -8274,6 +7774,4 @@ html.dz-arrasta .nav-baixo{z-index:70}
 .qd-box p.qd-sem{margin:2px 4px 14px;text-align:center;font:600 .92rem/1.3 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#4a6d6c}
 .qd-box p.qd-sem b{color:#c24a08;font-weight:700}
 </style>
-</body></html>
-
 </body></html>
