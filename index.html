@@ -271,12 +271,14 @@
 .ger-carrega{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:60vh;color:#6b5a45;font:500 .98rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .ger-carrega[hidden]{display:none}
 .ger-carrega p{margin:0}
-.ger-bolha{width:12px;height:12px;border-radius:50%;background:#0f8b8d;display:inline-block;animation:ger-pulsa 1s ease-in-out infinite}
-.ger-carrega span+span{margin-left:8px}
-.ger-bolha:nth-child(2){animation-delay:.15s}
-.ger-bolha:nth-child(3){animation-delay:.3s}
-@keyframes ger-pulsa{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){.ger-bolha{animation:none}}
+.ger-spin{display:block;flex:0 0 auto;width:56px;height:56px;animation:gerGira 1.4s linear infinite;transform-origin:50% 50%}
+.ger-spin[hidden]{display:none}
+.ger-spin-c{stroke:#4285f4;stroke-linecap:round;stroke-dasharray:1,150;stroke-dashoffset:0;animation:gerArco 1.4s ease-in-out infinite,gerCor 5.6s ease-in-out infinite}
+@keyframes gerGira{to{transform:rotate(360deg)}}
+@keyframes gerArco{0%{stroke-dasharray:1,150;stroke-dashoffset:0}50%{stroke-dasharray:90,150;stroke-dashoffset:-35}100%{stroke-dasharray:90,150;stroke-dashoffset:-124}}
+@keyframes gerCor{0%,100%{stroke:#4285f4}25%{stroke:#ea4335}50%{stroke:#fbbc05}75%{stroke:#34a853}}
+@media (prefers-reduced-motion:reduce){.ger-spin{animation-duration:3s}.ger-spin-c{animation:gerArco 3s ease-in-out infinite}}
+
 @media (prefers-reduced-motion:reduce){.ger,.ger.aberto{transition:none}}
 
 </style>
@@ -1480,6 +1482,15 @@
 #boasv .bv-logo b{color:#e8590c;font-weight:700}
 #boasv.on .bv-logo{opacity:1}
 @media (prefers-reduced-motion:reduce){#boasv,#boasv .bv-t,#boasv .bv-n,#boasv .bv-logo{transition:opacity .2s ease;transition-delay:0s;transform:none}}
+</style>
+<style>
+/* ===== GERENCIAR: céu azul com nuvens no topo (igual aos Favoritos) + carregando giratório ===== */
+#ger .ger-topo{position:relative;z-index:2;background:transparent;border-bottom:0;box-shadow:none}
+#ger .ger-topo h2{text-shadow:0 1px 0 rgba(255,255,255,.7)}
+#ger .ger-corpo{position:relative;z-index:1}
+#ger .ger-corpo:has(.ger-frame:not([hidden])){padding:0;gap:0}
+#ger .ger-frame{background:transparent;color-scheme:light}
+#ger .ger-carrega{position:relative;z-index:1;color:#0a5a5c}
 </style>
 </head>
 <body>
@@ -2871,12 +2882,14 @@ olha();
 </script>
 
   <section class="ger" id="ger" role="dialog" aria-modal="true" aria-label="Gerenciar o site" aria-hidden="true">
+    <div class="fav-fundo ger-fundo" aria-hidden="true"><div class="fv-ceu"></div><span class="fv-sol"></span><span class="fv-nv e f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv a"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv b f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv c"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv d f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-balao"><svg viewBox="0 0 34 48" aria-hidden="true"><path d="M17 1C8 1 2 8 2 16c0 8 7 14 11 18h8c4-4 11-10 11-18C32 8 26 1 17 1Z" fill="#ff8fa3"/><path d="M17 1c-5 5-6 20-4 33h8c2-13 1-28-4-33Z" fill="#ffc83d"/><path d="M13 34l1.5 6h5l1.5-6Z" fill="#fff"/><path d="M14.5 40v3M19.5 40v3" stroke="#6b4a2f" stroke-width="1.2"/><rect x="13.5" y="43" width="7" height="5" rx="1.5" fill="#e8590c"/></svg></span><svg class="fv-ave v1" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-ave v2" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg>
+    </div>
     <header class="ger-topo">
       <button class="ger-voltar" id="ger-voltar" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2>Gerenciar</h2>
     </header>
     <div class="ger-corpo" id="ger-corpo">
-      <div class="ger-carrega" id="ger-carrega" aria-hidden="true"><span class="ger-bolha"></span><span class="ger-bolha"></span><span class="ger-bolha"></span><p>Carregando o painel do administrador…</p></div>
+      <div class="ger-carrega" id="ger-carrega" aria-hidden="true"><svg class="ger-spin" viewBox="0 0 50 50" aria-hidden="true"><circle class="ger-spin-c" cx="25" cy="25" r="20" fill="none" stroke-width="4"/></svg><p>Carregando o painel do administrador…</p></div>
       <iframe class="ger-frame" id="ger-frame" title="Gerenciar o site" hidden></iframe>
     </div>
   </section>
@@ -5137,12 +5150,15 @@ olha();
   var painel=document.getElementById('ger'), btn=document.getElementById('nav-gerenciar'), btnInicio=document.getElementById('nav-inicio'), voltar=document.getElementById('ger-voltar');
   if(!painel||!btn||!btnInicio) return;
   var corpo=document.getElementById('ger-corpo');
-  var frame=document.getElementById('ger-frame'), carrega=document.getElementById('ger-carrega'), frameCarregado=false;
+  var frame=document.getElementById('ger-frame'), carrega=document.getElementById('ger-carrega'), frameCarregado=false, mostraPainel=null;
   function carregaFrame(){
     if(!frame) return;
     if(frameCarregado){ return; }
     frameCarregado=true;
-    frame.addEventListener('load',function(){ if(carrega) carrega.hidden=true; frame.hidden=false; },{once:true});
+    var mostrouFrame=false;
+    function mostraFrame(){ if(mostrouFrame) return; mostrouFrame=true; if(carrega) carrega.hidden=true; frame.hidden=false; }
+    mostraPainel=mostraFrame;
+    setTimeout(mostraFrame,20000);   /* segurança: se o painel não avisar, mostra do mesmo jeito */
     frame.addEventListener('error',function(){ if(carrega){ carrega.hidden=false; carrega.querySelector('p').textContent='Não consegui abrir o painel. Confira a internet e tente de novo.'; } },{once:true});
     frame.src='administrador.html';
   }
@@ -5199,7 +5215,7 @@ olha();
     var d=e.data; if(!d||d.colabora!=='admin') return;
     if(d.tipo==='bolinha') bolinhaGer(d.n|0);
     else if(d.tipo==='aviso') faixaAviso(!!d.on,d.titulo,d.sub);
-    else if(d.tipo==='pronto'){ if(carrega) carrega.hidden=true; frame.hidden=false; }
+    else if(d.tipo==='pronto'){ if(mostraPainel) mostraPainel(); else { if(carrega) carrega.hidden=true; frame.hidden=false; } }
   });
   btn.addEventListener('click',abrir);
   btnInicio.addEventListener('click',fechar);

@@ -218,6 +218,108 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 @media (prefers-reduced-motion:reduce){.tt-aviso{transition:none}}
 </style>
 <style>
+.ms-box{margin:16px 14px 0}
+.ms-det{background:rgba(255,255,255,.88);border:1.5px solid rgba(15,139,141,.28);border-radius:18px;overflow:hidden;box-shadow:0 3px 10px rgba(40,25,5,.06)}
+.ms-det>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:54px;padding:12px 16px;font:700 1.08rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;-webkit-tap-highlight-color:transparent;user-select:none}
+.ms-det>summary::-webkit-details-marker{display:none}
+.ms-ico{flex:0 0 auto;width:24px;height:24px;display:block}
+.ms-num{margin-left:auto;min-width:26px;padding:2px 9px;border-radius:999px;background:#0f8b8d;color:#fff;font:700 .85rem/1.5 system-ui,sans-serif;text-align:center}
+.ms-num[hidden]{display:none}
+.ms-seta{flex:0 0 auto;width:20px;height:20px;display:block;transition:transform .25s ease}
+.ms-det[open] .ms-seta{transform:rotate(180deg)}
+.ms-num+.ms-seta{margin-left:0}
+.ms-corpo{padding:2px 14px 16px}
+.ms-barra{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.ms-info{flex:1 1 auto;font:600 .88rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#7a6a52}
+.ms-info.erro{color:#b3261e}
+.ms-atualiza{flex:0 0 auto;min-height:36px;padding:6px 14px;background:#fff;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;color:#0f8b8d;cursor:pointer;font:700 .88rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ms-atualiza:active{transform:scale(.96)}
+.ms-atualiza:disabled{opacity:.5;cursor:default}
+.ms-lista{list-style:none;margin:0;padding:0}
+.ms-item{margin-top:10px;padding:12px 14px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(40,25,5,.08)}
+.ms-data{margin:0 0 5px;font:600 .8rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
+.ms-txt{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 .98rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#333}
+.ms-rodape{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.ms-apaga{min-height:36px;padding:0 14px;border:1.5px solid rgba(192,57,43,.35);border-radius:999px;background:#fff;color:#b03a2e;font:700 .85rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ms-apaga:active{background:rgba(192,57,43,.1)}
+.ms-conf-q{flex:1 1 auto;align-self:center;color:#7a2a20;font:700 .9rem/1.3 system-ui,sans-serif}
+.ms-conf-b{min-width:58px;height:38px;padding:0 14px;border:0;border-radius:999px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.ms-conf-b.sim{background:#c0392b;color:#fff}
+.ms-conf-b.nao{background:rgba(15,139,141,.14);color:#0a5a5c}
+.ms-conf-b:disabled{opacity:.6}
+.ms-vazio{margin:12px 0 0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .95rem/1.4 system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){.ms-seta{transition:none}}
+</style>
+<style>
+.fd-box{margin:16px 14px 0}
+.fd-det{background:rgba(255,255,255,.88);border:1.5px solid rgba(15,139,141,.28);border-radius:18px;overflow:hidden;box-shadow:0 3px 10px rgba(40,25,5,.06)}
+.fd-det>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:54px;padding:12px 16px;font:700 1.08rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;-webkit-tap-highlight-color:transparent}
+.fd-det>summary::-webkit-details-marker{display:none}
+.fd-ico{flex:0 0 auto;width:24px;height:24px;display:block}
+.fd-num{margin-left:auto;min-width:26px;padding:2px 9px;border-radius:999px;background:#c0392b;color:#fff;font:700 .85rem/1.5 system-ui,sans-serif;text-align:center}
+.fd-num[hidden]{display:none}
+.fd-seta{flex:0 0 auto;width:20px;height:20px;display:block;transition:transform .25s ease}
+.fd-det[open] .fd-seta{transform:rotate(180deg)}
+.fd-num+.fd-seta{margin-left:0}
+.fd-corpo{padding:2px 14px 16px}
+.fd-barra{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.fd-info{flex:1 1 auto;font:600 .88rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#7a6a52}
+.fd-info.erro{color:#b3261e}
+.fd-atualiza{flex:0 0 auto;min-height:36px;padding:6px 14px;background:#fff;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;color:#0f8b8d;cursor:pointer;font:700 .88rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.fd-atualiza:disabled{opacity:.5;cursor:default}
+.fd-lista{list-style:none;margin:0;padding:0}
+.fd-item{margin-top:10px;padding:12px 14px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(40,25,5,.08)}
+.fd-item.fora{border-left:5px solid #c0392b}
+.fd-tit{margin:0 0 3px;font:700 1.02rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2a2430;overflow-wrap:anywhere}
+.fd-meta{margin:0 0 6px;font:600 .82rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#8a7a62}
+.fd-tag{display:inline-block;margin-right:6px;padding:2px 9px;border-radius:999px;background:rgba(192,57,43,.12);color:#b03a2e;font:700 .76rem/1.4 system-ui,sans-serif}
+.fd-tag.ok{background:rgba(15,139,141,.12);color:#0a5a5c}
+.fd-quem{margin:6px 0 0;padding:0;list-style:none;font:500 .86rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a3d2c}
+.fd-quem span{color:#8a7a62}
+.fd-rodape{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:10px}
+.fd-b{min-height:36px;padding:0 14px;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;background:#fff;color:#0a5a5c;font:700 .85rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.fd-b.apaga{border-color:rgba(192,57,43,.35);color:#b03a2e}
+.fd-conf-q{flex:1 1 100%;color:#7a2a20;font:700 .9rem/1.3 system-ui,sans-serif}
+.fd-conf-b{min-width:58px;height:38px;padding:0 14px;border:0;border-radius:999px;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.fd-conf-b.sim{background:#c0392b;color:#fff}
+.fd-conf-b.nao{background:rgba(15,139,141,.14);color:#0a5a5c}
+.fd-conf-b:disabled{opacity:.6}
+.fd-vazio{margin:12px 0 0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .95rem/1.4 system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){.fd-seta{transition:none}}
+
+/* ---- alerta: com 1 ou mais fichas denunciadas a abinha fica vermelha, a bandeira ondula e a borda pulsa ---- */
+#ger .fd-det{border-radius:24px;box-shadow:0 6px 18px rgba(80,50,10,.08);transition:background .3s ease,border-color .3s ease}
+#ger .fd-det>summary{min-height:64px;padding:14px 18px;font-size:1.2rem}
+#ger .fd-ico{width:26px;height:26px}
+.fd-pano{transform-box:fill-box;transform-origin:0 50%}
+#ger .fd-det.alerta{background:#fff1ee;border-color:rgba(214,58,38,.55);animation:fdTrema .7s ease both,fdPulsa 2.2s ease-in-out .7s infinite}
+#ger .fd-det.alerta>summary{color:#b3281a}
+#ger .fd-det.alerta>summary:active{background:rgba(214,58,38,.08)}
+#ger .fd-det.alerta .fd-ico{color:#d63a26;transform-origin:20% 100%;animation:fdBalanca 2.4s ease-in-out infinite}
+#ger .fd-det.alerta .fd-pano{animation:fdOnda 1s ease-in-out infinite}
+#ger .fd-det.alerta .fd-num{background:#d63a26;box-shadow:0 2px 8px rgba(214,58,38,.45);animation:fdBadge 1.6s ease-in-out infinite}
+#ger .fd-det.alerta .fd-atualiza{border-color:rgba(214,58,38,.45);color:#b3281a}
+#ger .fd-det.alerta .fd-info{color:#b3281a}
+#ger .fd-det.alerta .fd-item{border:1.5px solid rgba(214,58,38,.22)}
+@keyframes fdOnda{0%,100%{transform:skewY(0) scaleX(1)}25%{transform:skewY(-9deg) scaleX(.9)}50%{transform:skewY(0) scaleX(1.06)}75%{transform:skewY(9deg) scaleX(.92)}}
+@keyframes fdBalanca{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes fdBadge{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes fdPulsa{0%,100%{box-shadow:0 6px 18px rgba(80,50,10,.08),0 0 0 0 rgba(214,58,38,0)}50%{box-shadow:0 6px 18px rgba(80,50,10,.08),0 0 0 5px rgba(214,58,38,.16),0 0 22px 4px rgba(214,58,38,.32)}}
+@keyframes fdTrema{0%{transform:none}15%{transform:translateX(-7px) rotate(-.8deg)}30%{transform:translateX(7px) rotate(.8deg)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#ger .fd-det.alerta,#ger .fd-det.alerta .fd-ico,#ger .fd-det.alerta .fd-pano,#ger .fd-det.alerta .fd-num{animation:none}}
+</style>
+<style>
+.hr-box{margin:16px 14px 0}
+.hr-prof{margin-top:10px;padding:12px 14px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(40,25,5,.08)}
+.hr-nome{margin:0;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.hr-mail{margin:2px 0 8px;font:600 .8rem/1.2 system-ui,sans-serif;color:#8a7a62}
+.hr-grade{display:grid;grid-template-columns:auto repeat(5,1fr);gap:3px;font:600 .72rem/1.2 system-ui,sans-serif}
+.hr-grade div{padding:5px 3px;border-radius:7px;text-align:center;background:#f3f8f7;color:#0a5a5c;overflow-wrap:anywhere}
+.hr-grade .c{background:transparent;color:#5b8f8d;font-weight:700}
+.hr-grade .l{background:#fff1e4;color:#b8470a}
+.hr-leg{margin:8px 0 0;font:600 .76rem/1.3 system-ui,sans-serif;color:#8a7a62}
+</style>
+<style>
 /* ---------- base comum do painel ---------- */
 .ger-corpo{padding:16px 16px 36px;display:flex;flex-direction:column;gap:16px}
 .ger-corpo>*{margin:0!important}
@@ -434,6 +536,17 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 /* Aqui o painel não desliza: ele É a página. Dentro do index (moldura) o título e o voltar ficam por conta do index. */
 #ger.ger{position:fixed;inset:0;bottom:0;z-index:1;transform:none!important;visibility:visible!important;box-shadow:none;transition:none}
 body.embutido .ger-topo{display:none}
+/* Dentro do index o fundo é do index (céu com nuvens por trás): a página fica transparente para o céu aparecer */
+html:has(body.embutido),body.embutido,body.embutido #ger.ger,body.embutido .ger-bloqueio{background:transparent}
+.ger-vazio.ger-vazio-carrega{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:50vh;background:none;border:0}
+.ger-spin{display:block;flex:0 0 auto;width:56px;height:56px;animation:gerGira 1.4s linear infinite;transform-origin:50% 50%}
+.ger-spin[hidden]{display:none}
+.ger-spin-c{stroke:#4285f4;stroke-linecap:round;stroke-dasharray:1,150;stroke-dashoffset:0;animation:gerArco 1.4s ease-in-out infinite,gerCor 5.6s ease-in-out infinite}
+@keyframes gerGira{to{transform:rotate(360deg)}}
+@keyframes gerArco{0%{stroke-dasharray:1,150;stroke-dashoffset:0}50%{stroke-dasharray:90,150;stroke-dashoffset:-35}100%{stroke-dasharray:90,150;stroke-dashoffset:-124}}
+@keyframes gerCor{0%,100%{stroke:#4285f4}25%{stroke:#ea4335}50%{stroke:#fbbc05}75%{stroke:#34a853}}
+@media (prefers-reduced-motion:reduce){.ger-spin{animation-duration:3s}.ger-spin-c{animation:gerArco 3s ease-in-out infinite}}
+
 body.embutido .tt-aviso{display:none!important}
 #nav-gerenciar{display:none}
 .ger-bloqueio{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;background:var(--creme);color:#0a5a5c;font:600 1.05rem/1.4 "Fredoka","Trebuchet MS",system-ui,sans-serif}
@@ -449,11 +562,11 @@ body.embutido .tt-aviso{display:none!important}
     <h2>Gerenciar</h2>
   </header>
   <div class="ger-corpo" id="ger-corpo">
-    <div class="ger-vazio" id="ger-conteudo">Carregando...</div>
+    <div class="ger-vazio ger-vazio-carrega" id="ger-conteudo"><svg class="ger-spin" viewBox="0 0 50 50" aria-hidden="true"><circle class="ger-spin-c" cx="25" cy="25" r="20" fill="none" stroke-width="4"/></svg>Carregando...</div>
   </div>
 </section>
 <button id="nav-gerenciar" type="button" hidden aria-hidden="true" tabindex="-1"></button>
-<div class="ger-bloqueio" id="ger-bloqueio"><div id="ger-bloq-t">Verificando seu acesso…</div><small id="ger-bloq-s"></small></div>
+<div class="ger-bloqueio" id="ger-bloqueio"><svg class="ger-spin" viewBox="0 0 50 50" aria-hidden="true"><circle class="ger-spin-c" cx="25" cy="25" r="20" fill="none" stroke-width="4"/></svg><div id="ger-bloq-t">Verificando seu acesso…</div><small id="ger-bloq-s"></small></div>
 <script>
 /* ===== MODO TESTE (só para mexer no visual do painel fora do site publicado) =====
    Liga sozinho quando a página abre numa pré-visualização (Claude, arquivo local, localhost) ou com ?teste no endereço
@@ -533,7 +646,7 @@ body.embutido .tt-aviso{display:none!important}
   var ALVO=(location.origin==='null')?'*':location.origin;
   function envia(m){ if(!emb) return; m.colabora='admin'; try{ window.parent.postMessage(m,ALVO); }catch(e){} }
   var respondeu=false;
-  function bloqueio(t,s){ var b=document.getElementById('ger-bloqueio'); if(!b) return; document.getElementById('ger-bloq-t').textContent=t||''; var sub=document.getElementById('ger-bloq-s'); sub.innerHTML=''; if(s) sub.textContent=s; b.hidden=false; }
+  function bloqueio(t,s){ var b=document.getElementById('ger-bloqueio'); if(!b) return; var sp0=b.querySelector('.ger-spin'); if(sp0) sp0.hidden=true; document.getElementById('ger-bloq-t').textContent=t||''; var sub=document.getElementById('ger-bloq-s'); sub.innerHTML=''; if(s) sub.textContent=s; b.hidden=false; }
   window.colaboraAdmin=function(ehAdmin){
     respondeu=true;
     var b=document.getElementById('ger-bloqueio');
