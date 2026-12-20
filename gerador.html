@@ -246,6 +246,22 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 @keyframes alDesce{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.alDica i{animation:none}}
 @media print{.alDica{display:none!important}}
+
+/* v57: resumo da ficha no lugar do cartão "Atividade do dia" */
+.resumo-ficha{margin:0 0 14px;padding:14px 16px;border-radius:18px;background:#fff;border:1.5px solid rgba(15,139,141,.28);box-shadow:0 2px 10px rgba(15,139,141,.08)}
+.resumo-ficha[hidden]{display:none}
+.resumo-ficha .rf-topo{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.resumo-ficha h2{margin:0;font:700 1.08rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:var(--pri-esc,#0a5a5c)}
+.resumo-ficha .rf-sel{display:inline-block;margin-top:5px;background:#dff1e4;color:#146b39;border-radius:999px;padding:3px 11px;font:700 .78rem/1.3 system-ui,sans-serif}
+.resumo-ficha .rf-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.resumo-ficha .rf-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#f3faf9;border:1px solid #d8eeec;color:#0a5a5c;font:700 .8rem/1.2 system-ui,sans-serif}
+.resumo-ficha .rf-mat{margin:10px 0 0;font:500 .86rem/1.4 system-ui,sans-serif;color:#3d4a4a}
+.resumo-ficha .rf-mat b{color:#0a5a5c}
+.resumo-ficha .rf-ed{flex:none;border:0;border-radius:99px;padding:8px 13px;background:#fff3e6;color:#b84a00;font:700 .8rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.resumo-ficha .rf-ed:active{transform:scale(.97)}
+.resumo-ficha .rf-aviso{margin:10px 0 0;padding:8px 11px;border-radius:12px;background:#fff7e8;border:1px solid #f1d9a6;font:600 .8rem/1.35 system-ui,sans-serif;color:#6b4a00}
+.resumo-ficha .rf-aviso[hidden]{display:none}
+@media print{.resumo-ficha{display:none!important}}
 </style>
 </head>
 <body>
@@ -298,7 +314,17 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
       </div>
     </div>
 
-    <div class="cartao">
+    <div class="resumo-ficha" id="resumoFicha" hidden>
+      <div class="rf-topo">
+        <div><h2 id="rfNome">Atividade da ficha</h2><span class="rf-sel" id="rfSeq" hidden></span></div>
+        <button type="button" class="rf-ed" id="rfEditar">Editar</button>
+      </div>
+      <div class="rf-chips" id="rfChips"></div>
+      <p class="rf-mat" id="rfMat" hidden></p>
+      <p class="rf-aviso" id="rfAviso" hidden></p>
+    </div>
+
+    <div class="cartao" id="cartaoAtiv">
       <h2>Atividade do dia</h2>
       <p class="dica">Entra no Tempo Diversificado, a atividade dirigida.</p>
       <div class="grade">
@@ -631,7 +657,10 @@ function montaPlano(){
     const x = TEMPOS[r.id], exp = incTxt(r.inc);
     if(r.id==="movimentos")
       { const matD=($("materiais")&&$("materiais").value.trim())?`<br><br><b>Materiais:</b> ${esc($("materiais").value)}`:""; const fotoD=fotoDaAtividade(); const fotoHtml=fotoD?`<br><br><img src="${attr(fotoD)}" alt="Foto da atividade" style="max-width:100%;max-height:150px;display:block;margin:0 auto">`:"";
-      return linha(exp, objTxt, `<b>Tempo Diversificado</b><br>(Ativi. Dirigida)`, `${esc($("desc").value)}${matD}<br><br><b>(Atividade - ${esc(atividade)}${seqTxt})</b>${fotoHtml}`); }
+      const durF = FICHA_PACOTE.tempo ? `<br><b>${esc(FICHA_PACOTE.tempo)}</b>` : "";
+      const locF = localTxt() ? `<br><br><b>Espaço:</b> ${esc(localTxt())}` : "";
+      const comoF = FICHA_PACOTE.como ? `<br><br><b>Observações:</b> ${esc(FICHA_PACOTE.como)}` : "";
+      return linha(exp, objTxt, `<b>Tempo Diversificado</b><br>(Ativi. Dirigida)${durF}`, `${esc($("desc").value)}${matD}${locF}${comoF}<br><br><b>(Atividade - ${esc(atividade)}${seqTxt})</b>${fotoHtml}`); }
     return linha(exp, objsDe(r,x), `<b>${esc(x.nome)}</b>${x.tipo?`<br>(${esc(x.tipo)})`:""}`, esc(txtDe(r.id)));
   });
   const letras = $("letras").value.trim();
@@ -691,7 +720,8 @@ REGRAS:
 6. Devolva em "mudancas" SOMENTE as linhas que precisam mudar. Se a linha já está coerente, não devolva. Em "motivo", explique em uma frase curta e simples o que mudou.
 7. Em "resumo", uma frase curta dizendo o que foi ajustado (ou que já estava tudo coerente).
 8. Não mude a ordem nem o número de linhas. O campo "id" deve ser exatamente o id da linha.
-9. COMPACTAR (obrigatório): o planejamento precisa caber em UMA página A4 em paisagem. Hoje ele ocupa cerca de ${pct===null?"?":pct}% de uma página (100% = página cheia). Tente sempre enxugar o texto todo para caber em uma página, em vez de deixar com duas, três ou mais. Esta regra vale mais do que a regra 1 para tudo que NÃO for a descrição da atividade do dia.
+9. DADOS DA FICHA SÃO IMUTÁVEIS: duração, espaço, materiais e observações da linha "movimentos" vêm da ficha da atividade. Nunca os altere, resuma, nem contrarie.
+10. COMPACTAR (obrigatório): o planejamento precisa caber em UMA página A4 em paisagem. Hoje ele ocupa cerca de ${pct===null?"?":pct}% de uma página (100% = página cheia). Tente sempre enxugar o texto todo para caber em uma página, em vez de deixar com duas, três ou mais. Esta regra vale mais do que a regra 1 para tudo que NÃO for a descrição da atividade do dia.
    - A descrição da atividade (linha "movimentos", coluna "texto") é a parte mais importante: NUNCA corte nem resuma, só mexa se for inevitável.
    - Primeiro, abrevie os incisos: devolva em "incTexto" o texto do inciso mais curto, podendo cortar e terminar com reticências (…) quando for um inciso longo.
    - Depois, os objetivos: devolva em "objTexto" uma versão enxuta, mantendo o código da BNCC entre parênteses e abreviando o texto com reticências (…) quando a continuação for óbvia.
@@ -815,7 +845,7 @@ window.__revisaAula = async function(){
       const td=tr.querySelectorAll("td");
       const rot=(td[0]?td[0].innerText:"").replace(/\s+/g," ").trim();
       const txt=(td[1]?td[1].innerText:"").trim();
-      return {id:"a"+(i+1),rot:rot,txt:txt,trava:/^(TEMA|PASSO A PASSO)/i.test(rot)};
+      return {id:"a"+(i+1),rot:rot,txt:txt,trava:/^(TEMA|PASSO A PASSO|DURAÇÃO|ESPAÇO|MATERIAIS|OBSERVAÇÕES E ADAPTAÇÕES)/i.test(rot)};
     });
     const lista=linhas.map(l=>"LINHA id: "+l.id+" | rótulo: "+l.rot+(l.trava?" [INTOCÁVEL]":"")+"\n  texto: "+l.txt.replace(/\n+/g," / ")).join("\n\n");
     const pedido=`Você revisa um PLANO DE AULA de Educação Física na Educação Infantil, no modelo da Prefeitura de Fortaleza. Hoje ele ocupa cerca de ${pct0===null?"?":pct0}% de uma página A4 em paisagem (100% = uma página cheia). Ele precisa caber em UMA página só.
@@ -823,7 +853,7 @@ window.__revisaAula = async function(){
 Sua tarefa é COMPACTAR o texto: encurtar para caber, sem perder o sentido.
 
 REGRAS:
-1. A descrição da atividade é a parte mais importante. As linhas marcadas [INTOCÁVEL] (TEMA e PASSO A PASSO) NUNCA podem ser mudadas, nem encurtadas.
+1. A descrição da atividade é a parte mais importante. As linhas marcadas [INTOCÁVEL] (TEMA, PASSO A PASSO, DURAÇÃO, ESPAÇO, MATERIAIS e OBSERVAÇÕES, que vêm da ficha da atividade) NUNCA podem ser mudadas, nem encurtadas.
 2. Encurte as outras linhas, começando pelas maiores. Nos objetivos da BNCC, mantenha o código entre parênteses e abrevie o texto; quando a continuação for óbvia, termine com reticências (…). Na EXPERIÊNCIA, abrevie o inciso do mesmo jeito. Pode usar abreviações comuns.
 3. Não invente conteúdo, não troque códigos de objetivos e não tire os cuidados de segurança do MOMENTO DA ROTINA.
 4. Em "mudancas", devolva SOMENTE as linhas que você encurtou, com "id" (exatamente o id da linha), "texto" (o texto novo completo, já encurtado, com quebras de linha se precisar) e "motivo" (uma frase curta e simples).
@@ -908,6 +938,44 @@ $("copiar").onclick = async ()=>{
 };
 $("pdfBtn").onclick = ()=>{ window.print(); };
 
+/* ---------- v57: o PACOTE DA FICHA é a fonte única ----------
+   Quando a atividade vem de uma ficha, o gerador usa o que a ficha traz (nome, descrição, materiais, tempo, espaço, foto)
+   e esconde o cartão "Atividade do dia". O cartão só aparece quando NÃO veio ficha (professor escreve de memória) ou no "Editar". */
+const FICHA_PACOTE = { ativa:false, tempo:"", local:"", espaco:"", como:"", editando:false };
+const minDoTempo = t => { const s=String(t||""); if(/mais de 30/i.test(s)) return 35; const m=s.match(/(\d+)/); return m?parseInt(m[1]):0; };
+const localTxt = () => { const l=FICHA_PACOTE.local.replace(" de referência",""), e=FICHA_PACOTE.espaco; return l ? l+(e?" · "+e:"") : ""; };
+function pacoteDaFicha(f){
+  if(!f) return;
+  if(f.tempo) FICHA_PACOTE.tempo=String(f.tempo);
+  if(f.local) FICHA_PACOTE.local=String(f.local);
+  if(f.espaco) FICHA_PACOTE.espaco=String(f.espaco);
+  if(f.como) FICHA_PACOTE.como=String(f.como);
+}
+function atualizaResumoFicha(){
+  const box=$("resumoFicha"), cartao=$("cartaoAtiv"); if(!box||!cartao) return;
+  const veio = FICHA_PACOTE.ativa && ($("nome").value.trim() || $("desc").value.trim());
+  const mostraCartao = !veio || FICHA_PACOTE.editando;
+  cartao.hidden = !mostraCartao;
+  box.hidden = !veio;
+  $("rfEditar").textContent = FICHA_PACOTE.editando ? "Pronto" : "Editar";
+  if(!veio) return;
+  $("rfNome").textContent = $("nome").value.trim() || "Atividade da ficha";
+  const sq=$("seqInfoTxt").textContent, sqEl=$("rfSeq");
+  if(!$("seqInfo").hidden && sq){ sqEl.hidden=false; sqEl.textContent=sq; } else sqEl.hidden=true;
+  const chips=[];
+  if(FICHA_PACOTE.tempo) chips.push("⏱ "+FICHA_PACOTE.tempo);
+  const lt=localTxt(); if(lt) chips.push("📍 "+lt);
+  $("rfChips").innerHTML = chips.map(c=>'<span class="rf-chip">'+esc(c)+'</span>').join("");
+  const mt=$("materiais"), mats=mt?mt.value.trim():"";
+  const mEl=$("rfMat"); if(mats){ mEl.hidden=false; mEl.innerHTML='<b>Materiais:</b> '+esc(mats); } else mEl.hidden=true;
+  const falta=[]; if(!FICHA_PACOTE.tempo) falta.push("tempo"); if(!lt) falta.push("espaço");
+  const av=$("rfAviso");
+  if(falta.length){ av.hidden=false; av.textContent="A ficha não informa o "+falta.join(" nem o ")+". O planejamento usa o tempo padrão da rotina. Toque em Editar se quiser completar."; }
+  else av.hidden=true;
+}
+document.addEventListener("click",e=>{
+  if(e.target&&e.target.id==="rfEditar"){ FICHA_PACOTE.editando=!FICHA_PACOTE.editando; atualizaResumoFicha(); if(FICHA_PACOTE.editando){ const c=$("cartaoAtiv"); if(c) c.scrollIntoView({behavior:"smooth",block:"nearest"}); } }
+});
 /* ---------- recebe os dados da ficha (endereço, hash ou mensagem) ---------- */
 function receberDados(d){
   if(!d || typeof d!=="object") return;
@@ -918,6 +986,11 @@ function receberDados(d){
   if(d.materiais){ const mt=$("materiais"); if(mt) mt.value=String(d.materiais); }
   if(Array.isArray(d.fichas)) d.fichas.forEach(f=>{ if(f&&f.nome) FICHAS_DIA.set(f.nome,f); });
   let veio = !!(d.nome||d.descricao);
+  /* v57: o pacote da ficha (tempo, espaço, informações complementares) vem junto e vira a fonte do planejamento */
+  if(d.nome||d.descricao){ FICHA_PACOTE.tempo=""; FICHA_PACOTE.local=""; FICHA_PACOTE.espaco=""; FICHA_PACOTE.como=""; FICHA_PACOTE.editando=false; }
+  FICHA_PACOTE.ativa = FICHA_PACOTE.ativa || veio;
+  if(d.tempo||d.local||d.espaco||d.como) pacoteDaFicha(d);
+  if(Array.isArray(d.fichas)) d.fichas.forEach(pacoteDaFicha);
   if(Array.isArray(d.turmas)){
     const nomes = d.turmas.map(x=>String(x).trim());
     const idxs = TURMAS.map((t,i)=>nomes.includes(t[0])?i:-1).filter(i=>i>=0);
@@ -936,6 +1009,7 @@ function receberDados(d){
   if(veio){ $("vem").hidden=false; $("vemTxt").textContent="Trouxemos a atividade da ficha: "+(d.nome||"sem nome")+"."; }
   mostraFotoFicha();
   atualizaBarraLimpar();
+  atualizaResumoFicha();
   /* conferência com o Firebase (a fonte da verdade): corrige nome, completa descrição, materiais e foto que faltarem */
   if(window.confereComFirebase) window.confereComFirebase(d);
 }
@@ -980,6 +1054,7 @@ const LIMPEZA = {
     try{ localStorage.removeItem("colabora-plano-do-dia"); }catch(e){}
     try{ sessionStorage.removeItem("colabora-plano-novo"); }catch(e){}
     FICHAS_DIA.clear();
+    FICHA_PACOTE.ativa=false; FICHA_PACOTE.tempo=""; FICHA_PACOTE.local=""; FICHA_PACOTE.espaco=""; FICHA_PACOTE.como=""; FICHA_PACOTE.editando=false;
     ["nome","desc","letras","seqN","seqT"].forEach(id=>{ const el=$(id); if(el) el.value=""; });
     const mt=$("materiais"); if(mt) mt.value="";
     const sq=$("seqInfo"); if(sq) sq.hidden=true;
@@ -989,7 +1064,7 @@ const LIMPEZA = {
     const fn=$("faixaInfo"); if(fn){ fn.hidden=true; fn.textContent=""; }
     const sg=document.querySelector(".sug"); if(sg){ sg.hidden=true; sg.innerHTML=""; }
     try{ const d=new Date(), p=n=>String(n).padStart(2,"0"); $("data").value=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }catch(e){}
-    atualizaBarraLimpar();
+    atualizaBarraLimpar(); atualizaResumoFicha();
   }
 };
 function atualizaBarraLimpar(){
@@ -1046,7 +1121,10 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.c
     receberDados({
       nome: gr.ativ.join(" + "),
       descricao: fichas.map(f=>f.descricaoCompleta||f.descricao||"").filter(Boolean).join("\n\n"),
-      materiais: fichas.map(f=>(f.materiais||[]).join(", ")).filter(Boolean).join(", "),
+      materiais: fichas.map(f=>Array.isArray(f.materiais)?f.materiais.join(", "):String(f.materiais||"")).filter(Boolean).join(", "),
+      tempo: fichas.map(f=>f.tempo).filter(Boolean).join(" + "),
+      local: (fichas.find(f=>f.local)||{}).local||"",
+      espaco: (fichas.find(f=>f.espaco)||{}).espaco||"",
       turmas:[k],
       encontro: fichas.length===1?(fichas[0].seqN||""):"",
       fichas: fichas
@@ -1107,7 +1185,7 @@ const DEPOIS_P={
 function orientacoesAula(c){
   const k=c.prev==="higiene"?(c.next==="banho"?"higiene_banho":"higiene_saida"):c.prev;
   const np=nomeTempo(c.prev), nn=nomeTempo(c.next);
-  const depois=["Respeite o tempo de "+np+", que vem antes: comece a aula só quando ele terminar.","Cuide da duração: o horário de "+nn+" é fixo na rotina da sua turma, então planeje a aula para terminar com folga antes dele."];
+  const depois=["Respeite o tempo de "+np+", que vem antes: comece a aula só quando ele terminar.",(FICHA_PACOTE.tempo?"Esta atividade leva cerca de "+FICHA_PACOTE.tempo+" (informado na ficha). Confira se cabe antes do horário de "+nn+", que é fixo na rotina da sua turma.":"Cuide da duração: o horário de "+nn+" é fixo na rotina da sua turma, então planeje a aula para terminar com folga antes dele.")];
   if(DEPOIS_P[c.next]) depois.push(DEPOIS_P[c.next]);
   const m=MOMENTOS.find(x=>x.k===momentoDoEncaixe(c.prev,c.est))||MOMENTOS[0];
   return {nomePrev:np,nomeNext:nn,antes:(ANTES_DE[k]||ANTES_DE.roda).slice(),depois,dica:m.d,momento:m};
@@ -1278,8 +1356,11 @@ function montaPlanoAula(){
    L("MOMENTO DA ROTINA",esc(m.t)+(oa?"<br>Entre "+esc(oa.nomePrev)+" e "+esc(oa.nomeNext)+".":"")+"<br><br><i>Cuidado: "+esc(m.d)+"</i>")+
    (oa?L("PREPARAÇÃO ANTES DA AULA<br><span style=\"font-weight:400\">("+esc(oa.nomePrev)+")</span>",oa.antes.map(x=>"<p style=\"margin:0 0 5px\">• "+esc(x)+"</p>").join("")):"")+
    (oa?L("RESPEITAR OS TEMPOS",oa.depois.map(x=>"<p style=\"margin:0 0 5px\">• "+esc(x)+"</p>").join("")):"")+
+   (FICHA_PACOTE.tempo?L("DURAÇÃO",esc(FICHA_PACOTE.tempo)):"")+
+   (localTxt()?L("ESPAÇO",esc(localTxt())):"")+
    L("MATERIAIS",$("materiais").value?esc($("materiais").value):"Liste aqui os materiais.")+
    L("PASSO A PASSO",passosHtml+(fotoDaAtividade()?"<p style=\"margin:8px 0 0\"><img src=\""+attr(fotoDaAtividade())+"\" alt=\"Foto da atividade\" style=\"max-width:100%;max-height:170px;display:block\"></p>":""))+
+   (FICHA_PACOTE.como?L("OBSERVAÇÕES E ADAPTAÇÕES",esc(FICHA_PACOTE.como)):"")+
    L("COMO AVALIAR","Observe como as crianças participam, se interagem com os colegas e exploram os movimentos. Registre falas, gestos e descobertas.")+
    "</tbody></table>"+"<div style=\"margin-top:10px;padding-top:6px;border-top:2px solid #F15A22;font:8.5px/1.4 Arial,Helvetica,sans-serif;color:#414042\">Prefeitura de Fortaleza · Rede Municipal de Ensino · Educação Infantil · Educação Física</div>";
   $("status").textContent="";
@@ -1356,6 +1437,9 @@ window.confereComFirebase=async function(d){
         FICHAS_DIA.delete(f.nome); f.nome=t; FICHAS_DIA.set(t,f);
       }
       const ds=String(fb.descricao||fb.como||"").trim(); if(ds) descs.push(ds);
+      /* v57: tempo, espaço e informações complementares vêm do pacote da ficha no Firebase */
+      f.tempo=fb.tempo||f.tempo||""; f.local=fb.local||f.local||""; f.espaco=fb.espaco||f.espaco||""; f.como=fb.como||f.como||"";
+      pacoteDaFicha(f);
       achaMat(fb).forEach(m=>{ if(!mats.includes(m)) mats.push(m); });
       if(!f.fotoData && !f.fotoUrl){
         const cand=[fb.imagem,fb.foto,fb.fotoUrl,fb.imagemUrl,fb.capa,Array.isArray(fb.fotos)?fb.fotos[0]:null,Array.isArray(fb.imagens)?fb.imagens[0]:null].map(x=>x&&typeof x==="object"?(x.url||x.src):x).find(x=>typeof x==="string"&&/^(https?:|data:image)/i.test(x));
@@ -1366,7 +1450,7 @@ window.confereComFirebase=async function(d){
   if(novosNomes.join(" + ")!==nomesAtuais.join(" + ")) $("nome").value=novosNomes.join(" + ");
   if(!$("desc").value.trim() && descs.length) $("desc").value=descs.join("\n\n");
   const mt=$("materiais"); if(mt && !mt.value.trim() && mats.length) mt.value=mats.join(", ");
-  mostraFotoFicha(); atualizaBarraLimpar();
+  mostraFotoFicha(); atualizaBarraLimpar(); atualizaResumoFicha();
   if(mudou.length) avisa("Conferi com o site e corrigi o nome: "+mudou.join("; ")+".");
   else if(falhou===fichas.length) avisa("Não achei essa atividade no site. Usei os dados dos Favoritos.");
   else avisa("Conferi com o site: nome, descrição e materiais estão certos.");
@@ -1425,7 +1509,7 @@ window.confereComFirebase=async function(d){
   }
   function escolhe(f){
     fecha();
-    if(typeof receberDados==='function') receberDados({nome:f.titulo,descricao:f.descricao||f.como||'',turmas:Array.isArray(f.turmas)?f.turmas:[],encontro:f.seqN||'',total:f._total||''});
+    if(typeof receberDados==='function') receberDados({nome:f.titulo,descricao:f.descricao||f.como||'',materiais:f.materiais||'',tempo:f.tempo||'',local:f.local||'',espaco:f.espaco||'',como:f.como||'',turmas:Array.isArray(f.turmas)?f.turmas:[],encontro:f.seqN||'',total:f._total||'',fichas:[{id:f.id,nome:f.titulo,tempo:f.tempo||'',local:f.local||'',espaco:f.espaco||'',como:f.como||'',materiais:f.materiais||'',fotoUrl:f.imagem||''}]});
     else { nome.value=f.titulo; var d=document.getElementById('desc'); if(d) d.value=f.descricao||f.como||''; }
   }
   nome.addEventListener('input',function(){
