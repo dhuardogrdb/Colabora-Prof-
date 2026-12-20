@@ -295,7 +295,7 @@
   html{overflow-y:auto;overflow-x:hidden;height:100%;scrollbar-width:none;overscroll-behavior-y:auto}
   html::-webkit-scrollbar{display:none;width:0;height:0}
   html::after{content:"";display:block;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden}
-  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--creme);position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--creme);position:fixed;top:0;left:0;right:0;width:100%;height:100vh;height:100dvh;height:var(--app-h,100dvh);overflow:hidden;display:flex;flex-direction:column}
   .topo{position:relative;z-index:12;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 4px}
   .btn-menu{display:inline-flex;align-items:center;gap:2px;background:#0f8b8d;border-radius:999px;padding:4px 8px;box-shadow:0 3px 10px rgba(15,139,141,.35)}
   .ic-b{width:44px;height:44px;display:grid;place-items:center;padding:0;background:none;border:0;border-radius:50%;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -1492,6 +1492,31 @@
 #ger .ger-frame{background:transparent;color-scheme:light}
 #ger .ger-carrega{position:relative;z-index:1;color:#0a5a5c}
 </style>
+<script>
+/* v57: a barra de baixo (Início, Favoritos, Sobre) não fica mais presa abaixo da tela depois de atualizar.
+   Causa: logo após o recarregamento o navegador ainda ajusta a barra de endereço, e "100dvh" fica maior que a área visível.
+   Aqui a altura do corpo da página segue a área que realmente aparece (visualViewport), e é recalculada algumas vezes
+   depois de carregar, ao girar o aparelho, ao voltar para a aba e quando o navegador mostra ou esconde a barra de endereço. */
+(function(){
+  var raiz=document.documentElement, ultimo=0, timers=[];
+  function mede(){
+    var vv=window.visualViewport, h=Math.round((vv&&vv.height)||window.innerHeight||0);
+    if(!h) return;
+    /* confere o valor que está realmente aplicado, não só o último medido: assim um valor velho nunca fica preso */
+    if(raiz.style.getPropertyValue('--app-h')===h+'px') return;
+    ultimo=h; raiz.style.setProperty('--app-h',h+'px');
+  }
+  function varias(){ mede(); timers.forEach(clearTimeout); timers=[60,200,500,1000,2000].map(function(ms){ return setTimeout(mede,ms); }); }
+  mede();
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize',mede); }
+  window.addEventListener('resize',mede);
+  window.addEventListener('orientationchange',varias);
+  window.addEventListener('pageshow',varias);
+  window.addEventListener('load',varias);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) varias(); });
+  document.addEventListener('DOMContentLoaded',varias);
+})();
+</script>
 </head>
 <body>
   <style>
@@ -4095,14 +4120,42 @@ olha();
         /* v46: monta o pacote do dia (horários, aulas, turmas e atividades) e guarda no aparelho para a página do gerador ler */
         var rotD=rotinaDaSemana(segunda)[diaSel], dataD=diaDaSemana(segunda,diaSel), blocosD=[];
         for(var bd=0;bd<4;bd++){
-          var turD=rotD[bd], atD=listaBloco(segunda,diaSel,bd).map(function(id){ var fx=achar(id); return fx?{id:id,nome:fx.nome}:null; }).filter(Boolean);
+          var turD=rotD[bd], atD=listaBloco(segunda,diaSel,bd).map(function(id){ var fx=achar(id); return fx?{id:id,nome:fx.nome,descricao:fx.descricao||'',tags:fx.tags||[]}:null; }).filter(Boolean);
           blocosD.push({horario:HORAS_BL[bd],aulas:BLOCOS[bd],turmas:turmasDoBloco(turD),turmaTexto:turD?rotuloTurmas(turD):'',planejamento:(!turD&&ehPlan(diaSel,bd)),atividades:atD});
         }
-        var pacote={versao:1,criadoEm:new Date().toISOString(),data:iso(dataD),diaDaSemana:DIAS[diaSel],blocos:blocosD};
-        try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }catch(x){}
-        var PAGINA_GERADOR='gerador.html'; /* quando a página do gerador existir, coloque aqui o nome dela (ex.: 'gerador.html') e o botão passa a abrir ela */
-        if(PAGINA_GERADOR){ location.href=PAGINA_GERADOR; return; }
-        if(av){ av.textContent='Dados de '+DIAS[diaSel]+' prontos. O gerador de planejamento chega em breve.'; av.hidden=false; clearTimeout(av._t); av._t=setTimeout(function(){ av.hidden=true; },3500); }
+        var pacote={versao:2,criadoEm:new Date().toISOString(),data:iso(dataD),diaDaSemana:DIAS[diaSel],blocos:blocosD};
+        /* v56: os Favoritos guardam só o resumo. Aqui, antes de abrir o gerador, busca no Firebase a ficha COMPLETA
+           de cada atividade (materiais, objetivos, passo a passo, turmas, sequência) e baixa a foto, e põe tudo no pacote.
+           O pacote antigo é apagado de vez: o gerador sempre recebe só o que foi enviado agora. */
+        var PAGINA_GERADOR='gerador.html';
+        var jaAbriu=false;
+        function abreGerador(){
+          if(jaAbriu) return; jaAbriu=true;
+          try{ localStorage.removeItem('colabora-plano-do-dia'); }catch(x){}
+          try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }
+          catch(x){
+            /* sem espaço (fotos grandes): tenta de novo sem as fotos, só com o endereço delas */
+            blocosD.forEach(function(b){ b.atividades.forEach(function(a){ if(a.fotoData) a.fotoData=''; }); });
+            try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }catch(y){}
+          }
+          try{ sessionStorage.setItem('colabora-plano-novo','1'); }catch(x){}
+          if(PAGINA_GERADOR){ location.href=PAGINA_GERADOR; return; }
+          if(av){ av.textContent='Dados de '+DIAS[diaSel]+' prontos.'; av.hidden=false; clearTimeout(av._t); av._t=setTimeout(function(){ av.hidden=true; },3500); }
+        }
+        var todas=[]; blocosD.forEach(function(b){ b.atividades.forEach(function(a){ todas.push(a); }); });
+        if(!todas.length||typeof window.colaboraLeFichaCompleta!=='function'){ abreGerador(); return; }   /* sem Firebase ou sem atividades: manda o resumo mesmo */
+        if(av){ av.textContent='Buscando as fichas completas…'; av.hidden=false; clearTimeout(av._t); }
+        var espera=setTimeout(abreGerador,12000);   /* rede lenta: não prende o professor */
+        Promise.all(todas.map(function(a){
+          if(/^ex\d+$/.test(String(a.id))) return Promise.resolve();
+          return window.colaboraLeFichaCompleta(a.id).then(function(f){
+            if(!f) return;
+            a.nomeFirebase=f.titulo; a.descricaoCompleta=f.descricao; a.como=f.como; a.materiais=f.materiais;
+            a.objetivos=f.objetivos; a.turmasFicha=f.turmas; a.seq=f.seq; a.seqN=f.seqN; a.autor=f.autor; a.fotoUrl=f.fotos[0]||'';
+            if(f.titulo) a.nome=f.titulo;
+            return window.colaboraBaixaFoto(a.fotoUrl).then(function(d){ a.fotoData=d; });
+          }).catch(function(){});
+        })).then(function(){ clearTimeout(espera); abreGerador(); });
         return;
       }
       if(a==='reabrir-mes'){ semOkMostrada=''; if(voando) return; if(!SEM_MOVIMENTO&&cSem.querySelector('.fav-dias-aba')){ voltaMesVoando(); return; } mesVer=new Date(diaDaSemana(segunda,2).getFullYear(),diaDaSemana(segunda,2).getMonth(),1); telaCal='mes'; desenhaCal(); return; }
@@ -5450,6 +5503,87 @@ olha();
       return l;
     });
   };
+  /* v56: LÊ A FICHA INTEIRA (coleção atividades) para o gerador de planejamento.
+     Os Favoritos guardam só o resumo (id, nome, descrição curta). Quem precisa de tudo (materiais, objetivos,
+     passo a passo, turmas, sequência, foto) vem buscar aqui, direto do Firebase, na hora de enviar ao gerador.
+     Procura os campos pelo "jeito" do nome (sem acento, minúsculo), então funciona mesmo que o nome exato mude. */
+  window.colaboraLeFichaCompleta=function(id){
+    return fsMod.getDoc(fsMod.doc(db,'atividades',String(id))).then(function(sn){
+      if(!sn.exists()) return null;
+      var d=sn.data()||{};
+      function nk(k){ return String(k).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+      function texto(v){
+        if(v==null) return '';
+        if(Array.isArray(v)) return v.map(texto).filter(Boolean).join('\n');
+        if(typeof v==='object'){ var n=v.nome||v.item||v.titulo||v.texto||v.descricao||v.material; return n?texto(n):''; }
+        return String(v).trim();
+      }
+      function lista(v){
+        var out=[];
+        (function junta(x){
+          if(x==null) return;
+          if(Array.isArray(x)){ x.forEach(junta); return; }
+          if(typeof x==='object'){ var n=x.nome||x.item||x.titulo||x.material; if(n) junta(n); return; }
+          String(x).split(/[;,\n]/).forEach(function(s){ s=s.replace(/^[\s\-•*]+/,'').trim(); if(s&&out.indexOf(s)<0) out.push(s); });
+        })(v);
+        return out;
+      }
+      function acha(re,prof,o){
+        o=o||d; prof=prof||0; if(!o||typeof o!=='object'||prof>3) return undefined;
+        var ks=Object.keys(o), i;
+        for(i=0;i<ks.length;i++){ if(re.test(nk(ks[i])) && o[ks[i]]!=null && o[ks[i]]!=='' && !(Array.isArray(o[ks[i]])&&!o[ks[i]].length)) return o[ks[i]]; }
+        for(i=0;i<ks.length;i++){ var v=o[ks[i]]; if(v&&typeof v==='object'&&!Array.isArray(v)){ var r=acha(re,prof+1,v); if(r!==undefined) return r; } }
+        return undefined;
+      }
+      var mat=[]; (function varre(o,prof){
+        if(!o||typeof o!=='object'||prof>3) return;
+        Object.keys(o).forEach(function(k){
+          if(nk(k).indexOf('materia')>-1) lista(o[k]).forEach(function(m){ if(mat.indexOf(m)<0) mat.push(m); });
+          else if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])) varre(o[k],prof+1);
+        });
+      })(d,0);
+      var fotos=[]; (function colhe(v,prof){
+        if(v==null||prof>3) return;
+        if(Array.isArray(v)){ v.forEach(function(x){ colhe(x,prof+1); }); return; }
+        if(typeof v==='object'){ colhe(v.url||v.src||v.link||v.downloadURL||v.foto||v.imagem,prof+1); return; }
+        var s=String(v).trim(); if(/^(https?:\/\/|data:image\/)/i.test(s) && fotos.indexOf(s)<0) fotos.push(s);
+      })((d.imagem!=null&&d.imagem!==''&&typeof d.imagem!=='boolean')?d.imagem:acha(/^(foto|fotos|imagens|image|images|img|capa|thumb|thumbnail|midia|photo|photos|fotourl|imagemurl|urlfoto|urlimagem)$/),0);   /* o enviar.html grava a ilustração em "imagem" (data URL); "imagemAprovada" é só sim/não */
+      return {
+        id:String(id),
+        titulo:texto(d.titulo||d.nome),
+        descricao:texto(d.descricao),
+        como:texto(d.como||acha(/^(como|passo|passos|passoapasso|desenvolvimento|execucao|procedimento)/)),
+        materiais:mat,
+        objetivos:texto(acha(/^(objetivo|objetivos|bncc|habilidade|habilidades)/)),
+        turmas:Array.isArray(d.turmas)?d.turmas.map(String):[],
+        seq:d.seq?String(d.seq):'',
+        seqN:d.seqN?String(d.seqN):'',
+        autor:texto(d.autor),
+        fotos:fotos
+      };
+    });
+  };
+  /* v56: baixa uma foto e devolve como texto (data URL), já reduzida, para viajar no pacote até o gerador */
+  window.colaboraBaixaFoto=function(url,maxLado){
+    maxLado=maxLado||900;
+    return new Promise(function(ok){
+      if(!url){ ok(''); return; }
+      if(/^data:image\//i.test(url)){ ok(url); return; }
+      var im=new Image(); im.crossOrigin='anonymous';
+      var fim=setTimeout(function(){ ok(''); },9000);
+      im.onload=function(){
+        clearTimeout(fim);
+        try{
+          var w=im.naturalWidth, h=im.naturalHeight, e=Math.min(1,maxLado/Math.max(w,h));
+          var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*e)); c.height=Math.max(1,Math.round(h*e));
+          c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+          ok(c.toDataURL('image/jpeg',0.82));
+        }catch(x){ ok(''); }
+      };
+      im.onerror=function(){ clearTimeout(fim); ok(''); };
+      im.src=url;
+    });
+  };
   /* materiais de uma ficha (coleção atividades): procura qualquer campo cujo nome tenha "material", inclusive dentro de objetos (ex.: o que a IA categorizou) */
   window.colaboraLeMateriais=function(id){
     return fsMod.getDoc(fsMod.doc(db,'atividades',String(id))).then(function(sn){
@@ -5459,13 +5593,13 @@ olha();
         if(v==null) return;
         if(Array.isArray(v)){ v.forEach(junta); return; }
         if(typeof v==='object'){ var n=v.nome||v.item||v.titulo||v.material; if(n) junta(n); return; }
-        String(v).split(/[;\n]/).forEach(function(x){ x=x.replace(/^[\s\-•*]+/,'').trim(); if(x&&out.indexOf(x)<0) out.push(x); });
+        String(v).split(/[;,\n]/).forEach(function(x){ x=x.replace(/^[\s\-•*]+/,'').trim(); if(x&&out.indexOf(x)<0) out.push(x); });
       }
       function varre(o,prof){
         if(!o||typeof o!=='object'||prof>3) return;
         Object.keys(o).forEach(function(k){
           var kn=k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-          if(kn.indexOf('material')>-1) junta(o[k]);
+          if(kn.indexOf('materia')>-1) junta(o[k]);
           else if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])) varre(o[k],prof+1);
         });
       }

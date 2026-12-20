@@ -190,6 +190,13 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .dia-item small{display:block;margin-top:2px;font-size:.82rem;line-height:1.3;color:#4a6b6b}
 .dia-item button{flex:none;border:0;border-radius:99px;padding:9px 14px;background:#e8590c;color:#fff;font:700 .85rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dia-item button:active{transform:scale(.97)}
+.barra-limpar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:11px 14px;border-radius:16px;background:#fff;border:1.5px dashed rgba(232,89,12,.55);color:#6b3a10;font:700 .88rem/1.3 system-ui,sans-serif}
+.barra-limpar[hidden]{display:none}
+.barra-limpar button{border:0;border-radius:99px;padding:9px 15px;background:#e8590c;color:#fff;font:700 .85rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.barra-limpar button:active{transform:scale(.97)}
+.foto-ficha{grid-column:1/-1;margin:4px 0 0}
+.foto-ficha img{display:block;max-width:100%;max-height:220px;border-radius:14px;border:1.5px solid rgba(15,139,141,.22);object-fit:cover}
+.foto-ficha small{display:block;margin-top:4px;font-size:.78rem;color:#7a6a50}
 /* Escolha: planejamento diário ou plano de aula */
 .modo-card h2{margin:0 0 8px}
 .modo-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -623,7 +630,8 @@ function montaPlano(){
   const linhas = rotina.map(r=>{
     const x = TEMPOS[r.id], exp = incTxt(r.inc);
     if(r.id==="movimentos")
-      return linha(exp, objTxt, `<b>Tempo Diversificado</b><br>(Ativi. Dirigida)`, `${esc($("desc").value)}<br><br><b>(Atividade - ${esc(atividade)}${seqTxt})</b>`);
+      { const matD=($("materiais")&&$("materiais").value.trim())?`<br><br><b>Materiais:</b> ${esc($("materiais").value)}`:""; const fotoD=fotoDaAtividade(); const fotoHtml=fotoD?`<br><br><img src="${attr(fotoD)}" alt="Foto da atividade" style="max-width:100%;max-height:150px;display:block;margin:0 auto">`:"";
+      return linha(exp, objTxt, `<b>Tempo Diversificado</b><br>(Ativi. Dirigida)`, `${esc($("desc").value)}${matD}<br><br><b>(Atividade - ${esc(atividade)}${seqTxt})</b>${fotoHtml}`); }
     return linha(exp, objsDe(r,x), `<b>${esc(x.nome)}</b>${x.tipo?`<br>(${esc(x.tipo)})`:""}`, esc(txtDe(r.id)));
   });
   const letras = $("letras").value.trim();
@@ -903,8 +911,12 @@ $("pdfBtn").onclick = ()=>{ window.print(); };
 /* ---------- recebe os dados da ficha (endereço, hash ou mensagem) ---------- */
 function receberDados(d){
   if(!d || typeof d!=="object") return;
+  /* o que vinha antes some: quem chega com atividade nova nunca herda a antiga */
+  if(d.nome||d.descricao){ const mt0=$("materiais"); if(mt0) mt0.value=""; const f0=document.getElementById("fotoFicha"); if(f0) f0.remove(); }
   if(d.nome) $("nome").value = String(d.nome);
   if(d.descricao) $("desc").value = String(d.descricao);
+  if(d.materiais){ const mt=$("materiais"); if(mt) mt.value=String(d.materiais); }
+  if(Array.isArray(d.fichas)) d.fichas.forEach(f=>{ if(f&&f.nome) FICHAS_DIA.set(f.nome,f); });
   let veio = !!(d.nome||d.descricao);
   if(Array.isArray(d.turmas)){
     const nomes = d.turmas.map(x=>String(x).trim());
@@ -922,6 +934,25 @@ function receberDados(d){
     $("seqInfo").hidden=false;
   }else{ $("seqN").value=""; $("seqT").value=""; $("seqInfo").hidden=true; }
   if(veio){ $("vem").hidden=false; $("vemTxt").textContent="Trouxemos a atividade da ficha: "+(d.nome||"sem nome")+"."; }
+  mostraFotoFicha();
+  atualizaBarraLimpar();
+  /* conferência com o Firebase (a fonte da verdade): corrige nome, completa descrição, materiais e foto que faltarem */
+  if(window.confereComFirebase) window.confereComFirebase(d);
+}
+/* foto da ficha no cartão "Atividade do dia" (só na tela do gerador; no plano ela entra na tabela) */
+function fotoDaAtividade(){
+  const nomes=$("nome").value.split(" + ").map(s=>s.trim()).filter(Boolean);
+  for(const n of nomes){ const f=FICHAS_DIA.get(n); const src=f&&(f.fotoData||f.fotoUrl); if(src) return src; }
+  return "";
+}
+function mostraFotoFicha(){
+  let el=document.getElementById("fotoFicha"); const src=fotoDaAtividade();
+  if(!src){ if(el) el.remove(); return; }
+  if(!el){
+    el=document.createElement("div"); el.id="fotoFicha"; el.className="foto-ficha";
+    const alvo=$("desc").closest(".todo"); alvo.parentNode.insertBefore(el, alvo.nextSibling);
+  }
+  el.innerHTML='<img alt="Foto da atividade" src="'+attr(src)+'"><small>Foto da ficha do Colabora, Prof</small>';
 }
 try{
   const q=new URLSearchParams(location.search), h=new URLSearchParams(location.hash.replace(/^#/,""));
@@ -938,10 +969,50 @@ window.addEventListener("message",ev=>{ const d=ev.data; if(d && d.tipo==="plane
   mostra(1);
 })();
 
-/* ---------- o dia vindo do calendário do index (localStorage "colabora-plano-do-dia") ---------- */
+/* ---------- o dia vindo do calendário do index (localStorage "colabora-plano-do-dia") ----------
+   v56: o pacote é lido UMA vez e logo apagado do aparelho. Assim, sair do gerador e voltar pelo menu abre ele LIMPO.
+   Só quando o professor aperta "enviar para o gerador" nos Favoritos é que um pacote novo aparece (e o antigo some).
+   A cada atividade, o gerador confere o nome, a descrição e os materiais com o Firebase e completa o que faltar. */
+const FICHAS_DIA = new Map();   /* nome da atividade -> dados completos (materiais, foto, objetivos...) */
+const LIMPEZA = {
+  vazio(){ return !($("nome").value.trim()||$("desc").value.trim()||($("materiais")&&$("materiais").value.trim())||document.getElementById("diaCard")||FICHAS_DIA.size); },
+  tudo(){
+    try{ localStorage.removeItem("colabora-plano-do-dia"); }catch(e){}
+    try{ sessionStorage.removeItem("colabora-plano-novo"); }catch(e){}
+    FICHAS_DIA.clear();
+    ["nome","desc","letras","seqN","seqT"].forEach(id=>{ const el=$(id); if(el) el.value=""; });
+    const mt=$("materiais"); if(mt) mt.value="";
+    const sq=$("seqInfo"); if(sq) sq.hidden=true;
+    const vm=$("vem"); if(vm) vm.hidden=true;
+    const dc=document.getElementById("diaCard"); if(dc) dc.remove();
+    const fi=document.getElementById("fotoFicha"); if(fi) fi.remove();
+    const fn=$("faixaInfo"); if(fn){ fn.hidden=true; fn.textContent=""; }
+    const sg=document.querySelector(".sug"); if(sg){ sg.hidden=true; sg.innerHTML=""; }
+    try{ const d=new Date(), p=n=>String(n).padStart(2,"0"); $("data").value=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }catch(e){}
+    atualizaBarraLimpar();
+  }
+};
+function atualizaBarraLimpar(){
+  let b=document.getElementById("barraLimpar");
+  if(LIMPEZA.vazio()){ if(b) b.hidden=true; return; }
+  if(!b){
+    b=document.createElement("div"); b.id="barraLimpar"; b.className="barra-limpar";
+    b.innerHTML='<span>Tem uma atividade preenchida aqui.</span><button type="button" id="btLimpar">Limpar o gerador</button>';
+    const v1=$("v1"); v1.insertBefore(b, v1.firstChild);
+    b.querySelector("#btLimpar").onclick=()=>{
+      if(confirm("Limpar o gerador? Vai apagar a atividade, a descrição, os materiais e a foto que estão aqui.")) LIMPEZA.tudo();
+    };
+  }
+  b.hidden=false;
+}
+document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.closest("#v1")) atualizaBarraLimpar(); });
+
 (function(){
   let p=null;
   try{ p=JSON.parse(localStorage.getItem("colabora-plano-do-dia")||"null"); }catch(e){}
+  /* apaga já: quem voltar pelo menu depois encontra o gerador limpo */
+  try{ localStorage.removeItem("colabora-plano-do-dia"); }catch(e){}
+  try{ sessionStorage.removeItem("colabora-plano-novo"); }catch(e){}
   if(!p || !Array.isArray(p.blocos)) return;
   const base=t=>{ const m=String(t).trim().match(/^(.*\d)\s*[A-Za-z]?$/); return m?m[1].trim():String(t).trim(); };
   const grupos=new Map();
@@ -950,7 +1021,9 @@ window.addEventListener("message",ev=>{ const d=ev.data; if(d && d.tipo==="plane
       const k=base(t); if(!TURMAS.some(x=>x[0]===k)) return;
       let gr=grupos.get(k); if(!gr){ gr={aulas:[],ativ:[],letras:[]}; grupos.set(k,gr); }
       const au=(b.aulas||"")+(b.horario?" ("+b.horario+")":""); if(au && !gr.aulas.includes(au)) gr.aulas.push(au);
-      (b.atividades||[]).forEach(a=>{ if(a && a.nome && !gr.ativ.includes(a.nome)) gr.ativ.push(a.nome); });
+      (b.atividades||[]).forEach(a=>{
+        if(a && a.nome && !gr.ativ.includes(a.nome)){ gr.ativ.push(a.nome); if(!FICHAS_DIA.has(a.nome)) FICHAS_DIA.set(a.nome,a); }
+      });
       if(t!==k && !gr.letras.includes(t)) gr.letras.push(t);
     });
   });
@@ -969,13 +1042,18 @@ window.addEventListener("message",ev=>{ const d=ev.data; if(d && d.tipo==="plane
   card.addEventListener("click",e=>{
     const b=e.target.closest("button[data-k]"); if(!b) return;
     const k=b.dataset.k, gr=grupos.get(k);
+    const fichas=gr.ativ.map(n=>FICHAS_DIA.get(n)).filter(Boolean);
     receberDados({
       nome: gr.ativ.join(" + "),
-      descricao: "",
-      turmas:[k]
+      descricao: fichas.map(f=>f.descricaoCompleta||f.descricao||"").filter(Boolean).join("\n\n"),
+      materiais: fichas.map(f=>(f.materiais||[]).join(", ")).filter(Boolean).join(", "),
+      turmas:[k],
+      encontro: fichas.length===1?(fichas[0].seqN||""):"",
+      fichas: fichas
     });
     const alvo=v1.querySelector(".cartao"); if(alvo) alvo.scrollIntoView({behavior:"smooth",block:"start"});
   });
+  atualizaBarraLimpar();
 })();
 
 /* ---------- plano de aula (segunda saída do gerador) ---------- */
@@ -1201,7 +1279,7 @@ function montaPlanoAula(){
    (oa?L("PREPARAÇÃO ANTES DA AULA<br><span style=\"font-weight:400\">("+esc(oa.nomePrev)+")</span>",oa.antes.map(x=>"<p style=\"margin:0 0 5px\">• "+esc(x)+"</p>").join("")):"")+
    (oa?L("RESPEITAR OS TEMPOS",oa.depois.map(x=>"<p style=\"margin:0 0 5px\">• "+esc(x)+"</p>").join("")):"")+
    L("MATERIAIS",$("materiais").value?esc($("materiais").value):"Liste aqui os materiais.")+
-   L("PASSO A PASSO",passosHtml)+
+   L("PASSO A PASSO",passosHtml+(fotoDaAtividade()?"<p style=\"margin:8px 0 0\"><img src=\""+attr(fotoDaAtividade())+"\" alt=\"Foto da atividade\" style=\"max-width:100%;max-height:170px;display:block\"></p>":""))+
    L("COMO AVALIAR","Observe como as crianças participam, se interagem com os colegas e exploram os movimentos. Registre falas, gestos e descobertas.")+
    "</tbody></table>"+"<div style=\"margin-top:10px;padding-top:6px;border-top:2px solid #F15A22;font:8.5px/1.4 Arial,Helvetica,sans-serif;color:#414042\">Prefeitura de Fortaleza · Rede Municipal de Ensino · Educação Infantil · Educação Física</div>";
   $("status").textContent="";
@@ -1236,6 +1314,9 @@ window.colaboraFbPronto=new Promise(function(r){ window.__colaboraFbOk=r; setTim
   var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
   var auth=authMod.getAuth(app), db=fs.getFirestore(app);
   window.colaboraUid=function(){ return auth.currentUser?auth.currentUser.uid:''; };
+  window.colaboraLeFichaPorId=function(id){
+    return fs.getDoc(fs.doc(db,'atividades',String(id))).then(function(s){ return s.exists()?Object.assign({id:s.id},s.data()):null; });
+  };
   window.colaboraLeFichas=function(){
     return fs.getDocsFromServer(fs.collection(db,'atividades')).then(function(q){
       var l=[]; q.forEach(function(d){ l.push(Object.assign({id:d.id},d.data())); }); return l;
@@ -1244,6 +1325,52 @@ window.colaboraFbPronto=new Promise(function(r){ window.__colaboraFbOk=r; setTim
   var off=null; off=authMod.onAuthStateChanged(auth,function(){ try{ if(off) off(); }catch(e){} window.__colaboraFbOk(true); });
  }catch(e){ console.error('Falha ao ligar no Firebase',e); window.__colaboraFbOk(false); }
 })();
+</script>
+<script>
+/* ===== v56: CONFERE com o Firebase o que veio dos Favoritos =====
+   Favoritos é só um resumo. Para cada atividade enviada, o gerador lê a ficha no Firebase e:
+   1) usa o NOME do Firebase (se o dos Favoritos estiver diferente ou velho);
+   2) completa descrição, materiais e foto que estiverem faltando;
+   3) avisa, sem travar, se não conseguiu conferir (sem internet ou sem login). */
+window.confereComFirebase=async function(d){
+  const fichas=(d&&Array.isArray(d.fichas)?d.fichas:[]).filter(f=>f&&f.id&&!/^ex\d+$/.test(String(f.id)));
+  if(!fichas.length) return;
+  const ok=window.colaboraFbPronto?await window.colaboraFbPronto:false;
+  const avisa=t=>{ const v=document.getElementById("vemTxt"); if(v&&t){ document.getElementById("vem").hidden=false; v.textContent=t; } };
+  if(!ok||!window.colaboraLeFichaPorId){ avisa("Não consegui conferir com o site agora. Usei os dados que vieram dos Favoritos."); return; }
+  if(!(window.colaboraUid&&window.colaboraUid())){ avisa("Entre no Colabora, Prof (página inicial) para conferir a atividade com o site. Usei os dados dos Favoritos."); return; }
+  const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+  const lista=v=>{ const o=[]; (function j(x){ if(x==null)return; if(Array.isArray(x)){x.forEach(j);return;} if(typeof x==="object"){const n=x.nome||x.item||x.titulo||x.material; if(n) j(n); return;} String(x).split(/[;,\n]/).forEach(s=>{ s=s.replace(/^[\s\-•*]+/,"").trim(); if(s&&!o.includes(s)) o.push(s); }); })(v); return o; };
+  const achaMat=o=>{ const r=[]; (function v(x,p){ if(!x||typeof x!=="object"||p>3) return; Object.keys(x).forEach(k=>{ if(norm(k).includes("materia")) lista(x[k]).forEach(m=>{ if(!r.includes(m)) r.push(m); }); else if(x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k])) v(x[k],p+1); }); })(o,0); return r; };
+  let mudou=[], falhou=0;
+  const nomesAtuais=$("nome").value.split(" + ").map(s=>s.trim()).filter(Boolean);
+  const novosNomes=nomesAtuais.slice(), descs=[], mats=[];
+  await Promise.all(fichas.map(async f=>{
+    try{
+      const fb=await window.colaboraLeFichaPorId(f.id);
+      if(!fb){ falhou++; return; }
+      const t=String(fb.titulo||fb.nome||"").trim();
+      if(t){
+        const i=novosNomes.findIndex(n=>norm(n)===norm(f.nome));
+        if(i>=0 && novosNomes[i]!==t){ mudou.push(novosNomes[i]+" → "+t); novosNomes[i]=t; }
+        FICHAS_DIA.delete(f.nome); f.nome=t; FICHAS_DIA.set(t,f);
+      }
+      const ds=String(fb.descricao||fb.como||"").trim(); if(ds) descs.push(ds);
+      achaMat(fb).forEach(m=>{ if(!mats.includes(m)) mats.push(m); });
+      if(!f.fotoData && !f.fotoUrl){
+        const cand=[fb.imagem,fb.foto,fb.fotoUrl,fb.imagemUrl,fb.capa,Array.isArray(fb.fotos)?fb.fotos[0]:null,Array.isArray(fb.imagens)?fb.imagens[0]:null].map(x=>x&&typeof x==="object"?(x.url||x.src):x).find(x=>typeof x==="string"&&/^(https?:|data:image)/i.test(x));
+        if(cand) f.fotoUrl=cand;
+      }
+    }catch(e){ falhou++; }
+  }));
+  if(novosNomes.join(" + ")!==nomesAtuais.join(" + ")) $("nome").value=novosNomes.join(" + ");
+  if(!$("desc").value.trim() && descs.length) $("desc").value=descs.join("\n\n");
+  const mt=$("materiais"); if(mt && !mt.value.trim() && mats.length) mt.value=mats.join(", ");
+  mostraFotoFicha(); atualizaBarraLimpar();
+  if(mudou.length) avisa("Conferi com o site e corrigi o nome: "+mudou.join("; ")+".");
+  else if(falhou===fichas.length) avisa("Não achei essa atividade no site. Usei os dados dos Favoritos.");
+  else avisa("Conferi com o site: nome, descrição e materiais estão certos.");
+};
 </script>
 <script>
 /* ===== busca de atividade ao digitar o nome (para quem escreve de memória) ===== */
@@ -1398,6 +1525,7 @@ window.colaboraFbPronto=new Promise(function(r){ window.__colaboraFbOk=r; setTim
       var alvo=it.botao&&document.getElementById(it.botao);
       if(alvo&&!alvo.hidden){ alvo.click(); return; }
       if(mesmaPagina(it.pagina)&&it.pagina.indexOf('#')<0){ window.scrollTo(0,0); return; }
+      if(it.k==='gerador'){ try{ localStorage.removeItem('colabora-plano-do-dia'); }catch(e){} }
       location.href=it.pagina;
     }
     /* "Gerenciar" só aparece para o administrador (o mesmo botão escondido do site decide) */
