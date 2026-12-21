@@ -3567,11 +3567,15 @@ olha();
         var planB=(!turmaB&&ehPlan(di,b));
         var fichasA=lista.map(function(id){ return achar(id); }).filter(Boolean);
         var matsA=[], pendA=false; fichasA.forEach(function(fx){ var m=fx.materiais||matsCache[fx.id]; if(m===undefined){ pendA=true; pedeMateriais(fx.id); return; } (Array.isArray(m)?m:String(m).split(/[;\n]/)).forEach(function(x){ x=String(x).trim(); if(x&&matsA.indexOf(x)<0) matsA.push(x); }); });
-        var quandoA='Das '+HORAS_BL[b]+(turmaB?', '+(/^Ber/.test(rotuloTurmas(turmaB))?'no ':'no ')+esc(rotuloTurmas(turmaB)):'');
-        var tituloA=planB?'Planejamento':(nomesA.length?nomesA.map(esc).join(' e '):'Falta escolher a atividade');
-        h+='<button type="button" class="fav-hora-cheia'+(planB?' plan':(lista.length?' ok':' falta'))+'" data-acao="abre-hora" data-b="'+b+'" aria-label="Alterar o horário das '+HORAS_BL[b]+'">'
-          +'<span class="fhc-t">'+tituloA+'</span>'
-          +'<span class="fhc-q">'+(planB?quandoA+', tempo para planejar':quandoA)+'</span>'
+        var turmaTxt=turmaB?esc(rotuloTurmas(turmaB)):'';
+        var tituloA=planB?'Planejamento':(nomesA.length?nomesA.map(esc).join(' e '):'Falta escolher uma atividade');
+        var subA=planB?'Tempo para planejar':turmaTxt;
+        var horaA=HORAS_BL[b].replace(' às ','<span> às </span>');
+        h+='<button type="button" class="fav-hora-cheia'+(planB?' plan':(lista.length?' ok':' falta'))+'" data-acao="abre-hora" data-b="'+b+'" aria-label="'+esc((planB?'Planejamento':(nomesA.length?nomesA.join(' e '):'Falta escolher uma atividade'))+(turmaB?', '+rotuloTurmas(turmaB):'')+', das '+HORAS_BL[b]+'. Toque para alterar')+'">'
+          +'<span class="fhc-topo">'
+            +'<span class="fhc-esq"><span class="fhc-t">'+tituloA+'</span>'+(subA?'<span class="fhc-q">'+subA+'</span>':'')+'</span>'
+            +'<span class="fhc-hora" aria-hidden="true">'+horaA+'</span>'
+          +'</span>'
           +(planB||!lista.length?'':'<span class="fhc-m"><b>Materiais necessários</b>'+(matsA.length?matsA.map(esc).join(', '):(pendA?'<i>carregando...</i>':'<i>ainda não informados na atividade</i>'))+'</span>')
           +'</button>';
         continue;
@@ -7923,5 +7927,21 @@ html.dz-arrasta .nav-baixo{z-index:70}
 .qd-g .qd-t,.qd-g .qd-l,.qd-g .qd-x{min-height:58px;display:grid;place-items:center;padding:6px 2px;border-radius:14px}
 .qd-box p.qd-sem{margin:2px 4px 14px;text-align:center;font:600 .92rem/1.3 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#4a6d6c}
 .qd-box p.qd-sem b{color:#c24a08;font-weight:700}
+</style>
+<style>
+/* v60: ficha do horário preenchido: título e turma à esquerda, hora grande no canto direito */
+.fav-hora-cheia{display:block;padding:12px 14px 12px 20px}
+.fav-hora-cheia .fhc-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fav-hora-cheia .fhc-esq{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.fav-hora-cheia .fhc-t{display:block;font:700 1.15rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;overflow-wrap:anywhere}
+.fav-hora-cheia.falta .fhc-t{color:#b8470a;font-size:1.15rem}
+.fav-hora-cheia .fhc-q{display:block;margin:0;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#4a6d6c}
+.fav-hora-cheia .fhc-hora{flex:0 0 auto;display:flex;align-items:center;white-space:nowrap;text-align:right;color:#0a5a5c;font:700 clamp(1.6rem,8vw,2.2rem)/1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.fav-hora-cheia .fhc-hora span{margin:0 .25em;font-size:.45em;font-weight:600;color:#5b8f8d}
+.fav-hora-cheia.falta .fhc-hora{color:#b8470a}
+.fav-hora-cheia.falta .fhc-hora span{color:#d9894f}
+.fav-hora-cheia.plan .fhc-hora{color:#6a4fa8}
+.fav-hora-cheia.plan .fhc-hora span{color:#9b86c9}
+@media (max-width:360px){.fav-hora-cheia .fhc-hora{font-size:1.5rem}}
 </style>
 </body></html>
