@@ -158,13 +158,34 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 @media print{
   body{background:#fff}
   .ceu,.passos,.barra,.acoes,.status,.edith,.vem,.revbox,.cartao>h2,.cartao>.dica,.topo-plano{display:none!important}
-.sheet td.mudou{background:#fff!important}
+.sheet td.mudou,.sheet .mudou,#doc .mudou{background:#fff!important;box-shadow:none!important;outline:0!important}
+  .folhaw.pensa .folha{filter:none!important}
+  .iaFx,.iaCard,.revbox{display:none!important}
   .app{max-width:none;padding:0}
   .cartao{border:0;box-shadow:none;padding:0;margin:0}
   .folha{border:0;padding:0;overflow:visible}
   .sheet{min-width:0}
 }
+
+/* ---------- plano de aula: A4 em pé (retrato). O planejamento diário continua em paisagem ---------- */
+body.modo-aula .sheet{min-width:0;max-width:794px;margin:0 auto;padding:18px 22px}
+@media print{
+  body.modo-aula .sheet{max-width:none;padding:0}
+  body.modo-aula .plano-aula h3{break-after:avoid;page-break-after:avoid}
+  body.modo-aula .plano-aula p,body.modo-aula .plano-aula li{break-inside:avoid;page-break-inside:avoid}
+  body.modo-aula .plano-aula [data-parte2]:empty{display:none}
+  body.modo-aula .plano-aula .aviso-p2{display:none!important}
+}
 @media(prefers-reduced-motion:reduce){.nu,.ceu .sol,.gira{animation-duration:3s}.nu{animation:none}}
+.tt{display:grid;gap:8px;align-content:start}
+#data,.marca-bts.m-turno{height:56px;box-sizing:border-box}
+.marca-bts.m-turno{grid-template-rows:1fr 1fr;gap:4px}
+.marca-bts.m-turno button{min-height:0;padding:0 4px;border-radius:9px}
+.marca-bts.m-letras{grid-template-columns:repeat(4,1fr)}
+.marca-bts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.marca-bts button{padding:7px 4px;min-height:34px;border-radius:12px;border:2px solid var(--line);background:#fffdf9;color:var(--ink);font:700 .9rem/1.1 "Fredoka",sans-serif;transition:.2s}
+.m-turno button:first-child{grid-column:1/-1}
+.marca-bts button[aria-pressed="true"]{border-color:var(--pri);background:var(--soft);color:var(--pri-esc);box-shadow:0 3px 8px rgba(15,139,141,.2)}
 </style>
 <style>
 /* Cabeçalho no estilo dos Favoritos: Colabora, Prof + barrinha + nome do local, numa faixa fosca e translúcida */
@@ -309,8 +330,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
         <div><label for="prof">Professor(a)</label><input id="prof" placeholder="Seu nome" autocomplete="name"></div>
         <div><label for="cei">Instituição</label><input id="cei" placeholder="Nome do CEI ou escola"></div>
         <div><label for="data">Data</label><input id="data" type="date"></div>
-        <div><label for="turno">Turno</label><select id="turno"><option>Escolha a turma primeiro</option></select></div>
-        <div class="todo"><label for="letras">Turmas A, B… (opcional)</label><input id="letras" placeholder="Ex.: A e B"></div>
+        <div class="tt"><div><label>Turno</label><div class="marca-bts m-turno" data-alvo="turno"><button type="button" data-v="Integral" aria-pressed="false">Integral</button><button type="button" data-v="Manhã" aria-pressed="false">Manhã</button><button type="button" data-v="Tarde" aria-pressed="false">Tarde</button></div><input type="hidden" id="turno"></div><div><label>Turmas</label><div class="marca-bts m-letras" data-alvo="letras"><button type="button" data-v="A" aria-pressed="false">A</button><button type="button" data-v="B" aria-pressed="false">B</button><button type="button" data-v="C" aria-pressed="false">C</button><button type="button" data-v="D" aria-pressed="false">D</button></div><input type="hidden" id="letras"></div></div>
       </div>
     </div>
 
@@ -534,6 +554,21 @@ function novaRotina(){
   const r = rotina.find(x=>x.id==="movimentos"); if(r) r.objs=[...escolhidos];
 }
 
+/* ---------- botões de turma e turno ---------- */
+function pintaMarcas(){
+  document.querySelectorAll(".marca-bts").forEach(g=>{
+    const m=$(g.dataset.alvo).value.split(", ");
+    g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",m.includes(b.dataset.v)));
+  });
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".marca-bts button"); if(!b) return;
+  const id=b.parentNode.dataset.alvo, campo=$(id), v=b.dataset.v;
+  let m=campo.value?campo.value.split(", "):[];
+  if(m.includes(v)) m=m.filter(x=>x!==v); else m = id==="turno" ? [v] : m.concat(v).sort();
+  campo.value=m.join(", "); pintaMarcas();
+});
+
 /* ---------- turmas ---------- */
 function desenhaTurmas(){
   $("turmas").innerHTML = TURMAS.map((t,i)=>{ const fora = turmasPermitidas && !turmasPermitidas.includes(i); return `<button type="button" class="turma${i===turmaIdx?" on":""}${fora?" fora":""}" data-i="${i}" aria-pressed="${i===turmaIdx}"${fora?" disabled":""}><b>${esc(t[0])}</b><small>${esc(t[2])}</small></button>`; }).join("");
@@ -541,7 +576,6 @@ function desenhaTurmas(){
 function escolheTurma(i){
   turmaIdx = i; desenhaTurmas(); $("avTurma").hidden = true;
   const t = TURMAS[i];
-  $("turno").innerHTML = t[3].map(x=>`<option>${x}</option>`).join("");
   $("faixaInfo").hidden = false;
   $("faixaInfo").textContent = FAIXAS[t[1]] + " · " + IDADES[t[1]];
   escolhidos = new Set(); abertos = new Set(); novaRotina();
@@ -656,11 +690,22 @@ function montaPlano(){
   const linhas = rotina.map(r=>{
     const x = TEMPOS[r.id], exp = incTxt(r.inc);
     if(r.id==="movimentos")
-      { const matD=($("materiais")&&$("materiais").value.trim())?`<br><br><b>Materiais:</b> ${esc($("materiais").value)}`:""; const fotoD=fotoDaAtividade(); const fotoHtml=fotoD?`<br><br><img src="${attr(fotoD)}" alt="Foto da atividade" style="max-width:100%;max-height:150px;display:block;margin:0 auto">`:"";
-      const durF = FICHA_PACOTE.tempo ? `<br><b>${esc(FICHA_PACOTE.tempo)}</b>` : "";
-      const locF = localTxt() ? `<br><br><b>Espaço:</b> ${esc(localTxt())}` : "";
-      const comoF = FICHA_PACOTE.como ? `<br><br><b>Observações:</b> ${esc(FICHA_PACOTE.como)}` : "";
-      return linha(exp, objTxt, `<b>Tempo Diversificado</b><br>(Ativi. Dirigida)${durF}`, `${esc($("desc").value)}${matD}${locF}${comoF}<br><br><b>(Atividade - ${esc(atividade)}${seqTxt})</b>${fotoHtml}`); }
+      { const rot = t => `<b>${t}</b>`;
+      const desc = esc($("desc").value).replace(/\n/g,"<br>");
+      const matV = ($("materiais")&&$("materiais").value.trim()) ? esc($("materiais").value.trim()) : "";
+      const locV = localTxt() ? esc(localTxt()) : "";
+      const comoV = FICHA_PACOTE.como ? esc(FICHA_PACOTE.como) : "";
+      const durV = FICHA_PACOTE.tempo ? esc(FICHA_PACOTE.tempo) : "";
+      const blocos = [];
+      blocos.push(`${rot("Atividade:")} ${esc(atividade)}${seqTxt}`);
+      blocos.push(`${rot("Como fazer:")}<br>${desc}`);
+      const extras = [];
+      if(matV) extras.push(`${rot("Materiais:")} ${matV}`);
+      if(locV) extras.push(`${rot("Espaço:")} ${locV}`);
+      if(durV) extras.push(`${rot("Duração:")} ${durV}`);
+      if(extras.length) blocos.push(extras.join(" &nbsp;|&nbsp; "));
+      if(comoV) blocos.push(`${rot("Observações:")} ${comoV}`);
+      return linha(exp, objTxt, `<b>Tempo Diversificado</b><br>(Ativi. Dirigida)`, blocos.join("<br><br>")); }
     return linha(exp, objsDe(r,x), `<b>${esc(x.nome)}</b>${x.tipo?`<br>(${esc(x.tipo)})`:""}`, esc(txtDe(r.id)));
   });
   const letras = $("letras").value.trim();
@@ -710,6 +755,13 @@ function montaPedido(linhas){
  return `Você revisa um planejamento diário de Educação Física na Educação Infantil, no modelo da Prefeitura de Fortaleza. Turma: ${t[0]} (${FAIXAS[t[1]]}).
 
 O professor pode ter reescrito o texto de uma ou mais linhas, principalmente o do Tempo Diversificado (atividade dirigida). Sua tarefa é deixar o planejamento COERENTE: o inciso e os objetivos de cada linha devem combinar com o texto que está escrito nela, e os textos das linhas não podem falar de algo que o professor tirou nem repetir o que já está em outra linha.
+
+COMO VOCÊ ALTERA O PLANEJAMENTO (leia com atenção):
+- O planejamento é uma TABELA com uma linha por tempo. Você NÃO escreve comentários, sugestões, balões nem texto solto por cima do documento. Você só devolve, em "mudancas", o conteúdo NOVO e COMPLETO que vai SUBSTITUIR a célula daquela linha, no lugar do texto antigo.
+- O cabeçalho do documento (logo da Prefeitura, nome do professor, escola, Infantil, turma, turno, data, campos de experiência) NÃO faz parte das linhas. Nunca fale dele, nunca o repita e nunca o altere.
+- "texto" é o texto final da célula "organização das experiências", pronto para ser colado no lugar do antigo. Não escreva "sugiro", "poderia", "recomendo", nem explicações dentro de "texto". Explicações vão só em "motivo".
+- "incTexto" é o texto final da célula "experiências" e "objTexto" é o texto final da célula "o que as crianças podem aprender". Também sem comentários.
+- Se não há nada para trocar numa célula, não devolva aquele campo.
 
 REGRAS:
 1. O texto que o professor escreveu ou mudou é a verdade. NUNCA reescreva, resuma ou "melhore" o texto de uma linha que ele editou. Só devolva "texto" para uma linha se ela citar algo que não existe mais no planejamento (por exemplo, falar de chamadinha quando o professor tirou a chamada) ou se faltar ligar com a atividade nova.
@@ -936,7 +988,22 @@ $("copiar").onclick = async ()=>{
     }catch(e2){ $("status").textContent="Texto selecionado. Use Ctrl+C para copiar."; }
   }
 };
-$("pdfBtn").onclick = ()=>{ window.print(); };
+$("pdfBtn").onclick = ()=>{
+  /* o plano de aula sai em A4 em pé; o planejamento diário continua em paisagem */
+  (function(){
+    let st=document.getElementById("paginaImp");
+    if(!st){ st=document.createElement("style"); st.id="paginaImp"; document.head.appendChild(st); }
+    const aula = (typeof modoSaida!=="undefined" && modoSaida==="aula");
+    document.body.classList.toggle("modo-aula", aula);
+    st.textContent = aula ? "@page{size:A4 portrait;margin:12mm}" : "@page{size:A4 landscape;margin:10mm}";
+  })();
+  /* tira tudo que é só da tela de revisão: roxo claro, cartão e efeito da IA */
+  document.querySelectorAll("#doc .mudou").forEach(td=>td.classList.remove("mudou"));
+  try{ fechaRev(); }catch(e){}
+  document.querySelectorAll(".iaFx.on").forEach(n=>n.classList.remove("on"));
+  document.querySelectorAll(".folhaw.pensa").forEach(n=>n.classList.remove("pensa"));
+  window.print();
+};
 
 /* ---------- v57: o PACOTE DA FICHA é a fonte única ----------
    Quando a atividade vem de uma ficha, o gerador usa o que a ficha traz (nome, descrição, materiais, tempo, espaço, foto)
@@ -950,6 +1017,9 @@ function pacoteDaFicha(f){
   if(f.local) FICHA_PACOTE.local=String(f.local);
   if(f.espaco) FICHA_PACOTE.espaco=String(f.espaco);
   if(f.como) FICHA_PACOTE.como=String(f.como);
+  const u=f.unidade||f.unidadeTematica, c=f.campo||f.campoExperiencia;
+  if(u) FICHA_PACOTE.unidade=String(u);
+  if(c) FICHA_PACOTE.campo=String(c);
 }
 function atualizaResumoFicha(){
   const box=$("resumoFicha"), cartao=$("cartaoAtiv"); if(!box||!cartao) return;
@@ -987,7 +1057,7 @@ function receberDados(d){
   if(Array.isArray(d.fichas)) d.fichas.forEach(f=>{ if(f&&f.nome) FICHAS_DIA.set(f.nome,f); });
   let veio = !!(d.nome||d.descricao);
   /* v57: o pacote da ficha (tempo, espaço, informações complementares) vem junto e vira a fonte do planejamento */
-  if(d.nome||d.descricao){ FICHA_PACOTE.tempo=""; FICHA_PACOTE.local=""; FICHA_PACOTE.espaco=""; FICHA_PACOTE.como=""; FICHA_PACOTE.editando=false; }
+  if(d.nome||d.descricao){ FICHA_PACOTE.tempo=""; FICHA_PACOTE.local=""; FICHA_PACOTE.espaco=""; FICHA_PACOTE.como=""; FICHA_PACOTE.unidade=""; FICHA_PACOTE.campo=""; FICHA_PACOTE.editando=false; }
   FICHA_PACOTE.ativa = FICHA_PACOTE.ativa || veio;
   if(d.tempo||d.local||d.espaco||d.como) pacoteDaFicha(d);
   if(Array.isArray(d.fichas)) d.fichas.forEach(pacoteDaFicha);
@@ -1056,6 +1126,7 @@ const LIMPEZA = {
     FICHAS_DIA.clear();
     FICHA_PACOTE.ativa=false; FICHA_PACOTE.tempo=""; FICHA_PACOTE.local=""; FICHA_PACOTE.espaco=""; FICHA_PACOTE.como=""; FICHA_PACOTE.editando=false;
     ["nome","desc","letras","seqN","seqT"].forEach(id=>{ const el=$(id); if(el) el.value=""; });
+    $("turno").value=""; pintaMarcas();
     const mt=$("materiais"); if(mt) mt.value="";
     const sq=$("seqInfo"); if(sq) sq.hidden=true;
     const vm=$("vem"); if(vm) vm.hidden=true;
@@ -1129,6 +1200,7 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.c
       encontro: fichas.length===1?(fichas[0].seqN||""):"",
       fichas: fichas
     });
+    $("letras").value=gr.letras.map(l=>l.slice(k.length).trim()).filter(Boolean).sort().join(", "); pintaMarcas();
     const alvo=v1.querySelector(".cartao"); if(alvo) alvo.scrollIntoView({behavior:"smooth",block:"start"});
   });
   atualizaBarraLimpar();
@@ -1302,7 +1374,7 @@ function atualizaMomentos(){
   atualizaMomentos();
   const dicaV3=$("v3").querySelector(".dica"), dicaOrig=dicaV3?dicaV3.textContent:"";
   function aplicaModo(m){
-    modoSaida=m;
+    modoSaida=m; document.body.classList.toggle("modo-aula", m==="aula");
     sel.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
     campos.hidden=m!=="aula";
     $("passos").style.display="";
@@ -1330,39 +1402,210 @@ function atualizaMomentos(){
     if(passo===1){
       if(turmaIdx<0){ $("avTurma").hidden=false; $("turmas").scrollIntoView({behavior:"smooth",block:"center"}); return; }
       sugerirAuto(); desenhaAulaRotina(); mostra(2);
-    }else if(passo===2){ montaPlanoAula(); mostra(3); }
+    }else if(passo===2){ montaPlanoAula(); document.body.classList.add("modo-aula"); mostra(3); }
     else mostra(2);
   };
   $("voltar").onclick=()=>{ if(modoSaida==="aula") mostra(passo-1); else vb0(); };
 })();
+/* ===== PLANO DE AULA (modelo Colabora, Prof) — PARTE 1: estrutura, cabeçalho, ficha e referências =====
+   Retrato A4. Logo da Prefeitura no canto superior esquerdo, imagem da ficha no canto superior direito.
+   As seções 2 a 5, 9, 10 e 11 (direitos, campos, objetivos, incisos, cuidados, variações e avaliação)
+   ficam com marcador PARTE2 e entram na segunda etapa. */
+const PA_COR="#325565", PA_LAR="#F15A22", PA_TXT="#2b2b2b";
+const PA_H=(n,t)=>'<h3 style="font:700 12.5px/1.3 Arial,Helvetica,sans-serif;color:'+PA_COR+';margin:14px 0 5px;padding-bottom:3px;border-bottom:1.5px solid '+PA_LAR+'">'+n+'. '+t+'</h3>';
+const PA_P=(h)=>'<p contenteditable style="margin:0 0 5px;font:11.5px/1.5 Arial,Helvetica,sans-serif;color:'+PA_TXT+';text-align:justify">'+h+'</p>';
+const PA_LI=(arr)=>'<ul contenteditable style="margin:0 0 5px;padding-left:18px;font:11.5px/1.5 Arial,Helvetica,sans-serif;color:'+PA_TXT+'">'+arr.map(x=>'<li style="margin:0 0 2px">'+x+'</li>').join("")+'</ul>';
+const PA_LIN=(rot,val)=>'<div style="margin:0 0 3px;font:11.5px/1.5 Arial,Helvetica,sans-serif;color:'+PA_TXT+'"><b style="color:'+PA_COR+'">'+rot+':</b> <span contenteditable>'+(val||'______________________________')+'</span></div>';
+const PA_CAMPOS=["O eu, o outro e o nós","Corpo, gestos e movimentos","Traços, sons, cores e formas","Escuta, fala, pensamento e imaginação","Espaços, tempos, quantidades, relações e transformações"];
+const PA_REFS=[
+ "BRASIL. Ministério da Educação. <b>Base Nacional Comum Curricular (BNCC): Educação Infantil.</b> Brasília, 2018.",
+ "BRASIL. Conselho Nacional de Educação. <b>Diretrizes Curriculares Nacionais para a Educação Infantil (DCNEI).</b> Resolução CNE/CEB nº 5/2009, Art. 9º.",
+ "PREFEITURA DE FORTALEZA. <b>Modelo de Planejamento Diário da Educação Infantil, Educação Física · Recreação.</b>",
+ "COLABORA, PROF. <b>Ficha de atividade</b> “NOME_ATIV”. Plataforma Colabora, Prof, seção Buscar atividade."
+];
+/* quebra a descrição da ficha em passos curtos (um por linha) */
+/* espaço completo, como a ficha informa (localTxt corta " de referência" para a tela) */
+function paEspaco(){ const l=FICHA_PACOTE.local||"", e=FICHA_PACOTE.espaco||""; return l?(l+(e?" · "+e:"")):""; }
+function paPassos(txt){ return String(txt||"").split(/\n+/).map(x=>x.trim()).filter(Boolean); }
+/* tempo da ficha em minutos (null se a ficha não disse) */
+function paMinutos(){ const t=FICHA_PACOTE.tempo||""; if(!t) return null; if(/mais de 30/i.test(t)) return 35; const m=t.match(/(\d+)/); return m?parseInt(m[1]):null; }
+/* divide o tempo total em momentos que somam exatamente o tempo da ficha.
+   Modelo de 20 min: abertura 3, demonstração 5, experimentação 10, fechamento 2.
+   Se tiver mais tempo, só a experimentação cresce. */
+function paDivideTempo(total){
+  if(!total) return null;
+  const ab=3, de=5, fe=2;
+  const ex=Math.max(total-ab-de-fe, 1);
+  return {abertura:ab, demonstracao:de, experimentacao:ex, fechamento:fe};
+}
+/* ===== PLANO DE AULA — PARTE 2: o "casadinho" (orientações do modelo; não entram no PDF) ===== */
+function paAnalisa(){
+  const t=turmaAtual(), f=t?t[1]:"03";
+  const x=norm([$("nome").value,$("desc").value,($("materiais")||{}).value||"",FICHA_PACOTE.como].join(" "));
+  const tem=r=>r.test(x);
+  const musica=tem(/music|cantig|cancao|ritmo|danc|caixa de som|instrumento/),
+    grupo=tem(/coleg|dupla|grupo|juntos|equipe|em roda|ciranda|revez|turma/),
+    conta=tem(/cont(ar|agem|ando)|numero|quantidade/),
+    historia=tem(/histori|conto|narr|fantoche|livro/),
+    altura=tem(/subir|salt|pular|pulo|banco|degrau|equilib|obstac/),
+    bola=tem(/bola|arremess|lanc|chut/),
+    apoio=tem(/ponte|cambalhota|rolar|rolamento|estrela|apoi|pescoco/),
+    corre=tem(/corr|pega|estafeta/);
+  const existe=c=>BASE.some(o=>o.codigo===c);
+  const cod=(a)=>"EI"+f+a;
+  const objs=["CG02","EO02",grupo&&"EO03",musica&&"TS03",historia&&"EF01",conta&&"ET07"].filter(Boolean).map(cod).filter(existe).slice(0,4);
+  const incs=[0, historia?2:(musica&&!grupo&&!altura&&!apoio)?1:4];
+  const nome=$("nome").value.trim()||"a atividade";
+  const dir=["<b>Brincar:</b> a criança vive “"+esc(nome)+"” de forma lúdica, sem cobrança de desempenho.",
+    "<b>Explorar:</b> a criança descobre o que consegue fazer com o próprio corpo"+(($("materiais")||{}).value?" e com os materiais.":"."),
+    "<b>Participar:</b> a criança escolhe quando e como tenta, com o apoio do professor.",
+    grupo?"<b>Conviver:</b> as crianças fazem a proposta junto dos colegas, esperando e ajudando.":"<b>Conviver:</b> as crianças dividem o espaço e observam umas às outras.",
+    "<b>Expressar:</b> a criança conta como se sentiu.",
+    "<b>Conhecer-se:</b> a criança percebe as possibilidades e os limites do próprio corpo."];
+  const sec=[];
+  if(grupo||objs.some(c=>c.includes("EO"))) sec.push("<b>O eu, o outro e o nós</b> (confiança, convivência e cuidado com o colega)");
+  if(musica) sec.push("<b>Traços, sons, cores e formas</b> (há música na atividade)");
+  if(historia) sec.push("<b>Escuta, fala, pensamento e imaginação</b> (há história na atividade)");
+  if(conta) sec.push("<b>Espaços, tempos, quantidades, relações e transformações</b> (há contagem na atividade)");
+  const cuid=["Não forçar nenhuma criança; respeitar o limite de cada uma."];
+  if(apoio) cuid.push("Ficar perto, apoiar sem puxar o corpo da criança e usar superfície firme.","Parar se houver desconforto no pescoço, nas costas ou nos punhos.");
+  if(altura) cuid.push("Conferir a firmeza de onde a criança sobe e ficar ao lado para evitar quedas.");
+  if(corre) cuid.push("Deixar o percurso livre de móveis e objetos, com piso que não escorregue.");
+  if(bola) cuid.push("Combinar a direção dos arremessos e usar bolas leves e macias.");
+  cuid.push("Deixar espaço livre entre as crianças e conferir os materiais antes de começar.");
+  const vari=["Repetir a proposta no ritmo de cada criança, com uma versão mais simples para quem precisar.",
+    grupo?"Trocar as duplas ou os grupos.":"Fazer a proposta ao lado de um colega.",
+    musica?"Mudar o ritmo da música e acompanhar com o corpo.":"Fazer a proposta com uma cantiga ao fundo."];
+  const perg={CG02:"Como a criança controlou e adequou o corpo na atividade?",EO02:"Tentou com confiança? Pediu ajuda quando precisou?",EO03:"Participou e cooperou com os colegas?",TS03:"Percebeu as mudanças no som ou na música?",EF01:"Contou o que sentiu ou viveu?",ET07:"Usou a contagem durante a brincadeira?"};
+  const aval=objs.map(c=>perg[c.slice(4)]).filter(Boolean);
+  if(aval.length<3) aval.push("Soube dizer se achou fácil ou difícil?");
+  return {objs,incs,dir,sec,cuid,vari,aval,musica};
+}
+const paObjs=c=>BASE.filter(o=>c.includes(o.codigo)).map(o=>"<b>("+o.codigo+")</b> "+esc(o.texto));
+const paIncs=a=>a.map(i=>"<b>Inciso "+ROM[i]+":</b> "+esc(INCISOS[i]).replace(/\.?$/,"."));
+const paBox=(id,h)=>'<div data-ia="'+id+'">'+h+'</div>';
+/* revisão por IA do plano de aula */
+window.__revisaAula=async function(){
+  try{
+    const ok=window.colaboraIaPronta?await window.colaboraIaPronta:false;
+    if(!ok||!window.colaboraRevisaComIA) throw new Error("sem-ia");
+    if(window.colaboraIaLogado&&!window.colaboraIaLogado()) throw new Error("sem-login");
+    const boxes=[...document.querySelectorAll("#doc [data-ia]")];
+    const lista=BASE.filter(o=>o.codigo.slice(2,4)===turmaAtual()[1]).map(o=>o.codigo+": "+o.texto).join("\n");
+    const res=await window.colaboraRevisaComIA("Você revisa um plano de aula de Educação Física na Educação Infantil. Deixe tudo coerente com a atividade (\"casadinho\"). O que o professor escreveu é a verdade. Não invente materiais nem jogos, não mude duração, espaço ou materiais; os minutos devem somar o tempo da ficha. Escolha de 2 a 4 objetivos pelo SENTIDO (a criança faz isso mesmo na atividade?) e 1 ou 2 incisos. Linguagem simples, no presente.\nDevolva em mudancas somente o que precisa mudar: id \"obj\" com 'objetivos' (códigos); id \"inc\" com 'inc' (0 a 11, um item por inciso); os demais ids com 'texto', um item por linha.\n\nPARTES:\n"+boxes.map(b=>"id "+b.dataset.ia+":\n"+b.innerText).join("\n\n")+"\n\nOBJETIVOS:\n"+lista+"\n\nINCISOS:\n"+INCISOS.map((v,i)=>i+": "+v).join("\n"));
+    backupPlano=$("doc").innerHTML;
+    const ms=res.mudancas||[], incs=[...new Set(ms.filter(m=>m.id==="inc"&&INCISOS[m.inc]).map(m=>m.inc))].slice(0,2);
+    let n=0;
+    boxes.forEach(b=>{
+      const id=b.dataset.ia, m=ms.find(v=>v.id===id); let h="";
+      if(id==="inc"){ if(incs.length) h=PA_LI(paIncs(incs)); }
+      else if(id==="obj"){ const l=m&&paObjs(m.objetivos||[]).slice(0,4); if(l&&l.length) h=PA_LI(l); }
+      else if(m&&m.texto) h=PA_LI(m.texto.split(/\n+/).filter(Boolean).map(esc));
+      if(h){ b.innerHTML=h; n++; }
+    });
+    const ref=document.querySelector("#doc [data-ref]");
+    if(ref){ const c=(document.querySelector('#doc [data-ia="obj"]').innerText.match(/EI\d\d[A-Z]{2}\d\d/g)||[]); ref.textContent=c.join(", "); }
+    caixaRev('<b>'+(n?"Revisei o plano":"Tudo combinando ✓")+'</b>'+esc(res.resumo||"")+'<div class="fx"><button class="ok" type="button" id="revManter">Ok</button>'+(n?'<button class="nao" type="button" id="revDesfaz">Desfazer</button>':'')+'</div>');
+    $("revManter").onclick=fechaRev;
+    if(n) $("revDesfaz").onclick=()=>{ $("doc").innerHTML=backupPlano; fechaRev(); };
+  }catch(e){
+    console.error(e);
+    caixaRev('<b>Não consegui revisar agora</b>'+(e.message==="sem-login"?"Entre com a sua conta no início do site.":"A IA não respondeu. O plano continua do jeito que estava.")+'<div class="fx"><button class="nao" type="button" id="revFecha">Ok</button></div>');
+    $("revFecha").onclick=fechaRev;
+  }
+};
 function montaPlanoAula(){
-  const t=turmaAtual(), sel=BASE.filter(o=>escolhidos.has(o.codigo));
-  const dataBr=$("data").value?$("data").value.split("-").reverse().join("/"):"__/__/____";
-  const letras=$("letras").value.trim(), m=momAtual(), ctxA=aulaCtx(), oa=ctxA?orientacoesAula(ctxA):null;
-  const tema=$("nome").value||"Aula de Educação Física";
-  const passos=($("desc").value||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
-  const passosHtml=passos.length?passos.map(x=>"<p style=\"margin:0 0 5px\">"+esc(x)+"</p>").join(""):"<p style=\"margin:0\">Descreva aqui o passo a passo da aula: início, desenvolvimento e encerramento.</p>";
-  const objHtml=sel.length?sel.map(o=>"("+o.codigo+") "+esc(o.texto)).join("<br><br>"):"Escolha os objetivos da BNCC.";
-  const inc=incTxt(TEMPOS.movimentos.inc);
-  const L=(rot,cont)=>"<tr><td style=\"border:1px solid #222;padding:6px 8px;width:26%;vertical-align:top;font:700 11px/1.3 Arial,Helvetica,sans-serif;background:#FFE6CB;color:#325565\">"+rot+"</td><td contenteditable style=\"border:1px solid #222;padding:6px 8px;vertical-align:top;font:12px/1.4 Arial,Helvetica,sans-serif;text-align:justify;color:#414042\">"+cont+"</td></tr>";
-  $("doc").innerHTML=
-   "<table style=\"width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif\"><tr><td style=\"border:0;padding:0;vertical-align:middle\"><div style=\"border-top:2px solid #F15A22\"></div></td><td style=\"border:0;padding:0 14px;width:1%;text-align:center;vertical-align:middle\"><img src=\""+LOGO_PREFEITURA+"\" alt=\"Prefeitura de Fortaleza\" style=\"height:58px;display:block;margin:0 auto\"></td><td style=\"border:0;padding:0;vertical-align:middle\"><div style=\"border-top:2px solid #F15A22\"></div></td></tr></table>"+
-   "<div style=\"text-align:center;font:700 13px/1.4 Arial,Helvetica,sans-serif;color:#325565;margin:12px 0 2px;letter-spacing:.04em\">PLANO DE AULA</div><div style=\"text-align:center;font:11px/1.4 Arial,Helvetica,sans-serif;color:#414042;margin-bottom:10px\">EDUCAÇÃO FÍSICA · "+t[2]+"</div>"+
-   "<table style=\"width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.4\"><tr><td style=\"border:1px solid #222;padding:5px 8px\"><b style=\"color:#325565\">PROFESSOR(A)</b><br>"+esc($("prof").value)+"</td><td style=\"border:1px solid #222;padding:5px 8px\"><b style=\"color:#325565\">UNIDADE</b><br>"+esc($("cei").value)+"</td><td style=\"border:1px solid #222;padding:5px 8px\"><b style=\"color:#325565\">INFANTIL / TURMA</b><br>"+t[0]+(letras?" · "+esc(letras):"")+"</td><td style=\"border:1px solid #222;padding:5px 8px\"><b style=\"color:#325565\">TURNO</b><br>"+esc($("turno").value)+"</td><td style=\"border:1px solid #222;padding:5px 8px\"><b style=\"color:#325565\">DATA</b><br>"+dataBr+"</td></tr></table>"+
-   "<table style=\"width:100%;border-collapse:collapse;margin-top:12px;table-layout:fixed\"><tbody>"+
-   L("TEMA",esc(tema))+
-   L("OBJETIVOS DE APRENDIZAGEM E DESENVOLVIMENTO<br><span style=\"font-weight:400\">(BNCC)</span>",objHtml)+
-   L("EXPERIÊNCIA<br><span style=\"font-weight:400\">(DCNEI, Art. 9º)</span>",esc(inc))+
-   L("MOMENTO DA ROTINA",esc(m.t)+(oa?"<br>Entre "+esc(oa.nomePrev)+" e "+esc(oa.nomeNext)+".":"")+"<br><br><i>Cuidado: "+esc(m.d)+"</i>")+
-   (oa?L("PREPARAÇÃO ANTES DA AULA<br><span style=\"font-weight:400\">("+esc(oa.nomePrev)+")</span>",oa.antes.map(x=>"<p style=\"margin:0 0 5px\">• "+esc(x)+"</p>").join("")):"")+
-   (oa?L("RESPEITAR OS TEMPOS",oa.depois.map(x=>"<p style=\"margin:0 0 5px\">• "+esc(x)+"</p>").join("")):"")+
-   (FICHA_PACOTE.tempo?L("DURAÇÃO",esc(FICHA_PACOTE.tempo)):"")+
-   (localTxt()?L("ESPAÇO",esc(localTxt())):"")+
-   L("MATERIAIS",$("materiais").value?esc($("materiais").value):"Liste aqui os materiais.")+
-   L("PASSO A PASSO",passosHtml+(fotoDaAtividade()?"<p style=\"margin:8px 0 0\"><img src=\""+attr(fotoDaAtividade())+"\" alt=\"Foto da atividade\" style=\"max-width:100%;max-height:170px;display:block\"></p>":""))+
-   (FICHA_PACOTE.como?L("OBSERVAÇÕES E ADAPTAÇÕES",esc(FICHA_PACOTE.como)):"")+
-   L("COMO AVALIAR","Observe como as crianças participam, se interagem com os colegas e exploram os movimentos. Registre falas, gestos e descobertas.")+
-   "</tbody></table>"+"<div style=\"margin-top:10px;padding-top:6px;border-top:2px solid #F15A22;font:8.5px/1.4 Arial,Helvetica,sans-serif;color:#414042\">Prefeitura de Fortaleza · Rede Municipal de Ensino · Educação Infantil · Educação Física</div>";
+  const t=turmaAtual();
+  const dataBr=$("data").value?$("data").value.split("-").reverse().join("/"):"____ / ____ / ________";
+  const letras=$("letras").value.trim(), turno=$("turno").value.trim();
+  const nome=$("nome").value.trim()||"Atividade";
+  const seqN=parseInt($("seqN").value), seqT=parseInt($("seqT").value);
+  const tipo=seqN>0?("Sequência didática: "+seqN+"º encontro"+(seqT>0?" de "+seqT:"")):"Atividade única";
+  const etapa=t?t[2]:"";
+  const min=paMinutos(), tempoTxt=FICHA_PACOTE.tempo||"";
+  const foto=fotoDaAtividade();
+  const mats=($("materiais")&&$("materiais").value.trim())?$("materiais").value.split(/[;,\n]/).map(x=>x.trim()).filter(Boolean):[];
+  const passos=paPassos($("desc").value);
+  const m=momAtual(), ctxA=aulaCtx(), oa=ctxA?orientacoesAula(ctxA):null;
+  const A=paAnalisa();
+  const sel=BASE.filter(o=>A.objs.includes(o.codigo));
+
+  /* ---- topo: logo à esquerda, imagem da ficha à direita ---- */
+  const imgDir = foto
+    ? '<img src="'+attr(foto)+'" alt="Ilustração da atividade" style="max-width:150px;max-height:120px;display:block;margin-left:auto;border:1px solid #ddd;border-radius:6px"><div style="font:italic 8.5px/1.3 Arial,Helvetica,sans-serif;color:#666;text-align:right;margin-top:2px">Ilustração gerada pelo site Colabora, Prof</div>'
+    : '<div style="margin-left:auto;width:150px;height:100px;border:1.5px dashed #bbb;border-radius:6px;font:9px/1.3 Arial,Helvetica,sans-serif;color:#999;text-align:center;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box">Espaço da imagem da atividade</div>';
+  const topo=
+   '<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif"><tr>'+
+   '<td style="width:50%;border:0;padding:0;vertical-align:top"><img src="'+LOGO_PREFEITURA+'" alt="Prefeitura de Fortaleza" style="height:54px;display:block"></td>'+
+   '<td style="width:50%;border:0;padding:0;vertical-align:top;text-align:right">'+imgDir+'</td></tr></table>'+
+   '<div style="border-top:2px solid '+PA_LAR+';margin:8px 0 10px"></div>'+
+   '<div style="text-align:center;font:700 15px/1.3 Arial,Helvetica,sans-serif;color:'+PA_COR+';letter-spacing:.03em">PLANO DE AULA · EDUCAÇÃO INFANTIL</div>'+
+   '<div style="text-align:center;font:700 11.5px/1.4 Arial,Helvetica,sans-serif;color:#414042;margin-top:2px">Prefeitura de Fortaleza · Educação Física · Recreação</div>'+
+   '<div style="text-align:center;font:11.5px/1.4 Arial,Helvetica,sans-serif;color:#414042;margin-bottom:6px">Planejamento Diário · '+esc(etapa)+'</div>';
+
+  /* ---- 1. Identificação ---- */
+  const ident = PA_H(1,"Identificação")+
+   PA_LIN("Professor(a)",esc($("prof").value))+
+   PA_LIN("Instituição (CEI / Escola)",esc($("cei").value))+
+   PA_LIN("Etapa",esc(etapa))+
+   PA_LIN("Turma (Infantil)",t?esc(t[0]):"")+
+   PA_LIN("Letra da turma",esc(letras))+
+   PA_LIN("Turno",esc(turno))+
+   PA_LIN("Data",dataBr)+
+   PA_LIN("Atividade",esc(nome))+
+   PA_LIN("Tipo",esc(tipo))+
+   PA_LIN("Duração",esc(tempoTxt))+
+   PA_LIN("Espaço",esc(paEspaco()))+
+   PA_LIN("Unidade temática (Educação Física)",esc(FICHA_PACOTE.unidade||""))+
+   PA_LIN("Campo de experiência principal",esc(FICHA_PACOTE.campo||PA_CAMPOS[1]))+
+   PA_LIN("Fonte da atividade","Ficha “"+esc(nome)+"”, publicada na plataforma Colabora, Prof (Buscar atividade).");
+
+  /* ---- 2 a 5 ---- */
+  const p2 =
+   PA_H(2,"Direitos de aprendizagem e desenvolvimento")+
+   PA_P("Direitos que precisam ser garantidos nesta aula: <b>Expressar; Conviver; Participar; Conhecer; Brincar; Explorar.</b>")+
+   paBox("dir",PA_LI(A.dir))+
+   PA_H(3,"Campos de experiência")+
+   PA_LI(PA_CAMPOS.map((c,i)=>"Campo "+(i+1)+": "+c+(c===(FICHA_PACOTE.campo||PA_CAMPOS[1])?" (<b>campo principal desta aula</b>)":"")))+
+   PA_P("<b>Campos secundários trabalhados:</b>")+paBox("sec",PA_LI(A.sec))+
+   PA_H(4,"Objetivos de aprendizagem e desenvolvimento (BNCC)")+paBox("obj",PA_LI(paObjs(A.objs)))+
+   PA_H(5,"Incisos do Art. 9º das DCNEI (Experiências)")+paBox("inc",PA_LI(paIncs(A.incs)));
+
+  /* ---- 6. Materiais ---- */
+  const matH = PA_H(6,"Materiais")+(mats.length?PA_LI(mats.map(esc)):PA_P("Liste aqui os materiais."));
+
+  /* ---- 7. Organização do espaço ---- */
+  const orgH = PA_H(7,"Organização do espaço")+
+   PA_P((paEspaco()?esc(paEspaco())+". ":"")+"Deixar o espaço livre, com os materiais à mão e as crianças afastadas umas das outras; o professor fica onde vê todas.")+
+   (oa?PA_P("Momento da rotina: "+esc(m.t)+". Entre "+esc(oa.nomePrev)+" e "+esc(oa.nomeNext)+"."):"");
+
+  /* ---- 8. Desenvolvimento ---- */
+  const dv=paDivideTempo(min);
+  let desenv=PA_H(8,"Desenvolvimento da atividade (Tempo Diversificado, atividade dirigida)");
+  const linhasD=dv?[
+    "<b>Abertura ("+dv.abertura+" min):</b> reunir as crianças e contar que hoje a brincadeira é “"+esc(nome)+"”."+(A.musica?" Ligar a música em volume baixo.":""),
+    "<b>Demonstração ("+dv.demonstracao+" min):</b> o professor mostra devagar, falando o que faz com palavras simples.",
+    "<b>Experimentação ("+dv.experimentacao+" min):</b> as crianças experimentam, cada uma no seu tempo. O professor circula, apoia e elogia o esforço.",
+    "<b>Fechamento ("+dv.fechamento+" min):</b> sentar com as crianças e perguntar: “Como o corpo de vocês se sentiu?”"]
+   :["<i>A ficha não informa o tempo. Defina a duração para dividir a aula em momentos.</i>"];
+  desenv+=paBox("desenv",PA_LI(linhasD))+
+    (passos.length?PA_P("<b>Como fazer (descrição da ficha):</b>")+PA_LI(passos.map(esc)):"")+
+    (FICHA_PACOTE.como?PA_P("<b>Observações da ficha:</b> "+esc(FICHA_PACOTE.como)):"");
+
+  /* ---- 9, 10, 11: PARTE 2 ---- */
+  const p3 =
+   PA_H(9,"Cuidados e segurança")+paBox("cuid",PA_LI(A.cuid))+
+   PA_H(10,"Variações")+paBox("var",PA_LI(A.vari))+
+   PA_H(11,"Avaliação (observação do professor)")+
+   PA_P("A avaliação é feita por observação, sem nota e sem comparação entre crianças.")+paBox("aval",PA_LI(A.aval));
+
+  /* ---- 12. Referências ---- */
+  const cods=sel.map(o=>o.codigo);
+  const refs=PA_REFS.map((r,i)=>i===0&&cods.length?r.replace("Brasília, 2018.","Brasília, 2018. Objetivos <span data-ref>"+cods.join(", ")+"</span>."):r).map(r=>r.replace("NOME_ATIV",esc(nome)));
+  const refH = PA_H(12,"Referências")+PA_LI(refs);
+
+  $("doc").innerHTML='<div class="plano-aula" style="font-family:Arial,Helvetica,sans-serif">'+topo+ident+p2+matH+orgH+desenv+p3+refH+
+   '<div style="margin-top:12px;padding-top:6px;border-top:2px solid '+PA_LAR+';font:8.5px/1.4 Arial,Helvetica,sans-serif;color:#414042">Prefeitura de Fortaleza · Rede Municipal de Ensino · Educação Infantil · Educação Física</div></div>';
   $("status").textContent="";
 }
 
@@ -1438,7 +1681,7 @@ window.confereComFirebase=async function(d){
       }
       const ds=String(fb.descricao||fb.como||"").trim(); if(ds) descs.push(ds);
       /* v57: tempo, espaço e informações complementares vêm do pacote da ficha no Firebase */
-      f.tempo=fb.tempo||f.tempo||""; f.local=fb.local||f.local||""; f.espaco=fb.espaco||f.espaco||""; f.como=fb.como||f.como||"";
+      f.tempo=fb.tempo||f.tempo||""; f.local=fb.local||f.local||""; f.espaco=fb.espaco||f.espaco||""; f.como=fb.como||f.como||""; f.unidade=fb.unidade||fb.unidadeTematica||""; f.campo=fb.campo||fb.campoExperiencia||"";
       pacoteDaFicha(f);
       achaMat(fb).forEach(m=>{ if(!mats.includes(m)) mats.push(m); });
       if(!f.fotoData && !f.fotoUrl){
