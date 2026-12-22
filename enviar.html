@@ -1811,6 +1811,58 @@ body{position:relative}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .cp-topo{background:rgba(238,249,244,.94)!important}
 }
+
+/* ===== Vidro fosco bem fraquinho atrás do título "Compartilhe sua atividade" e do subtítulo: alivia o conflito com balão, nuvens e sol, mas deixa a animação aparecer ===== */
+.cp-tit-vidro{position:relative;z-index:1;margin:6px auto 12px;padding:14px 16px 12px;max-width:100%;border-radius:24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.22) 100%);
+  -webkit-backdrop-filter:blur(5px) saturate(1.1);backdrop-filter:blur(5px) saturate(1.1);
+  border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 22px rgba(15,139,141,.10),inset 0 1px 0 rgba(255,255,255,.65)}
+.cp-tit-vidro .cp-tit{margin:0}
+.cp-tit-vidro .cp-sub{margin:6px 0 0}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .cp-tit-vidro{background:rgba(255,255,255,.55)}
+}
+
+/* ===== Materiais: dica e pré-visualização ao vivo de como o site vai entender cada item ===== */
+.mat-dica{grid-column:2;margin:0;font-size:.82rem;line-height:1.35;color:#5a5365}
+.mat-dica b{color:#0b6f71}
+.mat-prev{grid-column:2;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.mat-prev[hidden]{display:none}
+.mat-prev .ex-pill{font-size:.8rem;padding:4px 11px;animation:matPop .28s ease both}
+.mat-prev .mat-lbl{flex:0 0 100%;font-size:.76rem;font-weight:700;color:#0b6f71;letter-spacing:.2px}
+@keyframes matPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.mat-prev .ex-pill{animation:none}}
+
+/* ===== Aviso da IA: abinha de vidro ===== */
+.iav{margin:0 0 var(--e2,14px);border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(227,243,242,.82));border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(15,139,141,.14),inset 0 0 0 1px rgba(15,139,141,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.iav summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;border-radius:22px}
+.iav summary::-webkit-details-marker{display:none}
+.iav summary:focus-visible{outline:3px solid #0f8b8d;outline-offset:2px}
+.iav-ic{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:#fff;background:radial-gradient(circle at 32% 28%,#4cc7c3,#0f8b8d 72%);box-shadow:0 0 0 5px rgba(15,139,141,.12),0 5px 12px rgba(15,139,141,.3)}
+.iav-ic .g{animation:iavBrilho 3s ease-in-out infinite;transform-origin:11px 10.6px}
+.iav-ic .p{fill:#ffd45e;animation:iavBrilho 3s ease-in-out -1.5s infinite;transform-origin:18.5px 18px}
+.iav-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.iav-tx b{text-wrap:balance;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.iav-tx small{font-size:.8rem;line-height:1.3;color:#5a5365}
+.iav-seta{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#e8590c;box-shadow:0 2px 6px rgba(15,139,141,.2);transition:transform .35s ease}
+.iav[open] .iav-seta{transform:rotate(180deg)}
+.iav-corpo{margin:0 14px;padding:12px 0 14px;border-top:2px dashed rgba(15,139,141,.25)}
+.iav-corpo p{margin:0;font-size:.93rem;line-height:1.45;color:#2a2430}
+.iav-corpo p+p{margin-top:8px}
+.iav-corpo b{color:#0b6f71}
+.iav[open] .iav-corpo{animation:iavAbre .4s ease both}
+@keyframes iavBrilho{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.6}}
+@keyframes iavAbre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.iav-ic path,.iav[open] .iav-corpo{animation:none!important}.iav-seta{transition:none}}
+/* Aviso da IA: efeito Gemini (roxo girando) */
+.iav{border:2px solid transparent;background:linear-gradient(#f5f3ff,#f5f3ff) padding-box,conic-gradient(from var(--gAng),#4285f4,#6b5bd6,#9b72cb,#d96570,#9b72cb,#6b5bd6,#4285f4) border-box;animation:geminiGira 5s linear infinite;box-shadow:0 4px 14px rgba(107,91,214,.18)}
+.iav-ic{background:radial-gradient(circle at 32% 28%,#9b72cb,#6b5bd6 72%);box-shadow:0 0 0 5px rgba(107,91,214,.14),0 5px 12px rgba(107,91,214,.3)}
+.iav-tx b{background:linear-gradient(90deg,#4285f4,#6b5bd6,#9b72cb,#d96570,#9b72cb,#6b5bd6,#4285f4);background-size:300% 100%;animation:geminiFlui 6s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.iav-seta{color:#6b5bd6;box-shadow:0 2px 6px rgba(107,91,214,.2)}
+.iav-corpo{border-top-color:rgba(107,91,214,.25)}
+.iav-corpo b{color:#6b5bd6}
+.iav summary:focus-visible{outline-color:#6b5bd6}
+@media (prefers-reduced-motion:reduce){.iav,.iav-tx b{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1872,19 +1924,19 @@ body{position:relative}
 <main id="dlg" class="pagina-form">
 <div id="genOv" hidden role="status" aria-live="polite"><div aria-hidden="true" style="font-size:3.4rem;line-height:1"><span class="amp">⏳</span></div><div id="genOvT"></div><div id="genOvS"></div><div id="genBar" aria-hidden="true"><i id="genBarI"></i></div></div>
 <form id="f" method="dialog" onsubmit="return false">
-  <div class="cp-tit"><svg class="cp-raios e" viewBox="0 0 40 40" aria-hidden="true"><path d="M22 6L34 16M18 20L34 22M24 34L34 28" stroke="#f08a24" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg><h2>Compartilhe sua atividade</h2><svg class="cp-raios d" viewBox="0 0 40 40" aria-hidden="true"><path d="M18 6L6 16M22 20L6 22M16 34L6 28" stroke="#f08a24" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg></div>
-  <p class="cp-sub">Registre aqui uma prática pedagógica para inspirar outros professores!</p>
+  <div class="cp-tit-vidro"><div class="cp-tit"><svg class="cp-raios e" viewBox="0 0 40 40" aria-hidden="true"><path d="M22 6L34 16M18 20L34 22M24 34L34 28" stroke="#f08a24" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg><h2>Compartilhe sua atividade</h2><svg class="cp-raios d" viewBox="0 0 40 40" aria-hidden="true"><path d="M18 6L6 16M22 20L6 22M16 34L6 28" stroke="#f08a24" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg></div>
+  <p class="cp-sub">Registre aqui uma prática pedagógica para inspirar outros professores!</p></div>
   <div class="seqsel" id="seqSel" role="radiogroup" aria-label="Tipo de ficha"><span class="seqth"></span><button type="button" role="radio" aria-checked="true" data-s="0">Atividade única</button><button type="button" role="radio" aria-checked="false" data-s="1">Sequência didática</button></div>
   <div class="seqtop" id="seqTop" hidden><div class="encsel" id="seqEnc" role="tablist" aria-label="Encontros da sequência"><div class="encin"><span class="encth" id="seqDrop"></span><div id="seqBtns" style="display:contents"></div></div></div></div>
-  <div class="aviso-env"><details class="aviso-ia" role="note">
+  <div class="aviso-env"><details class="iav" role="note">
     <summary>
-      <span class="ai-ic" aria-hidden="true">✨</span>
-      <b>Este formulário conta com inteligência artificial para ajudar você, mas o uso é opcional</b>
-      <span class="ai-seta" aria-hidden="true">›</span>
+      <span class="iav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path class="g" d="M11 3l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2z"/><path class="p" d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></span>
+      <span class="iav-tx"><b>Conte com a nossa IA, se quiser</b><small>É opcional, e a decisão final é sempre sua</small></span>
+      <span class="iav-seta" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
     </summary>
-    <div class="ai-corpo">
-      <p>Você pode preencher a ficha inteira do seu jeito, sem usar a IA. Se quiser, ela pode ajudar a organizar a sua escrita e a sugerir as categorias da atividade.</p>
-      <p><b style="display:inline;font-size:inherit">A sua opinião vem em primeiro lugar:</b> este formulário valoriza o olhar de quem conhece a prática. A IA só sugere, nada muda sem a sua aprovação, e <b style="display:inline;font-size:inherit">a decisão final é sempre sua.</b></p>
+    <div class="iav-corpo">
+      <p>Preencha a ficha do seu jeito. Se quiser uma mãozinha, a IA organiza a sua escrita e sugere as categorias.</p>
+      <p>Ela só sugere. <b>Nada muda sem a sua aprovação</b>, porque quem conhece a prática é você.</p>
     </div>
   </details></div>
   <div class="exlinha"><div class="ex-cena"><button type="button" class="ex-doc-btn" id="exBtn" aria-haspopup="dialog" aria-controls="exModal" aria-label="Ver exemplo de ficha preenchida" title="Ver exemplo de ficha preenchida"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 16.5h7M9 9.5h2.5"/></svg><span>Ver exemplo de ficha preenchida</span></button></div><button type="button" class="btn sec" id="limparFicha" aria-hidden="true" tabindex="-1" title="Apagar tudo e começar uma ficha do zero"><span class="lf-ic" aria-hidden="true">🧹</span><span class="lf-tx">Limpar ficha</span></button></div>
@@ -1893,7 +1945,7 @@ body{position:relative}
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.3V21h3.7L18 9.7 14.3 6 3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></span><span class="cp-r">Nome da atividade</span><input id="t" maxlength="80" required placeholder="Ex.: Corrida do saco"></label>
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 12h8v1.8H8V12zm0 3.6h8v1.8H8v-1.8zM8 9h3v1.8H8V9z"/></svg></span><span class="cp-r">Descrição breve da atividade</span><textarea id="d" maxlength="1000" required placeholder="Ex.: As crianças ficam em fila, cada uma dentro de um saco, e pulam até a linha de chegada. Quem cair volta ao início e tenta de novo. A brincadeira termina quando todas chegam."></textarea><span class="aj cnt" id="dCnt"></span></label>
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></span><span class="cp-r">Informações complementares <small>(opcional)</small></span><textarea id="c" maxlength="500" placeholder="Ex.: crianças que ainda não pulam bem podem andar dentro do saco."></textarea></label>
-  <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h8a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4.6 4.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 17a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 0 0 12 17zm4.6 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm0-4.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></span><span class="cp-r">Materiais <small>(opcional)</small></span><input id="mat" maxlength="200" placeholder="Ex.: sacos de pano ou de estopa, cones, giz"></label>
+  <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h8a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4.6 4.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 17a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 0 0 12 17zm4.6 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm0-4.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></span><span class="cp-r">Materiais <small>(opcional)</small></span><input id="mat" maxlength="200" autocomplete="off" placeholder="Ex.: sacos de pano ou de estopa, cones, giz"><span class="mat-dica">Escreva <b>só os objetos</b>, separados por vírgula, sem quantidade e sem frase. O site usa esta lista para organizar os materiais de cada aula.</span><div class="mat-prev" id="matPrev" hidden aria-live="polite"></div></label>
     <div class="veu" id="veuCampos" aria-hidden="true"></div>
   </div>
   <button type="button" class="btn sec ia-g" id="melhd" hidden>✍️ Melhorar o preenchimento com IA <span class="opc">OPCIONAL</span></button>
@@ -2001,7 +2053,7 @@ async function init(){
       const cw=user?await user.can("data.write"):null;
       if(db&&cw!==false){
         const A=db.collection("atividades");
-        store={live:true,add:o=>A.add(Object.assign({curtidas:0,denuncias:0},o))};
+        store={live:true,add:o=>{const u=(window.__cpAuth&&window.__cpAuth.currentUser)||null;const dono=u?{autorUid:u.uid,autorEmail:String(u.email||'').toLowerCase()}:{};return A.add(Object.assign({curtidas:0,denuncias:0},o,dono))}};
       }
     }
   }catch(e){}
@@ -2031,7 +2083,111 @@ const DESTINO_VOLTAR="index.html"; /* para onde "voltar" leva quando não há p�
   };
 })();
 
-const matNorm=t=>String(t||"").toLowerCase().replace(/^\s*materia(l|is)(\s+usados?)?\s*:?\s*/,"").split(/[,;\n•+\/]|\s+e\s+|\s+-\s+/).map(x=>x.replace(/[.()]/g,"").replace(/\bx\s?\d+\b/g,"").replace(/^\s*(\d+\s*(unidades?|un|pares?)?|uns|umas|um|uma|o|a|os|as|dois|duas|tres|três|quatro|cinco|seis|sete|oito|nove|dez|alguns|algumas|vários|varios|várias|varias|bastante|muitos|muitas|pares?\s+de)\s+(de\s+)?/,"").trim()).filter(x=>x.length>1&&!/^(nenhum|nenhuma|nada|sem material|sem materiais|não usa|nao usa|não utiliza|nao utiliza)/.test(x)).map(x=>x.length>4&&/[^sui]s$/.test(x)?x.slice(0,-1):x);
+/* ===== Materiais padronizados =====
+   Os materiais da ficha aparecem em várias partes do site (busca, lista de materiais da aula, somas da coordenação).
+   Por isso passam por uma limpeza única: sem pontos soltos, sem números, sem frases, nomes padronizados e sem repetição.
+   Esta parte local só LIMPA e unifica sinônimos conhecidos; plural e concordância ficam com a IA ao publicar.
+   Palavras desconhecidas são mantidas como o professor escreveu (melhor do que adivinhar e estragar). */
+const MAT_SINON=[
+  [/^(tatames?|tapetes?( de ev[ao])?|colchonetes?|colchao|colchoes)$/,"colchonetes"],
+  [/^(arcos?|aros?|bamboles?|bambole)$/,"bambolês"],
+  [/^(durex|fitas? crepe|fitas? adesivas?)$/,"fita adesiva"],
+  [/^(som|caixinhas?( de som)?|caixas? de som|aparelhos? de som|radio|som do celular|celular|caixas? acusticas?)$/,"caixa de som"],
+  [/^(panos?|lencol|lencois|tnt|tecidos?|mantas?|retalhos?)$/,"tecidos"],
+  [/^(bolas?|bolinhas?|bolonas?)$/,"bolas"],
+  [/^(cones?|cones de sinalizacao)$/,"cones"],
+  [/^(cordas?|barbantes?)$/,"cordas"],
+  [/^(gizes?|giz de lousa|giz de cera|giz colorido|gizes coloridos)$/,"giz"],
+  [/^(sacos?|sacos? de pano|sacos? de estopa|estopas?)$/,"sacos"],
+  [/^(garrafas?( pet)?( vazias?)?)$/,"garrafas pet"],
+  [/^(fitas?|fitas? de cetim)$/,"fitas"],
+  [/^(papel|papeis)$/,"papéis"],
+  [/^(lencos?)$/,"lenços"],
+  [/^(meias?)$/,"meias"],
+  [/^(coletes?( reflexivos?)?)$/,"coletes"],
+  [/^(bexigas?|baloes?)$/,"bexigas"],
+  [/^(cadeiras?)$/,"cadeiras"],
+  [/^(petecas?)$/,"petecas"],
+  [/^(pinos?)$/,"pinos"]
+];
+const MAT_FORA=/^(nenhum|nenhuma|nada|sem material|sem materiais|nao usa|nao utiliza|nao precisa|nao ha|nao tem|espaco|patio|quadra|sala|crianca|criancas|professor|professora|aluno|alunos|musica|musicas|voz|corpo|maos|mao|pes|etc|entre outros|entre outras|outros|outras|vazia|vazias)$/;
+const MAT_RUIDO=/(^|\s)(uns|umas|um|uma|o|a|os|as|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|alguns|algumas|varios|varias|bastante|bastantes|muitos|muitas|poucos|poucas|material|materiais|usar|usamos|usado|usados|precisa|precisam|levar|levo|leva)(?![a-z])/g;
+const semAcento=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const matItem=bruto=>{
+  let x=String(bruto||"").toLowerCase().trim();
+  x=x.replace(/[.()\[\]{}"'“”‘’!?*_~#@]/g," ");
+  x=x.replace(/(^|\s)pares?\s+de(\s|$)/g," ").replace(/(^|\s)unidades?\s+de(\s|$)/g," ").replace(/(^|\s)pacotes?\s+de(\s|$)/g," ");
+  x=x.replace(/(^|\s)\d+\s*x(\s|$)|(^|\s)x\s?\d+(\s|$)/g," ").replace(/(^|\s)\d+([.,]\d+)?\s*(unidades?|un|und|kg|g|cm|m|metros?|litros?|ml)?(?![a-zà-úç])/g," ");
+  /* tira artigos e quantidades por extenso, comparando sem acento só para esta limpeza */
+  x=x.split(" ").filter(w=>w&&!/^(uns|umas|um|uma|o|a|os|as|dois|duas|tres|três|quatro|cinco|seis|sete|oito|nove|dez|alguns|algumas|varios|vários|varias|várias|bastante|bastantes|muitos|muitas|poucos|poucas|material|materiais|usar|usamos|usado|usados|precisa|precisam|levar|levo|leva)$/.test(w)).join(" ");
+  x=x.replace(/\s+/g," ").replace(/^(de|do|da|dos|das|com|para|pra)\s+/,"").replace(/\s+(de|do|da|dos|das|com|para|pra)$/,"").trim();
+  if(x.length<2)return "";
+  const sa=semAcento(x);
+  if(MAT_FORA.test(sa))return "";
+  for(const [re,pad] of MAT_SINON){if(re.test(x)||re.test(sa))return pad}
+  if(x.split(" ").length>5)return "";
+  return x;
+};
+const matNorm=t=>{
+  const bruto=String(t||"").replace(/^\s*materia(l|is)(\s+usados?|\s+necessarios?|\s+necessários?)?\s*:?\s*/i,"");
+  const vistos=new Set(),L=[];
+  bruto.split(/[,;\n•·+\/|]|\s+e\s+|\s+mais\s+|\s+-\s+|\s+–\s+|\.\s*(?=[a-zà-ú])|\.\s*$/i).forEach(parte=>{
+    /* "de pano ou de estopa": variações do MESMO objeto; fica só a primeira */
+    const it=matItem(parte.split(/\s+ou\s+/i)[0]);
+    if(it&&!vistos.has(it)){vistos.add(it);L.push(it)}
+  });
+  return L.slice(0,14);
+};
+
+/* ===== Materiais: pré-visualização ao vivo + passada da IA ao publicar ===== */
+const matIaCache=new Map();
+let matOcupado=0;
+function matEspera(liga){
+  matOcupado+=liga?1:-1;if(matOcupado<0)matOcupado=0;
+  const b=$("#enviar"),f=$("#seqPubFab");
+  if(b){if(matOcupado>0){if(b.dataset.txt===undefined)b.dataset.txt=b.textContent;b.disabled=true;b.textContent="Organizando os materiais…"}else{b.disabled=false;if(b.dataset.txt!==undefined){b.textContent=b.dataset.txt;delete b.dataset.txt}}}
+  if(f)f.style.pointerEvents=matOcupado>0?"none":"";
+}
+async function matComIA(texto){
+  const bruto=String(texto||"").trim();
+  const local=matNorm(bruto);
+  if(!bruto||!local.length)return local;
+  if(matIaCache.has(bruto))return matIaCache.get(bruto);
+  if(!sample)return local;
+  matEspera(true);
+  try{
+    const r=await Promise.race([
+      sample.json('Padronize os materiais de uma atividade de Educação Física da educação infantil. Responda só JSON no formato {"mat":["...","..."]}. Regras: cada item é um objeto concreto, em minúsculas, sem ponto final, sem número, sem artigo, sem verbo e sem frase; use o PLURAL quando for comum haver vários (bolas, cones, bambolês, colchonetes, cordas) e concorde adjetivos com o substantivo (bolas vermelhas); use sempre o mesmo nome para a mesma coisa: "caixa de som" (nunca som, caixinha ou aparelho de som), "colchonetes" (nunca tatame ou tapete), "tecidos" (para panos, lençóis e TNT), "bambolês" (nunca arcos ou aros), "giz", "fita adesiva" (nunca durex); separe objetos diferentes (nunca "bolas e cones" no mesmo item); mantenha cor ou tamanho só quando fizer parte da regra da brincadeira ou definir outro objeto (bola de meia, garrafa pet, colete reflexivo); não inclua o que não é material comprável (espaço, pátio, criança, professor, música); NÃO invente nada que o professor não escreveu; corrija erros de escrita; sem repetição. Se não houver materiais, devolva lista vazia. Texto do professor: '+bruto+'\nDescrição da atividade (só para entender se cor ou tamanho importam): '+(($("#d")&&$("#d").value)||"").slice(0,600)),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("tempo")),9000))
+    ]);
+    const L=Array.isArray(r&&r.mat)?r.mat:String((r&&r.mat)||"").split(",");
+    const vistos=new Set(),F=[];
+    L.forEach(x=>{
+      const v=String(x||"").toLowerCase().replace(/[.()\[\]{}"'“”!?*;:]/g," ").replace(/\s+/g," ").trim();
+      if(v.length>1&&v.length<40&&!vistos.has(v)){vistos.add(v);F.push(v)}
+    });
+    const res=F.length?F.slice(0,14):local;
+    matIaCache.set(bruto,res);
+    return res;
+  }catch(e){return local}
+  finally{matEspera(false)}
+}
+(function(){
+  const campo=$("#mat"),prev=$("#matPrev");
+  if(!campo||!prev)return;
+  function atualiza(){
+    const L=matNorm(campo.value);
+    if(!campo.value.trim()||!L.length){prev.hidden=true;prev.innerHTML="";return}
+    prev.hidden=false;
+    prev.innerHTML='<span class="mat-lbl">Assim o site vai entender:</span>'+L.map(x=>'<span class="ex-pill on">'+esc(x)+'</span>').join("");
+  }
+  campo.addEventListener("input",atualiza);
+  campo.addEventListener("change",atualiza);
+  /* rascunho restaurado, troca de encontro ou ficha limpa: refaz a prévia */
+  let ult=campo.value;setInterval(()=>{if(campo.value!==ult){ult=campo.value;atualiza()}},300);
+  window.matPrevAtualiza=atualiza;
+  atualiza();
+})();
 $("#tchk").innerHTML=TU.map(t=>'<button type="button" class="chip" data-t="'+esc(t)+'" style="opacity:1;animation:none">'+esc(t)+'</button>').join("");
 $("#tchk").onclick=e=>{const c=e.target.closest("[data-t]");if(c)c.classList.toggle("on")};
 $("#un").innerHTML=UN.map(x=>"<option>"+x+"</option>").join("");
@@ -2167,7 +2323,7 @@ var _tx=null,_ty=null;
 $("#f").addEventListener("touchstart",e=>{if(!SEQ.on||e.touches.length!==1||e.target.closest("input,textarea,select,.rola,.chips,.seqdock")){_tx=null;return}_tx=e.touches[0].clientX;_ty=e.touches[0].clientY},{passive:true});
 $("#f").addEventListener("touchend",e=>{if(_tx===null)return;const t=e.changedTouches[0],dx=t.clientX-_tx,dy=t.clientY-_ty;_tx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){if(dx<0)seqGo(SEQ.cur+1,1);else seqGo(SEQ.cur-1,-1)}},{passive:true});
 setInterval(()=>{if(SEQ.on&&$("#dlg").open)seqDock()},400);
-function seqPublica(){
+async function seqPublica(){
   SEQ.enc[SEQ.cur]=encCap();seqShare();
   const au=$("#au").value.trim(),L=[];
   for(let i=0;i<SEQ.enc.length;i++){
@@ -2177,7 +2333,7 @@ function seqPublica(){
     else if(!e.turmas.length)m="marque ao menos uma turma.";
     else if(!encOk(e))m="aprove a ilustração.";
     if(m){seqGo(i);toast("Encontro "+(i+1)+": "+m);return}
-    L.push({turmas:e.turmas,titulo:t,descricao:d,como:e.c.trim(),materiais:matNorm(e.mat).join(", "),autor:au,unidade:e.un,campo:e.ca,tempo:e.tempo||"",local:e.local||"",espaco:e.espaco||"",imagem:e.G.semImg?"":(e.G.img||""),imagemAprovada:!e.G.semImg,geracoes:e.G.n,t:Date.now()+i,seq:SEQ.id,seqN:i+1});
+    L.push({turmas:e.turmas,titulo:t,descricao:d,como:e.c.trim(),materiais:(await matComIA(e.mat)).join(", "),autor:au,unidade:e.un,campo:e.ca,tempo:e.tempo||"",local:e.local||"",espaco:e.espaco||"",imagem:e.G.semImg?"":(e.G.img||""),imagemAprovada:!e.G.semImg,geracoes:e.G.n,t:Date.now()+i,seq:SEQ.id,seqN:i+1});
   }
   _pendente=L;
   $("#cfResumo").innerHTML=cfSeq(L,au);
@@ -2348,11 +2504,11 @@ function cfFicha(o){
 }
 function cfSeq(L,au){
   return '<article class="cf-ficha"><div class="cf-nome"><span class="ex-fh-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor">'+CF_IC.livro+'</svg></span><div><span class="ex-fh-k">Sequência didática</span><h3 class="ex-fh-t">'+L.length+' encontros</h3></div></div>'+
-    L.map(o=>'<section class="cf-seq"><span class="num">'+o.seqN+'</span><div><b>'+esc(o.titulo)+'</b><p>'+esc(o.descricao)+'</p>'+cfPills(o.turmas)+'<small>'+[o.tempo,o.local?o.local.replace(" de referência","")+(o.espaco?" · "+o.espaco:""):"",o.unidade,o.campo].filter(Boolean).map(esc).join(" · ")+'</small></div></section>').join("")+
+    L.map(o=>'<section class="cf-seq"><span class="num">'+o.seqN+'</span><div><b>'+esc(o.titulo)+'</b><p>'+esc(o.descricao)+'</p>'+cfPills(o.turmas)+'<p><b>Materiais:</b> '+esc(o.materiais||"nenhum")+'</p><small>'+[o.tempo,o.local?o.local.replace(" de referência","")+(o.espaco?" · "+o.espaco:""):"",o.unidade,o.campo].filter(Boolean).map(esc).join(" · ")+'</small></div></section>').join("")+
     cfC("pessoa","Autoria",'<p>'+(au?esc(au):'<span class="nao">não informada</span>')+'</p>')+'</article>';
 }
 let _pendente=null;
-$("#enviar").onclick=()=>{
+$("#enviar").onclick=async()=>{
   if(SEQ.on){seqPublica();return}
   if(G.publicada||G.busy)return;
   const t=$("#t").value.trim(),d=$("#d").value.trim();
@@ -2363,7 +2519,8 @@ $("#enviar").onclick=()=>{
   if(!G.aprovada&&!G.semImg){toast("Aprove a ilustração para poder publicar.");return}
   const turmas=[...document.querySelectorAll("#tchk .chip.on")].map(c=>c.dataset.t);
   if(!turmas.length){toast("Marque ao menos uma turma onde a atividade foi realizada.");return}
-  _pendente={turmas:turmas,titulo:t,descricao:d,como:$("#c").value.trim(),materiais:matNorm($("#mat").value).join(", "),autor:$("#au").value.trim(),unidade:$("#un").value,campo:$("#ca").value,tempo:cpVal("#tmp"),local:cpVal("#loc"),espaco:cpVal("#esp"),imagem:G.semImg?"":(G.img||""),imagemAprovada:!G.semImg,geracoes:G.n,t:Date.now()};
+  const matLista=await matComIA($("#mat").value);
+  _pendente={turmas:turmas,titulo:t,descricao:d,como:$("#c").value.trim(),materiais:matLista.join(", "),autor:$("#au").value.trim(),unidade:$("#un").value,campo:$("#ca").value,tempo:cpVal("#tmp"),local:cpVal("#loc"),espaco:cpVal("#esp"),imagem:G.semImg?"":(G.img||""),imagemAprovada:!G.semImg,geracoes:G.n,t:Date.now()};
   if(SEQ.on){_pendente.seq=SEQ.id;_pendente.seqN=SEQ.n}
   const o=_pendente;
   $("#cfResumo").innerHTML=cfFicha(o);

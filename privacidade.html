@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacidade e seus dados | Colabora, Prof</title>
+<meta name="claude:search" content="Página de privacidade do site Colabora, Prof: explica quais dados são coletados, para que servem e quais são os direitos do professor. Layout claro com céu ilustrado, índice e cartões numerados.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f8b8d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  --verde:#0f8b8d;
+  --verde-esc:#0a6a6c;
+  --verde-claro:#e3f4f2;
+  --laranja:#e8590c;
+  --laranja-esc:#b8470a;
+  --laranja-claro:#fff1e3;
+  --roxo:#6a4fb3;
+  --creme:#fdf1e0;
+  --tinta:#3a2f24;
+  --tinta-suave:#6f6050;
+  --linha:rgba(15,139,141,.16);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;background:var(--creme);color:var(--tinta);font-family:'Nunito',system-ui,sans-serif;font-size:17px;line-height:1.6}
+a{color:var(--laranja-esc);font-weight:700}
+a:focus-visible,button:focus-visible{outline:3px solid var(--verde);outline-offset:3px;border-radius:8px}
+
+/* ===== CABEÇALHO: logo = botão de voltar (padrão do site) ===== */
+.barra{position:sticky;top:0;z-index:20;background:rgba(253,241,224,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:2px solid var(--linha)}
+.barra-in{max-width:760px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.logo{display:inline-flex;align-items:baseline;gap:6px;text-decoration:none;font-family:'Fredoka','Trebuchet MS',sans-serif;font-weight:700;font-size:1.35rem;line-height:1;padding:8px 4px;min-height:44px;align-items:center}
+.logo .c{color:var(--verde)}
+.logo .p{color:var(--laranja)}
+.logo:active{transform:scale(.97)}
+.barra-tela{font:600 .95rem/1 'Fredoka','Trebuchet MS',sans-serif;color:var(--tinta-suave);padding-left:12px;border-left:2px solid var(--linha)}
+
+/* ===== TOPO: céu com a casinha (mesma cena do login) ===== */
+.ceu{position:relative;height:210px;overflow:hidden;background:linear-gradient(180deg,#0f8b8d 0%,#2bb3b0 62%,#8fe0d8 100%)}
+.sol{position:absolute;right:26px;top:36px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d);box-shadow:0 0 0 8px rgba(255,214,102,.28),0 0 0 18px rgba(255,214,102,.14);animation:sol 4.5s ease-in-out infinite}
+.nuvem{position:absolute;height:15px;border-radius:999px;background:rgba(255,255,255,.9);animation:nuvem linear infinite}
+.nuvem::before,.nuvem::after{content:"";position:absolute;bottom:6px;border-radius:50%;background:inherit}
+.nuvem::before{left:9px;width:18px;height:18px}
+.nuvem::after{left:22px;width:13px;height:13px}
+.n1{top:44px;width:56px;animation-duration:26s;animation-delay:-8s}
+.n2{top:92px;width:40px;opacity:.75;animation-duration:34s;animation-delay:-20s}
+.n3{top:68px;width:48px;opacity:.85;animation-duration:30s;animation-delay:-14s}
+.cena{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px;display:block}
+.bandeira{transform-origin:2px 2px;animation:bandeira 2.4s ease-in-out infinite}
+.flor{transform-box:fill-box;transform-origin:50% 100%;animation:balanca 3.2s ease-in-out infinite}
+.flor:nth-of-type(2n){animation-delay:-1.1s}
+.flor:nth-of-type(3n){animation-delay:-2s}
+.onda{position:absolute;left:0;right:0;bottom:-1px;height:22px;background:var(--creme);-webkit-mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x;mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x}
+@keyframes sol{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes nuvem{0%{transform:translateX(-90px)}100%{transform:translateX(560px)}}
+@keyframes bandeira{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}
+@keyframes balanca{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+
+/* ===== TÍTULO ===== */
+.titulo{max-width:760px;margin:6px auto 0;padding:0 16px;text-align:center}
+.selo{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:5px 14px;border-radius:999px;background:var(--laranja-claro);border:1.5px solid var(--laranja);color:var(--laranja-esc);font-weight:800;font-size:.85rem}
+.titulo h1{margin:0;font-family:'Fredoka','Trebuchet MS',sans-serif;font-weight:700;font-size:1.9rem;line-height:1.15;color:var(--verde-esc)}
+.titulo h1 .nome .c{color:var(--verde)}
+.titulo h1 .nome .p{color:var(--laranja)}
+
+main{max-width:760px;margin:0 auto;padding:18px 16px 48px}
+
+/* ===== RESUMO (promessas em 4 selos) ===== */
+.resumo{background:#fff;border-radius:24px;padding:18px 18px 16px;margin-bottom:18px;box-shadow:0 10px 24px -14px rgba(15,100,102,.5),0 0 0 1.5px var(--linha),inset 6px 0 0 var(--laranja)}
+.resumo p.lead{margin:0 0 12px;font-size:1.03rem}
+.promessas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px;padding:0;list-style:none}
+.promessas li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--verde-claro);font-weight:700;font-size:.92rem;line-height:1.25;color:var(--verde-esc)}
+.promessas li:nth-child(2){background:var(--laranja-claro);color:var(--laranja-esc)}
+.promessas li:nth-child(3){background:#efeafa;color:#4d378f}
+.promessas li:nth-child(4){background:#e7f6ea;color:#2a6b3c}
+.promessas svg{flex:0 0 28px;width:28px;height:28px}
+.resumo small{color:var(--tinta-suave);font-size:.85rem}
+
+/* ===== ÍNDICE (pula para cada assunto) ===== */
+.indice{margin:0 0 20px}
+.indice h2{margin:0 0 8px;font:600 1rem/1.2 'Fredoka','Trebuchet MS',sans-serif;color:var(--tinta-suave)}
+.indice ol{list-style:none;margin:0;padding:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px;scroll-snap-type:x proximity}
+.indice ol::-webkit-scrollbar{display:none}
+.indice a{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 8px;white-space:nowrap;border-radius:999px;background:#fff;color:var(--verde-esc);text-decoration:none;font-weight:700;font-size:.9rem;box-shadow:0 0 0 1.5px var(--linha);scroll-snap-align:start;transition:background .15s,color .15s}
+.indice a b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#fff;font:700 .85rem/1 'Fredoka','Trebuchet MS',sans-serif}
+.indice a:active{background:var(--verde-claro)}
+
+/* ===== CARTÕES ===== */
+section.cartao{position:relative;background:#fff;border-radius:24px;padding:18px 18px 16px;margin-bottom:16px;box-shadow:0 10px 24px -14px rgba(15,100,102,.5),0 0 0 1.5px var(--linha);scroll-margin-top:72px}
+section.cartao h2{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding-bottom:12px;border-bottom:2px dashed var(--linha);font:700 1.2rem/1.2 'Fredoka','Trebuchet MS',system-ui,sans-serif;color:var(--verde-esc)}
+section.cartao h2 .no{flex:0 0 auto;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--verde);color:#fff;font:700 1rem/1 'Fredoka','Trebuchet MS',sans-serif;box-shadow:0 3px 0 var(--verde-esc)}
+section.cartao p,section.cartao li{font-size:.98rem;line-height:1.55;color:#3d3326}
+section.cartao p{margin:0 0 10px}
+section.cartao p:last-child,section.cartao ul:last-child{margin-bottom:0}
+section.cartao ul{list-style:none;padding:0;margin:0 0 10px}
+section.cartao li{position:relative;padding-left:24px;margin-bottom:9px}
+section.cartao li::before{content:"";position:absolute;left:4px;top:.58em;width:9px;height:9px;border-radius:50%;background:var(--laranja)}
+section.cartao li b{color:var(--verde-esc)}
+
+/* cartão em destaque (o que o professor mais precisa saber) */
+section.cartao.alerta{background:var(--laranja-claro);box-shadow:0 10px 24px -14px rgba(184,71,10,.45),0 0 0 2px rgba(232,89,12,.35)}
+section.cartao.alerta h2{color:var(--laranja-esc);border-bottom-color:rgba(232,89,12,.3)}
+section.cartao.alerta h2 .no{background:var(--laranja);box-shadow:0 3px 0 var(--laranja-esc)}
+section.cartao.alerta li b{color:var(--laranja-esc)}
+section.cartao.alerta li::before{background:var(--verde)}
+
+/* cartão dos direitos */
+section.cartao.direitos{background:var(--verde-claro);box-shadow:0 10px 24px -14px rgba(15,100,102,.5),0 0 0 2px rgba(15,139,141,.35)}
+section.cartao.direitos li::before{content:"\2713";width:auto;height:auto;background:none;top:0;left:2px;color:var(--verde);font-weight:800;font-size:1rem}
+
+/* contato */
+.contato{display:flex;align-items:center;gap:10px;margin-top:4px;padding:12px 14px;border-radius:16px;background:var(--verde-claro);word-break:break-word}
+.contato svg{flex:0 0 26px;width:26px;height:26px}
+.contato a{font-size:.95rem}
+
+/* ===== RODAPÉ ===== */
+.fim{text-align:center;margin-top:26px}
+.fim a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 34px;border-radius:999px;background:var(--laranja);color:#fff;text-decoration:none;font:700 1.1rem/1 'Fredoka','Trebuchet MS',sans-serif;box-shadow:0 5px 0 var(--laranja-esc),0 10px 18px rgba(232,89,12,.28);transition:transform .12s ease,box-shadow .12s ease}
+.fim a.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--laranja-esc)}
+.credito{margin:22px 0 0;text-align:center;font-size:.82rem;line-height:1.45;color:var(--tinta-suave)}
+.credito b{color:var(--verde-esc)}
+
+@media (min-width:640px){
+  .ceu{height:240px}
+  .titulo h1{font-size:2.3rem}
+  .promessas{grid-template-columns:repeat(4,1fr)}
+  .promessas li{flex-direction:column;text-align:center;gap:6px;padding:14px 8px}
+  .indice ol{flex-wrap:wrap;overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .sol,.nuvem,.bandeira,.flor{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="barra-in">
+    <a class="logo" href="index.html" aria-label="Colabora, Prof: voltar para o início"><span class="c">Colabora,</span><span class="p">Prof</span></a>
+    <span class="barra-tela">Privacidade</span>
+  </div>
+</header>
+
+<div class="ceu" aria-hidden="true">
+  <span class="sol"></span><span class="nuvem n1"></span><span class="nuvem n2"></span><span class="nuvem n3"></span>
+  <svg class="cena" viewBox="0 0 420 112" preserveAspectRatio="xMidYMax slice">
+    <path d="M0 84C60 66 120 70 190 80S330 78 420 66V112H0Z" fill="#7fd1a0"/>
+    <path d="M0 96C80 84 150 90 230 96S350 92 420 84V112H0Z" fill="#5fbf88"/>
+    <path d="M118 112C150 98 190 94 232 92C276 90 310 98 340 112Z" fill="#fde9c9"/>
+    <g transform="translate(300,34)">
+      <rect x="0" y="22" width="74" height="48" rx="4" fill="#fff"/>
+      <path d="M-6 24L37 -2 80 24Z" fill="#e8590c"/>
+      <rect x="29" y="40" width="16" height="30" rx="3" fill="#0f8b8d"/>
+      <rect x="8" y="34" width="13" height="13" rx="2" fill="#bfeae6"/><rect x="53" y="34" width="13" height="13" rx="2" fill="#bfeae6"/>
+      <path d="M37 -2V-18" stroke="#6b4a2f" stroke-width="2" stroke-linecap="round"/>
+      <path class="bandeira" d="M38 -18l16 5-16 5Z" fill="#ffc83d"/>
+    </g>
+    <g class="flor"><path d="M40 98V84" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="81" r="5" fill="#ff8fa3"/><circle cx="40" cy="81" r="2" fill="#ffd43b"/></g>
+    <g class="flor"><path d="M66 100V90" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="66" cy="87" r="4.5" fill="#ffc83d"/><circle cx="66" cy="87" r="1.8" fill="#e8590c"/></g>
+    <g class="flor"><path d="M386 100V90" stroke="#3f9d68" stroke-width="2.4" stroke-linecap="round"/><circle cx="386" cy="87" r="4.5" fill="#ff8fa3"/><circle cx="386" cy="87" r="1.8" fill="#ffd43b"/></g>
+  </svg>
+  <span class="onda"></span>
+</div>
+
+<div class="titulo">
+  <span class="selo">&#9733; Seus dados, com cuidado</span>
+  <h1>Privacidade e seus dados no <span class="nome"><span class="c">Colabora,</span> <span class="p">Prof</span></span></h1>
+</div>
+
+<main>
+  <div class="resumo">
+    <p class="lead"><b>Resumindo:</b> o <span style="font-weight:800"><span style="color:var(--verde)">Colabora,</span> <span style="color:var(--laranja)">Prof</span></span> pede só o que precisa para você entrar e compartilhar atividades.</p>
+    <ul class="promessas">
+      <li>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#0f8b8d"/><path d="M14 6l6 2.4v5.2c0 3.6-2.5 6.3-6 7.4-3.5-1.1-6-3.8-6-7.4V8.4z" fill="#fff"/><path d="M11 13.6l2.2 2.2 3.8-4" fill="none" stroke="#0f8b8d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sua identidade é preservada nos resultados
+      </li>
+      <li>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#e8590c"/><circle cx="14" cy="14" r="7" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 19L19 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+        Seus dados não são vendidos
+      </li>
+      <li>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#6a4fb3"/><path d="M9.5 10h9l-.8 9.2a1 1 0 0 1-1 .9h-5.4a1 1 0 0 1-1-.9z" fill="#fff"/><rect x="8.5" y="8" width="11" height="1.8" rx=".9" fill="#fff"/><rect x="12" y="6.4" width="4" height="2" rx=".8" fill="#fff"/></svg>
+        Você pode pedir para apagar seus dados pessoais
+      </li>
+      <li>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#3f9d68"/><path d="M8.5 14h9M14 9.5l4.5 4.5-4.5 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Você pode desistir quando quiser
+      </li>
+    </ul>
+    <small>Última atualização: dezembro de 2026</small>
+  </div>
+
+  <nav class="indice" aria-label="Assuntos desta página">
+    <h2>Vá direto ao assunto</h2>
+    <ol>
+      <li><a href="#s1"><b>1</b>Responsável</a></li>
+      <li><a href="#s2"><b>2</b>Dados coletados</a></li>
+      <li><a href="#s3"><b>3</b>Para que usamos</a></li>
+      <li><a href="#s4"><b>4</b>Crianças</a></li>
+      <li><a href="#s5"><b>5</b>Onde ficam</a></li>
+      <li><a href="#s6"><b>6</b>O que fica visível</a></li>
+      <li><a href="#s7"><b>7</b>Por quanto tempo</a></li>
+      <li><a href="#s8"><b>8</b>Proteção</a></li>
+      <li><a href="#s9"><b>9</b>Seus direitos</a></li>
+      <li><a href="#s10"><b>10</b>A pesquisa</a></li>
+      <li><a href="#s11"><b>11</b>Mudanças</a></li>
+    </ol>
+  </nav>
+
+  <section class="cartao" id="s1">
+    <h2><span class="no" aria-hidden="true">1</span><span>Quem é o responsável</span></h2>
+    <p>O <b style="color:var(--verde)">Colabora,</b> <b style="color:var(--laranja)">Prof</b> é o produto educacional da pesquisa de mestrado de Eduardo Gonçalves Ramos de Brito, no Mestrado Profissional em Educação Física em Rede Nacional (ProEF), do IFCE, campus Caucaia, com orientação da Profa. Dra. Amanda Raquel Rodrigues Pessoa. Eduardo é o responsável pelo cuidado com os seus dados.</p>
+    <div class="contato">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#0f8b8d"/><rect x="6" y="8.5" width="14" height="9.5" rx="2" fill="#fff"/><path d="M6.8 9.6L13 14.2l6.2-4.6" fill="none" stroke="#0f8b8d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Contato: <a href="mailto:eduardo.ramos@prof.educacao.fortaleza.ce.gov.br?subject=Privacidade%20-%20Colabora%2C%20Prof">eduardo.ramos@prof.educacao.fortaleza.ce.gov.br</a></span>
+    </div>
+  </section>
+
+  <section class="cartao" id="s2">
+    <h2><span class="no" aria-hidden="true">2</span><span>Que dados coletamos</span></h2>
+    <ul>
+      <li><b>Da conta Google:</b> o e-mail, que serve só para diferenciar um professor do outro e liberar a entrada. Não recebemos nem guardamos a sua senha.</li>
+      <li><b>O que você cria no site:</b> as atividades que compartilha, os favoritos, as fichas e o calendário de aulas.</li>
+      <li><b>Avaliação da experiência:</b> as respostas que você envia. Durante o período da pesquisa, a identificação nessa avaliação é obrigatória, mas só o pesquisador a vê.</li>
+      <li><b>Presença:</b> um sinal de que você está online, que só o administrador enxerga.</li>
+      <li><b>Telefone, se você quiser lembretes:</b> é opcional, usado só para enviar lembretes pelo WhatsApp e apagado ao fim do estudo.</li>
+      <li><b>No seu aparelho:</b> algumas preferências ficam guardadas no próprio navegador, para o site lembrar de você.</li>
+    </ul>
+  </section>
+
+  <section class="cartao" id="s3">
+    <h2><span class="no" aria-hidden="true">3</span><span>Para que usamos</span></h2>
+    <ul>
+      <li>Deixar você entrar e usar o site.</li>
+      <li>Mostrar as atividades compartilhadas por você e pelos colegas.</li>
+      <li>Acompanhar quem já respondeu a avaliação e combinar as entrevistas.</li>
+      <li>Gerar textos e ilustrações das atividades com inteligência artificial, só se você pedir.</li>
+    </ul>
+    <p>Os dados são usados apenas para fins acadêmicos e científicos. Seus dados pessoais não são usados para propaganda e não são vendidos.</p>
+  </section>
+
+  <section class="cartao" id="s4">
+    <h2><span class="no" aria-hidden="true">4</span><span>Crianças</span></h2>
+    <p>O site não aceita fotografias de crianças e pede que você não escreva o nome de nenhuma criança nas atividades, em respeito ao Estatuto da Criança e do Adolescente.</p>
+  </section>
+
+  <section class="cartao" id="s5">
+    <h2><span class="no" aria-hidden="true">5</span><span>Onde ficam guardados e com quem passam</span></h2>
+    <ul>
+      <li><b>Firebase, do Google:</b> guarda os dados na nuvem. Os servidores podem ficar fora do Brasil.</li>
+      <li><b>Inteligência artificial (Gemini, do Google):</b> o uso é opcional. Quando você usa, o texto digitado é enviado a esse serviço externo para ser processado.</li>
+      <li><b>WhatsApp:</b> se você escolher receber lembretes, o telefone passa pelos servidores deles, que são de terceiros.</li>
+    </ul>
+    <p>Fora isso, não repassamos seus dados a ninguém, a não ser que a lei exija.</p>
+  </section>
+
+  <section class="cartao alerta" id="s6">
+    <h2><span class="no" aria-hidden="true">6</span><span>O que fica visível para os outros</span></h2>
+    <ul>
+      <li>As atividades que você publica aparecem para os outros professores.</li>
+      <li>As respostas escritas da avaliação aparecem no painel público, <b>sem o seu nome</b>.</li>
+      <li>Depois de publicada, a atividade não pode ser editada nem apagada por você. Ela só é retirada se receber denúncia de três professores diferentes. Isso limita o seu controle sobre o que foi publicado, então pense bem antes de enviar.</li>
+      <li>Mesmo assim, os seus dados pessoais e de cadastro você pode pedir para apagar a qualquer momento (veja o item 9). Nesse caso, as atividades que você publicou continuam no site, mas o seu nome é retirado e a autoria passa a aparecer como <b>Professor da rede</b>.</li>
+    </ul>
+  </section>
+
+  <section class="cartao" id="s7">
+    <h2><span class="no" aria-hidden="true">7</span><span>Por quanto tempo guardamos</span></h2>
+    <p>O telefone e os dados que identificam você na avaliação são apagados e destruídos logo após o término da pesquisa. As entrevistas, quando houver, são gravadas só com a sua autorização. Os demais dados ficam enquanto você participar do <b style="color:var(--verde)">Colabora,</b> <b style="color:var(--laranja)">Prof</b>.</p>
+  </section>
+
+  <section class="cartao" id="s8">
+    <h2><span class="no" aria-hidden="true">8</span><span>Como protegemos</span></h2>
+    <ul>
+      <li>Entrada só com conta Google, sem senha própria.</li>
+      <li>Regras de acesso definem quem pode ler e mudar cada informação.</li>
+      <li>Só o administrador e o pesquisador acessam a lista de participantes e as identificações.</li>
+      <li>Na pesquisa, cada participante recebe um código (como P1, P2) no lugar do nome, desde a coleta, a transcrição e a análise.</li>
+      <li>A chave que liga o código à sua identidade fica num arquivo separado, criptografado e com senha forte, e só o pesquisador tem acesso.</li>
+      <li>O nome usado na avaliação fica guardado separado, fora da página pública, e nunca aparece nos resultados.</li>
+    </ul>
+    <p>Nenhum sistema é cem por cento invulnerável. Se algo grave acontecer com os seus dados, avisamos você.</p>
+  </section>
+
+  <section class="cartao direitos" id="s9">
+    <h2><span class="no" aria-hidden="true">9</span><span>Os seus direitos</span></h2>
+    <p>Pela Lei Geral de Proteção de Dados (LGPD), você pode, a qualquer momento:</p>
+    <ul>
+      <li>saber quais dados temos sobre você;</li>
+      <li>corrigir dados errados;</li>
+      <li>pedir que apaguemos os seus dados pessoais e de cadastro (o direito de exclusão e esquecimento). As atividades já publicadas seguem a regra do item 6;</li>
+      <li>retirar o seu consentimento e desistir da pesquisa, sem justificativa e sem prejuízo profissional ou pessoal. É só tocar em <b>Desistir da pesquisa</b>, na janela da sua conta, no topo do site. O pesquisador recebe o pedido, confere e apaga os seus dados do Colabora, Prof. A sua conta Google não é afetada;</li>
+      <li>pedir uma cópia dos seus dados. Na janela da sua conta há o botão <b>Baixar uma cópia dos meus dados</b>, que gera um arquivo com tudo o que o site guarda sobre você.</li>
+    </ul>
+    <p>Se preferir, também pode escrever para o e-mail de contato acima.</p>
+  </section>
+
+  <section class="cartao" id="s10">
+    <h2><span class="no" aria-hidden="true">10</span><span>A pesquisa</span></h2>
+    <p>A pesquisa segue a Resolução nº 510/2016 do Conselho Nacional de Saúde e passa pelo Comitê de Ética em Pesquisa do IFCE. A participação é voluntária e você assina um Termo de Consentimento Livre e Esclarecido (TCLE). Os riscos são mínimos, como algum desconforto ao falar da própria prática. A sua identidade é preservada nos resultados e na dissertação, por meio de códigos no lugar dos nomes, em conformidade com a LGPD (Lei nº 13.709/2018).</p>
+  </section>
+
+  <section class="cartao" id="s11">
+    <h2><span class="no" aria-hidden="true">11</span><span>Mudanças neste texto</span></h2>
+    <p>Se mudarmos algo importante, atualizamos esta página e a data lá em cima. Se a plataforma continuar depois da pesquisa, os professores serão avisados de qualquer mudança nas condições de uso, inclusive na forma de custeio. Os seus dados pessoais não serão vendidos em nenhum cenário.</p>
+  </section>
+
+  <div class="fim"><a class="btn" href="index.html">Voltar para o início</a></div>
+  <p class="credito"><b>PRODUTO EDUCACIONAL</b> do Mestrado ProEF/IFCE - Caucaia<br>Criado por Eduardo Gonçalves Ramos de Brito</p>
+</main>
+</body>
+</html>

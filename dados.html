@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel de dados · Colabora, Prof</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--creme:#fdf1e0;--verde:#0f8b8d;--escuro:#0a5a5c;--laranja:#e8590c;--roxo:#a855f7;--rosa:#e5486b;--sol:#e9a800}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--creme);color:#3a3a3a;font:400 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px}
+header a{font-size:1.6rem;text-decoration:none;color:var(--verde);width:40px;text-align:center}
+h1,h2,.n{font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif}
+h1{flex:1;font-size:1.35rem;color:var(--verde)}
+button{font:700 .92rem "Fredoka",system-ui,sans-serif;cursor:pointer;border-radius:999px;border:1.5px solid rgba(15,139,141,.4);background:#fff;color:var(--verde);min-height:40px;padding:8px 16px}
+main{max-width:900px;margin:0 auto;padding:0 16px 40px;display:grid;gap:14px}
+#aviso{font-weight:600;color:#7a6a52;text-align:center}
+.teste{background:#7a2e0b;color:#fff!important;border-radius:12px;padding:8px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.num{background:var(--c);color:#fff;border-radius:22px;padding:16px;text-align:center;box-shadow:0 6px 16px rgba(80,50,10,.14)}
+.num .i{font-size:1.5rem}.num .n{font-size:2.3rem;font-weight:700;line-height:1.1}.num .r{font-weight:600;font-size:.85rem}
+.num.cor .i{display:inline-block;animation:bate 1.4s ease-in-out infinite}
+@keyframes bate{0%,100%{transform:scale(1)}15%{transform:scale(1.45)}30%{transform:scale(1)}45%{transform:scale(1.25)}60%{transform:scale(1)}}
+section{background:#fff;border-radius:22px;padding:16px;box-shadow:0 4px 14px rgba(80,50,10,.08)}
+h2{font-size:1.15rem;color:var(--escuro);margin-bottom:10px}
+.lin{margin-top:10px}
+.lin .t{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:.9rem}
+.lin .t span{min-width:0;overflow-wrap:anywhere}
+.barra{height:14px;border-radius:99px;background:#f3ecdf;overflow:hidden;margin-top:3px}
+.barra i{display:block;height:100%;border-radius:99px;background:var(--c);animation:cresce 1s cubic-bezier(.22,.8,.3,1) both;transform-origin:left}
+@keyframes cresce{from{transform:scaleX(0)}}
+.vazio{color:#8a7a62;font-size:.9rem}
+.coracoes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-end}
+.co{width:96px;text-align:center}
+.co b{display:block;line-height:1;color:var(--rosa);animation:bate 1.6s ease-in-out infinite}
+.co strong{display:block;font-family:"Fredoka",sans-serif;color:var(--rosa)}
+.co span{display:block;font-size:.78rem;font-weight:600;overflow-wrap:anywhere}
+#baixar{min-height:54px;background:var(--verde);color:#fff;border:0;font-size:1.05rem}
+.nota{font-size:.8rem;color:#8a7a62;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><a href="index.html" aria-label="Voltar ao site">‹</a><h1>Painel de dados</h1><button id="atualizar" type="button">Atualizar</button></header>
+<main>
+<p id="aviso" role="status">Carregando os dados...</p>
+<div id="painel" style="display:contents"></div>
+<button id="baixar" type="button" disabled>⬇ Baixar tudo em planilha</button>
+<p class="nota">Na planilha, os professores aparecem por código (P1, P2...), sem nome nem e-mail.</p>
+</main>
+<script type="module">
+const $=i=>document.getElementById(i), ADM='dhuardogrdb@gmail.com';
+const h=location.hostname;
+const TESTE=location.protocol==='file:'||h===''||h==='localhost'||h==='127.0.0.1'||/(claude|anthropic)/i.test(h);
+let ler=null, dados=null;
+const semAcento=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+/* procura um campo pelo nome, também dentro de objetos (ex.: classificação feita pela IA) */
+function campo(o,re){
+  const out=new Set();
+  const junta=v=>{ if(v==null||v==='')return; if(Array.isArray(v))return v.forEach(junta);
+    if(typeof v==='object'){ const n=v.nome||v.titulo||v.label; if(n)return junta(n); return Object.entries(v).forEach(([k,x])=>{ if(x===true)out.add(k); else if(typeof x!=='boolean')junta(x); }); }
+    String(v).split(/[;\n|]/).forEach(x=>{ x=x.trim(); if(x)out.add(x); }); };
+  const varre=(x,p)=>{ if(!x||typeof x!=='object'||p>3)return; for(const [k,v] of Object.entries(x)){ if(re.test(semAcento(k)))junta(v); else if(v&&typeof v==='object'&&!v.toDate)varre(v,p+1); } };
+  varre(o,0); return [...out];
+}
+const GRUPOS=[['Campos de experiência',/campo.*exp|^campos?$/,'var(--laranja)'],['Unidades temáticas',/unidade/,'var(--verde)'],['Direitos de aprendizagem',/direito/,'var(--roxo)']];
+
+function el(tag,cls,txt){ const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
+function caixa(titulo){ const s=el('section'); s.appendChild(el('h2','',titulo)); $('painel').appendChild(s); return s; }
+function barras(titulo,pares,cor,vazio){
+  const s=caixa(titulo); pares=pares.filter(p=>p[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if(!pares.length){ s.appendChild(el('p','vazio',vazio)); return; }
+  const max=pares[0][1];
+  for(const [nome,n] of pares){ const l=el('div','lin'), t=el('div','t'), b=el('div','barra'), i=el('i');
+    t.append(el('span','',nome),el('b','',n)); i.style.width=(n/max*100)+'%'; i.style.setProperty('--c',cor); b.appendChild(i); l.append(t,b); s.appendChild(l); }
+}
+function monta(d){
+  const at=d.atividades, salvos={};
+  d.favoritos.forEach(f=>(f.itens||[]).forEach(i=>{ const id=String(i&&i.id!=null?i.id:i); salvos[id]=(salvos[id]||0)+1; }));
+  const coracoes=at.reduce((s,a)=>s+(+a.curtidas||0),0), totalSalvos=Object.values(salvos).reduce((a,b)=>a+b,0);
+  $('painel').innerHTML='';
+  const nums=el('div','nums'); $('painel').appendChild(nums);
+  [['📚','Atividades enviadas',at.length,'var(--laranja)'],['❤️','Corações',coracoes,'var(--rosa)','cor'],['⭐','Favoritos salvos',totalSalvos,'var(--sol)'],['👩‍🏫','Professores',d.participantes.length,'var(--verde)'],['📝','Avaliações concluídas',d.concluiram,'var(--roxo)'],['💬','Mensagens',d.opinioes.length,'var(--escuro)'],['🚩','Denúncias',d.denuncias.length,'#c62828']]
+  .forEach(([i,r,n,c,x])=>{ const q=el('div','num'+(x?' '+x:'')); q.style.setProperty('--c',c); q.append(el('div','i',i),el('div','n',n),el('div','r',r)); nums.appendChild(q); });
+
+  const s=caixa('Atividades com mais corações'), top=at.filter(a=>+a.curtidas>0).sort((a,b)=>b.curtidas-a.curtidas).slice(0,6);
+  if(!top.length) s.appendChild(el('p','vazio','Ainda não há corações.'));
+  else { const w=el('div','coracoes'); top.forEach((a,k)=>{ const c=el('div','co'), ic=el('b','','♥'); ic.style.fontSize=(2+2*a.curtidas/top[0].curtidas)+'rem'; ic.style.animationDelay=(k*.18)+'s'; c.append(ic,el('strong','',a.curtidas),el('span','',a.titulo||'(sem título)')); w.appendChild(c); }); s.appendChild(w); }
+
+  for(const [nome,re,cor] of GRUPOS){
+    const n={}, cur={};
+    at.forEach(a=>campo(a,re).forEach(v=>{ n[v]=(n[v]||0)+1; cur[v]=(cur[v]||0)+(+a.curtidas||0); }));
+    const v='Não encontrei esta informação nas fichas.';
+    barras(nome+': atividades',Object.entries(n),cor,v);
+    barras(nome+': corações',Object.entries(cur),'var(--rosa)',Object.keys(n).length?'Ainda não há corações.':v);
+  }
+  barras('Atividades mais salvas',at.map(a=>[a.titulo||'(sem título)',salvos[a.id]||0]),'var(--sol)','Ninguém salvou atividades ainda.');
+  const quem={}; at.forEach(a=>{ const c=d.codigo(a.autor); quem[c]=(quem[c]||0)+1; });
+  barras('Quem mais compartilhou',Object.entries(quem),'var(--verde)','Ainda não há atividades.');
+}
+
+function codigos(participantes){
+  const m=new Map(); participantes.forEach((p,i)=>{ const c=p.codigo||('P'+(i+1)); [p.uid,p.nome,p.email].forEach(k=>{ if(k)m.set(semAcento(k),c); }); });
+  const extra=new Map();
+  return k=>{ if(!k)return 'Sem autor'; const x=semAcento(k); if(m.has(x))return m.get(x); if(!extra.has(x))extra.set(x,'Outro '+(extra.size+1)); return extra.get(x); };
+}
+
+async function carrega(){
+  if(!ler)return; $('atualizar').disabled=true; $('aviso').textContent='Carregando os dados...';
+  try{
+    dados=await ler(); dados.codigo=codigos(dados.participantes); monta(dados); $('baixar').disabled=false;
+    const falhou=dados.falhas.length?' Não consegui ler: '+dados.falhas.join(', ')+' (esses números aparecem zerados).':'';
+    $('aviso').textContent=(TESTE?'MODO TESTE: dados de exemplo.':'Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.')+falhou;
+    $('aviso').className=TESTE?'teste':'';
+  }catch(e){ $('aviso').textContent='Não consegui ler os dados. Confira a internet.'; }
+  $('atualizar').disabled=false;
+}
+
+/* planilha .xlsx com uma aba para cada assunto */
+const limpa=v=>{ if(v&&v.toDate)return v.toDate().toLocaleString('pt-BR'); if(v&&typeof v==='object')return JSON.stringify(v); return v==null?'':v; };
+const PESSOAL=/email|e-mail|^uid$|nome|autor|foto|^por$|userid/;
+function linha(o){ const r={}; for(const [k,v] of Object.entries(o)){ if(!PESSOAL.test(semAcento(k))) r[k]=String(limpa(v)).slice(0,32000); } return r; }
+function xlsx(){ return window.XLSX?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+$('baixar').addEventListener('click',async()=>{
+  try{
+    await xlsx(); const d=dados, W=XLSX.utils.book_new();
+    const aba=(n,l)=>XLSX.utils.book_append_sheet(W,XLSX.utils.json_to_sheet(l.length?l:[{aviso:'sem dados'}]),n);
+    const salvos={}; d.favoritos.forEach(f=>(f.itens||[]).forEach(i=>{ const id=String(i&&i.id!=null?i.id:i); salvos[id]=(salvos[id]||0)+1; }));
+    aba('Resumo',[['Atividades',d.atividades.length],['Corações',d.atividades.reduce((s,a)=>s+(+a.curtidas||0),0)],['Favoritos salvos',Object.values(salvos).reduce((a,b)=>a+b,0)],['Professores',d.participantes.length],['Avaliações concluídas',d.concluiram],['Mensagens',d.opinioes.length],['Denúncias',d.denuncias.length]].map(([indicador,total])=>({indicador,total})));
+    aba('Atividades',d.atividades.map(a=>({professor:d.codigo(a.autor),vezes_salva:salvos[a.id]||0,...linha(a)})));
+    const cat=[]; GRUPOS.forEach(([g,re])=>d.atividades.forEach(a=>campo(a,re).forEach(v=>cat.push({categoria:g,item:v,atividade:a.titulo||a.id,coracoes:+a.curtidas||0}))));
+    aba('Categorias',cat);
+    aba('Favoritos',d.favoritos.map(f=>({professor:d.codigo(f.uid),salvos:(f.itens||[]).length,turmas:(f.turmas||[]).length})));
+    aba('Denuncias',d.denuncias.map(linha)); aba('Mensagens',d.opinioes.map(linha));
+    XLSX.writeFile(W,'colabora-prof-dados.xlsx');
+  }catch(e){ $('aviso').textContent='Não consegui gerar a planilha. Confira a internet.'; }
+});
+$('atualizar').addEventListener('click',carrega);
+
+function barrado(t){ $('painel').innerHTML=''; $('aviso').textContent=t; $('atualizar').disabled=true; $('baixar').disabled=true; }
+if(TESTE){
+  ler=async()=>({falhas:[],concluiram:1,
+    participantes:[{uid:'u1',nome:'Ana Exemplo',codigo:'P1'},{uid:'u2',nome:'Bruno Exemplo',codigo:'P2'}],
+    atividades:[['Circuito dos bichos','Ana Exemplo',12,'Corpo, gestos e movimentos','Ginásticas',['Brincar','Explorar']],['Roda cantada','Bruno Exemplo',8,'Traços, sons, cores e formas','Danças',['Conviver','Expressar']],['Pega-pega das cores','Ana Exemplo',5,'Corpo, gestos e movimentos','Brincadeiras e jogos',['Brincar','Participar']]].map((a,i)=>({id:'a'+i,titulo:a[0],autor:a[1],curtidas:a[2],campoExperiencia:a[3],unidadeTematica:a[4],direitos:a[5]})),
+    favoritos:[{uid:'u1',itens:[{id:'a1'}]},{uid:'u2',itens:[{id:'a0'},{id:'a2'}]}],denuncias:[],opinioes:[{texto:'Mensagem de exemplo'}]});
+  carrega();
+}else{
+  (async()=>{
+    try{
+      const cfg=(await import('./firebase-config.js')).firebaseConfig, G='https://www.gstatic.com/firebasejs/10.12.2/';
+      const A=await import(G+'firebase-app.js'), U=await import(G+'firebase-auth.js'), F=await import(G+'firebase-firestore.js');
+      const app=A.initializeApp(cfg), auth=U.getAuth(app), db=F.getFirestore(app);
+      U.onAuthStateChanged(auth,async u=>{
+        const mail=String(u&&u.email||'').toLowerCase();
+        let ok=!!u&&u.emailVerified&&mail===ADM;
+        if(!ok&&u&&u.emailVerified){ try{ ok=(await F.getDoc(F.doc(db,'administradores',mail))).exists(); }catch(e){} }
+        if(!ok){ ler=null; return barrado('Área só para o administrador. Entre no site com a conta de administrador e abra de novo.'); }
+        ler=async()=>{
+          const falhas=[];
+          const col=async(nome,q)=>{ try{ const s=await F.getDocs(q||F.collection(db,nome)); return s.docs.map(x=>({...x.data(),id:x.id,_ref:x.ref})); }catch(e){ falhas.push(nome); return []; } };
+          const [at,pa,fa,de,op,co]=await Promise.all([col('atividades'),col('participantes'),col('favoritos',F.collectionGroup(db,'dados')),col('denuncias'),col('opinioes'),col('concluiram')]);
+          const tira=l=>l.map(({_ref,...x})=>x);
+          return {falhas,atividades:tira(at),participantes:pa.map(({_ref,...x})=>({...x,uid:x.id})),
+            favoritos:fa.filter(x=>x.id==='favoritos').map(x=>({uid:x._ref.parent.parent.id,itens:x.itens,turmas:x.turmas})),
+            denuncias:tira(de),opinioes:tira(op),concluiram:co.length};
+        };
+        carrega();
+      });
+    }catch(e){ barrado('Não consegui ligar ao Firebase. Confira a internet e abra de novo.'); }
+  })();
+}
+</script>
+</body>
+</html>

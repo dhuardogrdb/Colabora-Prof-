@@ -165,24 +165,30 @@ button{font:inherit;cursor:pointer}
 .vtog[aria-expanded="true"] .vseta{transform:rotate(180deg)}
 .vcorpo{margin-top:8px}
 .vch .vdica{margin:0 0 10px;font-size:.82rem;line-height:1.35;color:var(--mut)}
-.vlista{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px}
-.vvazio{margin:6px 0;text-align:center;font-size:.86rem;color:var(--mut)}
-.vmsg{max-width:88%;padding:8px 12px 9px;border-radius:16px 16px 16px 5px;background:var(--soft);color:var(--ink);align-self:flex-start;animation:vEntra .25s ease both}
-.vmsg.minha{align-self:flex-end;border-radius:16px 16px 5px 16px;background:#fff1e4}
+.vlista{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px;border-radius:16px;background:#f6eee1 radial-gradient(rgba(15,139,141,.09) 1.5px,transparent 1.6px) 0 0/18px 18px}
+.vvazio{margin:6px auto;padding:10px 14px;border-radius:14px;background:#fff;text-align:center;font-size:.86rem;line-height:1.4;color:var(--mut)}
+.vlin{display:flex;align-items:flex-start;gap:7px;animation:vEntra .25s ease both}
+.vlin.minha{justify-content:flex-end}
+.vava{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;font-size:.72rem}
+.vmsg{min-width:0;max-width:82%;padding:8px 12px 7px;border-radius:4px 16px 16px 16px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(80,55,20,.16)}
+.vlin.minha .vmsg{border-radius:16px 4px 16px 16px;background:#d9f1ee}
 .vmsg .vnome{display:block;margin:0 0 2px;font-weight:800;font-size:.76rem;color:#0b6f71;overflow-wrap:anywhere}
-.vmsg.minha .vnome{color:#b84a08}
+.vlin.minha .vnome{color:#b84a08}
 .vmsg .vtxt{margin:0;font-size:.93rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
-.vmsg .vden{display:inline-flex;align-items:center;gap:4px;margin:5px 0 0;padding:2px 0;border:0;background:transparent;color:var(--mut);font-size:.72rem;font-weight:700}
+.vmsg .vden{display:flex;align-items:center;gap:4px;min-height:30px;margin:3px 0 -4px auto;padding:2px 0 2px 12px;border:0;background:transparent;color:var(--mut);font-size:.72rem;font-weight:700}
 .vmsg .vden:hover,.vmsg .vden.feita{color:#c92a2a}
 .vmsg .vden.feita{font-weight:800}
 @keyframes vEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.vform{display:flex;gap:8px;align-items:flex-end;margin:10px 0 0}
-.vform textarea{flex:1;min-width:0;resize:none;height:44px;max-height:110px;font:inherit;font-size:.93rem;line-height:1.35;padding:10px 14px;border-radius:22px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.vform{margin:10px 0 0}
+.vform label{display:block;margin:0 0 6px 4px;font-weight:800;font-size:.84rem;color:#0b6f71}
+.vlinha{display:flex;gap:8px;align-items:flex-end}
+.vform textarea{flex:1;min-width:0;resize:none;height:48px;max-height:110px;font:inherit;font-size:.93rem;line-height:1.35;padding:12px 16px;border-radius:24px;border:2px solid var(--line);background:#fff;color:var(--ink)}
 .vform textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--soft)}
-.vform button{flex:none;height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--pri);color:#fff;font-weight:800;font-size:.9rem}
+.vform button{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--pri2);color:#fff;box-shadow:0 3px 0 #b8470a}
+.vform button svg{width:22px;height:22px}
 .vform button:disabled{opacity:.55}
 .vaviso{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#fff8e0;color:#6b4a00;font-size:.84rem;line-height:1.35;text-align:center}
-@media(prefers-reduced-motion:reduce){.vmsg{animation:none}.vtog .vseta{transition:none}}
+@media(prefers-reduced-motion:reduce){.vlin{animation:none}.vtog .vseta{transition:none}}
 
 /* ações da ficha: curtir, variações, denunciar */
 .acoes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 14px 0}
@@ -1509,7 +1515,7 @@ function blocoVariacoes(){
   const seta='<svg class="vseta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   return '<section class="vch" id="vch"><button type="button" class="vtog" id="vtog" aria-expanded="'+(VAR_ABERTO?'true':'false')+'" aria-controls="vcorpo">'+ICO_VARI+'<span class="vtt">Variações<span class="vqtd" id="vqtd"></span></span>'+seta+'</button>'+
     '<div class="vcorpo" id="vcorpo"'+(VAR_ABERTO?'':' hidden')+'>'+
-    '<p class="vdica">Converse com outros professores sobre como mudar esta atividade. Aqui é só para sugerir variações.</p>'+
+    '<p class="vdica">Converse com outros professores sobre como mudar esta atividade. Viu uma mensagem ofensiva? Toque em Denunciar: com 3 denúncias, ela sai da conversa.</p>'+
     '<div class="vlista" id="vlista" aria-live="polite"><p class="vvazio">Carregando conversa…</p></div>'+
     '<div id="vbaixo"></div></div></section>';
 }
@@ -1532,8 +1538,11 @@ function desenhaVariacoes(){
   else{
     lista.innerHTML=vis.map(m=>{
       const minha=meu&&m.uid===meu, den=VAR_DEN.has(m.id);
-      return '<div class="vmsg'+(minha?' minha':'')+'" data-id="'+esc(m.id)+'"><span class="vnome">'+esc(m.nome||"Professor")+'</span><p class="vtxt">'+esc(m.texto)+'</p>'+
-        (minha?'':'<button type="button" class="vden'+(den?' feita':'')+'" data-vden="'+esc(m.id)+'">⚑ '+(den?'Denunciada':'Denunciar')+'</button>')+'</div>';
+      const nome=String(m.nome||"Professor").trim()||"Professor", pal=nome.split(/\s+/);
+      const ini=(pal[0].charAt(0)+(pal.length>1?pal[pal.length-1].charAt(0):"")).toUpperCase();
+      const cor=["#0f8b8d","#6a4fb3","#c2500f","#2f7d4f","#b03a6b"][[...String(m.uid||nome)].reduce((t,x)=>t+x.charCodeAt(0),0)%5];
+      return '<div class="vlin'+(minha?' minha':'')+'">'+(minha?'':'<span class="vava" style="background:'+cor+'" aria-hidden="true">'+esc(ini)+'</span>')+'<div class="vmsg" data-id="'+esc(m.id)+'"><span class="vnome">'+(minha?'Você':esc(nome))+'</span><p class="vtxt">'+esc(m.texto)+'</p>'+
+        (minha?'':'<button type="button" class="vden'+(den?' feita':'')+'" data-vden="'+esc(m.id)+'">⚑ '+(den?'Denunciada':'Denunciar')+'</button>')+'</div></div>';
     }).join("");
     lista.scrollTop=lista.scrollHeight;
   }
@@ -1541,7 +1550,7 @@ function desenhaVariacoes(){
   if(!VAR_LOGADO){
     baixo.innerHTML='<div class="vaviso">Entre com a sua conta no início do site para escrever uma variação.</div>';
   }else if(!baixo.querySelector("textarea")){
-    baixo.innerHTML='<form class="vform" id="vform"><textarea id="vtxt" maxlength="'+VAR_MAX+'" rows="1" placeholder="Sugira uma variação…" aria-label="Escrever variação"></textarea><button type="submit" id="venvia">Enviar</button></form>';
+    baixo.innerHTML='<form class="vform" id="vform"><label for="vtxt">Sugira a sua variação</label><div class="vlinha"><textarea id="vtxt" maxlength="'+VAR_MAX+'" rows="1" placeholder="Escreva aqui…"></textarea><button type="submit" id="venvia" aria-label="Enviar variação"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5v6.6L15 12 3 13.9z"/></svg></button></div></form>';
   }
 }
 async function carregaVariacoes(fichaId){
@@ -1659,10 +1668,10 @@ function desenha(c,a,img,H,K){
     return Math.max(yy+22,img?imgBot+24:0)}
   const fim=corre(false),painelH=fim-top;
   // rodapé: convite + QR Code
-  const BOX=Math.round(140*K),PC=Math.round(14*K),cx0=M,cw=W-2*M,tx=cx0+PC+10,tw=cw-2*PC-(qr?BOX+30:10),y0=fim+Math.round(20*K);
-  const F1="600 "+Math.round(27*K)+"px "+FF,FL="700 "+Math.round(38*K)+"px "+FF;
+  const BOX=Math.round(175*K),PC=Math.round(14*K),cx0=M,cw=W-2*M,tx=cx0+PC+10,tw=cw-2*PC-(qr?BOX+30:10),y0=fim+Math.round(20*K);
+  const F1="600 "+Math.round(27*K)+"px "+FF,FL="700 "+Math.round(46*K)+"px "+FF;
   const l1=linhas("Acesse o site e veja mais atividades. Escaneie o QR Code.",F1,tw);
-  const LHL=Math.round(46*K),LH1=Math.round(34*K),th=LHL+l1.length*LH1,bh=Math.max(th,qr?BOX:0),chh=bh+2*PC;
+  const LHL=Math.round(54*K),LH1=Math.round(34*K),th=LHL+l1.length*LH1,bh=Math.max(th,qr?BOX:0),chh=bh+2*PC;
   const total=Math.round(y0+chh+Math.round(26*K));
   return {fim:total,pinta:()=>{
     c.fillStyle="#fffaf3";c.fillRect(0,0,W,H);
@@ -1675,7 +1684,7 @@ function desenha(c,a,img,H,K){
     c.fillStyle="#fdf1e0";rr(c,cx0,y0,cw,chh,26);c.fill();c.strokeStyle="#f1dcc0";c.lineWidth=2;rr(c,cx0,y0,cw,chh,26);c.stroke();
     let ty=y0+PC+(bh-th)/2;
     c.font=FL;const wv=c.measureText("Colabora, ").width;
-    c.fillStyle=TEAL;c.fillText("Colabora, ",tx,ty+Math.round(34*K));c.fillStyle=ORG;c.fillText("Prof",tx+wv,ty+Math.round(34*K));
+    c.fillStyle=TEAL;c.fillText("Colabora, ",tx,ty+Math.round(41*K));c.fillStyle=ORG;c.fillText("Prof",tx+wv,ty+Math.round(41*K));
     ty+=LHL;
     c.font=F1;c.fillStyle=INK;l1.forEach((t,i)=>c.fillText(t,tx,ty+Math.round(24*K)+i*LH1));
     if(qr){

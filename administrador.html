@@ -14,6 +14,7 @@
 html,body{height:100%;overflow:hidden}
 body{background:var(--creme);color:#3a3a3a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit}
+
 </style>
 <style>
 .ger{position:fixed;left:0;right:0;top:0;bottom:var(--nav-h,0px);z-index:37;display:flex;flex-direction:column;background:var(--creme);color:#3a3a3a;transform:translateX(100%);visibility:hidden;box-shadow:-10px 0 30px rgba(80,50,10,.18);transition:transform .45s cubic-bezier(.22,.8,.3,1),visibility 0s linear .45s}
@@ -553,6 +554,104 @@ body.embutido .tt-aviso{display:none!important}
 .ger-bloqueio[hidden]{display:none}
 .ger-bloqueio small{display:block;max-width:300px;font:500 .9rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
 .ger-bloqueio a{color:#e8590c;font-weight:700}
+/* ---------- pedidos de saída da pesquisa ---------- */
+.sd-box{padding:0;overflow:hidden;background:#fff4f2;border:1.5px solid rgba(198,40,40,.3);border-radius:24px;box-shadow:0 6px 18px rgba(80,50,10,.08)}
+.sd-box>summary{display:flex;align-items:center;gap:10px;padding:16px 18px;cursor:pointer;list-style:none;font:700 1.05rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#9b1c1c}
+.sd-box>summary::-webkit-details-marker{display:none}
+.sd-box .ms-ico{width:24px;height:24px;flex:0 0 auto}
+.sd-box .ms-seta{width:20px;height:20px;margin-left:auto;transition:transform .2s ease}
+.sd-box[open] .ms-seta{transform:rotate(180deg)}
+.sd-tit{flex:1 1 auto;min-width:0}
+.sd-num{flex:0 0 auto;min-width:26px;padding:3px 9px;border-radius:999px;background:#c62828;color:#fff;font:700 .85rem/1.4 system-ui,sans-serif;text-align:center}
+.sd-corpo{padding:0 18px 16px}
+.sd-info{min-height:1.2em;margin:0 0 4px;font:600 .85rem/1.3 system-ui,sans-serif;color:#1d7a45}
+.sd-info.erro{color:#b71c1c}
+.sd-vazio{margin:6px 0 0;font:400 .9rem/1.4 system-ui,sans-serif;color:#6b5a45}
+.sd-lista{list-style:none;margin:0;padding:0}
+.sd-item{margin-top:10px;padding:12px;background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(40,25,5,.08)}
+.sd-quem{display:flex;align-items:center;gap:12px}
+.sd-ini{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#f1c4c0;color:#8a2a22;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-transform:uppercase}
+.sd-txt{flex:1 1 auto;min-width:0}
+.sd-nome{display:block;font:700 .98rem/1.25 system-ui,sans-serif;color:#2f2a22;overflow-wrap:anywhere}
+.sd-mail{display:block;margin-top:1px;font:500 .86rem/1.25 system-ui,sans-serif;color:#6b5a45;overflow-wrap:anywhere}
+.sd-quando{display:block;margin-top:3px;font:600 .76rem/1.2 system-ui,sans-serif;color:#b8470a}
+.sd-resumo{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff7ef;font:400 .86rem/1.45 system-ui,sans-serif;color:#4a3a28}
+.sd-resumo b{color:#9b1c1c}
+.sd-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sd-bt{flex:1 1 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(15,139,141,.4);background:#fff;color:#0f8b8d;font:700 .92rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.sd-bt:active{transform:scale(.97)}
+.sd-bt[disabled]{opacity:.55;cursor:default}
+.sd-bt.apaga{background:#c62828;border-color:#c62828;color:#fff}
+.sd-bt.fraco{color:#6b5a45;border-color:rgba(107,90,69,.35)}
+@media (prefers-reduced-motion:reduce){.sd-box .ms-seta{transition:none}}
+
+/* ---------- fileira de bonequinhos na ficha "Avaliação da experiência" ---------- */
+.lav-sub{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:6px}
+.lav-sub .lav-num{flex:0 0 auto}
+.lav-profs{gap:4px}
+.lav-prof{width:22px;height:22px}
+.lav-carrega{font:600 .8rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#7a6a52}
+
+/* ---------- ficha "Avaliação da experiência": fileira à direita do título; em tela estreita desce para baixo ---------- */
+#ger .lib-av .lav-tt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:14px;row-gap:6px}
+#ger .lib-av .lav-tit{flex:0 1 auto}
+#ger .lib-av .lav-tt .lav-sub{flex:0 1 auto;margin-top:0;justify-content:flex-end}
+@media (max-width:520px){
+  #ger .lib-av .lav-tt{display:block}
+  #ger .lib-av .lav-tt .lav-sub{margin-top:6px;justify-content:flex-start}
+}
+
+/* ===== PADRÃO ÚNICO das abinhas do painel (mesmo tamanho, mesma letra, mesma borda) ===== */
+#ger .tt-box,#ger .sd-box,#ger .pt-prof,#ger .lib-av,#ger .fd-det,#ger .ms-det{
+  background:#fff;border:1.5px solid rgba(15,139,141,.22);border-radius:24px;overflow:hidden;
+  box-shadow:0 6px 18px rgba(80,50,10,.08);padding:0}
+#ger .tt-box>summary,#ger .sd-box>summary,#ger .pt-prof>summary,#ger .lib-av>summary,#ger .fd-det>summary,#ger .ms-det>summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:64px;padding:14px 18px;
+  font:700 1.2rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;
+  -webkit-tap-highlight-color:transparent;user-select:none}
+#ger .tt-box>summary::-webkit-details-marker,#ger .sd-box>summary::-webkit-details-marker,#ger .pt-prof>summary::-webkit-details-marker,
+#ger .lib-av>summary::-webkit-details-marker,#ger .fd-det>summary::-webkit-details-marker,#ger .ms-det>summary::-webkit-details-marker{display:none}
+#ger .tt-box>summary:active,#ger .sd-box>summary:active,#ger .pt-prof>summary:active,#ger .lib-av>summary:active,#ger .fd-det>summary:active,#ger .ms-det>summary:active{background:rgba(15,139,141,.07)}
+/* o título de cada uma ocupa o espaço do meio */
+#ger .tt-tit,#ger .sd-tit,#ger .lav-tt{flex:1 1 auto;min-width:0}
+#ger .lav-tit{font:700 1.2rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+/* ícone e setinha do mesmo tamanho em todas */
+#ger .tt-box>summary>svg:first-child,#ger .sd-box>summary>svg:first-child,#ger .pt-prof>summary>svg:first-child,
+#ger .lib-av>summary>svg:first-child,#ger .fd-det>summary>svg:first-child,#ger .ms-det>summary>svg:first-child{width:26px;height:26px;flex:0 0 auto}
+#ger .tt-box>summary>svg:last-child,#ger .sd-box>summary>svg:last-child,#ger .pt-prof>summary>svg:last-child,
+#ger .lib-av>summary>svg:last-child,#ger .fd-det>summary>svg:last-child,#ger .ms-det>summary>svg:last-child{width:20px;height:20px;flex:0 0 auto;margin-left:0}
+/* bolinha do número: igual em todas, vermelha, e SOME quando não há nada (zero ou vazio) */
+#ger .tt-num,#ger .sd-num,#ger .ms-num,#ger .fd-num{
+  flex:0 0 auto;margin-left:0;min-width:26px;padding:3px 9px;border-radius:999px;background:#d64a1c;color:#fff;
+  font:700 .85rem/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#ger .tt-num[hidden],#ger .sd-num[hidden],#ger .ms-num[hidden],#ger .fd-num[hidden],#ger .tt-num:empty,#ger .sd-num:empty,#ger .ms-num:empty,#ger .fd-num:empty{display:none!important}
+/* corpo interno com a mesma folga */
+#ger .tt-aba-corpo,#ger .sd-corpo{padding:0 18px 16px}
+
+#ger .tt-tit,#ger .sd-tit,#ger .ms-tit,#ger .lav-tit,#ger .fd-det>summary>span:not([class*="num"]),#ger .pt-prof>summary>span:not([class*="num"]){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<style>
+/* ===== CORES DE AVISO: sem novidade, tudo verde; com novidade, cada abinha volta à sua cor ===== */
+/* Tentaram entrar: laranja */
+#ger .tt-box:has(.tt-num:not([hidden])){background:#fff7ef;border-color:rgba(232,89,12,.5)}
+#ger .tt-box:has(.tt-num:not([hidden]))>summary{color:#b8470a}
+#ger .tt-box .tt-num{background:#d64a1c}
+/* Pediram para sair: vermelho */
+#ger .sd-box:has(.sd-num:not([hidden])){background:#fff4f2;border-color:rgba(198,40,40,.45)}
+#ger .sd-box:has(.sd-num:not([hidden]))>summary{color:#9b1c1c}
+#ger .sd-box .sd-num{background:#c62828}
+/* Fichas denunciadas: o vermelho e a bandeirinha vêm da classe .alerta */
+#ger .fd-det.alerta .fd-num{background:#d63a26}
+/* Mensagens: o número volta ao verde-azulado original */
+#ger .ms-det .ms-num{background:#0f8b8d}
+/* Avaliação da experiência: roxo claro quando alguém já avaliou ou já pode liberar */
+#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode){background:#f6f0ff;border-color:rgba(168,85,247,.55)}
+#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode)>summary,#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) .lav-tit{color:#7e22ce}
+#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) .lav-ico,#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) summary .lav-prof.ok,#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) summary .lav-num{color:#a855f7}
+#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) .lav-badge{background:rgba(168,85,247,.16);color:#7e22ce}
+/* título da avaliação inteiro e setinhas sempre à direita */
+#ger .lib-av .lav-tit{white-space:normal}
+#ger .ger-corpo details>summary>svg:last-child{margin-left:auto!important}
 </style>
 </head>
 <body>
@@ -614,6 +713,9 @@ body.embutido .tt-aviso{display:none!important}
     colaboraApagaOpiniao:function(){ return ok(); },
     colaboraApagaFicha:function(){ return ok(); },
     colaboraApagaTentativa:function(){ return ok(); },
+    colaboraFichasDoProfessor:function(){ return ok({f1:'certa',f2:'provavel'}); },
+    colaboraConfirmaSaida:function(){ return ok({ok:true,falhas:[],fichas:2}); },
+    colaboraDispensaSaida:function(){ return ok(); },
     colaboraApagaConcluido:function(){ return ok(); },
     colaboraLimpaAvaliacao:function(){ return ok(); },
     colaboraLimpaDenuncias:function(){ return ok(); },
@@ -745,7 +847,7 @@ body.embutido .tt-aviso{display:none!important}
         b.addEventListener('click',function(){ confirmar(li,'Quer mesmo apagar este participante?',m,function(){ salva(lista.filter(function(x){return x!==m;}),'Removido.'); }); });
         li.appendChild(quem); li.appendChild(b); ul.appendChild(li); });
       var np=ordem.length, on=ordem.filter(function(x){return estaOnline(x.m);}).length;
-      info(np===0?'Nenhum professor participante cadastrado ainda.':np+(np===1?' professor participante':' professores participantes')+'');
+      info(np===0?'Nenhum professor cadastrado ainda.':np+(np===1?' professor':' professores')+' · '+on+' online');
     }
     function salva(nova,ok){
       if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
@@ -846,6 +948,7 @@ body.embutido .tt-aviso{display:none!important}
     if(pg&&window.MutationObserver) new MutationObserver(function(){ if(painelAberto()) agenda(50); }).observe(pg,{attributes:true,attributeFilter:['class']});
     document.addEventListener('visibilitychange',function(){ if(!document.hidden) agenda(50); });
     window.addEventListener('online',function(){ agenda(50); });
+    window.colaboraRecarregaProf=carrega;
     carrega();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
@@ -1248,13 +1351,15 @@ body.embutido .tt-aviso{display:none!important}
   function desenhaProfs(sub){
     sub.innerHTML='';
     var n=window._lavN, t=window._lavTotal;
-    if(typeof n!=='number') return;
+    if(typeof n!=='number'){ var c=document.createElement('span'); c.className='lav-carrega'; c.textContent='Carregando quem já avaliou...'; sub.appendChild(c); return; }
     var tot=Math.max(t||0,n), max=10, mostra=Math.min(tot,max);
     var num=document.createElement('b'); num.className='lav-num'; num.textContent=n+(tot?'/'+tot:'');
     var fila=document.createElement('span'); fila.className='lav-profs';
     for(var i=0;i<mostra;i++){ var p=document.createElement('span'); p.className='lav-prof'+(i<n?' ok':''); p.innerHTML=PROF; fila.appendChild(p); }
     if(tot>max){ var mais=document.createElement('span'); mais.className='lav-mais'; mais.textContent='+'+(tot-max); fila.appendChild(mais); }
-    sub.appendChild(num); sub.appendChild(fila);
+    sub.appendChild(num);
+    if(mostra){ sub.appendChild(fila); }
+    else { var d=document.createElement('span'); d.className='lav-carrega'; d.textContent=n?(n===1?'já avaliou':'já avaliaram'):'Ninguém avaliou ainda'; sub.appendChild(d); }
   }
 
   /* ---------- resumo da janela fechada: selo + linha de baixo ---------- */
@@ -1612,8 +1717,9 @@ body.embutido .tt-aviso{display:none!important}
   /* ---------- desenho da lista ---------- */
   function desenha(){
     if(!boxEl) return;
-    boxEl.hidden=false; numEl.textContent=String(lista.length);
+    boxEl.hidden=false; numEl.textContent=lista.length?String(lista.length):''; numEl.hidden=!lista.length;
     ulEl.innerHTML='';
+    if(!lista.length){ var vz=document.createElement('li'); vz.className='sd-vazio'; vz.textContent='Ninguém tentou entrar por enquanto.'; ulEl.appendChild(vz); }
     lista.forEach(function(o){
       var li=document.createElement('li'); li.className='tt-item';
       var q=document.createElement('div'); q.className='tt-quem';
@@ -1660,11 +1766,99 @@ body.embutido .tt-aviso{display:none!important}
     var alvo=$('pt-prof');
     if(!alvo&&tent<25){ setTimeout(function(){ monta(tent+1); },300); return; }
     boxEl=document.createElement('details'); boxEl.className='tt-box tt-aba'; boxEl.id='tt-box'; boxEl.hidden=false;
-    boxEl.innerHTML='<summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span class="tt-tit">Tentaram entrar</span><span class="tt-num" id="tt-num">0</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tt-aba-corpo">'
+    boxEl.innerHTML='<summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span class="tt-tit">Tentaram entrar</span><span class="tt-num" id="tt-num" hidden></span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tt-aba-corpo">'
       +'<div class="tt-info" id="tt-info" role="status" aria-live="polite"></div><ul class="tt-lista" id="tt-lista"></ul></div>';
     if(alvo&&alvo.parentNode) alvo.parentNode.insertBefore(boxEl,alvo); else c.insertBefore(boxEl,c.firstChild);
     numEl=$('tt-num'); ulEl=$('tt-lista'); infoEl=$('tt-info');
     desenha(); bolinha(lista.length);
+    setInterval(function(){ if(lista.length&&!document.hidden&&!Object.keys(estado).length) desenha(); },60000);   /* mantém o "há 5 min" em dia */
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ monta(0); }); else monta(0);
+})();
+</script>
+<script>
+(function(){
+  var lista=[], estado={}, fichas={}, boxEl=null, ulEl=null, infoEl=null, numEl=null;
+  function $(i){ return document.getElementById(i); }
+  function atras(ms){
+    var s=Math.max(0,Math.round((Date.now()-ms)/1000)); if(s<60) return 'agora há pouco';
+    var m=Math.round(s/60); if(m<60) return 'há '+m+' min';
+    var h=Math.round(m/60); if(h<24) return 'há '+h+(h===1?' hora':' horas');
+    var d=Math.round(h/24); return 'há '+d+(d===1?' dia':' dias');
+  }
+  function fala(t,erro){ if(!infoEl) return; infoEl.textContent=t; infoEl.className='sd-info'+(erro?' erro':''); }
+  function bt(txt,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='sd-bt'+(cls?' '+cls:''); b.textContent=txt; b.addEventListener('click',fn); return b; }
+
+  /* passo 1: o administrador toca em "Conferir"; o site conta as fichas dele, sem apagar nada */
+  function confere(o){
+    if(typeof window.colaboraFichasDoProfessor!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
+    fala('Procurando as fichas desse professor...');
+    window.colaboraFichasDoProfessor(o.uid,o.nome,o.email).then(function(f){
+      fichas[o.uid]=f; estado[o.uid]='confere'; fala(''); desenha();
+    }).catch(function(){ fala('Não consegui procurar as fichas agora.',true); });
+  }
+  /* passo 2: confirma. Apaga os dados pessoais e troca a autoria por "Professor da rede" */
+  function confirma(o){
+    if(typeof window.colaboraConfirmaSaida!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
+    estado[o.uid]='apagando'; fala('Apagando os dados de '+(o.nome||o.email)+'...'); desenha();
+    window.colaboraConfirmaSaida(o,fichas[o.uid]||{}).then(function(r){
+      if(r&&r.ok){ delete estado[o.uid]; delete fichas[o.uid]; fala('Pronto. Os dados de '+(o.nome||o.email)+' foram apagados e '+(r.fichas||0)+(r.fichas===1?' ficha ficou':' fichas ficaram')+' como "Professor da rede".'); }
+      else { estado[o.uid]='confere'; fala('Não consegui apagar tudo ('+((r&&r.falhas)||[]).join(', ')+'). Confira as regras do Firestore e tente de novo.',true); desenha(); }
+    }).catch(function(){ estado[o.uid]='confere'; fala('Não consegui apagar. Confira a internet e as regras do Firestore.',true); desenha(); });
+  }
+  function dispensa(o){
+    if(typeof window.colaboraDispensaSaida!=='function'){ fala('O Firebase ainda está conectando. Tente de novo.',true); return; }
+    window.colaboraDispensaSaida(o.uid).then(function(){ delete estado[o.uid]; delete fichas[o.uid]; fala('Pedido dispensado. Nada foi apagado.'); })
+      .catch(function(){ fala('Não consegui dispensar o pedido agora.',true); });
+  }
+
+  function desenha(){
+    if(!boxEl) return;
+    boxEl.hidden=false; numEl.textContent=lista.length?String(lista.length):''; numEl.hidden=!lista.length;
+    ulEl.innerHTML='';
+    if(!lista.length){ var v=document.createElement('li'); v.className='sd-vazio'; v.textContent='Nenhum pedido de saída por enquanto.'; ulEl.appendChild(v); return; }
+    lista.forEach(function(o){
+      var li=document.createElement('li'); li.className='sd-item';
+      var q=document.createElement('div'); q.className='sd-quem';
+      var ini=document.createElement('span'); ini.className='sd-ini'; ini.setAttribute('aria-hidden','true'); ini.textContent=String(o.nome||o.email||'?').trim().charAt(0)||'?';
+      var tx=document.createElement('span'); tx.className='sd-txt';
+      var n=document.createElement('span'); n.className='sd-nome'; n.textContent=o.nome||o.email; tx.appendChild(n);   /* textContent: nada que vem do banco vira código */
+      if(o.nome){ var m=document.createElement('span'); m.className='sd-mail'; m.textContent=o.email; tx.appendChild(m); }
+      var w=document.createElement('span'); w.className='sd-quando'; w.textContent='pediu '+atras(o.quando); tx.appendChild(w);
+      q.appendChild(ini); q.appendChild(tx); li.appendChild(q);
+
+      var a=document.createElement('div'); a.className='sd-acoes';
+      var st=estado[o.uid];
+      if(st==='confere'||st==='apagando'){
+        var f=fichas[o.uid]||{}, ids=Object.keys(f), certas=ids.filter(function(k){ return f[k]==='certa'; }).length, prov=ids.length-certas;
+        var r=document.createElement('p'); r.className='sd-resumo';
+        r.innerHTML='Ao confirmar, o site apaga <b>favoritos, calendário, avaliação, presença, código da pesquisa e o e-mail da lista</b>. '
+          +'Encontrei <b>'+ids.length+(ids.length===1?' ficha':' fichas')+'</b> dele'+(prov?' ('+certas+' pelo identificador e '+prov+' só pelo nome do Google)':'')+'. '
+          +'Elas ficam no site com a autoria "Professor da rede".';
+        li.appendChild(r);
+        var b1=bt('Confirmar e apagar','apaga',function(){ confirma(o); }); if(st==='apagando') b1.disabled=true;
+        var b2=bt('Voltar','fraco',function(){ delete estado[o.uid]; desenha(); }); if(st==='apagando') b2.disabled=true;
+        a.appendChild(b1); a.appendChild(b2);
+      } else {
+        a.appendChild(bt('Conferir','',function(){ confere(o); }));
+        a.appendChild(bt('Dispensar','fraco',function(){ dispensa(o); }));
+      }
+      li.appendChild(a); ulEl.appendChild(li);
+    });
+  }
+
+  /* chamado pelo login do administrador a cada mudança em "saidas" */
+  window.colaboraAplicaSaidas=function(l){ lista=l||[]; desenha(); };
+
+  function monta(tent){
+    var c=$('ger-corpo'); if(!c||$('sd-box')) return;
+    var alvo=$('tt-box')||$('pt-prof');
+    if(!alvo&&tent<25){ setTimeout(function(){ monta(tent+1); },300); return; }
+    boxEl=document.createElement('details'); boxEl.className='sd-box'; boxEl.id='sd-box'; boxEl.hidden=false;
+    boxEl.innerHTML='<summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg><span class="sd-tit">Pediram para sair</span><span class="sd-num" id="sd-num" hidden></span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="sd-corpo"><div class="sd-info" id="sd-info" role="status" aria-live="polite"></div><ul class="sd-lista" id="sd-lista"></ul></div>';
+    if(alvo&&alvo.parentNode) alvo.parentNode.insertBefore(boxEl,alvo.nextSibling); else c.insertBefore(boxEl,c.firstChild);
+    numEl=$('sd-num'); ulEl=$('sd-lista'); infoEl=$('sd-info');
+    desenha();
     setInterval(function(){ if(lista.length&&!document.hidden&&!Object.keys(estado).length) desenha(); },60000);   /* mantém o "há 5 min" em dia */
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ monta(0); }); else monta(0);
@@ -1677,7 +1871,7 @@ body.embutido .tt-aviso{display:none!important}
     var box=document.createElement('div'); box.className='ms-box'; box.id='ms-box';
     box.innerHTML='<details class="ms-det" id="ms-det"><summary>'
       +'<svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg>'
-      +'<span>Mensagens dos professores</span><span class="ms-num" id="ms-num" hidden></span>'
+      +'<span class="ms-tit">Mensagens</span><span class="ms-num" id="ms-num" hidden></span>'
       +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
       +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="ms-info" role="status" aria-live="polite"></div>'
       +'<button class="ms-atualiza" id="ms-atualiza" type="button">Atualizar</button></div><ul class="ms-lista" id="ms-lista"></ul></div></details>';
@@ -1989,6 +2183,13 @@ body.embutido .tt-aviso{display:none!important}
         .then(function(){ lendo=false; bt.disabled=false; });
     }
     bt.addEventListener('click',le);
+    /* carrega sozinho: assim os bonequinhos da ficha "Avaliação da experiência" aparecem sem ninguém tocar em Atualizar */
+    window.colaboraCarregaAcompanhamento=le;
+    (function(){ var tent=0; (function tenta(){ if(typeof window.colaboraLeConcluidos==='function'){ le(); } else if(tent++<40){ setTimeout(tenta,500); } })(); })();
+    /* e de novo toda vez que o painel é aberto, para a contagem não ficar velha */
+    document.addEventListener('toggle',function(ev){ var t=ev.target; if(t&&t.id==='lib-av'&&t.open&&typeof window.colaboraCarregaAcompanhamento==='function') window.colaboraCarregaAcompanhamento(); },true);
+    /* a cada 60 s, só com a tela visível */
+    setInterval(function(){ if(!document.hidden&&typeof window.colaboraLeConcluidos==='function') le(); },60000);
     /* ---- baixar todas as respostas da avaliação em planilha (CSV, abre no Excel / Google Planilhas) ---- */
     function achata(v,pref,saida){
       if(v==null) return;
@@ -2061,7 +2262,7 @@ body.embutido .tt-aviso{display:none!important}
   function monta(){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('hr-box')) return;
     var box=document.createElement('div'); box.className='ms-box hr-box'; box.id='hr-box';
-    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Horários dos professores</span><span class="ms-num" id="hr-num" hidden></span>'
+    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="ms-tit">Horários</span><span class="ms-num" id="hr-num" hidden></span>'
       +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
       +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="hr-info" role="status" aria-live="polite"></div><button class="ms-atualiza" id="hr-atualiza" type="button">Atualizar</button></div><div id="hr-lista"></div></div></details>';
     var ref=document.getElementById('ms-box');
@@ -2108,6 +2309,140 @@ body.embutido .tt-aviso{display:none!important}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
   window.addEventListener('load',function(){ setTimeout(monta,900); });
+})();
+</script>
+<script>
+(function(){
+  var SEL='.tt-num,.sd-num,.ms-num,.fd-num';
+  function arruma(){
+    document.querySelectorAll(SEL).forEach(function(e){
+      var t=String(e.textContent||'').trim(), vazio=(t===''||t==='0');
+      if(vazio){ if(!e.hidden) e.hidden=true; } else if(e.hidden && !e.hasAttribute('data-manter')) { e.hidden=false; }
+    });
+  }
+  document.addEventListener('DOMContentLoaded',arruma);
+  if(window.MutationObserver){
+    var mo=new MutationObserver(arruma);
+    document.addEventListener('DOMContentLoaded',function(){ var c=document.getElementById('ger')||document.body; mo.observe(c,{childList:true,subtree:true,characterData:true}); arruma(); });
+  }
+  setInterval(arruma,1500);
+})();
+</script>
+<style>
+/* ===== PADRÃO POR DENTRO: resumo à esquerda, Atualizar à direita, lista logo abaixo ===== */
+#ger .pad-barra{display:flex;align-items:center;gap:10px;min-height:40px;margin:0 0 8px;padding:0}
+#ger .pad-barra>:first-child{flex:1 1 auto;min-width:0;min-height:0;margin:0;padding:0;font:600 .88rem/1.3 system-ui,sans-serif;color:#7a6a52}
+#ger .pad-barra>.erro:first-child{color:#b3261e}
+#ger .pad-bt{flex:0 0 auto;min-height:36px;padding:6px 14px;background:#fff;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;color:#0f8b8d;font:700 .88rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:none;cursor:pointer}
+#ger .pad-bt:disabled{opacity:.5}
+#ger .tt-aba-corpo,#ger .sd-corpo,#ger .pt-aba-corpo,#ger .ms-corpo,#ger .fd-corpo{padding:0 14px 14px}
+#ger .lav-corpo{padding:0 14px 14px}
+#ger .tt-lista,#ger .sd-lista,#ger .ms-lista,#ger .fd-lista{margin:0}
+#ger .tt-lista>li:first-child,#ger .sd-lista>li:first-child,#ger .ms-lista>li:first-child,#ger .fd-lista>li:first-child,#ger #hr-lista>:first-child{margin-top:0}
+/* Professores mais limpo */
+#ger .pt-prof-rot,#ger .pt-status:not(.erro){display:none}
+#ger .pt-resumo-linha{display:block;margin:0;flex:1 1 auto}
+#ger .pt-lista{margin:0;gap:6px}
+#ger .pt-lista li{margin:0;padding:8px 10px;font-size:.9rem}
+#ger .pt-quem small:not(.on){display:none}
+#ger .pt-bola:not(.on){background:#c9c2b6;box-shadow:none}
+#ger .pt-lista button{width:30px;height:30px;background:transparent;color:#a89a84}
+#ger .pt-ad-largo{min-height:42px;margin-top:10px;background:#fff;border:1.5px dashed rgba(15,139,141,.45);color:#0a5a5c;box-shadow:none;font-size:.95rem}
+#ger .pt-largo-mais{font-size:1.3rem}
+#ger .sd-vazio,#ger .fd-vazio,#ger .ms-vazio{margin:0;padding:16px;text-align:center;border:1.5px dashed rgba(15,139,141,.3);border-radius:14px;color:#7a6a52;font:500 .95rem/1.4 system-ui,sans-serif}
+</style>
+<script>
+(function(){
+  function $(i){ return document.getElementById(i); }
+  function botao(id,fn){ var b=document.createElement('button'); b.type='button'; b.className='pad-bt'; b.id=id; b.textContent='Atualizar'; if(fn) b.addEventListener('click',fn); return b; }
+  function barra(resumo,bt){ var d=document.createElement('div'); d.className='pad-barra'; d.appendChild(resumo); d.appendChild(bt); return d; }
+  function hora(){ return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+  function diz(el,t,erro){ el.textContent=t; el.classList.toggle('erro',!!erro); }
+
+  function leTentativas(){
+    var i=$('tt-info'); if(typeof window.colaboraOuveTentativas!=='function'){ diz(i,'Só atualiza no site publicado, ligado ao Firebase.',true); return; }
+    var fim=null, feito=false;
+    fim=window.colaboraOuveTentativas(function(l){ window.colaboraAplicaTentativas(l); diz(i,'Atualizado às '+hora()); feito=true; if(fim) fim(); });
+    if(feito&&fim) fim();
+  }
+  function leSaidas(){
+    var i=$('sd-info'); if(typeof window.colaboraLeSaidas!=='function'){ diz(i,'A busca de pedidos ainda não está ligada ao Firebase.',true); return; }
+    window.colaboraLeSaidas().then(function(l){ window.colaboraAplicaSaidas(l); diz(i,'Atualizado às '+hora()); }).catch(function(){ diz(i,'Não consegui ler agora.',true); });
+  }
+  var tent=0;
+  function arruma(){
+    var tt=$('tt-info'), sd=$('sd-info'), pt=$('pt-info'), ac=$('ac-av'), corpo=$('lib-av-corpo');
+    if(!(tt&&sd&&pt&&ac&&corpo&&$('ms-atualiza')&&$('fd-atualiza')&&$('hr-atualiza'))){ if(tent++<60) setTimeout(arruma,300); return; }
+    var p=tt.parentNode; p.insertBefore(barra(tt,botao('tt-atualiza',leTentativas)),p.firstChild);
+    p=sd.parentNode; p.insertBefore(barra(sd,botao('sd-atualiza',leSaidas)),p.firstChild);
+    var linha=pt.parentNode, corpoPt=linha.parentNode;
+    corpoPt.insertBefore(barra(linha,botao('pt-atualiza',function(){ if(window.colaboraRecarregaProf) window.colaboraRecarregaProf(); })),corpoPt.firstChild);
+    var lista=$('pt-lista'); corpoPt.insertBefore($('pt-prof-mais'),lista.nextSibling); corpoPt.insertBefore($('pt-prof-novo'),$('pt-prof-mais').nextSibling);
+    var acb=ac.querySelector('.ac-barra'); acb.classList.add('pad-barra'); corpo.insertBefore(acb,corpo.firstChild);
+    ['ms','fd','hr'].forEach(function(k){ var b=$(k+'-atualiza'); b.parentNode.classList.add('pad-barra'); });
+    setInterval(auto,60000);
+  }
+  /* atualiza sozinho (só com a tela visível e sem nenhuma confirmação aberta) */
+  function auto(){
+    if(document.hidden||document.querySelector('.ms-conf-q,.fd-conf-q')) return;
+    ['ms-atualiza','fd-atualiza','hr-atualiza','pt-atualiza'].forEach(function(i){ var b=$(i); if(b&&!b.disabled) b.click(); });
+    if(typeof window.colaboraLeSaidas==='function') leSaidas();
+  }
+  document.addEventListener('DOMContentLoaded',arruma);
+})();
+</script>
+<script>
+(function(){
+  var n=0;
+  function poe(){
+    var c=document.getElementById('ger-corpo');
+    if(!document.getElementById('ms-box')&&n++<40) return setTimeout(poe,300);
+    if(!c||document.getElementById('dados-link')) return;
+    var l=document.createElement('a'); l.id='dados-link'; l.href='dados.html'; l.target='_top';
+    l.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;width:28px;height:28px;display:block;color:#0f8b8d"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+      +'<span style="flex:1 1 auto;min-width:0;font:700 1.2rem/1.15 Fredoka,Trebuchet MS,system-ui,sans-serif;color:#0a5a5c">Painel de dados</span>'
+      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;width:20px;height:20px;display:block;color:#0a5a5c"><path d="M9 6l6 6-6 6"/></svg>';
+    l.style.cssText='display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:68px;padding:14px 16px 14px 18px;box-sizing:border-box;border-radius:24px;background:#fff;border:1.5px solid rgba(15,139,141,.22);box-shadow:0 6px 18px rgba(80,50,10,.08);color:#0a5a5c;text-decoration:none;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .2s ease,box-shadow .25s ease';
+    c.appendChild(l);
+    var ix=Array.prototype.indexOf.call(c.children,l)+1;
+    l.style.animationDelay=(ix<=5?[.05,.18,.26,.34,.42][ix-1]:.42+(ix-5)*.08)+'s';
+    l.addEventListener('touchstart',function(){l.style.background='rgba(15,139,141,.08)'},{passive:true});
+    ['touchend','touchcancel','mouseleave'].forEach(function(e){l.addEventListener(e,function(){l.style.background='#fff'})});
+
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',poe); else poe();
+})();
+</script>
+<style>
+/* ===== ENTRADA ÚNICA DOS CARTÕES: todos juntos na mesma fila, de cima para baixo ===== */
+#ger .ger-corpo>*,#ger .ger-corpo .pt-box>*{animation:none!important}
+#ger:not(.entrou) .ger-corpo{opacity:0}
+@keyframes entraFila{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#ger.entrou .ger-corpo .entra{animation:entraFila .45s cubic-bezier(.22,.8,.3,1) both!important;animation-delay:calc(var(--i)*70ms)!important}
+@media (prefers-reduced-motion:reduce){#ger.entrou .ger-corpo .entra{animation:none!important}}
+</style>
+<script>
+(function(){
+  var ids=['pt-admin','tt-box','sd-box','pt-prof','lib-av','hr-box','fd-box','ms-box','dados-link'], inicio=0, total=0;
+  function $(i){ return document.getElementById(i); }
+  function entra(){
+    var g=$('ger'), c=$('ger-corpo'), cartoes=[];
+    [].forEach.call(c.children,function(el){ cartoes=cartoes.concat(el.id==='pt-box'?[].slice.call(el.children):[el]); });
+    cartoes.filter(function(el){ return el.offsetHeight>0; }).forEach(function(el,i){
+      el.style.setProperty('--i',i); el.classList.add('entra');
+      el.addEventListener('animationend',function fim(e){ if(e.target!==el) return; el.classList.remove('entra'); el.removeEventListener('animationend',fim); });
+    });
+    g.classList.add('entrou');
+  }
+  /* espera o acesso ser confirmado e todos os cartões existirem; só então começa */
+  function espera(){
+    var b=$('ger-bloqueio'); total+=50;
+    if(b&&!b.hidden&&total<15000) return setTimeout(espera,50);
+    inicio+=50;
+    if(!ids.every(function(i){ return $(i); })&&inicio<1500) return setTimeout(espera,50);
+    entra();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(espera,50); }); else espera();
 })();
 </script>
 </body>

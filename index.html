@@ -248,6 +248,25 @@
   .lg-fav svg{width:20px;height:20px;flex:0 0 auto}
   .lg-sair{color:#b71c1c;border-color:rgba(198,40,40,.4)}
   .lg-sair:active{background:rgba(198,40,40,.1)}
+.lg-dir{margin:14px 0 0;padding:12px 12px 4px;text-align:left;background:rgba(255,255,255,.7);border:1.5px solid rgba(15,139,141,.22);border-radius:16px}
+.lg-dir h3{margin:0 0 4px;font:700 .98rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f6b6d}
+.lg-dir p{margin:0 0 8px;font:400 .84rem/1.4 system-ui,sans-serif;color:#6b5a45}
+.lg-dir .lg-sec{margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:8px}
+.lg-dir .lg-sec svg{width:18px;height:18px;flex:0 0 auto}
+.lg-dir .lg-sec[disabled]{opacity:.55;cursor:default}
+.lg-desiste{color:#b71c1c;border-color:rgba(198,40,40,.4)}
+.lg-desiste:active{background:rgba(198,40,40,.1)}
+.lg-conf{margin:0 0 8px;padding:12px;background:#fff1ef;border:1.5px solid rgba(198,40,40,.35);border-radius:14px}
+.lg-conf[hidden]{display:none}
+.lg-conf b{display:block;margin:0 0 4px;font:700 .95rem/1.25 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#9b1c1c}
+.lg-conf p{margin:0 0 10px;font:400 .84rem/1.4 system-ui,sans-serif;color:#5a3a30}
+.lg-conf .lg-sec{margin:0 0 6px}
+.lg-sim{background:#c62828;border-color:#c62828;color:#fff}
+.lg-sim:active{background:#a61f1f}
+.lg-msg-dir{margin:0 0 8px;font:600 .84rem/1.35 system-ui,sans-serif;color:#1d7a45}
+.lg-msg-dir.erro{color:#b71c1c}
+.lg-msg-dir:empty{display:none}
+
   .lg-fim-link{display:block;margin:10px auto 0;padding:8px 14px;background:none;border:0;color:#6b5a45;cursor:pointer;font:600 .9rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-decoration:underline}
   /* foto da conta no lugar do bonequinho do topo */
   .ic-foto{width:32px;height:32px;display:block;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff}
@@ -1801,6 +1820,7 @@
 </details>
 <button class="gt-b gt-up" style="--d:1.04s" id="gt-entrar" type="button" disabled><span class="gt-g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span>Entrar com o Google</button>
 <p class="gt-dica gt-up" style="--d:1.12s" id="gt-dica">Marque as três confirmações para entrar.</p>
+<p class="gt-up" style="--d:1.16s;margin:4px 0 0;text-align:center;font-size:.78rem;color:#7a8a89">Ao entrar, você aceita a <a href="privacidade.html" style="color:#0f6b6b;font-weight:700;text-decoration:underline">política de privacidade</a>.</p>
 <div class="gt-m" id="gt-msg" role="status" aria-live="polite"></div>
 </div>
 <div class="gt-veu" id="gt-veu" role="status" aria-live="polite"><div class="gt-carrega"><div class="gt-roda"><i class="gt-bo gt-bo1"></i><i class="gt-bo gt-bo2"></i><i class="gt-bo gt-bo3"></i><i class="gt-bo gt-bo4"></i><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.2 1.5-5 2.4-8.3 2.4-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></div></div><div class="gt-aviso"><svg class="gt-cena2" viewBox="0 0 300 150" aria-hidden="true"><ellipse cx="105" cy="145" rx="32" ry="5" fill="rgba(20,70,60,.14)"/><g transform="translate(105,144) scale(1.1)"><g class="gt-corpo-g"><path d="M-7 -28V-6M7 -28V-6" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round" fill="none"/><ellipse cx="-8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><ellipse cx="8" cy="-2" rx="9" ry="4.5" fill="#fff" stroke="#c9d1da"/><rect x="-16" y="-48" width="32" height="22" rx="6" fill="#2d3a4a"/><rect x="-17" y="-81" width="34" height="38" rx="11" fill="#e8590c"/><path d="M-6 -81L0 -64L6 -81" stroke="#444" stroke-width="1.6" fill="none"/><rect x="-3.5" y="-64" width="7" height="5" rx="2" fill="#f5c518" stroke="#444"/><g transform="translate(-19,-72)"><g class="gt-braco-e"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.6" fill="#ffd9b3"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g></g><g transform="translate(19,-72)"><g class="gt-braco-d"><line y2="22" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.6" fill="#ffd9b3"/><line y2="8" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/><g transform="translate(0,24)"><g class="gt-folha"><rect x="-7" y="-9" width="14" height="18" rx="1.5" fill="#fff" stroke="#e2d4bf"/><path d="M-4 -4H4M-4 0H4M-4 4H2" stroke="#e2d4bf" stroke-width="1.2" stroke-linecap="round" fill="none"/></g></g><g transform="translate(0,24)"><g class="gt-mao"><polygon points="13,0 -10,-8 -5,0 -10,8" fill="#e8590c"/><polygon points="13,0 -5,0 -10,8" fill="#b8460a"/></g></g></g></g><ellipse cx="-25" cy="-92" rx="6" ry="12" transform="rotate(12 -25 -92)" fill="#5a3a22"/><circle cx="-21" cy="-101" r="3" fill="#0f8b8d"/><circle cy="-100" r="21" fill="#ffd9b3"/><path d="M-21 -102A21 21 0 0 1 21 -102Q8 -115 -21 -102Z" fill="#5a3a22"/><circle cx="-7" cy="-100" r="2.6" fill="#222"/><circle cx="7" cy="-100" r="2.6" fill="#222"/><circle cx="-13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><circle cx="13" cy="-93" r="3.5" fill="#ff9aa2" opacity=".55"/><path class="gt-boca-feliz" d="M-7 -92Q0 -83 7 -92Z" fill="#7a2230"/><path class="gt-boca-triste" d="M-5.5 -87.5Q0 -93 5.5 -87.5" fill="none" stroke="#7a2230" stroke-width="2.2" stroke-linecap="round"/><path class="gt-sobr" d="M-11.5 -105L-4 -108.5M4 -108.5L11.5 -105" fill="none" stroke="#8a5a3a" stroke-width="1.8" stroke-linecap="round"/><path class="gt-lag" d="M-8 -96Q-10.6 -91.8 -8 -90.2Q-5.4 -91.8 -8 -96Z" fill="#7fd3ff"/></g></g><circle id="gt-ancora" cx="142.8" cy="44.6" r="1" fill="none"/></svg><p class="gt-veu-t gt-a1">Não achamos o seu cadastro</p><p class="gt-veu-p gt-lead gt-a2">O <b>Colabora, Prof</b> é uma pesquisa fechada, só para os professores participantes.</p><div class="gt-env"><svg viewBox="0 0 24 24" fill="none" stroke="#0f8b8d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#fff"/><path d="M12 12L16 14.2" stroke="#0f8b8d"/><path class="gt-rel-min" d="M12 12V5.8" stroke="#e8590c"/><circle cx="12" cy="12" r=".9" fill="#0f8b8d" stroke="none"/></svg><div><b>Pedido enviado!</b><span>O administrador vai analisar o seu caso. Se for aprovado, o acesso chega em <u>até 24 horas</u>.</span></div></div><p class="gt-mail" id="gt-veu-mail"></p><button class="gt-veu-b" id="gt-veu-ok" type="button">Entendi</button></div><div class="gt-logo" aria-label="Colabora, Prof"><span>Colabora,</span> <b>Prof</b></div></div>
@@ -2111,6 +2131,19 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
         <div class="lg-conta lg-conta-ok"><span class="lg-conta-foto" id="lg-conta3-foto" aria-hidden="true">?</span><div><b id="lg-conta3-nome">Conta Google</b><span class="lg-mail" id="lg-conta3-mail"></span></div></div>
         <p id="lg-msg3" hidden></p>
         <button class="lg-ok lg-fav" id="lg-fav" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg>Meus favoritos</button>
+        <div class="lg-dir" id="lg-dir">
+          <h3>Seus dados e a pesquisa</h3>
+          <p>Seus direitos pela LGPD. Detalhes na <a href="privacidade.html">página de privacidade</a>.</p>
+          <button class="lg-sec" id="lg-copia" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg>Baixar uma cópia dos meus dados</button>
+          <button class="lg-sec lg-desiste" id="lg-desiste" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></svg>Desistir da pesquisa</button>
+          <div class="lg-conf" id="lg-conf" hidden role="alertdialog" aria-labelledby="lg-conf-t">
+            <b id="lg-conf-t">Desistir da pesquisa?</b>
+            <p>O pesquisador recebe o seu pedido e apaga os seus dados pessoais do Colabora, Prof. Suas atividades já publicadas continuam no site, com a autoria trocada para "Professor da rede". Sua conta Google não é afetada.</p>
+            <button class="lg-sec lg-sim" id="lg-desiste-sim" type="button">Sim, quero desistir</button>
+            <button class="lg-sec" id="lg-desiste-nao" type="button">Cancelar</button>
+          </div>
+          <div class="lg-msg-dir" id="lg-msg-dir" role="status" aria-live="polite"></div>
+        </div>
         <button class="lg-sec lg-sair" id="lg-sair" type="button">Sair da conta</button>
         <button class="lg-fim-link" id="lg-fim" type="button">Fechar</button>
       </div>
@@ -2131,8 +2164,10 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
         <div class="fb-contador" id="fb-contador">0 / 1500</div>
         <button class="fb-enviar" id="fb-enviar" type="button" disabled>Enviar</button>
         <div class="fb-msg" id="fb-msg" role="status" aria-live="polite"></div>
+        <p style="margin:10px 0;text-align:center"><a href="privacidade.html" style="display:inline-block;padding:8px;color:#0f6b6b;font-weight:700;text-decoration:underline">Privacidade e seus dados</a></p>
         </div>
         <div class="fb-painel" id="fb-p-ct" role="tabpanel" aria-labelledby="fb-aba-ct">
+        <p style="margin:10px 0;text-align:center"><a href="privacidade.html" style="display:inline-block;padding:8px;color:#0f6b6b;font-weight:700;text-decoration:underline">Privacidade e seus dados</a></p>
           <h2>Fale comigo</h2>
           <p>Dúvidas sobre a pesquisa ou sobre a plataforma? Este é o contato do pesquisador, o mesmo que consta no Termo de Consentimento (TCLE).</p>
           <div class="fb-contato">
@@ -5157,6 +5192,49 @@ olha();
     fecha();
     setTimeout(function(){ var b=document.getElementById('nav-favoritos'); if(b&&!b.hidden) b.click(); else location.href='index.html#favoritos'; },180);
   });
+  /* ---- direitos (LGPD): cópia dos dados e desistir da pesquisa ---- */
+  (function(){
+    var msg=$('lg-msg-dir'), conf=$('lg-conf'), bCopia=$('lg-copia'), bDes=$('lg-desiste');
+    function fala(t,erro){ msg.textContent=t||''; msg.className='lg-msg-dir'+(erro?' erro':''); }
+    function pronto(){ return typeof window.colaboraCopiaDados==='function' && typeof window.colaboraPedeSaida==='function' && !DEMO; }
+    /* se já existe pedido de saída, mostra isso em vez do botão */
+    function confereJaPediu(){
+      if(!pronto()||!window.colaboraTemPedidoSaida) return;
+      window.colaboraTemPedidoSaida().then(function(sim){
+        if(sim){ bDes.disabled=true; bDes.lastChild.textContent='Pedido de saída enviado'; fala('O pesquisador já recebeu o seu pedido e vai apagar os seus dados.'); }
+      });
+    }
+    var abreOriginal=abre;
+    botao.removeEventListener('click',abre);
+    botao.addEventListener('click',function(){ conf.hidden=true; fala(''); abreOriginal(); if(conta) confereJaPediu(); });
+
+    bCopia.addEventListener('click',function(){
+      if(!pronto()){ fala('Esta função só funciona no site publicado, com a conta conectada.',true); return; }
+      fala('Juntando os seus dados...'); bCopia.disabled=true;
+      window.colaboraCopiaDados().then(function(obj){
+        var texto=JSON.stringify(obj,null,2);
+        var blob=new Blob([texto],{type:'application/json'});
+        var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+        a.download='meus-dados-colabora-prof.json'; document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+        fala('Pronto! O arquivo foi baixado.');
+      }).catch(function(){ fala('Não consegui juntar os dados agora. Confira a internet e tente de novo.',true); })
+        .then(function(){ bCopia.disabled=false; });
+    });
+
+    bDes.addEventListener('click',function(){ fala(''); conf.hidden=false; try{ conf.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} });
+    $('lg-desiste-nao').addEventListener('click',function(){ conf.hidden=true; });
+    $('lg-desiste-sim').addEventListener('click',function(){
+      if(!pronto()){ conf.hidden=true; fala('Esta função só funciona no site publicado, com a conta conectada.',true); return; }
+      var sim=$('lg-desiste-sim'); sim.disabled=true; fala('Enviando o seu pedido...');
+      window.colaboraPedeSaida().then(function(){
+        conf.hidden=true; bDes.disabled=true; bDes.lastChild.textContent='Pedido de saída enviado';
+        fala('Pedido enviado. O pesquisador vai confirmar e apagar os seus dados.');
+      }).catch(function(){
+        fala('Não consegui enviar o pedido agora. Confira a internet e tente de novo.',true);
+      }).then(function(){ sim.disabled=false; });
+    });
+  })();
   $('lg-sair').addEventListener('click',function(){
     /* sair de verdade: encerra a sessão (o aoSair guarda na nuvem e limpa o aparelho) e atualiza o site sozinho,
        para a pessoa voltar à tela inicial e passar de novo pela validação da conta, sem ver o resto do site deslogada */
@@ -5419,6 +5497,101 @@ olha();
     return authMod.signInWithPopup(auth,provedor).then(function(r){ return dados(r.user); });
   };
   window.colaboraSair=function(){ return authMod.signOut(auth); };
+  /* ---- DIREITOS DO PROFESSOR (LGPD) ----
+     Pedido de saída: grava "saidas/{uid}" com e-mail e nome. O administrador vê o aviso, confere e confirma; só então os dados são apagados.
+     Cópia dos dados: junta o que existe do próprio professor e devolve um objeto para baixar. */
+  /* administrador: acompanha os pedidos de saída em tempo real; devolve a função que desliga a escuta */
+  window.colaboraOuveSaidas=function(cb){
+    return fsMod.onSnapshot(fsMod.collection(db,'saidas'),function(q){
+      var l=[]; q.forEach(function(d){
+        var x=d.data(), t=(x.pediuEm&&x.pediuEm.toMillis)?x.pediuEm.toMillis():Date.now();
+        l.push({uid:String(x.uid||d.id),email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t});
+      });
+      l.sort(function(a,b){ return b.quando-a.quando; }); cb(l);
+    },function(){ /* sem permissão ou sem rede: nada a mostrar */ });
+  };
+  /* administrador: conta quantas fichas antigas parecem ser do professor (só pelo texto do autor), para mostrar antes de confirmar */
+  window.colaboraFichasDoProfessor=async function(uid,nome,email){
+    var achadas={};
+    function norm(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+    try{
+      var q1=await fsMod.getDocs(fsMod.query(fsMod.collection(db,'atividades'),fsMod.where('autorUid','==',uid)));
+      q1.forEach(function(d){ achadas[d.id]='certa'; });
+    }catch(e){}
+    try{
+      var todas=await fsMod.getDocs(fsMod.collection(db,'atividades')), alvo=norm(nome);
+      todas.forEach(function(d){
+        if(achadas[d.id]) return;
+        var x=d.data()||{}; if(x.autorUid) return;                 /* ficha nova de outra pessoa: não mexe */
+        if(alvo && norm(x.autor)===alvo) achadas[d.id]='provavel'; /* ficha antiga: só pelo nome do Google */
+      });
+    }catch(e){}
+    return achadas;
+  };
+  /* administrador: CONFIRMA a saída. Apaga os dados pessoais e troca a autoria das fichas por "Professor da rede". As fichas ficam. */
+  window.colaboraConfirmaSaida=async function(o,fichas){
+    var uid=String(o.uid||''), mail=String(o.email||'').toLowerCase(), falhas=[];
+    if(!uid) throw new Error('sem uid');
+    async function tenta(nome,fn){ try{ await fn(); }catch(e){ falhas.push(nome); } }
+    /* 1) fichas: some o nome e o vínculo, a ficha continua no site */
+    var ids=Object.keys(fichas||{});
+    for(var i=0;i<ids.length;i++){
+      await tenta('ficha '+ids[i],function(){ return fsMod.updateDoc(fsMod.doc(db,'atividades',ids[i]),{autor:'Professor da rede',autorUid:fsMod.deleteField(),autorEmail:fsMod.deleteField()}); });
+    }
+    /* 2) dados pessoais do professor */
+    await tenta('favoritos',function(){ return fsMod.deleteDoc(refUsuario(uid)); });
+    await tenta('avaliacao',function(){ return fsMod.deleteDoc(fsMod.doc(db,'avaliacoes',uid)); });
+    await tenta('concluiram',function(){ return fsMod.deleteDoc(fsMod.doc(db,'concluiram',uid)); });
+    if(mail){
+      await tenta('concluiram por e-mail',async function(){
+        var q=await fsMod.getDocs(fsMod.query(fsMod.collection(db,'concluiram'),fsMod.where('email','==',mail)));
+        var p=[]; q.forEach(function(d){ p.push(fsMod.deleteDoc(d.ref)); }); await Promise.all(p);
+      });
+      await tenta('presenca',function(){ return fsMod.deleteDoc(fsMod.doc(db,'presenca',mail)); });
+      await tenta('tentativas',function(){ return fsMod.deleteDoc(fsMod.doc(db,'tentativas',mail)); });
+      /* sai da lista de e-mails autorizados */
+      await tenta('lista de participantes',async function(){
+        var sn=await fsMod.getDoc(refLista); var L=((sn.exists()&&sn.data().emails)||[]).filter(function(x){ return x!==mail; });
+        await fsMod.setDoc(refLista,{emails:L,atualizadoEm:new Date().toISOString()});
+      });
+    }
+    /* 3) por último: o código P1, P2... e o próprio pedido (só se tudo acima deu certo, para poder tentar de novo) */
+    if(falhas.length) return {ok:false,falhas:falhas};
+    await tenta('participante',function(){ return fsMod.deleteDoc(fsMod.doc(db,'participantes',uid)); });
+    await tenta('pedido',function(){ return fsMod.deleteDoc(fsMod.doc(db,'saidas',uid)); });
+    return {ok:!falhas.length,falhas:falhas,fichas:ids.length};
+  };
+  /* administrador: dispensa o pedido sem apagar nada (o professor mudou de ideia) */
+  window.colaboraDispensaSaida=function(uid){ return fsMod.deleteDoc(fsMod.doc(db,'saidas',String(uid||''))); };
+
+  window.colaboraPedeSaida=function(){
+    var u=auth.currentUser; if(!u) return Promise.reject(new Error('sem login'));
+    return fsMod.setDoc(fsMod.doc(db,'saidas',u.uid),{
+      uid:u.uid, email:String(u.email||'').toLowerCase(), nome:String(u.displayName||'').slice(0,120),
+      pediuEm:fsMod.serverTimestamp(), situacao:'pendente'
+    });
+  };
+  window.colaboraTemPedidoSaida=function(){
+    var u=auth.currentUser; if(!u) return Promise.resolve(false);
+    return fsMod.getDoc(fsMod.doc(db,'saidas',u.uid)).then(function(sn){ return sn.exists(); }).catch(function(){ return false; });
+  };
+  window.colaboraCopiaDados=async function(){
+    var u=auth.currentUser; if(!u) throw new Error('sem login');
+    var mail=String(u.email||'').toLowerCase();
+    function limpa(v){ return JSON.parse(JSON.stringify(v,function(k,x){ return (x&&typeof x.toDate==='function')?x.toDate().toISOString():x; })); }
+    async function le(ref){ try{ var sn=await fsMod.getDoc(ref); return sn.exists()?limpa(sn.data()):null; }catch(e){ return null; } }
+    var out={geradoEm:new Date().toISOString(), conta:{nome:u.displayName||'',email:mail}};
+    out.participante=await le(fsMod.doc(db,'participantes',u.uid));
+    out.favoritosECalendario=await le(refUsuario(u.uid));
+    out.avaliacao=await le(fsMod.doc(db,'avaliacoes',u.uid));
+    out.concluiuAvaliacao=await le(fsMod.doc(db,'concluiram',u.uid));
+    out.pedidoDeSaida=await le(fsMod.doc(db,'saidas',u.uid));
+    try{
+      var q=await fsMod.getDocs(fsMod.query(fsMod.collection(db,'atividades'),fsMod.where('autorUid','==',u.uid)));
+      out.atividadesPublicadas=[]; q.forEach(function(d){ var x=limpa(d.data()); delete x.imagem; x.id=d.id; out.atividadesPublicadas.push(x); });
+    }catch(e){ out.atividadesPublicadas=[]; }
+    return out;
+  };
   /* participante: código P1, P2... gravado em "participantes/{uid}" (a tabela que liga código, nome e e-mail fica só no Firestore) */
   /* lista de e-mails autorizados: documento config/participantes {emails:[...]}. Sem lista cadastrada = ninguém barrado (modo de montagem). */
   var refLista=fsMod.doc(db,'config','participantes');
@@ -5700,6 +5873,8 @@ olha();
     if(window.colaboraAdmin) window.colaboraAdmin(ehAdmin);
     if(window._colaboraOuveTent){ window._colaboraOuveTent(); window._colaboraOuveTent=null; }
     if(ehAdmin&&window.colaboraOuveTentativas){ window._colaboraOuveTent=window.colaboraOuveTentativas(function(l){ if(window.colaboraAplicaTentativas) window.colaboraAplicaTentativas(l); }); }
+    if(window._colaboraOuveSaida){ window._colaboraOuveSaida(); window._colaboraOuveSaida=null; }
+    if(ehAdmin&&window.colaboraOuveSaidas){ window._colaboraOuveSaida=window.colaboraOuveSaidas(function(l){ if(window.colaboraAplicaSaidas) window.colaboraAplicaSaidas(l); }); }
     if(!ehAdmin&&window.colaboraPresencaLiga) window.colaboraPresencaLiga(u.email);
   });
 })();
