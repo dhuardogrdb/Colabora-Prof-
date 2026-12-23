@@ -1,0 +1,1540 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="theme-color" content="#fdf1e0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Jogo de match | Colabora, Prof</title>
+<meta name="claude:search" content="Jogo de match de atividades para professores da educação infantil. A pessoa arrasta as fichas para a direita para guardar e para a esquerda para pular, como em um app de encontros, e monta a sua lista. Usa os mesmos filtros da busca de atividades.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#fdf7ee;--card:#fff;--ink:#2a2430;--mut:#6b6275;--pri:#0f8b8d;--pri2:#e8590c;--line:#efe4d3;--soft:#e3f3f2;box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+/* cabeçalho igual ao do enviar */
+.cp-topo{position:sticky;top:0;z-index:50;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:#fdf1e0;border-bottom:1.5px solid rgba(15,139,141,.22)}
+.cp-linha{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto}
+.cp-marca{flex:none;display:inline-flex;align-items:baseline;gap:.28em;padding:6px 4px;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.cm-v{color:#0f8b8d}.cm-l{color:#e8590c}
+.cp-sep{flex:none;width:1.5px;height:22px;margin:0 6px;border-radius:2px;background:rgba(15,139,141,.22)}
+.cp-ttl{margin:0;min-width:0;font:600 1rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-menu-b{margin-left:auto;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#0f8b8d;padding:0}
+.cp-menu-b:active{background:rgba(15,139,141,.12)}
+
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+
+/* busca */
+.busca{position:relative;margin:4px 0 10px}
+.busca input{width:100%;font:inherit;padding:14px 20px 14px 46px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);transition:border-color .3s,box-shadow .3s}
+.busca input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px var(--soft)}
+.busca svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--pri)}
+
+/* barra: abinha de filtros + ordenação + contador */
+.barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.abaF{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--pri);background:var(--soft);color:#0b6f71;border-radius:999px;padding:8px 14px;font-weight:800;font-size:.9rem}
+.abaF svg{width:18px;height:18px}
+.abaF .seta{transition:transform .3s}
+.abaF[aria-expanded=true] .seta{transform:rotate(180deg)}
+.abaF .nF{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--pri2);color:#fff;font-size:.74rem;font-weight:800;place-items:center}
+.abaF .nF.on{display:grid}
+.ordem{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 12px;font-weight:700;font-size:.85rem}
+.contador{width:100%;color:var(--pri);font-weight:800;font-size:.95rem;margin:2px 2px 0}
+.contador b{font:700 1.2rem "Fredoka",system-ui,sans-serif}
+
+/* painel de filtros (abre e fecha) */
+.painelF{background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 14px 14px;margin:0 0 12px;box-shadow:0 2px 8px rgba(120,90,40,.07);animation:abre .35s cubic-bezier(.22,.8,.3,1)}
+@keyframes abre{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+.gF{border-top:1px solid var(--line);padding:12px 0 2px}
+.gF:first-child{border-top:0}
+.gF h3{margin:0 0 8px;font:700 .95rem "Fredoka",system-ui,sans-serif;color:#1d2b3a}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:2px solid var(--pri);background:var(--soft);color:#0b6f71;font-weight:700;font-size:.85rem;line-height:1.2;padding:7px 12px;border-radius:999px;transition:background .25s,color .25s,transform .2s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--pri);color:#fff;box-shadow:0 3px 8px rgba(15,139,141,.3)}
+.acoesF{display:flex;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:999px;padding:13px 18px;font-weight:800;background:var(--pri2);color:#fff;flex:1}
+.btn.sec{background:#fff;color:#0f8b8d;border:2px solid #0f8b8d;flex:0 0 auto}
+
+/* chips dos filtros ativos (aparecem com a abinha fechada) */
+.ativos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ativos button{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--pri);color:#fff;border-radius:999px;padding:5px 10px;font-weight:700;font-size:.78rem}
+
+/* grade: duas fichas lado a lado */
+#lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+@media(min-width:700px){#lista{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+.vazio{grid-column:1/-1;text-align:center;color:var(--mut);padding:36px 12px;border:2px dashed var(--line);border-radius:18px}
+
+/* paginação */
+.pag{display:flex;justify-content:center;align-items:center;gap:8px;margin:20px 0 6px}
+.pag button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--pri);font-weight:800}
+.pag button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.pag button:disabled{opacity:.35}
+
+/* botão flutuante: compartilhar */
+#fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;width:58px;height:58px;border-radius:50%;border:0;background:var(--pri2);color:#fff;font-size:1.8rem;line-height:1;box-shadow:0 8px 22px rgba(232,89,12,.4);text-decoration:none;display:grid;place-items:center}
+
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:92vw;text-align:center;z-index:95}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== cartão resumido ===== */
+.cartao{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 8px rgba(120,90,40,.07);cursor:pointer;min-width:0;animation:entra .5s cubic-bezier(.22,.8,.3,1) backwards;transition:transform .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
+.cartao:active{transform:scale(.97)}
+@media(hover:hover){.cartao:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.1)}}
+.cartao:focus-visible{outline:3px solid var(--pri2);outline-offset:2px}
+@keyframes entra{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.cartao .foto{aspect-ratio:4/3;border-radius:15px 15px 0 0;overflow:hidden;background:var(--soft);display:grid;place-items:center;font-size:2.4rem}
+.cartao .foto img{display:block;width:100%;height:100%;object-fit:cover}
+.cartao .corpo{padding:9px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cartao h2{margin:0;font:700 .95rem/1.2 "Fredoka",system-ui,sans-serif;color:var(--pri2)}
+.cartao p{margin:0;font-size:.78rem;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.etqs{display:flex;flex-wrap:wrap;gap:4px}
+.etq{font-size:.64rem;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:var(--soft);color:#0b6f71;white-space:nowrap}
+.etq.t{background:var(--pri2);color:#fff}
+.rodape{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.72rem;color:var(--mut);padding-top:2px}
+.rodape .gosto{position:relative;overflow:visible;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:4px 6px 4px 2px;margin:-4px 0 -4px -2px;border-radius:999px;font-weight:800;color:#8b8497;transition:transform .2s,color .2s}
+.rodape .gosto svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.rodape .gosto.on{color:#d6336c}
+.rodape .gosto.on svg{fill:currentColor}
+.rodape .ler{color:var(--pri);font-weight:800}
+
+/* estrela do cartão: favoritar (só para o professor), canto superior direito */
+.cor{position:absolute;top:7px;right:7px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#8b8497;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.22);transition:transform .2s,color .2s}
+.cor svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2}
+.cor{overflow:visible}
+.cor svg{stroke-linejoin:round}
+.cor.on{color:#e9a800}
+.cor.on svg{fill:currentColor}
+/* estrelinha/coraçãozinho pulando: sobe, gira um pouco, cai e quica; raiozinhos de brilho aparecem em volta */
+.cor.pulo svg,.acoes .fav.pulo svg{animation:estPula .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes estPula{0%{transform:translateY(0) scale(.7) rotate(-20deg)}30%{transform:translateY(-9px) scale(1.4) rotate(12deg)}55%{transform:translateY(1px) scale(.92) rotate(-4deg)}75%{transform:translateY(-3px) scale(1.08) rotate(0)}100%{transform:translateY(0) scale(1) rotate(0)}}
+.cor::after,.acoes .fav::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;opacity:0}
+.cor.pulo::after,.acoes .fav.pulo::after{animation:estBrilho .65s ease-out both}
+@keyframes estBrilho{0%{opacity:1;box-shadow:0 -10px 0 #ffd24a,10px 0 0 #ffd24a,0 10px 0 #ffd24a,-10px 0 0 #ffd24a,7px -7px 0 #ffb300,7px 7px 0 #ffb300,-7px 7px 0 #ffb300,-7px -7px 0 #ffb300}100%{opacity:0;box-shadow:0 -22px 0 #ffd24a,22px 0 0 #ffd24a,0 22px 0 #ffd24a,-22px 0 0 #ffd24a,16px -16px 0 #ffb300,16px 16px 0 #ffb300,-16px 16px 0 #ffb300,-16px -16px 0 #ffb300}}
+@media (prefers-reduced-motion:reduce){.cor.pulo svg,.acoes .fav.pulo svg,.cor.pulo::after,.acoes .fav.pulo::after{animation:none}}
+
+
+/* coraçãozinho curtido: batida dupla (tum-tum), anel rosa que se abre e mini-corações subindo */
+.rodape .gosto,.acoes .curtir{position:relative;overflow:visible}
+.gosto.pulo svg,.curtir.pulo svg{animation:cBate .75s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes cBate{0%{transform:scale(.6)}18%{transform:scale(1.55)}32%{transform:scale(.95)}48%{transform:scale(1.35)}68%{transform:scale(1)}100%{transform:scale(1)}}
+.gosto.pulo::before,.curtir.pulo::before{content:"";position:absolute;left:11px;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2.5px solid #ff6b9d;pointer-events:none;animation:cAnel .6s ease-out both}
+.curtir.pulo::before{left:24px}
+@keyframes cAnel{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+.mini{position:absolute;left:11px;top:50%;width:11px;height:11px;margin:-6px 0 0 -6px;pointer-events:none;color:#ff4d8d;z-index:5;animation:cSobe .95s ease-out both;animation-delay:var(--d,0s)}
+.curtir .mini{left:24px}
+.mini svg{width:100%;height:100%;fill:currentColor;display:block}
+@keyframes cSobe{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x,0px),var(--y,-34px)) scale(1) rotate(var(--r,0deg))}}
+@media (prefers-reduced-motion:reduce){.gosto.pulo svg,.curtir.pulo svg,.gosto.pulo::before,.curtir.pulo::before,.mini{animation:none!important}.mini{display:none}}
+
+/* ===== sequência didática: cartinhas empilhadas por baixo ===== */
+.cartao.seq{margin-bottom:12px}
+.cartao.seq::before,.cartao.seq::after{content:"";position:absolute;left:0;right:0;border:1px solid var(--line);border-radius:16px;background:#fff;z-index:-1}
+.cartao.seq::before{top:7px;bottom:-7px;margin:0 7px;box-shadow:0 2px 6px rgba(120,90,40,.08)}
+.cartao.seq::after{top:14px;bottom:-14px;margin:0 14px;background:#fbf4e8}
+.selo{position:absolute;left:7px;top:7px;z-index:3;background:var(--pri);color:#fff;font-weight:800;font-size:.66rem;padding:4px 8px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+
+/* ===== ficha aberta (janela inteira) ===== */
+#fichaM{position:fixed;left:0;right:0;top:0;height:var(--vh,100%);z-index:60;display:flex;align-items:center;justify-content:center;padding:18px 14px;background:rgba(20,16,26,.78);overscroll-behavior:contain;animation:fundo .25s ease both}
+@keyframes fundo{from{opacity:0}to{opacity:1}}
+.fbox{position:relative;width:100%;max-width:600px;max-height:100%;overflow-y:scroll;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--bg);border-radius:26px;padding:0 0 24px;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:sobe .4s cubic-bezier(.22,.9,.3,1) both}
+@media(min-width:700px){#fichaM{padding:24px}}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.fx{position:sticky;display:block;margin:10px 10px -54px auto;top:10px;z-index:6;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--ink);font-size:1.6rem;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+/* foto com altura própria: a imagem fica presa dentro da moldura e nunca invade o título */
+.ffoto{position:relative;overflow:hidden;width:100%;height:clamp(170px,32vh,300px);background:var(--soft);display:grid;place-items:center;font-size:3.5rem}
+.ffoto img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.fcab{position:relative;z-index:1;padding:18px 18px 6px;background:var(--bg)}
+.fcab h2{margin:0 0 12px;font:700 1.45rem/1.2 "Fredoka",system-ui,sans-serif;color:var(--pri2);overflow-wrap:anywhere;word-break:break-word}
+.fcab .etqs{gap:6px}
+.fcab .etq{font-size:.78rem;padding:6px 11px}
+.bl{margin:12px 14px 0;padding:12px 14px 13px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 8px rgba(120,90,40,.07)}
+.bl .lbl{display:flex;align-items:center;gap:8px;margin:0 0 5px;font-weight:700;font-size:.88rem;color:#1d2b3a}
+.bl .lbl svg{width:20px;height:20px;color:var(--pri);flex:none}
+.bl p{margin:0;font-size:.97rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 14px 0}
+.duo .bl{margin:0}
+.autor{margin:10px 16px 0;font-size:.85rem;color:var(--mut)}
+
+
+/* ===== variações: conversa (chat) dentro da ficha ===== */
+.vch{margin:12px 14px 0;padding:12px 14px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 8px rgba(120,90,40,.07)}
+.vtog{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:0;border:0;background:transparent;color:#1d2b3a;font-weight:700;font-size:.88rem;text-align:left;border-radius:10px}
+.vtog:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.vtog>svg:first-child{width:20px;height:20px;color:var(--pri);flex:none}
+.vtog .vtt{flex:1}
+.vtog .vqtd{margin-left:6px;color:var(--mut);font-weight:700}
+.vtog .vseta{width:20px;height:20px;color:var(--pri);flex:none;transition:transform .25s}
+.vtog[aria-expanded="true"] .vseta{transform:rotate(180deg)}
+.vcorpo{margin-top:8px}
+.vch .vdica{margin:0 0 10px;font-size:.82rem;line-height:1.35;color:var(--mut)}
+.vlista{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px;border-radius:16px;background:#f6eee1 radial-gradient(rgba(15,139,141,.09) 1.5px,transparent 1.6px) 0 0/18px 18px}
+.vvazio{margin:6px auto;padding:10px 14px;border-radius:14px;background:#fff;text-align:center;font-size:.86rem;line-height:1.4;color:var(--mut)}
+.vlin{display:flex;align-items:flex-start;gap:7px;animation:vEntra .25s ease both}
+.vlin.minha{justify-content:flex-end}
+.vava{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;font-size:.72rem}
+.vmsg{min-width:0;max-width:82%;padding:8px 12px 7px;border-radius:4px 16px 16px 16px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(80,55,20,.16)}
+.vlin.minha .vmsg{border-radius:16px 4px 16px 16px;background:#d9f1ee}
+.vmsg .vnome{display:block;margin:0 0 2px;font-weight:800;font-size:.76rem;color:#0b6f71;overflow-wrap:anywhere}
+.vlin.minha .vnome{color:#b84a08}
+.vmsg .vtxt{margin:0;font-size:.93rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.vmsg .vden{display:flex;align-items:center;gap:4px;min-height:30px;margin:3px 0 -4px auto;padding:2px 0 2px 12px;border:0;background:transparent;color:var(--mut);font-size:.72rem;font-weight:700}
+.vmsg .vden:hover,.vmsg .vden.feita{color:#c92a2a}
+.vmsg .vden.feita{font-weight:800}
+@keyframes vEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vform{margin:10px 0 0}
+.vform label{display:block;margin:0 0 6px 4px;font-weight:800;font-size:.84rem;color:#0b6f71}
+.vlinha{display:flex;gap:8px;align-items:flex-end}
+.vform textarea{flex:1;min-width:0;resize:none;height:48px;max-height:110px;font:inherit;font-size:.93rem;line-height:1.35;padding:12px 16px;border-radius:24px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.vform textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--soft)}
+.vform button{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--pri2);color:#fff;box-shadow:0 3px 0 #b8470a}
+.vform button svg{width:22px;height:22px}
+.vform button:disabled{opacity:.55}
+.vaviso{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#fff8e0;color:#6b4a00;font-size:.84rem;line-height:1.35;text-align:center}
+@media(prefers-reduced-motion:reduce){.vlin{animation:none}.vtog .vseta{transition:none}}
+
+/* ações da ficha: curtir, variações, denunciar */
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 14px 0}
+.acoes button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:999px;padding:10px 14px;font-weight:800;font-size:.88rem}
+.acoes .fav,.acoes .curtir{position:relative;overflow:visible}
+.acoes .fav.on{color:#b57f00;border-color:#e9a800;background:#fff8e0}
+.acoes .fav.on svg{color:#e9a800}
+.acoes .curtir.on{color:#d6336c;border-color:#d6336c;background:#fff0f5}
+.acoes .curtir.on svg{color:#d6336c}
+.acoes .fav svg,.acoes .curtir svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.acoes .fav.on svg,.acoes .curtir.on svg{fill:currentColor}
+.acoes .den:hover,.acoes .den.feita{color:#c92a2a;border-color:#c92a2a}
+.acoes .den{margin-left:auto}
+.acoes .comp{color:#fff;background:var(--pri);border-color:var(--pri)}
+.acoes .comp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.acoes .comp:disabled{opacity:.6}
+dialog.fichaD{width:min(94vw,520px);max-height:94vh;overflow:auto;padding:16px;text-align:center;border:0;border-radius:22px;background:var(--bg)}
+dialog.fichaD::backdrop{background:rgba(20,16,26,.78)}
+dialog.fichaD img{width:100%;height:auto;border-radius:12px;display:block;margin-bottom:10px}
+dialog.fichaD p{margin:0 0 12px;font-size:.9rem;color:var(--mut)}
+dialog.fichaD .fdb{display:flex;gap:10px}
+dialog.fichaD .btn{text-decoration:none;display:block;text-align:center;font-size:.95rem}
+dialog.fichaD .btn.sec{background:var(--soft);color:var(--pri);border:1px solid var(--line)}
+
+/* folheio da sequência dentro da ficha aberta */
+.folheio{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 14px 0}
+.folheio button{width:40px;height:40px;border-radius:50%;border:2px solid var(--pri);background:#fff;color:var(--pri);font-weight:800;font-size:1.1rem}
+.folheio button:disabled{opacity:.3}
+.folheio .pts{display:flex;gap:6px;overflow-x:auto;max-width:60%;scrollbar-width:none;padding:2px}
+.folheio .pts::-webkit-scrollbar{display:none}
+.pt{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #cfc3b2;background:#fff;color:#8a7a68;font-weight:800;font-size:.85rem}
+.pt.on{border-color:var(--pri2);background:var(--pri2);color:#fff}
+.fslide{animation:none}
+.fslide.slR{animation:slR .4s cubic-bezier(.22,1,.36,1)}
+.fslide.slL{animation:slL .4s cubic-bezier(.22,1,.36,1)}
+@keyframes slR{from{transform:translateX(40px);opacity:.2}to{transform:none;opacity:1}}
+@keyframes slL{from{transform:translateX(-40px);opacity:.2}to{transform:none;opacity:1}}
+
+/* a ficha aberta congela a rolagem da página */
+body.travado{overflow:hidden;overscroll-behavior:none}
+html:has(body.travado){overflow:hidden}
+
+/* ===================== REDESENHO DA VITRINE (cabeçalho do site preservado) ===================== */
+:root{--teal:#0f8b8d;--teal-d:#0a5a5c;--laranja:#e8590c;--amarelo:#ffc93c;--menta:#e3f3f2}
+body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{padding-top:12px}
+
+/* ===== VITRINE: banner de exposição (coração, estrela, denúncia) ===== */
+.faixa{position:relative;margin:2px auto 16px;width:min(100%,520px);border-radius:28px;overflow:hidden;isolation:isolate;touch-action:pan-y;-webkit-tap-highlight-color:transparent;box-shadow:0 14px 34px rgba(40,25,5,.20),0 2px 0 rgba(255,255,255,.6) inset;-webkit-user-select:none;user-select:none}
+.fx-trilho{display:flex;transition:transform .8s cubic-bezier(.65,.05,.2,1);will-change:transform}
+.fx-slide{flex:0 0 100%;min-width:0;position:relative;height:clamp(222px,58vw,268px);padding:18px 18px 28px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;color:#fff}
+.fx-slide.cor-c{background:radial-gradient(120% 90% at 82% 18%,#ff9db5 0%,rgba(255,157,181,0) 55%),linear-gradient(135deg,#d6246e 0%,#f0476f 48%,#ff8a5c 100%)}
+.fx-slide.cor-e{background:radial-gradient(120% 90% at 82% 18%,#fff2a0 0%,rgba(255,242,160,0) 55%),linear-gradient(135deg,#f08a00 0%,#ffb21c 52%,#ffd75e 100%);color:#4a2a00}
+.fx-slide.cor-d{background:radial-gradient(120% 90% at 82% 18%,#5fd6cf 0%,rgba(95,214,207,0) 55%),linear-gradient(135deg,#0a5a5c 0%,#0f8b8d 52%,#27b3a6 100%)}
+/* brilho que passeia pelo fundo */
+.fx-slide::before{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-60%);pointer-events:none;z-index:1}
+.fx-slide.on::before{animation:fxVarre 3.4s ease-in-out .5s 1}
+@keyframes fxVarre{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+/* grão de pontinhos para dar textura de cartaz */
+.fx-slide .fx-gr{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.22) 1.4px,transparent 1.6px);background-size:16px 16px;opacity:.5;pointer-events:none;mask-image:linear-gradient(100deg,transparent 30%,#000 90%);-webkit-mask-image:linear-gradient(100deg,transparent 30%,#000 90%)}
+/* cena à direita */
+.fx-cena{position:absolute;right:-18px;top:0;bottom:0;width:46%;pointer-events:none;z-index:2}
+.fx-cena svg{position:absolute;overflow:visible}
+/* texto à esquerda */
+.fx-tx{position:relative;z-index:3;width:64%;max-width:320px}
+.fx-sel{display:inline-flex;align-items:center;gap:6px;margin:0 0 9px;padding:5px 12px 5px 9px;border-radius:99px;background:rgba(255,255,255,.24);border:1.5px solid rgba(255,255,255,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font:700 .72rem/1 "Fredoka",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.fx-sel i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:fxPisca 1.6s ease-out infinite}
+@keyframes fxPisca{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+.fx-tx h2{margin:0;font:700 clamp(1.5rem,7.4vw,2.1rem)/1.04 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:-.01em;text-shadow:0 3px 0 rgba(0,0,0,.14)}
+.fx-tx h2 em{font-style:normal;display:inline-block;text-decoration:none;color:#fff7c2;text-shadow:0 3px 0 rgba(0,0,0,.16),0 0 18px rgba(255,247,194,.55)}
+.fx-tx h2 .fx-a{font-size:.72em;opacity:.95;margin-left:1px}
+.cor-e .fx-tx h2 em{color:#fff;text-shadow:0 3px 0 rgba(150,70,0,.30),0 0 16px rgba(255,255,255,.7)}
+.cor-e .fx-tx h2{text-shadow:0 3px 0 rgba(255,255,255,.45)}
+.fx-tx p{margin:8px 0 0;font:700 .86rem/1.28 "Nunito",system-ui,sans-serif;opacity:.96;text-shadow:0 1px 0 rgba(0,0,0,.12)}
+.cor-e .fx-tx p{text-shadow:none}
+/* entrada: tudo surge em cascata quando o cartaz fica ativo */
+.fx-slide .fx-sel,.fx-slide .fx-tx h2,.fx-slide .fx-tx p{opacity:0}
+.fx-slide.on .fx-sel{animation:fxSobe .6s cubic-bezier(.2,.9,.3,1.1) .25s both}
+.fx-slide.on .fx-tx h2{animation:fxSobe .7s cubic-bezier(.2,.9,.3,1.1) .4s both}
+.fx-slide.on .fx-tx p{animation:fxSobe .7s cubic-bezier(.2,.9,.3,1.1) .62s both}
+@keyframes fxSobe{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ---- cena 1: CORAÇÃO ---- */
+.cena-c .halo{left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 68%);position:absolute;opacity:0}
+.fx-slide.on .cena-c .halo{animation:fxHalo 1.6s ease-in-out .5s infinite}
+@keyframes fxHalo{0%,100%{transform:scale(.8);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+.cena-c .big{left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;filter:drop-shadow(0 12px 14px rgba(120,0,40,.35));transform:scale(0)}
+.fx-slide.on .cena-c .big{animation:fxPop .9s cubic-bezier(.2,.9,.3,1.35) .35s both,fxBate 1.5s ease-in-out 1.4s infinite}
+@keyframes fxPop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+@keyframes fxBate{0%,100%{transform:scale(1)}12%{transform:scale(1.16)}24%{transform:scale(1)}36%{transform:scale(1.1)}48%{transform:scale(1)}}
+.cena-c .mc{width:26px;height:26px;left:50%;top:50%;margin:-13px 0 0 -13px;opacity:0;color:#fff;filter:drop-shadow(0 3px 4px rgba(120,0,40,.3))}
+.fx-slide.on .cena-c .mc{animation:fxSolta 3.2s ease-out infinite}
+.cena-c .mc:nth-of-type(3){--x:-70px;--y:-92px;--r:-24deg;animation-delay:1.0s!important}
+.cena-c .mc:nth-of-type(4){--x:62px;--y:-100px;--r:20deg;animation-delay:1.7s!important;width:20px;height:20px;margin:-10px 0 0 -10px}
+.cena-c .mc:nth-of-type(5){--x:-18px;--y:-118px;--r:8deg;animation-delay:2.4s!important;width:32px;height:32px;margin:-16px 0 0 -16px}
+.cena-c .mc:nth-of-type(6){--x:88px;--y:-44px;--r:30deg;animation-delay:.6s!important;width:18px;height:18px;margin:-9px 0 0 -9px}
+@keyframes fxSolta{0%{opacity:0;transform:translate(0,10px) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.05) rotate(var(--r))}}
+
+/* ---- cena 2: ESTRELA ---- */
+.cena-e .raios{left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;opacity:.55}
+.fx-slide.on .cena-e .raios{animation:fxGira 14s linear infinite}
+@keyframes fxGira{to{transform:rotate(360deg)}}
+.cena-e .big{left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;filter:drop-shadow(0 12px 12px rgba(150,70,0,.38));transform:scale(0)}
+.fx-slide.on .cena-e .big{animation:fxPopE 1s cubic-bezier(.2,.9,.3,1.3) .35s both,fxBalanca 3s ease-in-out 1.4s infinite}
+@keyframes fxPopE{from{transform:scale(0) rotate(-140deg)}to{transform:scale(1) rotate(0)}}
+@keyframes fxBalanca{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(9deg) scale(1.07)}}
+.cena-e .bri{width:22px;height:22px;opacity:0;color:#fff}
+.fx-slide.on .cena-e .bri{animation:fxBri 2.2s ease-in-out infinite}
+.cena-e .bri:nth-of-type(3){left:14%;top:16%;animation-delay:.9s!important}
+.cena-e .bri:nth-of-type(4){right:12%;top:24%;width:16px;height:16px;animation-delay:1.5s!important}
+.cena-e .bri:nth-of-type(5){left:22%;bottom:16%;width:14px;height:14px;animation-delay:2.0s!important}
+.cena-e .bri:nth-of-type(6){right:18%;bottom:14%;width:24px;height:24px;animation-delay:1.2s!important}
+@keyframes fxBri{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+/* cartãozinho que "guarda" a atividade */
+.cena-e .calen{right:6px;bottom:20px;width:74px;height:72px;opacity:0;filter:drop-shadow(0 8px 10px rgba(120,60,0,.28))}
+.fx-slide.on .cena-e .calen{animation:fxCal .8s cubic-bezier(.2,.9,.3,1.2) 1.1s both}
+@keyframes fxCal{from{opacity:0;transform:translateY(24px) rotate(8deg)}to{opacity:1;transform:rotate(-5deg)}}
+
+/* ---- cena 3: DENÚNCIA / COMUNIDADE ---- */
+.cena-d .escudo{left:50%;top:50%;width:132px;height:150px;margin:-78px 0 0 -66px;filter:drop-shadow(0 14px 14px rgba(0,40,40,.42));transform:scale(0)}
+.fx-slide.on .cena-d .escudo{animation:fxPopD .9s cubic-bezier(.2,.9,.3,1.3) .35s both}
+@keyframes fxPopD{from{transform:scale(0) translateY(30px)}to{transform:scale(1)}}
+.cena-d .band{left:50%;top:50%;width:62px;height:62px;margin:-42px 0 0 -29px;transform-origin:28% 92%}
+.fx-slide.on .cena-d .band{animation:fxBand 2.4s ease-in-out 1.2s infinite}
+@keyframes fxBand{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}62%{transform:rotate(6deg)}}
+.cena-d .cinco{left:50%;top:100%;width:126px;margin:-34px 0 0 -63px;display:flex;justify-content:center;gap:8px;position:absolute}
+.cena-d .cinco b{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;transform:scale(0)}
+.cena-d .cinco b svg{width:14px;height:14px;position:static}
+.fx-slide.on .cena-d .cinco b{animation:fxPopP .5s cubic-bezier(.2,.9,.3,1.4) both,fxCheio 5.4s ease-in-out 2.3s infinite}
+.fx-slide.on .cena-d .cinco b:nth-child(1){animation-delay:1.2s,2.3s}
+.fx-slide.on .cena-d .cinco b:nth-child(2){animation-delay:1.35s,2.3s}
+.fx-slide.on .cena-d .cinco b:nth-child(3){animation-delay:1.5s,2.3s}
+.fx-slide.on .cena-d .cinco b:nth-child(4){animation-delay:1.65s,2.3s}
+.fx-slide.on .cena-d .cinco b:nth-child(5){animation-delay:1.8s,2.3s}
+@keyframes fxPopP{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes fxCheio{0%,70%,100%{background:rgba(255,255,255,.22)}78%,92%{background:rgba(255,255,255,.9)}}
+.cena-d .cinco b svg{color:#0a5a5c;opacity:.0}
+.fx-slide.on .cena-d .cinco b svg{animation:fxVisto 5.4s ease-in-out 2.3s infinite}
+@keyframes fxVisto{0%,70%,100%{opacity:0}78%,92%{opacity:1}}
+.cena-d .fio{left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;opacity:.5}
+.fx-slide.on .cena-d .fio{animation:fxGira 30s linear infinite reverse}
+
+
+/* ---- cena 0: BOAS-VINDAS ---- */
+.fx-slide.cor-o{background:radial-gradient(120% 90% at 85% 15%,#ffe9a8 0%,rgba(255,233,168,0) 55%),linear-gradient(135deg,#5b3fd1 0%,#7b5cf0 50%,#a98bff 100%)}
+.cena-o .sol{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.75),rgba(255,236,170,0) 66%);opacity:0}
+.fx-slide.on .cena-o .sol{animation:fxHalo 2.4s ease-in-out .4s infinite}
+.cena-o .mao{left:50%;top:50%;width:150px;height:130px;margin:-65px 0 0 -75px;transform:scale(0);filter:drop-shadow(0 12px 12px rgba(30,10,90,.4));transform-origin:50% 85%;overflow:visible}
+.cena-o .mao .rosto{transform-box:fill-box;transform-origin:50% 90%}
+.fx-slide.on .cena-o .mao .rosto{animation:fxBalancaR 2.2s ease-in-out 1.4s infinite}
+@keyframes fxBalancaR{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.cena-o .mao .joia{transform-box:fill-box;transform-origin:15% 90%}
+.fx-slide.on .cena-o .mao .joia{animation:fxJoia 2.2s ease-in-out 1.4s infinite}
+@keyframes fxJoia{0%,100%{transform:rotate(0) translateY(0)}20%{transform:rotate(-12deg) translateY(-6px) scale(1.06)}40%{transform:rotate(4deg) translateY(1px)}60%{transform:rotate(-10deg) translateY(-5px) scale(1.05)}80%{transform:rotate(0)}}
+.fx-slide.on .cena-o .mao{animation:fxPop .9s cubic-bezier(.2,.9,.3,1.35) .35s both}
+@keyframes fxAcena{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(12deg)}80%{transform:rotate(0)}}
+.cena-o .conf{width:12px;height:12px;left:50%;top:50%;opacity:0}
+.fx-slide.on .cena-o .conf{animation:fxConf 3s ease-out infinite}
+.cena-o .conf:nth-of-type(3){--x:-84px;--y:-86px;--r:200deg;color:#ffd23f;animation-delay:.9s!important}
+.cena-o .conf:nth-of-type(4){--x:78px;--y:-96px;--r:-160deg;color:#ff8fb3;animation-delay:1.5s!important}
+.cena-o .conf:nth-of-type(5){--x:-40px;--y:-122px;--r:120deg;color:#7fe3d6;animation-delay:2.1s!important}
+.cena-o .conf:nth-of-type(6){--x:96px;--y:-40px;--r:260deg;color:#fff;animation-delay:.5s!important}
+.cena-o .conf:nth-of-type(7){--x:-96px;--y:-30px;--r:-220deg;color:#ffb36b;animation-delay:2.5s!important}
+@keyframes fxConf{0%{opacity:0;transform:translate(0,8px) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r))}}
+.fx-slide.cor-o .fx-sel{background:rgba(255,255,255,.22)}
+.fx-slide.cor-o .fx-tx p{max-width:30ch}
+
+/* ---- avisos (cartazes que o painel pode alimentar) ---- */
+.fx-slide.cor-a{background:radial-gradient(120% 90% at 82% 18%,#9fd0ff 0%,rgba(159,208,255,0) 55%),linear-gradient(135deg,#1e5fd0 0%,#2f80ed 52%,#59a6ff 100%)}
+.cena-a .sino{left:50%;top:50%;width:124px;height:124px;margin:-62px 0 0 -62px;transform:scale(0);transform-origin:50% 8%;filter:drop-shadow(0 12px 12px rgba(0,30,90,.4))}
+.fx-slide.on .cena-a .sino{animation:fxPop .9s cubic-bezier(.2,.9,.3,1.35) .35s both,fxToca 2.4s ease-in-out 1.4s infinite}
+@keyframes fxToca{0%,50%,100%{transform:rotate(0)}8%{transform:rotate(16deg)}16%{transform:rotate(-14deg)}24%{transform:rotate(10deg)}32%{transform:rotate(-8deg)}40%{transform:rotate(4deg)}}
+.cena-a .onda{left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:3px solid rgba(255,255,255,.55);opacity:0;position:absolute}
+.fx-slide.on .cena-a .onda{animation:fxOnda 2.4s ease-out 1.2s infinite}
+.fx-slide.on .cena-a .onda.o2{animation-delay:1.9s}
+@keyframes fxOnda{0%{opacity:.8;transform:scale(.45)}100%{opacity:0;transform:scale(1.15)}}
+
+/* ---- melhorias nas cenas existentes ---- */
+.cena-c .big{width:140px;height:140px;margin:-70px 0 0 -70px}
+.cena-e .alvo{left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;opacity:.5}
+.cena-d .escudo{width:138px;height:156px;margin:-82px 0 0 -69px}
+.cena-d .band{width:66px;height:66px;margin:-46px 0 0 -31px}
+.fx-slide.on .cena-e .calen{animation:fxCal .8s cubic-bezier(.2,.9,.3,1.2) 1.1s both,fxBoia 3s ease-in-out 2s infinite}
+@keyframes fxBoia{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-5px) rotate(-3deg)}}
+.faixa.tema-a .fx-pts button{background:rgba(255,255,255,.5)}
+@media(prefers-reduced-motion:reduce){.fx-slide .mao,.fx-slide .sino{transform:none!important}.fx-slide .mao .rosto,.fx-slide .mao .joia{animation:none!important}}
+
+
+/* ---- cena 6: VOCÊ SABIA? planejamento diário ---- */
+.fx-slide.cor-p{background:radial-gradient(120% 90% at 84% 14%,#ffe2b8 0%,rgba(255,226,184,0) 55%),linear-gradient(135deg,#0a5a5c 0%,#0f8b8d 46%,#18a89a 100%)}
+.fx-slide.cor-p::after{content:"";position:absolute;right:-60px;bottom:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(255,201,60,.38),rgba(255,201,60,0) 68%);pointer-events:none;z-index:1}
+/* logo do Colabora, Prof no topo do texto */
+.fx-logo{display:inline-flex;align-items:baseline;gap:.26em;margin:0 0 9px;padding:6px 13px 6px 11px;border-radius:99px;background:#fdf1e0;box-shadow:0 5px 0 rgba(0,0,0,.14),0 8px 16px rgba(0,40,40,.25);font:700 .95rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;white-space:nowrap}
+.fx-logo .cm-v{color:#0f8b8d}.fx-logo .cm-l{color:#e8590c}
+.fx-slide .fx-logo{opacity:0}
+.fx-slide.on .fx-logo{animation:fxSobe .6s cubic-bezier(.2,.9,.3,1.1) .2s both}
+.fx-slide.cor-p .fx-tx h2{font-size:clamp(1.15rem,5.4vw,1.6rem);line-height:1.08}
+.fx-slide.cor-p .fx-tx{width:60%}
+.fx-slide.cor-p .fx-logo{margin-bottom:8px;padding:8px 16px;font-size:clamp(1.12rem,5.2vw,1.45rem)}
+.fx-slide.cor-p .fx-tx p{margin-top:6px;font-size:.8rem}
+.fx-slide.cor-p .fx-tx p{max-width:27ch}
+/* cena: calendário grande + lápis + fichas voando para a estrela */
+.cena-p .cal{left:50%;top:50%;width:150px;height:150px;margin:-72px 0 0 -72px;transform:scale(0) rotate(-12deg);filter:drop-shadow(0 14px 14px rgba(0,35,35,.45))}
+.fx-slide.on .cena-p .cal{animation:fxPopCal .9s cubic-bezier(.2,.9,.3,1.3) .35s both,fxBoiaP 3.4s ease-in-out 1.4s infinite}
+@keyframes fxPopCal{from{transform:scale(0) rotate(-12deg)}to{transform:scale(1) rotate(-4deg)}}
+@keyframes fxBoiaP{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(-2deg)}}
+.cena-p .cal .ck{stroke-dasharray:30;stroke-dashoffset:30}
+.fx-slide.on .cena-p .cal .ck{animation:fxTraco .6s ease-out forwards}
+.fx-slide.on .cena-p .cal .ck1{animation-delay:1.3s}
+.fx-slide.on .cena-p .cal .ck2{animation-delay:1.9s}
+.fx-slide.on .cena-p .cal .ck3{animation-delay:2.5s}
+@keyframes fxTraco{to{stroke-dashoffset:0}}
+.cena-p .cal .hoje{transform-box:fill-box;transform-origin:50% 50%}
+.fx-slide.on .cena-p .cal .hoje{animation:fxPulsa 1.8s ease-in-out 2.6s infinite}
+@keyframes fxPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.cena-p .lap{left:50%;top:50%;width:64px;height:64px;margin:-6px 0 0 24px;transform-origin:12% 90%;opacity:0}
+.fx-slide.on .cena-p .lap{animation:fxLapIn .6s ease-out 1s both,fxEscreve 1.5s ease-in-out 1.7s infinite}
+@keyframes fxLapIn{from{opacity:0;transform:translate(14px,-16px) rotate(8deg)}to{opacity:1;transform:none}}
+@keyframes fxEscreve{0%,100%{transform:rotate(0) translate(0,0)}25%{transform:rotate(-5deg) translate(-3px,1px)}50%{transform:rotate(2deg) translate(2px,-1px)}75%{transform:rotate(-4deg) translate(-2px,2px)}}
+.cena-p .fichinha{width:34px;height:34px;left:50%;top:50%;opacity:0;margin:-17px 0 0 -17px}
+.fx-slide.on .cena-p .fichinha{animation:fxVoa 3.4s ease-in infinite}
+.cena-p .fichinha:nth-of-type(1){--x:-86px;--y:-70px;animation-delay:1.4s!important}
+.cena-p .fichinha:nth-of-type(2){--x:-96px;--y:34px;animation-delay:2.4s!important}
+@keyframes fxVoa{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(.8) rotate(-14deg)}18%{opacity:1}70%{opacity:1;transform:translate(-6px,-4px) scale(.55) rotate(0)}100%{opacity:0;transform:translate(0,0) scale(.2)}}
+.cena-p .bri2{width:18px;height:18px;opacity:0;color:#fff3b0}
+.fx-slide.on .cena-p .bri2{animation:fxBri 2.2s ease-in-out infinite}
+.cena-p .bri2:nth-of-type(3){right:10%;top:14%;animation-delay:1.0s!important}
+.cena-p .bri2:nth-of-type(4){left:12%;bottom:12%;width:13px;height:13px;animation-delay:1.8s!important}
+.cena-p .bri2:nth-of-type(5){right:16%;bottom:10%;width:21px;height:21px;animation-delay:1.4s!important}
+@media(prefers-reduced-motion:reduce){.fx-slide .cal{transform:none!important}.fx-slide .lap{opacity:1!important}.fx-slide .cal .ck{stroke-dashoffset:0!important}.fx-slide .fx-logo{opacity:1}}
+
+/* pontos e barra de tempo */
+.fx-pts{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px;z-index:6}
+.fx-pts button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.5);transition:width .35s,background .35s;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.fx-pts button.on{width:26px;background:#fff}
+.faixa.tema-e .fx-pts button{background:rgba(74,42,0,.28)}
+.faixa.tema-e .fx-pts button.on{background:#4a2a00}
+.fx-tempo{position:absolute;left:0;bottom:0;height:4px;width:0;background:rgba(255,255,255,.85);z-index:6}
+.faixa.tema-e .fx-tempo{background:rgba(74,42,0,.55)}
+.fx-tempo.corre{animation:fxTempo var(--fxd,7s) linear forwards}
+.faixa.pausa .fx-tempo{animation-play-state:paused}
+@keyframes fxTempo{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){
+  .fx-trilho{transition:none}
+  .fx-slide *,.fx-slide::before{animation:none!important}
+  .fx-slide .fx-sel,.fx-slide .fx-tx h2,.fx-slide .fx-tx p,.fx-slide .fx-logo{opacity:1}
+  .fx-slide .big,.fx-slide .escudo,.fx-slide .cinco b{transform:none!important}
+  .fx-slide .calen{opacity:1}
+  .fx-tempo{display:none}
+}
+
+/* linha única: busca + filtros + contador */
+.linha{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.linha .busca{flex:1;min-width:0;margin:0}
+.linha .busca input{height:48px;padding:0 14px 0 42px;font-size:.95rem;font-weight:700;border:2px solid #cfe7e5;box-shadow:0 3px 10px rgba(15,139,141,.08)}
+.linha .busca svg{left:15px;width:19px;height:19px}
+.abaF{flex:none;gap:6px;padding:0 14px;height:48px;background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 3px 10px rgba(15,139,141,.28)}
+.abaF .rot{display:none}
+.abaF .nF{background:var(--amarelo);color:#5b3a00}
+.abaF[aria-expanded=true]{background:var(--teal-d);border-color:var(--teal-d)}
+.contador{flex:none;width:auto;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;height:48px;padding:0 10px;border-radius:16px;background:#fff;border:1.5px solid #cfe7e5;color:var(--teal-d);font-size:.62rem;font-weight:800;line-height:1.05;text-align:center}
+.contador b{font:700 1.2rem/1 "Fredoka",system-ui,sans-serif;color:var(--laranja)}
+@media(min-width:520px){.abaF .rot{display:inline}}
+/* contador: só o número (Fredoka) e um olhinho que pisca quando a busca acha atividades */
+.contador{flex-direction:row;gap:7px;padding:0 13px;min-width:0;font-size:.8rem}
+.contador b{font:700 1.35rem/1 "Fredoka",system-ui,sans-serif;color:var(--laranja)}
+.contador .olho{width:24px;height:24px;flex:none;color:var(--teal);display:block;overflow:visible}
+.contador .olho .esc{fill:currentColor}
+.contador .olho .lid{fill:#0f8b8d;transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
+.contador.pisca .olho .lid{animation:olhoPisca .9s ease-in-out both}
+.contador.pisca .olho{animation:olhoSalta .9s ease-out both}
+.contador.pisca b{animation:numPop .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes olhoPisca{0%{transform:scaleY(0)}18%{transform:scaleY(1)}34%{transform:scaleY(0)}52%{transform:scaleY(1)}68%{transform:scaleY(0)}100%{transform:scaleY(0)}}
+@keyframes olhoSalta{0%{transform:scale(.7)}30%{transform:scale(1.18)}60%{transform:scale(1)}100%{transform:scale(1)}}
+@keyframes numPop{0%{transform:scale(.6);opacity:.4}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.contador.pisca .olho,.contador.pisca .olho .lid,.contador.pisca b{animation:none}}
+
+/* ordenação dentro do painel de filtros */
+.gF .ordem{margin:0;width:100%;border-radius:14px;padding:10px 12px;font-family:inherit;font-size:.9rem;border:1.5px solid #cfe7e5;color:var(--teal-d)}
+.painelF{border-radius:22px;border:1.5px solid rgba(15,139,141,.16);box-shadow:0 10px 28px rgba(15,139,141,.12)}
+.gF h3{color:var(--teal-d);font-size:1rem}
+.chip{border-width:1.5px;padding:8px 14px}
+.chip.on{background:linear-gradient(135deg,var(--teal),#13a5a7)}
+.btn{background:linear-gradient(135deg,#ff7a2f,var(--laranja));box-shadow:0 6px 16px rgba(232,89,12,.3)}
+
+/* ===== fichas: cartão resumido que cresce na ficha aberta ===== */
+#lista{gap:14px}
+.cartao{border-radius:22px;border:1px solid #f0e6d6;box-shadow:0 6px 18px rgba(60,50,30,.08);overflow:visible}
+.cartao .foto{aspect-ratio:4/3;border-radius:21px 21px 0 0;background:linear-gradient(135deg,#e3f3f2,#fff3d6)}
+.cartao .corpo{padding:11px 12px 12px;gap:8px}
+.cartao h2{font-size:1.04rem;line-height:1.18;color:#12303a}
+.cartao p{font-size:.8rem;-webkit-line-clamp:3;line-clamp:3;color:#4a4553;font-weight:600}
+.etq{font-size:.67rem;padding:5px 9px;font-weight:800;background:var(--menta)}
+.etq.t{background:linear-gradient(135deg,#ff7a2f,var(--laranja))}
+.cor{width:40px;height:40px;top:9px;right:9px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.cor svg{width:21px;height:21px}
+.selo{background:linear-gradient(135deg,var(--teal),#13a5a7);left:9px;top:9px;font-size:.7rem;padding:5px 10px}
+.cartao.seq::before,.cartao.seq::after{border-radius:22px}
+
+.infs{display:flex;flex-direction:column;gap:5px;padding-top:8px;border-top:1.5px dashed #efe4d3}
+.inf{display:flex;gap:7px;align-items:flex-start;font-size:.74rem;line-height:1.3;color:#3d4a55;font-weight:600}
+.inf svg{flex:none;width:15px;height:15px;color:var(--teal);margin-top:1px}
+.inf b{font-weight:800;color:#12303a}
+.inf span{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rodape{padding-top:8px;border-top:1.5px dashed #efe4d3;font-size:.78rem}
+.rodape .gosto{font-size:.9rem}
+.rodape .ler{background:var(--menta);color:var(--teal-d);padding:6px 11px;border-radius:999px;font-weight:800}
+
+.pag button{width:44px;height:44px;border:2px solid #cfe7e5;font-family:"Fredoka",sans-serif}
+.pag button.on{background:linear-gradient(135deg,var(--teal),#13a5a7);border-color:var(--teal);box-shadow:0 5px 14px rgba(15,139,141,.35)}
+#fab{width:58px;height:58px;padding:0;border-radius:50%;background:linear-gradient(135deg,#ff7a2f,var(--laranja));display:grid;place-items:center}
+#fab b{font:600 2.2rem/1 "Fredoka",sans-serif;margin-top:-3px}
+
+.fbox{border-radius:26px}
+.fcab h2{font-size:1.55rem;color:var(--laranja)}
+.bl{border-radius:20px;border:1px solid #f0e6d6}
+.bl .lbl{color:var(--teal-d);font-size:.92rem}
+.acoes button{padding:11px 16px}
+.pt.on{background:linear-gradient(135deg,#ff7a2f,var(--laranja))}
+
+/* ===================== FILTROS: JANELA NO ESTILO DA TELA DE ENTRADA ===================== */
+.painelF{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;
+ background:rgba(18,48,58,.42);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);animation:fundoF .3s ease both}
+@keyframes fundoF{from{opacity:0}to{opacity:1}}
+.painelF[hidden]{display:none!important}
+.painelF .jan{position:relative;display:flex;flex-direction:column;width:100%;max-width:520px;height:calc(100dvh - 12px - env(safe-area-inset-top,0px));
+ background:#fff;border-radius:30px 30px 0 0;overflow:hidden;box-shadow:0 -18px 50px rgba(10,60,70,.35);animation:sobeF .55s cubic-bezier(.22,1.05,.36,1) both}
+@keyframes sobeF{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:700px){.painelF{align-items:center;padding:18px}.painelF .jan{height:min(90dvh,860px);border-radius:30px}}
+
+.painelF .ceu{position:relative;flex:none;height:124px;overflow:hidden;background:linear-gradient(180deg,#0f8b8d 0%,#2bb3b0 62%,#8fe0d8 100%)}
+.painelF .sol{position:absolute;right:30px;top:16px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d);box-shadow:0 0 0 8px rgba(255,214,102,.28),0 0 0 18px rgba(255,214,102,.14);animation:solF 4.5s ease-in-out infinite}
+@keyframes solF{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.painelF .nuv{position:absolute;height:14px;border-radius:999px;background:rgba(255,255,255,.9);animation:nuvF linear infinite}
+.painelF .nuv::before,.painelF .nuv::after{content:"";position:absolute;bottom:6px;border-radius:50%;background:inherit}
+.painelF .nuv::before{left:9px;width:17px;height:17px}
+.painelF .nuv::after{left:21px;width:12px;height:12px}
+.painelF .nv1{top:22px;width:54px;animation-duration:26s;animation-delay:-8s}
+.painelF .nv2{top:58px;width:38px;opacity:.75;animation-duration:34s;animation-delay:-20s}
+@keyframes nuvF{0%{transform:translateX(-90px)}100%{transform:translateX(560px)}}
+.painelF .onda{position:absolute;left:0;right:0;bottom:-1px;height:22px;z-index:2;background:#fff;-webkit-mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x;mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x}
+.painelF .fechaJ{position:absolute;top:12px;left:12px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#0a5a5c;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.22);display:grid;place-items:center;padding:0}
+.painelF .fechaJ:active{transform:scale(.92)}
+.painelF .tit{position:absolute;left:0;right:0;bottom:6px;z-index:3;text-align:left;padding:0 14px}
+.painelF .tit .selo{position:relative;left:auto;top:auto;display:inline-flex;align-items:center;gap:9px;padding:7px 17px 7px 10px;border-radius:999px;background:#fff1e4;color:#c24a08;font:700 .96rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.painelF .tit .selo i{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#e8590c;color:#fff;font-style:normal;font-size:.85rem}
+
+
+/* barquinho grande navegando sobre as ondinhas, na divisa do azul com o branco */
+.painelF .barco{position:absolute;right:34px;bottom:-3px;width:118px;height:98px;z-index:1}
+.painelF .barco svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 92%;animation:barcoBalanca 3.4s ease-in-out infinite}
+.painelF .barco .bandeirinha{transform-origin:0 0;transform-box:fill-box;animation:gtBandF 1.6s ease-in-out infinite}
+@keyframes barcoBalanca{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-2px)}}
+@keyframes gtBandF{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
+.painelF .corpoJ{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 16px;text-align:center}
+.painelF .pergunta{margin:2px 0 2px;font:700 1.4rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.painelF .pergunta span{color:#e8590c}
+.painelF .sub{margin:0 0 12px;font-size:.88rem;font-weight:700;color:#5b6b6a}
+.painelF .sub b{color:#e8590c}
+
+.trilhaF{position:relative;isolation:isolate;margin:0;padding:0;list-style:none;text-align:left}
+.trilhaF::before,.trilhaF::after{display:none}
+/* a linha vai só da bolinha 1 até a bolinha 2 e para em cima dela */
+.trilhaF>.g-turma::before,.trilhaF>.g-turma::after{content:"";position:absolute;z-index:-1;left:22px;top:17px;width:4px;height:calc(100% + 8px);border-radius:4px}
+.trilhaF>.g-turma::before{background:repeating-linear-gradient(180deg,#cfe6e4 0 6px,transparent 6px 12px)}
+.trilhaF>.g-turma::after{background:linear-gradient(180deg,#0f8b8d,#e8590c);transform:scaleY(0);transform-origin:top;transition:transform .5s cubic-bezier(.3,.9,.4,1)}
+.trilhaF>.g-turma.fez::after{transform:scaleY(1)}
+.gF{position:relative;z-index:1;margin:0 0 8px;padding:0;border:0;background:none;border-radius:0}
+.gF .gcab{display:flex;align-items:center;gap:12px;padding:0 0 6px}
+.gF .gno{position:relative;z-index:1;flex:none;width:34px;height:34px;margin-left:5px;display:grid;place-items:center;border-radius:50%;background:#fff;border:2.5px solid #bcdcd9;color:#0f8b8d;font:700 .95rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;transition:background .25s,border-color .25s,color .25s,transform .4s cubic-bezier(.3,1.8,.5,1)}
+.gF .gno svg{position:absolute;width:18px;height:18px;opacity:0;transform:scale(0) rotate(-30deg);transition:opacity .2s,transform .4s cubic-bezier(.3,1.8,.5,1)}
+.gF .gno b{transition:opacity .15s}
+.gF.fez .gno{background:#0f8b8d;border-color:#0f8b8d;color:#fff;transform:scale(1.12)}
+.gF.fez .gno b{opacity:0}
+.gF.fez .gno svg{opacity:1;transform:none}
+.gF h3{display:block;margin:0;font:600 1.02rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.gF h3 small{display:block;margin-top:2px;font:700 .74rem/1.2 "Nunito",system-ui,sans-serif;color:#7a8a89}
+.gF .cx{margin-left:46px;padding:10px;border-radius:20px;border:1.5px solid #e3efee;background:#fbfefd;transition:background .25s,border-color .25s,box-shadow .25s}
+.gF.fez .cx{background:#effbf9;border-color:#0f8b8d;box-shadow:0 5px 14px rgba(15,139,141,.16)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.painelF .chip{border:1.5px solid #bcdcd9;background:#fff;color:#0b6f71;font:800 .85rem/1.2 "Nunito",system-ui,sans-serif;padding:8px 12px;border-radius:999px;box-shadow:none;transition:background .25s,color .25s,border-color .25s,transform .18s,box-shadow .25s}
+.painelF .chip:active{transform:scale(.94)}
+.painelF .chip.on{background:#0f8b8d;border-color:#0f8b8d;color:#fff;box-shadow:0 5px 12px rgba(15,139,141,.32)}
+.painelF .chip.on::before{content:"✓ ";font-weight:800}
+.painelF .chip.pop{animation:popF .35s ease-out}
+@keyframes popF{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1)}}
+.gF.g-turma .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.gF.g-turma .chip{padding:10px 4px;border-radius:16px;text-align:center;font:600 .95rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.gF .ordem{width:100%;border:1.5px solid #bcdcd9;background:#fff;color:#0a5a5c;font:800 .9rem "Nunito",system-ui,sans-serif;border-radius:16px;padding:11px 14px}
+
+.painelF .chips[hidden]{display:none}
+.troca{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;margin:0 0 10px;border-radius:999px;background:#e3efee}
+.troca .polegar{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#0f8b8d;box-shadow:0 4px 10px rgba(15,139,141,.3);transition:transform .32s cubic-bezier(.3,.9,.4,1)}
+.troca[data-modo="un"] .polegar{transform:translateX(100%)}
+.troca .opc{position:relative;z-index:1;border:0;background:none;padding:10px 6px;border-radius:999px;font:600 .88rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;transition:color .25s;-webkit-tap-highlight-color:transparent}
+.troca .opc.on{color:#fff}
+.maisF{margin:6px 0;text-align:left;border-radius:18px;background:#fff8ee;border:1.5px dashed #f0cfa8}
+.maisF summary{display:flex;align-items:center;gap:9px;padding:12px 14px;cursor:pointer;list-style:none;font:600 .95rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#9a4a12;-webkit-tap-highlight-color:transparent}
+.maisF summary::-webkit-details-marker{display:none}
+.maisF summary svg{flex:none;width:22px;height:22px}
+.maisF summary .qtd{display:none;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#e8590c;color:#fff;font:800 .74rem/22px "Nunito",sans-serif;text-align:center}
+.maisF summary .qtd.on{display:inline-block}
+.maisF summary em{margin-left:auto;font-style:normal;transition:transform .3s}
+.maisF[open] summary em{transform:rotate(180deg)}
+.maisF .dentro{padding:0 10px 6px}
+.maisF[open] .dentro{animation:abreF .35s ease both}
+@keyframes abreF{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}
+.maisF .trilhaF2{list-style:none;margin:0;padding:0}
+.maisF .gF{margin:0 0 8px}
+.maisF .gF .cx{margin-left:0;background:#fff}
+.maisF .gF .gcab{padding-left:4px}
+
+.painelF .acoesF{flex:none;position:static;display:flex;gap:10px;margin:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1.5px solid rgba(15,139,141,.12);box-shadow:0 -8px 20px rgba(10,60,70,.07)}
+.painelF .btn.sec{flex:0 0 auto;background:#fff;border:2px solid #0f8b8d;color:#0a5a5c;border-radius:999px;padding:0 18px;min-height:54px;font:700 .95rem "Fredoka",system-ui,sans-serif;box-shadow:none}
+.painelF .btn:not(.sec){position:relative;overflow:hidden;flex:1;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;color:#fff;font:700 1.08rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;
+ background:linear-gradient(135deg,#ff7a2f,#e8590c);box-shadow:0 8px 18px rgba(232,89,12,.32),0 2px 0 rgba(150,50,0,.3);animation:pulsaF 2.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.painelF .btn:not(.sec)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:brilhoF 3.2s ease-in-out infinite}
+.painelF .btn:not(.sec):active{transform:scale(.97)}
+.painelF .btn b{font-family:"Fredoka",system-ui,sans-serif;font-size:1.2rem}
+@keyframes pulsaF{0%,100%{box-shadow:0 8px 18px rgba(232,89,12,.32),0 2px 0 rgba(150,50,0,.3),0 0 0 0 rgba(232,89,12,0)}50%{box-shadow:0 8px 18px rgba(232,89,12,.32),0 2px 0 rgba(150,50,0,.3),0 0 0 8px rgba(232,89,12,.16)}}
+@keyframes brilhoF{0%,55%{left:-60%}100%{left:130%}}
+
+.painelF .up{animation:sobeUp .5s cubic-bezier(.22,.9,.36,1) var(--d,.2s) both}
+@keyframes sobeUp{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.painelF,.painelF *{animation:none!important;transition:none!important}}
+
+/* ===================== DENÚNCIA: JANELA DE CONFIRMAÇÃO ===================== */
+#denM{position:fixed;left:0;right:0;top:0;height:var(--vh,100%);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(40,12,16,.62);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);overscroll-behavior:contain;animation:fundo .25s ease both}
+#denM[hidden]{display:none!important}
+.denJ{position:relative;width:100%;max-width:380px;background:#fff;border-radius:28px;padding:64px 22px 20px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.45);animation:denEntra .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes denEntra{0%{transform:translateY(50px) scale(.82);opacity:0}60%{transform:translateY(-6px) scale(1.03);opacity:1}100%{transform:none;opacity:1}}
+.denJ.treme{animation:denTreme .45s ease both}
+@keyframes denTreme{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+
+/* medalhão vermelho com a bandeirinha balançando, saindo pelo topo da janela */
+.denSelo{position:absolute;left:50%;top:-38px;width:84px;height:84px;margin-left:-42px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ff8a8a,#e03131 62%,#b02525);display:grid;place-items:center;box-shadow:0 10px 24px rgba(201,42,42,.5),0 0 0 7px #fff;animation:denPulso 2.2s ease-in-out infinite}
+@keyframes denPulso{0%,100%{box-shadow:0 10px 24px rgba(201,42,42,.5),0 0 0 7px #fff,0 0 0 7px rgba(224,49,49,0)}50%{box-shadow:0 10px 24px rgba(201,42,42,.5),0 0 0 7px #fff,0 0 0 15px rgba(224,49,49,.18)}}
+.denSelo svg{width:46px;height:46px;overflow:visible}
+.denSelo .mastro{stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+.denSelo .pano{fill:#fff;transform-box:fill-box;transform-origin:0 50%;animation:denBand 1.3s ease-in-out infinite}
+@keyframes denBand{0%,100%{transform:rotate(-7deg) skewY(-4deg)}50%{transform:rotate(9deg) skewY(5deg)}}
+
+.denJ h2{margin:0 0 8px;font:700 1.4rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#b02525}
+.denJ p{margin:0 0 10px;font-size:.95rem;line-height:1.45;font-weight:600;color:#4a4553}
+.denAviso{margin:0 0 16px;padding:10px 12px;border-radius:14px;background:#fff4f4;border:1.5px dashed #f0b4b4;font-size:.84rem;line-height:1.4;font-weight:700;color:#8a2a2a}
+.denAviso b{color:#c92a2a}
+.denBts{display:flex;gap:10px}
+.denBts button{flex:1;min-height:52px;border-radius:999px;font:700 1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.denBts button:active{transform:scale(.96)}
+.denCancela{background:#fff;color:#0a5a5c;border:2px solid #0f8b8d}
+.denSim{border:0;color:#fff;background:linear-gradient(135deg,#f06060,#c92a2a);box-shadow:0 8px 18px rgba(201,42,42,.35),0 2px 0 rgba(120,20,20,.3)}
+
+/* tela de agradecimento dentro da mesma janela */
+.denOk{display:none}
+.denJ.feito .denPerg{display:none}
+.denJ.feito .denOk{display:block;animation:sobeUp .5s cubic-bezier(.22,.9,.36,1) both}
+.denJ.feito .denSelo{background:radial-gradient(circle at 35% 28%,#3fc7c9,#0f8b8d 62%,#0a5a5c);box-shadow:0 10px 24px rgba(15,139,141,.5),0 0 0 7px #fff;animation:none}
+.denJ.feito h2{color:#0a5a5c}
+.denCheck{display:none;width:46px;height:46px}
+.denJ.feito .denCheck{display:block}
+.denJ.feito .denSelo .bandeira{display:none}
+.denCheck path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50}
+.denJ.feito .denCheck path{animation:denDesenha .6s .15s ease-out forwards}
+@keyframes denDesenha{to{stroke-dashoffset:0}}
+.denOk .denBts{margin-top:14px}
+.denOk .denBts button{background:linear-gradient(135deg,#ff7a2f,#e8590c);border:0;color:#fff;box-shadow:0 8px 18px rgba(232,89,12,.3)}
+
+/* botão da ficha depois de denunciar: fica vermelho (toque de novo para desmarcar) */
+.denSim.desm{background:linear-gradient(135deg,#13a5a7,#0f8b8d);box-shadow:0 8px 18px rgba(15,139,141,.35),0 2px 0 rgba(10,90,92,.3)}
+.denJ.modoDesm .denAviso{background:#effbf9;border-color:#a9dad7;color:#0a5a5c}
+.denJ.modoDesm .denAviso b{color:#0f8b8d}
+.acoes .den.feita{color:#fff;background:#c92a2a;border-color:#c92a2a}
+.acoes .den.feita:hover{color:#fff}
+
+@media(prefers-reduced-motion:reduce){#denM,#denM *{animation:none!important;transition:none!important}.denCheck path{stroke-dashoffset:0}}
+
+/* ===== Céu do site (igual ao das telas Enviar e Avaliação): sol, nuvens, balão e passarinhos atrás do cabeçalho ===== */
+.cp-ceu{position:absolute;left:0;right:0;top:0;height:min(46dvh,340px);z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#bfece8 0%,#d9f4f0 34%,#eef9f4 62%,rgba(255,250,243,0) 100%)}
+.cp-ceu .fv-sol{position:absolute;right:22px;top:calc(78px + env(safe-area-inset-top,0px));width:44px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6bf 0%,#ffd45e 62%,#ffbf2f 100%);box-shadow:0 0 0 8px rgba(255,214,102,.28),0 0 0 17px rgba(255,214,102,.14);animation:ceuSol 5s ease-in-out infinite}
+.cp-ceu .fv-nv{position:absolute;left:0;display:block;will-change:transform;filter:drop-shadow(0 4px 5px rgba(15,139,141,.16))}
+.cp-ceu .fv-nv svg{display:block;width:100%;height:auto;fill:#fff;stroke:none}
+.cp-ceu .fv-nv.f2 svg{opacity:.8}
+.cp-ceu .fv-nv.a{top:56px;width:112px;animation:nuvD 82s linear -30s infinite}
+.cp-ceu .fv-nv.b{top:112px;width:84px;animation:nuvE 98s linear -55s infinite}
+.cp-ceu .fv-nv.c{top:170px;width:138px;animation:nuvD 94s linear -70s infinite}
+.cp-ceu .fv-nv.d{top:236px;width:96px;animation:nuvE 88s linear -15s infinite}
+.cp-ceu .fv-nv.e{top:20px;width:76px;animation:nuvE 104s linear -40s infinite}
+.cp-ceu .fv-balao{position:absolute;right:104px;top:calc(96px + env(safe-area-inset-top,0px));width:34px;animation:fvBalao 6s ease-in-out infinite}
+.cp-ceu .fv-balao svg{display:block;width:100%;height:auto;overflow:visible}
+.cp-ceu .fv-ave{position:absolute;width:22px;height:10px;overflow:visible}
+.cp-ceu .fv-ave path{fill:none;stroke:#2f7f86;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:50% 100%;animation:fvAsa .9s ease-in-out infinite}
+.cp-ceu .fv-ave.v1{left:30%;top:calc(104px + env(safe-area-inset-top,0px));animation:fvVoa 24s ease-in-out infinite}
+.cp-ceu .fv-ave.v2{left:40%;top:calc(126px + env(safe-area-inset-top,0px));width:16px;animation:fvVoa 28s ease-in-out -9s infinite}
+.cp-ceu .fv-ave.v2 path{animation-delay:-.4s}
+@keyframes nuvD{from{transform:translateX(-24vw)}to{transform:translateX(112vw)}}
+@keyframes nuvE{from{transform:translateX(112vw)}to{transform:translateX(-24vw)}}
+@keyframes ceuSol{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes fvBalao{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes fvAsa{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+@keyframes fvVoa{0%,100%{transform:translate(0,0)}50%{transform:translate(42px,-10px)}}
+@media (prefers-reduced-motion:reduce){.cp-ceu .fv-sol,.cp-ceu .fv-nv,.cp-ceu .fv-balao,.cp-ceu .fv-ave,.cp-ceu .fv-ave path{animation:none!important}.cp-ceu .fv-nv.a{transform:translateX(8vw)}.cp-ceu .fv-nv.b{transform:translateX(62vw)}.cp-ceu .fv-nv.c{transform:translateX(30vw)}.cp-ceu .fv-nv.d{transform:translateX(76vw)}.cp-ceu .fv-nv.e{transform:translateX(48vw)}}
+
+
+body{position:relative}
+.wrap{position:relative;z-index:1}
+/* cabeçalho de vidro fosco, deixando o céu aparecer */
+.cp-topo{position:sticky;top:0;z-index:50;background:rgba(238,249,244,.55);-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);border-bottom:1px solid rgba(15,139,141,.16);box-shadow:0 6px 18px rgba(15,139,141,.10)}
+.cp-topo .cp-marca,.cp-topo .cp-ttl{text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.cp-topo .cp-sep{background:rgba(15,139,141,.45)}
+.cp-topo .cp-menu-b{background:rgba(255,255,255,.82);box-shadow:0 3px 10px rgba(15,139,141,.18)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cp-topo{background:rgba(238,249,244,.94)}}
+/* título grande, no mesmo estilo da tela Enviar */
+.cp-tit{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0}
+.cp-tit h2{margin:0;font:700 clamp(1.7rem,7.4vw,2.25rem)/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c;text-align:center;text-wrap:balance;letter-spacing:.2px;text-shadow:0 2px 0 rgba(255,255,255,.85),0 6px 14px rgba(15,139,141,.22)}
+.cp-raios{flex:none;width:34px;height:34px;align-self:flex-start;margin-top:2px}
+.cp-sub{margin:8px 0 14px;text-align:center;color:#2a2430;font-size:.98rem;line-height:1.35;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+/* entrada suave dos cartões, da busca e da faixa de avisos */
+@keyframes cpSobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cp-tit,.cp-sub{animation:cpSobe .6s cubic-bezier(.22,.8,.3,1) both}
+.cp-sub{animation-delay:.08s}
+.faixa{animation:cpSobe .7s cubic-bezier(.22,.8,.3,1) .12s both}
+.busca,.barra{animation:cpSobe .6s cubic-bezier(.22,.8,.3,1) .2s both}
+/* os cartões já têm a animação "entra"; aqui só escalonamos a entrada de um por um */
+#lista>*:nth-child(2){animation-delay:.05s}#lista>*:nth-child(3){animation-delay:.1s}#lista>*:nth-child(4){animation-delay:.15s}
+#lista>*:nth-child(5){animation-delay:.2s}#lista>*:nth-child(6){animation-delay:.25s}#lista>*:nth-child(7){animation-delay:.3s}
+#lista>*:nth-child(8){animation-delay:.35s}#lista>*:nth-child(n+9){animation-delay:.4s}
+html{scroll-behavior:smooth}
+
+
+/* ===== topo do cartão no estilo da caixinha dos filtros: céu, nuvens e ondinhas (sem o barquinho). A imagem da IA entra por cima do céu ===== */
+.cartao .foto{position:relative;display:block;aspect-ratio:16/11;font-size:0;border-radius:21px 21px 0 0;overflow:hidden;background:linear-gradient(180deg,#0f8b8d 0%,#2bb3b0 62%,#8fe0d8 100%)}
+.cartao .foto img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover}
+.cartao .foto .fsol{position:absolute;right:16%;top:14%;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d);box-shadow:0 0 0 6px rgba(255,214,102,.28),0 0 0 13px rgba(255,214,102,.14)}
+.cartao .foto .fnuv{position:absolute;height:10px;border-radius:999px;background:rgba(255,255,255,.9)}
+.cartao .foto .fnuv::before{content:"";position:absolute;left:7px;bottom:4px;width:13px;height:13px;border-radius:50%;background:inherit}
+.cartao .foto .fnuv.n1{left:12%;top:24%;width:42px}
+.cartao .foto .fnuv.n2{left:46%;top:46%;width:30px;opacity:.75}
+.cartao .foto .fonda{position:absolute;left:0;right:0;bottom:-1px;height:16px;z-index:2;background:#fff;-webkit-mask:radial-gradient(10px 8px at 10px 0,transparent 98%,#000) 0 0/20px 100% repeat-x;mask:radial-gradient(10px 8px at 10px 0,transparent 98%,#000) 0 0/20px 100% repeat-x}
+.cartao .cor,.cartao .selo{z-index:3}
+.cartao .corpo{padding-top:6px}
+/* banner mais fino e mais calmo */
+.fx-slide{height:clamp(150px,38vw,176px);padding:12px 18px 26px}
+.fx-trilho{transition:transform 2.4s cubic-bezier(.45,.05,.25,1)}
+.fx-tx h2{font-size:clamp(1.25rem,6vw,1.65rem)}
+.fx-tx p{margin-top:5px;font-size:.8rem;line-height:1.25}
+.fx-cena{transform:scale(.74);transform-origin:right center}
+.fx-slide.cor-p .fx-tx h2{font-size:clamp(1rem,4.6vw,1.3rem)}
+.fx-slide.cor-p .fx-logo{margin-bottom:4px;padding:5px 12px}
+.fx-pts{bottom:7px}
+
+/* banner ocupa quase a largura toda da tela, mesmo em telas largas */
+.faixa{width:calc(100vw - 20px);max-width:none;margin-left:calc(50% - 50vw + 10px);margin-right:0}
+.fx-slide{height:clamp(150px,30vw,230px)}
+/* o banner estica até as bordas, mas texto e ilustrações ficam juntos no centro, numa área de até 520px */
+.fx-slide{padding-left:max(18px,calc(50% - 260px + 18px));padding-right:18px}
+.fx-cena{right:max(-18px,calc(50% - 260px - 18px));width:min(46%,240px)}
+.fx-tx{width:min(64%,320px)}
+@media (prefers-reduced-motion:reduce){.fx-trilho{transition:none}}
+/* banner mais perto do topo */
+.wrap{padding-top:4px}
+.faixa{margin-top:0}
+/* banner: em telas estreitas, conteúdo mais ao centro, longe das bordas */
+@media (max-width:520px){
+  .fx-slide{padding-left:30px;padding-right:30px}
+  .fx-tx{width:60%}
+  .fx-slide.cor-p .fx-tx{width:60%}
+  .fx-cena{right:10px;width:36%;transform:scale(.68);transform-origin:center right}
+  .fx-tx h2,.fx-tx p{overflow-wrap:break-word}
+}
+@media (max-width:360px){
+  .fx-slide{padding-left:26px;padding-right:26px}
+  .fx-cena{transform:scale(.6)}
+}
+/* etiquetas das fichas: nunca passam da borda, texto numa linha só, termina com reticências na borda */
+.cartao .corpo,.cartao .etqs{min-width:0;max-width:100%}
+.cartao .etq{display:block;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.cp-tit,.cp-sub,.faixa,.busca,.barra{animation:none}#lista>*{animation-delay:0s!important}html{scroll-behavior:auto}}
+
+/* ===== jogo de match ===== */
+.jogo{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:6px}
+.palco{position:relative;width:min(100%,400px);height:min(66vh,540px);min-height:440px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.jc{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;border:2px solid #cfe7e5;border-radius:26px;overflow:hidden;box-shadow:0 12px 28px rgba(15,139,141,.16);transition:transform .32s ease,opacity .3s;will-change:transform;touch-action:pan-y}
+.jc.drag{transition:none;cursor:grabbing}
+.jc[data-p="1"]{transform:translateY(12px) scale(.96)}
+.jc[data-p="2"]{transform:translateY(24px) scale(.92)}
+.jc[data-p="1"],.jc[data-p="2"]{pointer-events:none}
+.jc .foto{position:relative;flex:none;height:40%;overflow:hidden;background:linear-gradient(180deg,#0f8b8d 0%,#2bb3b0 62%,#8fe0d8 100%)}
+.jc .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none}
+.jc .fsol{position:absolute;right:16%;top:14%;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d);box-shadow:0 0 0 6px rgba(255,214,102,.28)}
+.jc .fnuv{position:absolute;height:10px;border-radius:999px;background:rgba(255,255,255,.9);left:12%;top:26%;width:44px}
+.jc .corpo{flex:1;min-height:0;padding:14px 18px 16px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.jc h2{margin:0;font:700 1.4rem/1.15 "Fredoka",system-ui,sans-serif;color:var(--ink)}
+.jc .etqs{display:flex;flex-wrap:wrap;gap:5px}
+.jc .desc{margin:2px 0 0;font-size:1rem;line-height:1.45;font-weight:600;color:#463d4f;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.jc .mini{margin-top:auto;font-size:.85rem;font-weight:700;color:var(--mut)}
+.jc .selo2{position:absolute;left:12px;top:12px;z-index:3;background:#ffc93c;color:#4a2f00;font-weight:800;font-size:.75rem;padding:5px 10px;border-radius:999px}
+.sel{position:absolute;top:20px;z-index:4;font:700 1.6rem "Fredoka",system-ui,sans-serif;padding:3px 14px;border:4px solid;border-radius:12px;opacity:0;background:rgba(255,255,255,.88)}
+.sQ{left:16px;color:#0f8b8d;border-color:#0f8b8d;transform:rotate(-12deg)}
+.sP{right:16px;color:#e8590c;border-color:#e8590c;transform:rotate(12deg)}
+.vazioJ{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;border:2.5px dashed #cfe7e5;border-radius:26px;background:#fff;font-weight:700;color:var(--mut)}
+.vazioJ b{font:700 1.3rem "Fredoka",system-ui,sans-serif;color:var(--ink)}
+.acoesJ{display:flex;align-items:center;gap:18px}
+.bj{border:0;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 6px 16px rgba(42,36,48,.16);transition:transform .15s}
+.bj:active{transform:scale(.9)}
+.bj svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bj.pula{width:68px;height:68px;color:#e8590c;border:3px solid #e8590c}
+.bj.quer{width:68px;height:68px;color:#fff;background:linear-gradient(135deg,#17a2a4,#0a5a5c)}
+.bj.quer svg{fill:currentColor;stroke:none;width:50%;height:50%}
+.bj.volta{width:46px;height:46px;color:#6b6275}
+.bj:disabled{opacity:.4}
+.verLista{border:2px solid var(--pri);background:#fff;color:#0b6f71;border-radius:999px;padding:11px 20px;font-weight:800}
+.verLista b{background:var(--pri2);color:#fff;border-radius:999px;padding:1px 9px;margin-left:6px}
+#listaM{position:fixed;inset:0;z-index:90;background:rgba(42,36,48,.5);display:flex;align-items:flex-end;justify-content:center}
+#listaM[hidden]{display:none}
+.folha{width:min(100%,560px);max-height:82vh;background:var(--bg);border-radius:26px 26px 0 0;display:flex;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.folha h2{margin:0 0 10px;font:700 1.3rem "Fredoka",system-ui,sans-serif}
+.folha ul{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.folha li{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid #efe4d3;border-radius:16px;padding:10px 12px}
+.folha li div{flex:1;min-width:0}.folha li b{display:block;font-weight:800}.folha li small{color:var(--mut);font-weight:700}
+.folha li button{border:0;background:#fdece0;color:#e8590c;border-radius:50%;width:34px;height:34px;font-weight:800}
+.folha .fim{display:flex;gap:8px;margin-top:12px}
+@media (prefers-reduced-motion:reduce){.jc{transition:none}}
+
+/* ===== modo aplicativo: tela cheia, sem cabeçalho de site ===== */
+html,body{height:100%;overscroll-behavior:none}
+body{background:#fdf7ee;overflow:hidden}
+.cp-ceu,.cp-topo,.wrap,.linha,.ativos{display:none!important}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:#fdf7ee}
+.topoA{flex:none;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 6px;min-height:52px}
+.topoA .marca{font:700 1.45rem "Fredoka",system-ui,sans-serif;color:#0f8b8d;letter-spacing:.2px}
+.topoA .marca i{font-style:normal;color:#e8590c}
+.telas{flex:1;min-height:0;position:relative}
+.tela{position:absolute;inset:0;display:none;flex-direction:column}
+.tela.on{display:flex}
+/* tela do jogo */
+#tJogo .palco{flex:1;width:min(100%,430px);height:auto;min-height:0;margin:4px auto 0;padding:0 14px}
+#tJogo .jogo{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0;gap:0}
+#tJogo .palco{position:relative}
+.jc{inset:0 14px;border:0;border-radius:30px;box-shadow:0 14px 34px rgba(15,60,62,.22)}
+.jc .foto{height:46%}
+.jc .corpo{padding:16px 20px 18px;gap:8px}
+.jc h2{font-size:1.55rem}
+.jc .desc{font-size:1.05rem;-webkit-line-clamp:5}
+.acoesJ{flex:none;justify-content:center;gap:22px;padding:14px 0 12px}
+.bj.pula,.bj.quer{width:74px;height:74px}
+.bj.volta{width:50px;height:50px}
+/* barra de abas embaixo */
+.abas{flex:none;display:flex;background:#fff;border-top:1.5px solid #efe4d3;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px)}
+.abas button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:#9a90a4;font:700 .72rem "Nunito",system-ui,sans-serif;padding:6px 0;position:relative}
+.abas button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.abas button.on{color:#0f8b8d}
+.abas button.on svg{stroke-width:2.6}
+.abas .nb{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e8590c;color:#fff;font-size:.68rem;font-weight:800;display:grid;place-items:center}
+.abas .nb:empty,.abas .nb[data-n="0"]{display:none}
+/* tela da lista (corações) */
+.cabL{flex:none;display:flex;align-items:center;gap:10px;padding:6px 16px 10px}
+.cabL h1{flex:1;margin:0;font:700 1.5rem "Fredoka",system-ui,sans-serif;color:#2a2430}
+.bFil{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:999px;border:2px solid #0f8b8d;background:#e3f3f2;color:#0b6f71;font-weight:800}
+.bFil svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bFil .nF{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e8590c;color:#fff;font-size:.74rem;font-weight:800;place-items:center}
+.bFil .nF.on{display:grid}
+.ativosL{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 16px}
+.ativosL:empty{display:none}
+.ativosL button{display:inline-flex;gap:6px;border:0;background:#0f8b8d;color:#fff;border-radius:999px;padding:5px 10px;font-weight:700;font-size:.78rem}
+.corpoL{flex:1;min-height:0;overflow:auto;padding:6px 14px 18px;-webkit-overflow-scrolling:touch}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mc{position:relative;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 6px 16px rgba(15,60,62,.12);display:flex;flex-direction:column}
+.mc .ft{position:relative;aspect-ratio:1/1;background:linear-gradient(180deg,#0f8b8d 0%,#2bb3b0 62%,#8fe0d8 100%);overflow:hidden}
+.mc .ft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mc .ft::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(20,10,30,.62))}
+.mc .tt{position:absolute;left:10px;right:10px;bottom:9px;z-index:2;color:#fff;font:700 1rem/1.15 "Fredoka",system-ui,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mc .sub{padding:8px 10px 10px;font-size:.78rem;font-weight:700;color:#6b6275;line-height:1.3}
+.mc .rm{position:absolute;right:8px;top:8px;z-index:3;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#e8590c;font-weight:800}
+.vazioL{margin:40px 10px;text-align:center;color:#6b6275;font-weight:700;display:flex;flex-direction:column;gap:8px;align-items:center}
+.vazioL b{font:700 1.3rem "Fredoka",system-ui,sans-serif;color:#2a2430}
+.rodL{flex:none;display:flex;gap:8px;padding:8px 14px 10px}
+.rodL .btn{padding:12px 14px}
+/* tela do menu (Mais) */
+.listaMenu{padding:6px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.listaMenu a,.listaMenu button{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:0;border-radius:18px;background:#fff;color:#2a2430;font:600 1.05rem "Fredoka",system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(15,60,62,.08);text-align:left}
+.listaMenu small{display:block;font:700 .78rem "Nunito",system-ui,sans-serif;color:#6b6275}
+/* o painel de filtros agora fica por cima do app */
+#painelF{z-index:120}
+#toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.cm-caixa{display:none!important}
+
+/* ===== cartinha do jogo: informações breves ===== */
+.jc .foto{height:36%}
+.jc .corpo{gap:6px}
+.jc .desc{-webkit-line-clamp:3;line-clamp:3;font-size:.98rem;flex:none}
+.jc .etqs{flex:none}
+.jc .etq{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.jc .infs{flex:none}
+.jc .inf{font-size:.86rem}
+.jc .inf svg{width:16px;height:16px}
+.jc .rodJ{margin-top:auto;flex:none;font-size:.85rem;font-weight:800;color:#d6336c}
+@media(max-height:720px){.jc .foto{height:26%}.jc h2{font-size:1.3rem}.jc .desc{-webkit-line-clamp:2;line-clamp:2;font-size:.9rem}.jc .inf{font-size:.78rem}.acoesJ{padding:8px 0}.bj.pula,.bj.quer{width:62px;height:62px}}
+@media(max-height:620px){.jc .foto{height:18%}.jc .etqs{display:none}}
+
+/* ===== tela inicial do jogo: o que você procura hoje? ===== */
+#intro{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;overflow:auto;padding:8px 18px 18px;background:#fdf7ee;-webkit-overflow-scrolling:touch}
+#intro.on{display:flex}
+#intro>*{flex-shrink:0;width:100%;max-width:520px;align-self:center}
+#intro .iq{margin:6px 0 4px;font:700 1.6rem/1.1 "Fredoka",system-ui,sans-serif;color:#0f8b8d;text-align:center}
+#intro .iq span{color:#e8590c}
+#intro .is{margin:0 0 14px;text-align:center;font-weight:700;font-size:.92rem;color:#6b6275}
+#intro .ibusca{margin:0 0 14px}
+#intro .ibusca input{width:100%;height:52px;padding:0 16px;border-radius:999px;border:2px solid #cfe7e5;background:#fff;font:700 1rem "Nunito",system-ui,sans-serif;color:#2a2430;box-shadow:0 3px 10px rgba(15,139,141,.08)}
+#intro .ibusca input:focus{outline:none;border-color:#0f8b8d;box-shadow:0 0 0 4px #e3f3f2}
+#intro h3{margin:10px 0 8px;font:600 1rem "Fredoka",system-ui,sans-serif;color:#0a5a5c}
+#intro .ichips{display:flex;flex-wrap:wrap;gap:8px}
+#intro .ichip{border:1.5px solid #bcdcd9;background:#fff;color:#0b6f71;font:800 .9rem/1.2 "Nunito",system-ui,sans-serif;padding:9px 14px;border-radius:999px;transition:background .2s,color .2s,transform .15s}
+#intro .ichip:active{transform:scale(.94)}
+#intro .ichip.on{background:#0f8b8d;border-color:#0f8b8d;color:#fff}
+#intro .ichip.on::before{content:"✓ "}
+#intro .iturmas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#intro .iturmas .ichip{text-align:center;padding:11px 4px;font-family:"Fredoka",system-ui,sans-serif;font-weight:600}
+#intro .ifim{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:8px}
+#intro .ifim .btn{flex:none;min-height:56px;font:700 1.1rem "Fredoka",system-ui,sans-serif;width:100%}
+#intro .ifim small{text-align:center;color:#6b6275;font-weight:700}
+.muda{flex:none;border:2px solid #0f8b8d;background:#fff;color:#0b6f71;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.8rem;align-self:center;margin:0 0 4px}
+
+</style></head>
+<body>
+<div id="app">
+  <header class="topoA"><span class="marca">Colabora, <i>Prof</i></span></header>
+  <div class="telas">
+    <section class="tela on" id="tJogo" aria-label="Jogo de match">
+      <div id="intro" class="on">
+        <h2 class="iq">Professor, o que você procura <span>hoje</span>?</h2>
+        <p class="is">Escreva ou toque nos atalhos. Se não escolher nada, vem tudo.</p>
+        <div class="ibusca"><input id="iTexto" type="search" enterkeyhint="go" aria-label="O que você procura" placeholder="Ex.: brincadeira com bolas" autocomplete="off"></div>
+        <h3>Atalhos</h3>
+        <div class="ichips" id="iAtalhos"></div>
+        <h3>Qual é a turma?</h3>
+        <div class="iturmas" id="iTurmas"></div>
+        <div class="ifim">
+          <button type="button" class="btn" id="iVai">Começar</button>
+          <small id="iInfo"></small>
+        </div>
+      </div>
+      <div class="jogo" id="jogo">
+        <button type="button" class="muda" id="bMuda">Mudar o que procuro</button>
+        <div class="palco" id="palco"></div>
+        <div class="acoesJ">
+          <button type="button" class="bj pula" id="bPula" aria-label="Pular esta atividade"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button type="button" class="bj volta" id="bVolta" aria-label="Voltar para a anterior"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+          <button type="button" class="bj quer" id="bQuer" aria-label="Quero esta atividade"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.8 4.5 6.4 4.5c2.1 0 3.7 1.1 5.6 3.2 1.9-2.1 3.5-3.2 5.6-3.2 3.6 0 5.5 3.7 4 7.2C19.5 16.4 12 21 12 21Z"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="tLista" aria-label="Minha lista">
+      <div class="cabL"><h1>Minha lista</h1>
+        <button type="button" class="bFil" id="abaF" aria-expanded="false" aria-controls="painelF" aria-label="Filtros"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Filtros<span class="nF" id="nF">0</span></button>
+      </div>
+      <div class="ativosL" id="ativos"></div>
+      <div class="corpoL"><div class="grade" id="grade"></div></div>
+      <div class="rodL"><button type="button" class="btn sec" id="limpaM">Limpar tudo</button><button type="button" class="btn" id="copiaM">Copiar lista</button></div>
+    </section>
+    <section class="tela" id="tMais" aria-label="Mais">
+      <div class="cabL"><h1>Mais</h1></div>
+      <div class="listaMenu">
+        <a href="buscar.html"><span>Buscar atividade<small>Ver todas as fichas em lista</small></span></a>
+        <a href="enviar.html"><span>Enviar atividade<small>Compartilhe uma ficha com os colegas</small></span></a>
+        <a href="index.html"><span>Início<small>Voltar para o Colabora, Prof</small></span></a>
+        <button type="button" id="reve"><span>Rever as que pulei<small>Elas voltam para a fila</small></span></button>
+      </div>
+    </section>
+  </div>
+  <nav class="abas" aria-label="Abas do aplicativo">
+    <button type="button" class="on" data-aba="tJogo"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h4"/></svg>Jogar</button>
+    <button type="button" data-aba="tLista"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.8 4.5 6.4 4.5c2.1 0 3.7 1.1 5.6 3.2 1.9-2.1 3.5-3.2 5.6-3.2 3.6 0 5.5 3.7 4 7.2C19.5 16.4 12 21 12 21Z"/></svg>Minha lista<span class="nb" id="nMatch" data-n="0"></span></button>
+    <button type="button" data-aba="tMais"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mais</button>
+  </nav>
+</div>
+<section class="painelF" id="painelF" hidden role="dialog" aria-modal="true" aria-label="Filtros"><div class="jan" id="janF"><div class="ceu" aria-hidden="true"><span class="sol"></span><span class="nuv nv1"></span><span class="nuv nv2"></span><div class="tit"><span class="selo"><i>&#9733;</i>Encontre sua atividade</span></div><span class="barco"><svg viewBox="0 0 74 62" aria-hidden="true"><path d="M37 4V40" stroke="#6b4a2f" stroke-width="2.4" stroke-linecap="round"/><path d="M39 6C52 14 58 26 59 38H39Z" fill="#fff"/><path d="M35 12C26 20 21 29 20 38H35Z" fill="#ffe3cc"/><path class="bandeirinha" d="M37 4l12 4-12 4Z" fill="#ffc83d"/><path d="M8 40H66L58 54Q57 56 54 56H20Q17 56 16 54Z" fill="#e8590c"/><path d="M10 44H64" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><circle cx="26" cy="49" r="2.2" fill="#fff3b0"/><circle cx="37" cy="49" r="2.2" fill="#fff3b0"/><circle cx="48" cy="49" r="2.2" fill="#fff3b0"/></svg></span><span class="onda"></span></div><button type="button" class="fechaJ" id="fechaJ" aria-label="Fechar filtros"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="corpoJ" id="corpoJ"><h2 class="pergunta up" style="--d:.1s">O que você quer fazer <span>hoje</span> com a turma?</h2><p class="sub up" style="--d:.16s" id="cabInfo">Toque para escolher</p><ol class="trilhaF" id="trilhaF"><li class="gF g-turma up" style="--d:0.32s"><div class="gcab"><span class="gno"><b>1</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></span><h3>Qual é a turma?<small>Pode escolher mais de uma</small></h3></div><div class="cx"><div class="chips" id="fTurma"></div></div></li><li class="gF g-cl up" style="--d:0.39s"><div class="gcab"><span class="gno"><b>2</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg></span><h3>Como classificar?<small id="dicaCl">Pela BNCC da Educação Infantil</small></h3></div><div class="cx"><div class="troca" id="troca" data-modo="ca"><span class="polegar"></span><button type="button" class="opc on" data-modo="ca">Campos de experiência</button><button type="button" class="opc" data-modo="un">Unidades temáticas</button></div><div class="chips" id="fCa"></div><div class="chips" id="fUn" hidden></div></div></li></ol><details class="maisF up" style="--d:.55s" id="maisF"><summary><svg viewBox="0 0 24 24" fill="none" stroke="#e8590c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Mais opções: tempo, espaço, tipo<span class="qtd" id="qtdMais">0</span><em>&#9662;</em></summary><div class="dentro"><ul class="trilhaF2"><li class="gF g-tempo"><div class="gcab"><h3>Tempo da atividade</h3></div><div class="cx"><div class="chips" id="fTempo"></div></div></li><li class="gF g-local"><div class="gcab"><h3>Espaço</h3></div><div class="cx"><div class="chips" id="fLocal"></div></div></li><li class="gF g-tipo"><div class="gcab"><h3>Tipo</h3></div><div class="cx"><div class="chips" id="fTipo"></div></div></li><li class="gF g-ord"><div class="gcab"><h3>Ordenar por</h3></div><div class="cx"><div class="chips" id="fOrd"></div><select class="ordem" id="ordem" hidden aria-hidden="true" tabindex="-1"><option value="curtidas">Mais curtidas</option><option value="recentes">Mais recentes</option></select></div></li></ul></div></details></div><div class="acoesF"><button type="button" class="btn sec" id="limpaF">Limpar</button><button type="button" class="btn" id="aplicaF">Ver <b id="nVer">0</b> atividades</button></div></div></section>
+<div id="toast"></div>
+<script>
+/* ---- ligação com o Firebase ----
+   Esta promessa faz ele ESPERAR: o módulo resolve true quando a conexão está pronta, ou false se não conseguiu.
+   Se nada acontecer em 10 s, desiste (false) para a página não ficar travada. */
+window.colaboraFbPronto=new Promise(function(r){ window.__colaboraFbOk=r; setTimeout(function(){ r(false); },10000); });
+</script>
+<script type="module">
+/* ---- ligação com o Firestore (mesmo projeto do index; o login é compartilhado entre as páginas) ----
+   Fichas: coleção "atividades". Denúncias: coleção "denuncias", UM documento por pessoa e por ficha (id = fichaId + "__" + uid),
+   assim a mesma pessoa não conta duas vezes, mesmo de aparelhos diferentes. A ficha NÃO é apagada: com 3 denúncias ela só sai da vitrine. */
+(async function(){
+ try{
+  var cfg; try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){ console.error('firebase-config.js não carregou',e); window.__colaboraFbOk(false); return; }
+  if(!cfg||!cfg.apiKey||!cfg.projectId){ console.error('firebase-config.js sem apiKey/projectId'); window.__colaboraFbOk(false); return; }
+  var G='https://www.gstatic.com/firebasejs/10.12.2/';
+  var appMod=await import(G+'firebase-app.js'), authMod=await import(G+'firebase-auth.js'), fs=await import(G+'firebase-firestore.js');
+  var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
+  var auth=authMod.getAuth(app), db=fs.getFirestore(app);
+  function uid(){ return auth.currentUser?auth.currentUser.uid:''; }
+  function mail(){ return auth.currentUser?String(auth.currentUser.email||'').toLowerCase():''; }
+  window.colaboraUid=uid;
+
+  /* todas as fichas */
+  window.colaboraLeFichas=function(){
+    return fs.getDocsFromServer(fs.collection(db,'atividades')).then(function(q){
+      var l=[]; q.forEach(function(d){ l.push(Object.assign({id:d.id},d.data())); }); return l;
+    });
+  };
+  /* quais fichas ESTA pessoa já denunciou */
+  window.colaboraMinhasDenuncias=function(){
+    if(!uid()) return Promise.resolve([]);
+    return fs.getDocs(fs.query(fs.collection(db,'denuncias'),fs.where('uid','==',uid()))).then(function(q){
+      var l=[]; q.forEach(function(d){ l.push(String(d.data().fichaId||'')); }); return l;
+    });
+  };
+  /* denunciar: grava o documento da denúncia e soma 1 no contador da ficha */
+  window.colaboraDenuncia=function(fichaId,titulo){
+    if(!uid()) return Promise.reject(new Error('sem-login'));
+    return fs.setDoc(fs.doc(db,'denuncias',fichaId+'__'+uid()),{fichaId:fichaId,titulo:String(titulo||''),uid:uid(),email:mail(),criadoEm:fs.serverTimestamp()})
+      .then(function(){ return fs.updateDoc(fs.doc(db,'atividades',fichaId),{denuncias:fs.increment(1)}); });
+  };
+  /* desmarcar a própria denúncia: apaga o documento e tira 1 do contador */
+  window.colaboraDesmarcaDenuncia=function(fichaId){
+    if(!uid()) return Promise.reject(new Error('sem-login'));
+    return fs.deleteDoc(fs.doc(db,'denuncias',fichaId+'__'+uid()))
+      .then(function(){ return fs.updateDoc(fs.doc(db,'atividades',fichaId),{denuncias:fs.increment(-1)}); });
+  };
+  /* curtir / descurtir: soma ou tira 1 do contador da ficha */
+  window.colaboraCurte=function(fichaId,delta){
+    return fs.updateDoc(fs.doc(db,'atividades',fichaId),{curtidas:fs.increment(delta>0?1:-1)});
+  };
+  /* ---- variações (chat da ficha): coleção "variacoes". Cada mensagem = um documento. 
+     Cada denúncia = um documento em "denuncias_variacoes" (id = mensagemId + "__" + uid), assim ninguém conta duas vezes.
+     Com 3 denúncias a mensagem some da conversa (o documento fica guardado; o administrador decide). ---- */
+  function nomeProf(){
+    var u=auth.currentUser; if(!u) return '';
+    var n=String(u.displayName||'').trim();
+    if(!n) n=String(u.email||'').split('@')[0];
+    return n||'Professor';
+  }
+  window.colaboraNomeProf=nomeProf;
+  window.colaboraLeVariacoes=function(fichaId){
+    return fs.getDocsFromServer(fs.query(fs.collection(db,'variacoes'),fs.where('fichaId','==',fichaId))).then(function(q){
+      var l=[]; q.forEach(function(d){ l.push(Object.assign({id:d.id},d.data())); });
+      l.sort(function(a,b){ var x=a.criadoEm&&a.criadoEm.toMillis?a.criadoEm.toMillis():0, y=b.criadoEm&&b.criadoEm.toMillis?b.criadoEm.toMillis():0; return x-y; });
+      return l;
+    });
+  };
+  window.colaboraEnviaVariacao=function(fichaId,texto){
+    if(!uid()) return Promise.reject(new Error('sem-login'));
+    return fs.addDoc(fs.collection(db,'variacoes'),{fichaId:fichaId,texto:String(texto||'').slice(0,500),uid:uid(),nome:nomeProf(),denuncias:0,criadoEm:fs.serverTimestamp()})
+      .then(function(r){ return r.id; });
+  };
+  window.colaboraMinhasDenunciasVar=function(fichaId){
+    if(!uid()) return Promise.resolve([]);
+    return fs.getDocs(fs.query(fs.collection(db,'denuncias_variacoes'),fs.where('uid','==',uid()),fs.where('fichaId','==',fichaId))).then(function(q){
+      var l=[]; q.forEach(function(d){ l.push(String(d.data().varId||'')); }); return l;
+    });
+  };
+  window.colaboraDenunciaVar=function(fichaId,varId){
+    if(!uid()) return Promise.reject(new Error('sem-login'));
+    return fs.setDoc(fs.doc(db,'denuncias_variacoes',varId+'__'+uid()),{varId:varId,fichaId:fichaId,uid:uid(),email:mail(),criadoEm:fs.serverTimestamp()})
+      .then(function(){ return fs.updateDoc(fs.doc(db,'variacoes',varId),{denuncias:fs.increment(1)}); });
+  };
+  window.colaboraDesmarcaDenunciaVar=function(varId){
+    if(!uid()) return Promise.reject(new Error('sem-login'));
+    return fs.deleteDoc(fs.doc(db,'denuncias_variacoes',varId+'__'+uid()))
+      .then(function(){ return fs.updateDoc(fs.doc(db,'variacoes',varId),{denuncias:fs.increment(-1)}); });
+  };
+  /* só agora, com todas as funções definidas, espera o Firebase dizer quem está logado
+     (o login fica guardado no navegador e vale para todas as páginas do site) e libera o script principal */
+  var off=null; off=authMod.onAuthStateChanged(auth,function(){ try{ if(off) off(); }catch(e){} window.__colaboraFbOk(true); });
+ }catch(e){ console.error('Falha ao ligar no Firebase',e); window.__colaboraFbOk(false); }
+})();
+</script>
+<script>
+/* ===== dados fixos (iguais aos do enviar) ===== */
+const TU=["Berçário","Infantil 1","Infantil 2","Infantil 3","Infantil 4","Infantil 5"];
+const UN=["Brincadeiras e jogos","Esportes","Ginásticas","Danças","Lutas","Práticas corporais de aventura"];
+const CA=["O eu, o outro e o nós","Corpo, gestos e movimentos","Traços, sons, cores e formas","Escuta, fala, pensamento e imaginação","Espaços, tempos, quantidades, relações e transformações"];
+const TEMPOS=["10 min","15 min","20 min","25 min","30 min","Mais de 30 min"];
+const LOCAIS=["Dentro da sala de referência","Fora da sala de referência"];
+const TIPOS=["Atividade única","Sequência didática"];
+const POR_PAGINA=12; /* 12 cartões por página (6 linhas de 2) */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),3000)}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+
+let TODAS=[],ITENS=[],pagina=1,rascF=null,FB_ERRO=false,SEM_LOGIN=false;
+const F={turma:new Set(),un:new Set(),ca:new Set(),tempo:new Set(),local:new Set(),tipo:new Set()};
+const DEN=new Set(ls("cp_denuncias")||[]);
+/* ===== leitura das fichas (só do Firebase; fichas guardadas no aparelho só aparecem se NÃO houver conexão) ===== */
+async function lerFichas(){
+  FB_ERRO=false;SEM_LOGIN=false;
+  try{
+    const ok=window.colaboraFbPronto?await window.colaboraFbPronto:false;
+    if(!ok||!window.colaboraLeFichas)throw new Error("sem-firebase");
+    if(!(window.colaboraUid&&window.colaboraUid())){SEM_LOGIN=true;return []}
+    return await window.colaboraLeFichas();
+  }catch(e){
+    console.error("Não consegui ler as fichas",e);
+    FB_ERRO=true;
+    return ls("cp_acts")||[];
+  }
+}
+
+/* ===== agrupa sequências didáticas em um item só ===== */
+function agrupa(fichas){
+  const porSeq=new Map(),out=[];
+  fichas.forEach(f=>{
+    if(f.seq){
+      if(!porSeq.has(f.seq)){const it={seq:true,id:f.seq,encontros:[]};porSeq.set(f.seq,it);out.push(it)}
+      porSeq.get(f.seq).encontros.push(f);
+    }else out.push({seq:false,id:f.id,encontros:[f]});
+  });
+  out.forEach(it=>{
+    it.encontros.sort((a,b)=>(a.seqN||0)-(b.seqN||0));
+    it.capa=it.encontros[0];
+    it.curtidas=it.encontros.reduce((s,e)=>s+(+e.curtidas||0),0);
+    it.t=Math.max.apply(null,it.encontros.map(e=>+e.t||0));
+  });
+  return out;
+}
+
+/* ===== busca + filtros ===== */
+function texto(it){
+  return norm(it.encontros.map(e=>[e.titulo,e.descricao,e.como,e.materiais,e.autor].join(" ")).join(" "));
+}
+function passa(it){
+  const q=norm(($("#q")?$("#q").value:"").trim());
+  if(q&&!q.split(/\s+/).every(p=>texto(it).includes(p)))return false;
+  const c=it.capa,es=it.encontros;
+  const algum=(fn)=>es.some(fn);
+  if(F.turma.size&&!algum(e=>(e.turmas||[]).some(t=>F.turma.has(t))))return false;
+  if(F.un.size&&!algum(e=>F.un.has(e.unidade)))return false;
+  if(F.ca.size&&!algum(e=>F.ca.has(e.campo)))return false;
+  if(F.tempo.size&&!algum(e=>F.tempo.has(e.tempo)))return false;
+  if(F.local.size&&!algum(e=>F.local.has(e.espaco||e.local)))return false;
+  if(F.tipo.size){const t=it.seq?"Sequência didática":"Atividade única";if(!F.tipo.has(t))return false}
+  return true;
+}
+function ordena(a){
+  const m=$("#ordem").value;
+  if(m==="recentes")return a.sort((x,y)=>y.t-x.t);
+  return a.sort((x,y)=>(y.curtidas-x.curtidas)||(y.t-x.t)); /* mais curtidas; empate: a mais nova primeiro */
+}
+function nFiltros(){return Object.values(F).reduce((s,x)=>s+x.size,0)}
+/* ===== abinha de filtros ===== */
+function chips(id,lista,k){
+  $(id).innerHTML=lista.map(v=>'<button type="button" class="chip'+(rascF[k].has(v)?' on':'')+'" data-k="'+k+'" data-v="'+esc(v)+'" aria-pressed="'+rascF[k].has(v)+'">'+esc(v)+'</button>').join("");
+}
+function desenhaPainel(){
+  chips("#fTurma",TU,"turma");chips("#fUn",UN,"un");chips("#fCa",CA,"ca");
+  chips("#fTempo",TEMPOS,"tempo");chips("#fLocal",["Dentro da sala de referência","Pátio","Quadra","Área externa","Outro espaço"],"local");chips("#fTipo",TIPOS,"tipo");
+  desenhaOrdem();
+  contaGrupos();
+}
+/* ordenar por: duas bolinhas, uma de cada vez (a caixa escondida guarda o valor) */
+function desenhaOrdem(){
+  const v=$("#ordem").value;
+  $("#fOrd").innerHTML=[["curtidas","Mais curtidas"],["recentes","Mais recentes"]].map(o=>'<button type="button" class="chip'+(v===o[0]?' on':'')+'" data-k="ord" data-v="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>').join("");
+}
+$("#fOrd").addEventListener("click",e=>{
+  const c=e.target.closest(".chip");if(!c)return;
+  $("#ordem").value=c.dataset.v;desenhaOrdem();
+  const n=$("#fOrd").querySelector(".chip.on");n.classList.add("pop");
+  pagina=1;desenha();
+});
+/* quantas atividades aparecem com as escolhas atuais do painel */
+function passaCom(it,sel){
+  const salvo=Object.assign({},F);
+  Object.keys(F).forEach(k=>F[k]=sel[k]);
+  const ok=passa(it);
+  Object.keys(F).forEach(k=>F[k]=salvo[k]);
+  return ok;
+}
+function contaGrupos(){
+  if(!rascF)return;
+  const n=ITENS.filter(it=>passaCom(it,rascF)).length;
+  $("#nVer").textContent=n;
+  const bt=$("#aplicaF");bt.disabled=false;
+  bt.innerHTML='Ver <b id="nVer">'+n+'</b> '+(n===1?'atividade':'atividades');
+  const tot=Object.values(rascF).reduce((s,x)=>s+x.size,0);
+  $("#cabInfo").innerHTML=tot?('<b>'+tot+'</b> '+(tot===1?'filtro escolhido':'filtros escolhidos')):'Toque nas opções para achar o que combina com o seu dia';
+  document.querySelector(".g-turma").classList.toggle("fez",rascF.turma.size>0);document.querySelector(".g-cl").classList.toggle("fez",rascF.un.size+rascF.ca.size>0);
+  const feitos=document.querySelectorAll("#trilhaF .gF.fez").length;
+  const tr=$("#trilhaF");if(tr){const h=tr.getBoundingClientRect().height-57;tr.style.setProperty("--prog",Math.max(0,Math.min(h,h*feitos/2))+"px")}
+  const extra=rascF.tempo.size+rascF.local.size+rascF.tipo.size;
+  const qm=$("#qtdMais");if(qm){qm.textContent=extra;qm.classList.toggle("on",extra>0)}
+}
+/* a lista de trás se mexe enquanto o professor escolhe (sem fechar o painel) */
+function aoVivo(){
+  const salvo=Object.assign({},F);
+  Object.keys(F).forEach(k=>F[k]=new Set(rascF[k]));
+  pagina=1;desenha();
+  Object.keys(F).forEach(k=>F[k]=salvo[k]);
+  contaGrupos();
+}
+function abrePainel(){
+  rascF={};Object.keys(F).forEach(k=>rascF[k]=new Set(F[k]));
+  $("#troca").dataset.modo=(rascF.un.size&&!rascF.ca.size)?"un":"ca";pintaModo();
+  desenhaPainel();$("#painelF").hidden=false;document.body.classList.add("travado");$("#abaF").setAttribute("aria-expanded","true");$("#abaF").classList.add("aberto");$("#corpoJ").scrollTop=0;
+}
+function fechaPainel(){
+  $("#painelF").hidden=true;document.body.classList.remove("travado");$("#abaF").setAttribute("aria-expanded","false");$("#abaF").classList.remove("aberto");
+}
+$("#abaF").onclick=()=>{if($("#painelF").hidden)abrePainel();else{fechaPainel();desenha()}};
+$("#painelF").addEventListener("click",e=>{
+  const c=e.target.closest(".chip");if(!c||c.dataset.k==="ord")return;
+  const s=rascF[c.dataset.k],v=c.dataset.v;
+  s.has(v)?s.delete(v):s.add(v);
+  c.classList.toggle("on",s.has(v));c.setAttribute("aria-pressed",s.has(v));
+  c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");
+  aoVivo();
+});
+/* escolher entre campos de experiência OU unidades temáticas (nunca os dois) */
+function pintaModo(){
+  const m=$("#troca").dataset.modo;
+  $("#troca").querySelectorAll(".opc").forEach(b=>b.classList.toggle("on",b.dataset.modo===m));
+  $("#fCa").hidden=m!=="ca";$("#fUn").hidden=m!=="un";
+  $("#dicaCl").textContent=m==="ca"?"Pela BNCC da Educação Infantil":"O conteúdo da Educação Física";
+}
+$("#troca").addEventListener("click",e=>{
+  const b=e.target.closest(".opc");if(!b)return;
+  const m=b.dataset.modo,t=$("#troca");if(t.dataset.modo===m)return;
+  t.dataset.modo=m;rascF[m==="ca"?"un":"ca"]=new Set();
+  pintaModo();desenhaPainel();aoVivo();
+});
+$("#aplicaF").onclick=()=>{
+  Object.keys(F).forEach(k=>F[k]=new Set(rascF[k]));
+  pagina=1;fechaPainel();desenha();
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+$("#limpaF").onclick=()=>{Object.keys(rascF).forEach(k=>rascF[k]=new Set());desenhaPainel();aoVivo()};
+
+/* fechar a janela de filtros: X, toque no fundo fosco ou Esc (a lista volta aos filtros já aplicados) */
+function fechaSemAplicar(){if(!$("#painelF").hidden){fechaPainel();desenha()}}
+$("#fechaJ").onclick=fechaSemAplicar;
+$("#painelF").addEventListener("click",e=>{if(e.target.id==="painelF")fechaSemAplicar()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#painelF").hidden)fechaSemAplicar()});
+$("#ativos").onclick=e=>{const b=e.target.closest("button");if(!b)return;F[b.dataset.k].delete(b.dataset.v);desenhaLista()};
+
+$("#ordem").onchange=()=>{desenhaLista()};
+/* ===== tela inicial: o que você procura hoje? ===== */
+const ATALHOS=[
+  ["Bolas","bola"],["Ginástica","ginastica"],["Dança","danca musica"],["Corda","corda"],
+  ["Sem material","nenhum"],["Lutas","luta"],["Aventura","trilha"],["Cantigas","ciranda cantiga"]
+];
+const P={texto:"",atalhos:new Set(),turmas:new Set()};
+function desenhaIntro(){
+  $("#iAtalhos").innerHTML=ATALHOS.map(a=>'<button type="button" class="ichip'+(P.atalhos.has(a[0])?' on':'')+'" data-a="'+esc(a[0])+'">'+esc(a[0])+'</button>').join("");
+  $("#iTurmas").innerHTML=TU.map(t=>'<button type="button" class="ichip'+(P.turmas.has(t)?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join("");
+  const n=ITENS.filter(passaPergunta).length;
+  $("#iInfo").textContent=n+(n===1?" atividade combina":" atividades combinam");
+}
+/* uma atividade passa se combina com o texto, com os atalhos (qualquer um) e com a turma */
+function passaPergunta(it){
+  const t=texto(it);
+  const q=norm(P.texto.trim());
+  if(q&&!q.split(/\s+/).every(p=>t.includes(p)))return false;
+  if(P.atalhos.size){
+    const ok=[...P.atalhos].some(nome=>{
+      const a=ATALHOS.find(x=>x[0]===nome);
+      const un=it.encontros.some(e=>norm(e.unidade).includes(norm(nome)));
+      if(nome==="Sem material"&&it.encontros.some(e=>!e.materiais))return true;
+      return un||a[1].split(" ").some(p=>t.includes(p));
+    });
+    if(!ok)return false;
+  }
+  if(P.turmas.size&&!it.encontros.some(e=>(e.turmas||[]).some(x=>P.turmas.has(x))))return false;
+  return true;
+}
+function abreIntro(){$("#intro").classList.add("on");desenhaIntro()}
+function fechaIntro(){$("#intro").classList.remove("on")}
+$("#iAtalhos").addEventListener("click",e=>{const c=e.target.closest(".ichip");if(!c)return;const v=c.dataset.a;P.atalhos.has(v)?P.atalhos.delete(v):P.atalhos.add(v);desenhaIntro()});
+$("#iTurmas").addEventListener("click",e=>{const c=e.target.closest(".ichip");if(!c)return;const v=c.dataset.t;P.turmas.has(v)?P.turmas.delete(v):P.turmas.add(v);desenhaIntro()});
+$("#iTexto").addEventListener("input",e=>{P.texto=e.target.value;desenhaIntro()});
+$("#iVai").onclick=()=>{fechaIntro();desenhaJogo()};
+$("#iTexto").addEventListener("keydown",e=>{if(e.key==="Enter"){e.target.blur();$("#iVai").click()}});
+$("#bMuda").onclick=abreIntro;
+
+/* ===== o jogo de match ===== */
+const CH_MATCH="colaboraProf.match.v1",CH_VISTO="colaboraProf.match.vistos.v1";
+let MATCH=ls(CH_MATCH)||[],FILA=[],HIST=[];
+const VISTOS=new Set(ls(CH_VISTO)||[]);
+const salva=()=>{ls(CH_MATCH,MATCH);ls(CH_VISTO,[...VISTOS])};
+function carta(it,p){
+  const c=it.capa,turmas=[...new Set(it.encontros.flatMap(e=>e.turmas||[]))],loc=c.espaco||c.local;
+  const et=turmas.slice(0,3).map(t=>'<span class="etq t">'+esc(t)+'</span>').join("")+(turmas.length>3?'<span class="etq t">+'+(turmas.length-3)+'</span>':'')+[c.unidade,c.campo].filter(Boolean).map(t=>'<span class="etq">'+esc(t)+'</span>').join("");
+  const inf=[];
+  const tl=[c.tempo,loc].filter(Boolean).join(" · ");
+  if(tl)inf.push('<div class="inf"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 2.5V12l4.2 2.5.9-1.5-3.6-2.1V6.5H11z"/></svg><span><b>Tempo e espaço:</b> '+esc(tl)+'</span></div>');
+  const mats=[...new Set(it.encontros.map(e=>e.materiais).filter(Boolean))].join(", ");
+  inf.push('<div class="inf"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h8a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg><span><b>Materiais:</b> '+esc(mats||"Nenhum")+'</span></div>');
+  return '<article class="jc" data-p="'+p+'" data-id="'+esc(it.id)+'" aria-label="'+esc(c.titulo)+'">'+
+    '<span class="sel sQ">QUERO</span><span class="sel sP">PULAR</span>'+(it.seq?'<span class="selo2">Sequência · '+it.encontros.length+' encontros</span>':'')+
+    '<div class="foto"><span class="fsol"></span><span class="fnuv"></span>'+(c.imagem?'<img src="'+esc(c.imagem)+'" alt="">':'')+'</div>'+
+    '<div class="corpo"><h2>'+esc(c.titulo)+'</h2><div class="etqs">'+et+'</div><p class="desc">'+esc(c.descricao)+'</p>'+
+    '<div class="infs">'+inf.join("")+'</div>'+
+    '<div class="rodJ">♥ '+it.curtidas+(it.curtidas===1?' curtida':' curtidas')+(c.autor?' · por '+esc(c.autor):'')+'</div></div></article>';
+}
+/* o jogo mostra as atividades da busca da tela inicial que ainda não passaram */
+function desenhaJogo(){
+  FILA=ordena(ITENS.filter(passaPergunta)).filter(it=>!VISTOS.has(it.id));
+  let h;
+  if(FILA.length)h=FILA.slice(0,3).map((it,i)=>carta(it,i)).reverse().join("");
+  else{
+    const msg=!ITENS.length?(SEM_LOGIN?"Entre com a sua conta no início do site para ver as atividades.":(FB_ERRO?"Não consegui carregar as atividades agora. Confira a internet.":"Ainda não há atividades publicadas.")):"Acabaram as atividades desta busca. Toque em Mudar o que procuro.";
+    h='<div class="vazioJ"><b>'+(ITENS.length?"Fim da fila 🎉":"Sem atividades")+'</b><span>'+msg+'</span>'+(ITENS.length&&VISTOS.size?'<button type="button" class="btn" id="reve2">Rever as que pulei</button>':'')+'</div>';
+  }
+  $("#palco").innerHTML=h;
+  $("#bPula").disabled=$("#bQuer").disabled=!FILA.length;$("#bVolta").disabled=!HIST.length;
+  const nb=$("#nMatch");nb.textContent=MATCH.length||"";nb.dataset.n=MATCH.length;
+}
+/* aba Minha lista: grade com os corações; aqui sim vale a busca e o filtro */
+function desenhaLista(){
+  const ids=new Set(MATCH.map(m=>m.id));
+  const res=ordena(ITENS.filter(it=>ids.has(it.id)&&passa(it)));
+  $("#grade").innerHTML=res.length?res.map(it=>{
+    const c=it.capa;
+    return '<article class="mc" data-id="'+esc(it.id)+'"><div class="ft">'+(c.imagem?'<img src="'+esc(c.imagem)+'" alt="">':'')+'<span class="tt">'+esc(c.titulo)+'</span></div><div class="sub">'+esc([c.unidade,c.tempo].filter(Boolean).join(" · "))+'</div><button type="button" class="rm" data-rm="'+esc(it.id)+'" aria-label="Tirar da lista">✕</button></article>';
+  }).join(""):'<div class="vazioL" style="grid-column:1/-1"><b>'+(MATCH.length?"Nada com esses filtros":"Sua lista está vazia")+'</b><span>'+(MATCH.length?"Tire algum filtro para ver as outras.":"Na aba Jogar, arraste para a direita ou toque no coração.")+'</span></div>';
+  const n=nFiltros(),b=$("#nF");b.textContent=n;b.classList.toggle("on",n>0);
+  const at=[];Object.keys(F).forEach(k=>F[k].forEach(v=>at.push('<button type="button" data-k="'+k+'" data-v="'+esc(v)+'" aria-label="Tirar filtro '+esc(v)+'">'+esc(v)+' ✕</button>')));
+  $("#ativos").innerHTML=at.join("");
+}
+/* o painel de filtros chama desenha(): ele agora redesenha a lista dos corações */
+function desenha(){desenhaJogo();desenhaLista()}
+/* abas de baixo */
+function vaiAba(id){
+  document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id===id));
+  document.querySelectorAll(".abas button").forEach(b=>b.classList.toggle("on",b.dataset.aba===id));
+  if(id==="tLista")desenhaLista();
+}
+document.querySelector(".abas").addEventListener("click",e=>{const b=e.target.closest("button[data-aba]");if(b)vaiAba(b.dataset.aba)});
+function voa(sim){
+  const el=$("#palco .jc[data-p='0']");if(!el||el.dataset.indo)return;el.dataset.indo=1;
+  const it=FILA[0],dx=parseFloat(el.dataset.dx||0),lado=sim?1:-1;
+  el.classList.remove("drag");el.style.transform="translate("+lado*(innerWidth+200)+"px,"+(dx?0:-40)+"px) rotate("+lado*28+"deg)";el.style.opacity=0;
+  setTimeout(()=>{
+    VISTOS.add(it.id);HIST.push({id:it.id,sim});
+    if(sim&&!MATCH.some(m=>m.id===it.id)){const c=it.capa;MATCH.push({id:it.id,titulo:c.titulo,unidade:c.unidade||"",tempo:c.tempo||"",seq:it.seq});toast("Foi para a sua lista 💚")}
+    salva();desenha();
+  },260);
+}
+function volta(){
+  const u=HIST.pop();if(!u)return;
+  VISTOS.delete(u.id);if(u.sim)MATCH=MATCH.filter(m=>m.id!==u.id);salva();desenha();
+}
+/* arrastar a carta */
+let x0=null,topo=null;
+$("#palco").addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".jc");if(!el||el.dataset.p!=="0"||el.dataset.indo)return;
+  topo=el;x0=e.clientX;el.classList.add("drag");try{el.setPointerCapture(e.pointerId)}catch(x){}
+});
+$("#palco").addEventListener("pointermove",e=>{
+  if(x0===null||!topo)return;const dx=e.clientX-x0;topo.dataset.dx=dx;
+  topo.style.transform="translate("+dx+"px,"+Math.abs(dx)*.06+"px) rotate("+dx/20+"deg)";
+  topo.querySelector(".sQ").style.opacity=Math.max(0,Math.min(1,dx/90));
+  topo.querySelector(".sP").style.opacity=Math.max(0,Math.min(1,-dx/90));
+});
+function solta(){
+  if(x0===null||!topo)return;const dx=parseFloat(topo.dataset.dx||0);x0=null;const el=topo;topo=null;
+  if(Math.abs(dx)>110)voa(dx>0);
+  else{el.classList.remove("drag");el.style.transform="";el.dataset.dx=0;el.querySelectorAll(".sel").forEach(s=>s.style.opacity=0)}
+}
+$("#palco").addEventListener("pointerup",solta);$("#palco").addEventListener("pointercancel",solta);
+function reveJa(){VISTOS.clear();HIST=[];MATCH.forEach(m=>VISTOS.add(m.id));salva();desenha();vaiAba("tJogo")}
+$("#palco").addEventListener("click",e=>{if(e.target.id==="reve2")reveJa()});
+$("#reve").onclick=reveJa;
+$("#bPula").onclick=()=>voa(false);$("#bQuer").onclick=()=>voa(true);$("#bVolta").onclick=volta;
+document.addEventListener("keydown",e=>{
+  if(!$("#painelF").hidden||!$("#tJogo").classList.contains("on")||$("#intro").classList.contains("on")||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==="ArrowRight")voa(true);else if(e.key==="ArrowLeft")voa(false);
+});
+/* tirar da lista, limpar, copiar */
+$("#grade").addEventListener("click",e=>{
+  const r=e.target.closest("[data-rm]");if(!r)return;
+  MATCH=MATCH.filter(m=>m.id!==r.dataset.rm);VISTOS.delete(r.dataset.rm);salva();desenha();
+});
+$("#limpaM").onclick=()=>{if(!MATCH.length)return;MATCH.forEach(m=>VISTOS.delete(m.id));MATCH=[];salva();desenha()};
+$("#copiaM").onclick=()=>{
+  const t=MATCH.map((m,i)=>(i+1)+". "+m.titulo).join("\n");if(!t){toast("A lista está vazia");return}
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Lista copiada"),()=>toast("Não deu para copiar"));
+};
+
+(async function(){
+    TODAS=await lerFichas();
+  /* quem já denunciou: sincroniza com a conta (vale em qualquer aparelho) */
+  try{
+    if(window.colaboraFbPronto&&await window.colaboraFbPronto&&window.colaboraMinhasDenuncias&&window.colaboraUid()){
+      const minhas=await window.colaboraMinhasDenuncias();
+      DEN.clear();minhas.forEach(i=>DEN.add(i));ls("cp_denuncias",[...DEN]);
+    }
+  }catch(e){}
+  /* fichas denunciadas por 3 ou mais professores saem da vitrine (ficam guardadas; o administrador decide) */
+  TODAS=TODAS.filter(f=>(+f.denuncias||0)<3);
+  /* ===== FICHAS DE EXEMPLO (20 fichas para testar a paginação: 12 na página 1 e 8 na página 2). Apague este bloco quando quiser ===== */
+  if(!TODAS.length){
+    const base={curtidas:3,denuncias:0,t:Date.now(),autor:"Exemplo"};
+    const L=[{"id": "exemplo-1", "titulo": "Tartaruguinha 1, 2, 3", "descricao": "As crianças caminham pela sala enquanto toca a música da tartaruga. Quando a música para, o professor diz o comando e todos se abaixam, formando uma tartaruga.", "materiais": "Pano, caixa de som", "turmas": ["Infantil 3", "Infantil 4"], "unidade": "Brincadeiras e jogos", "campo": "Corpo, gestos e movimentos", "tempo": "15 min", "espaco": "Dentro da sala de referência", "curtidas": 7}, {"id": "exemplo-2", "titulo": "Túnel de caixas", "descricao": "As crianças engatinham por um túnel feito de caixas de papelão abertas, explorando o espaço com o corpo todo.", "materiais": "Caixas de papelão grandes, fita crepe", "turmas": ["Berçário", "Infantil 1"], "unidade": "Brincadeiras e jogos", "campo": "Corpo, gestos e movimentos", "tempo": "15 min", "espaco": "Dentro da sala de referência", "curtidas": 6}, {"id": "exemplo-3", "titulo": "Dança das fitas", "descricao": "Cada criança recebe uma fita colorida e dança livremente ao som de músicas lentas e rápidas, desenhando formas no ar.", "materiais": "Fitas de TNT, caixa de som", "turmas": ["Infantil 2", "Infantil 3"], "unidade": "Danças", "campo": "Traços, sons, cores e formas", "tempo": "20 min", "espaco": "Fora da sala de referência", "curtidas": 5}, {"id": "exemplo-4", "titulo": "Pula-poça", "descricao": "Poças desenhadas no chão com giz viram obstáculos. As crianças pulam de uma poça para outra sem 'molhar o pé'.", "materiais": "Giz de lousa ou giz de quadra", "turmas": ["Infantil 3", "Infantil 4", "Infantil 5"], "unidade": "Brincadeiras e jogos", "campo": "Corpo, gestos e movimentos", "tempo": "20 min", "espaco": "Fora da sala de referência", "curtidas": 4}, {"id": "exemplo-5", "titulo": "Cesta dos tesouros", "descricao": "Uma cesta com objetos de texturas variadas fica ao alcance dos bebês, que tocam, seguram e levam à boca com segurança.", "materiais": "Cesta de vime, objetos naturais, colheres de madeira", "turmas": ["Berçário"], "unidade": "Brincadeiras e jogos", "campo": "O eu, o outro e o nós", "tempo": "25 min", "espaco": "Dentro da sala de referência", "curtidas": 3}, {"id": "exemplo-6", "titulo": "Estátua musical", "descricao": "Todos dançam quando a música toca e viram estátua quando ela para. Vale inventar posições de bichos.", "materiais": "Caixa de som", "turmas": ["Infantil 2", "Infantil 3", "Infantil 4"], "unidade": "Danças", "campo": "Corpo, gestos e movimentos", "tempo": "10 min", "espaco": "Dentro da sala de referência", "curtidas": 2}, {"id": "exemplo-7", "titulo": "Boliche de garrafas", "descricao": "Garrafas pet com um pouco de areia viram pinos. As crianças rolam a bola e contam quantas derrubaram.", "materiais": "Garrafas pet, areia, bola de meia", "turmas": ["Infantil 4", "Infantil 5"], "unidade": "Esportes", "campo": "Espaços, tempos, quantidades, relações e transformações", "tempo": "25 min", "espaco": "Fora da sala de referência", "curtidas": 1}, {"id": "exemplo-8", "titulo": "Caminhada dos bichos", "descricao": "O professor conta uma história e as crianças andam imitando cada animal: elefante pesado, cobra deslizando, sapo pulando.", "materiais": "Nenhum", "turmas": ["Infantil 2", "Infantil 3"], "unidade": "Brincadeiras e jogos", "campo": "Escuta, fala, pensamento e imaginação", "tempo": "15 min", "espaco": "Dentro da sala de referência", "curtidas": 7}, {"id": "exemplo-9", "titulo": "Cabo de guerra cooperativo", "descricao": "Em vez de competir, todos puxam a corda juntos para o mesmo lado e tentam derrubar uma caixa de brinquedos.", "materiais": "Corda grossa, caixa leve", "turmas": ["Infantil 5"], "unidade": "Lutas", "campo": "O eu, o outro e o nós", "tempo": "20 min", "espaco": "Fora da sala de referência", "curtidas": 6}, {"id": "exemplo-10", "titulo": "Espelho de movimentos", "descricao": "Em duplas, uma criança faz gestos lentos e a outra imita como se fosse o reflexo no espelho.", "materiais": "Nenhum", "turmas": ["Infantil 4", "Infantil 5"], "unidade": "Ginásticas", "campo": "O eu, o outro e o nós", "tempo": "15 min", "espaco": "Dentro da sala de referência", "curtidas": 5}, {"id": "exemplo-11", "titulo": "Trilha sensorial", "descricao": "Uma trilha de pés descalços com almofada, tapete, EVA e tecido para sentir diferentes texturas no chão.", "materiais": "Almofadas, tapetes, EVA, tecidos", "turmas": ["Berçário", "Infantil 1", "Infantil 2"], "unidade": "Práticas corporais de aventura", "campo": "Corpo, gestos e movimentos", "tempo": "20 min", "espaco": "Dentro da sala de referência", "curtidas": 4}, {"id": "exemplo-12", "titulo": "Caça ao tesouro das cores", "descricao": "Cada equipe recebe uma cor e sai para achar objetos daquela cor pelo pátio. Depois todos mostram o que encontraram.", "materiais": "Sacolinhas, papéis coloridos", "turmas": ["Infantil 3", "Infantil 4", "Infantil 5"], "unidade": "Práticas corporais de aventura", "campo": "Traços, sons, cores e formas", "tempo": "30 min", "espaco": "Fora da sala de referência", "curtidas": 3}, {"id": "exemplo-13", "titulo": "Ciranda da roda", "descricao": "Em roda, as crianças cantam e giram de mãos dadas, trocando o sentido quando o professor levanta a mão.", "materiais": "Nenhum", "turmas": ["Infantil 2", "Infantil 3", "Infantil 4"], "unidade": "Danças", "campo": "Escuta, fala, pensamento e imaginação", "tempo": "15 min", "espaco": "Fora da sala de referência", "curtidas": 2}, {"id": "exemplo-14", "titulo": "Equilibrando na linha", "descricao": "Uma linha de fita no chão vira uma ponte. As crianças atravessam com os braços abertos, depois com um saquinho na cabeça.", "materiais": "Fita crepe, saquinhos de areia", "turmas": ["Infantil 4", "Infantil 5"], "unidade": "Ginásticas", "campo": "Corpo, gestos e movimentos", "tempo": "20 min", "espaco": "Dentro da sala de referência", "curtidas": 1}, {"id": "exemplo-15", "titulo": "Bola no cesto", "descricao": "Cada criança tenta acertar bolas de meia em baldes colocados a distâncias diferentes e confere quantas acertou.", "materiais": "Bolas de meia, baldes", "turmas": ["Infantil 3", "Infantil 4", "Infantil 5"], "unidade": "Esportes", "campo": "Espaços, tempos, quantidades, relações e transformações", "tempo": "25 min", "espaco": "Fora da sala de referência", "curtidas": 7}, {"id": "exemplo-16", "titulo": "Massagem do carrinho", "descricao": "Em duplas, uma criança 'dirige' o carrinho nas costas da outra com os dedos, seguindo o comando do professor.", "materiais": "Música calma", "turmas": ["Infantil 4", "Infantil 5"], "unidade": "Brincadeiras e jogos", "campo": "O eu, o outro e o nós", "tempo": "10 min", "espaco": "Dentro da sala de referência", "curtidas": 6}, {"id": "exemplo-17", "titulo": "Cobra-cega com lenços", "descricao": "Em fila, as crianças seguram o lenço do colega da frente e a 'cobra' se move pela sala sem se desmanchar.", "materiais": "Lenços ou tecidos", "turmas": ["Infantil 3", "Infantil 4"], "unidade": "Brincadeiras e jogos", "campo": "O eu, o outro e o nós", "tempo": "15 min", "espaco": "Fora da sala de referência", "curtidas": 5}, {"id": "exemplo-18", "titulo": "Judô dos bichinhos", "descricao": "Brincadeiras de rolar, empurrar de leve e se equilibrar no colchonete, sempre com respeito ao colega.", "materiais": "Colchonetes", "turmas": ["Infantil 5"], "unidade": "Lutas", "campo": "Corpo, gestos e movimentos", "tempo": "30 min", "espaco": "Dentro da sala de referência", "curtidas": 4}, {"id": "exemplo-19", "titulo": "Banho de bolhas", "descricao": "O professor sopra bolhas de sabão e as crianças tentam estourar usando só as mãos, os pés ou os cotovelos.", "materiais": "Água com sabão, bastão de bolhas", "turmas": ["Berçário", "Infantil 1", "Infantil 2"], "unidade": "Brincadeiras e jogos", "campo": "Corpo, gestos e movimentos", "tempo": "15 min", "espaco": "Fora da sala de referência", "curtidas": 3}, {"id": "exemplo-20", "titulo": "Orquestra de panelas", "descricao": "Cada criança escolhe uma panela ou colher e acompanha o ritmo de uma música, tocando forte e fraco.", "materiais": "Panelas, colheres de pau, tampas", "turmas": ["Infantil 2", "Infantil 3", "Infantil 4"], "unidade": "Danças", "campo": "Traços, sons, cores e formas", "tempo": "20 min", "espaco": "Dentro da sala de referência", "curtidas": 2}];
+    TODAS=L.map((f,i)=>Object.assign({},base,f,{t:Date.now()-i*1000}));
+    TODAS[0].imagem="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Crect width='320' height='220' fill='%23bfe9e4'/%3E%3Ccircle cx='265' cy='48' r='24' fill='%23ffd45e'/%3E%3Cellipse cx='160' cy='190' rx='190' ry='50' fill='%239bd48a'/%3E%3Cpath d='M95 150C95 98 130 72 165 72s70 26 70 78z' fill='%230f8b8d'/%3E%3Cellipse cx='250' cy='128' rx='26' ry='21' fill='%2315a3a5'/%3E%3Ccircle cx='259' cy='122' r='5' fill='%23fff'/%3E%3Ccircle cx='261' cy='122' r='2.4' fill='%232a2430'/%3E%3C/svg%3E";
+  }
+  ITENS=agrupa(TODAS);
+  desenha();
+  desenhaIntro();
+})();
+</script>
+<!-- ===================================================================
+     MENU PRINCIPAL "COLABORA, PROF" (as três barrinhas do canto superior)
+     Bloco único: cole ANTES de </body> em CADA página do site.
+     Ele procura sozinho o botão das três barrinhas (aria-label="Menu").
+     Nomes de arquivo que você deve usar no GitHub (tudo minúsculo, sem acento):
+       index.html          -> Início (esta tela)
+       buscar.html         -> Buscar atividade
+       enviar.html         -> Enviar atividade
+       gerador.html        -> Gerador de planejamento
+       gamificacao.html    -> Gamificação Pedagógica
+     =================================================================== -->
+<style>
+.cm-caixa{position:fixed;z-index:80;width:min(268px,calc(100vw - 24px));padding:8px;background:#fdf1e0;border:1.5px solid rgba(15,139,141,.22);border-radius:20px;box-shadow:0 14px 34px rgba(40,25,5,.28);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top right;transition:opacity .22s ease,transform .28s cubic-bezier(.22,.8,.3,1),visibility 0s linear .28s;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.cm-caixa.aberto{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .28s cubic-bezier(.22,.8,.3,1),visibility 0s}
+.cm-item{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 12px;border:0;border-radius:14px;background:none;color:#3a3a3a;font:600 1rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-decoration:none;box-sizing:border-box}
+.cm-item:active,.cm-item:focus-visible{background:rgba(15,139,141,.14);outline:none}
+.cm-item svg{flex:0 0 auto;width:22px;height:22px;color:#0f8b8d}
+.cm-item.atual{background:rgba(15,139,141,.12);color:#0a5a5c}
+.cm-item.destaque svg{color:#e8590c}
+.cm-sep{height:1.5px;margin:6px 10px;background:rgba(15,139,141,.16);border:0}
+.cm-rot{margin:6px 12px 2px;font:700 .72rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a08a6a}
+@media (prefers-reduced-motion:reduce){.cm-caixa,.cm-caixa.aberto{transition:none}}
+
+/* ===== ficha aberta: visual novo ===== */
+.ffoto{flex:none;overflow:hidden}
+.ffoto::after{display:none}
+.ffoto .fonda{position:absolute;left:0;right:0;bottom:-1px;z-index:2;pointer-events:none;height:22px;background:var(--bg);-webkit-mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x;mask:radial-gradient(14px 11px at 14px 0,transparent 98%,#000) 0 0/28px 100% repeat-x}
+.fcab{padding:6px 18px 4px;margin-top:-4px}
+.fcab h2{font-size:1.65rem;color:var(--laranja);margin:0 0 12px}
+.fcab .etq svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-right:5px;vertical-align:-3px}
+.fcab .etq.tp{background:var(--soft);color:var(--teal-d)}
+.bl{margin:12px 14px 0;padding:14px 16px 15px;border-radius:20px;border:0;box-shadow:0 2px 10px rgba(120,90,40,.08)}
+.bl .lbl{font:600 1.08rem "Fredoka",system-ui,sans-serif;color:var(--teal-d);gap:9px;margin-bottom:8px}
+.bl p{color:#6b6275;font-size:1rem;line-height:1.6}
+.bl .etq.mt{background:#ffc93c;color:#4a2f00;font-size:.9rem;padding:8px 15px;font-weight:800}
+.duo .bl p{font-size:.98rem}
+.autor{display:flex;align-items:center;gap:7px;margin:14px 18px 0;font-size:.95rem;color:var(--mut)}
+.autor svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.autor b{color:var(--teal-d)}
+.acoes{gap:10px;margin:14px 14px 0}
+.acoes button{padding:10px 16px;font-weight:800}
+.acoes .curtir{color:var(--laranja);border-color:#f0d9c4}
+.acoes .fav{color:#3a3040}
+.acoes .comp{background:var(--teal);border-color:var(--teal);color:#fff}
+.acoes .den{background:#fff;color:#c92a2a;border-color:#ead6d6;margin-left:auto}
+.acoes .den.feita{color:#fff;background:#c92a2a;border-color:#c92a2a}
+</style>
+<script>
+(function(){
+  /* ---------- 1) NOMES DAS PÁGINAS (mude aqui se um dia renomear no GitHub) ---------- */
+  var PAGINAS={ inicio:'index.html', buscar:'buscar.html', enviar:'enviar.html', gerador:'gerador.html', gamif:'gamificacao.html' };
+
+  /* ---------- 2) ITENS DO MENU, NA ORDEM DE USO ----------
+     botao  = id de um botão que já existe na página (se existir, o menu apenas "aperta" ele)
+     pagina = para onde ir se esse botão NÃO existir na página atual
+     acao   = ação própria (QR Code, Fale comigo...) */
+  var ICO={
+    inicio:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"/>',
+    buscar:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+    enviar:'<path d="M12 20V6"/><path d="m6 11 6-6 6 6"/><path d="M5 20h14"/>',
+    fav:'<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/>',
+    gamif:'<path d="M6.5 8h11a4 4 0 0 1 3.9 4.9l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L15 16H9l-1.5 1.6a2.4 2.4 0 0 1-4.1-1.1l-.8-3.6A4 4 0 0 1 6.5 8z"/><path d="M8 10.5v3M6.5 12h3"/><path d="M15.5 11.2h.01M17.5 12.8h.01"/>',
+    gerador:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    avaliar:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8Z"/>',
+    sobre:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/>',
+    qr:'<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h2.5v2.5H14zM18.5 14H20.5M14 19h2.5M19 18.5v2"/>',
+    contato:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
+    gerenciar:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'
+  };
+  var ITENS=[
+    {k:'inicio',   t:'Início',                 botao:'nav-inicio',     pagina:PAGINAS.inicio},
+    {k:'buscar',   t:'Buscar atividade',       botao:'btn-buscar',     pagina:PAGINAS.buscar},
+    {k:'enviar',   t:'Enviar atividade',       botao:'btn-enviar',     pagina:PAGINAS.enviar, destaque:true},
+    {k:'fav',      t:'Favoritos',              botao:'nav-favoritos',  pagina:PAGINAS.inicio+'#favoritos'},
+    {k:'gerador',  t:'Gerador de planejamento',                        pagina:PAGINAS.gerador},
+    {k:'gamif',    t:'Gamificação Pedagógica',                      pagina:PAGINAS.gamif},
+    {sep:true},
+    {k:'avaliar',  t:'Avaliar a experiência',  botao:'btn-avaliar',    pagina:PAGINAS.inicio+'#avaliar'},
+    {k:'sobre',    t:'Sobre a plataforma',     botao:'nav-sobre',      pagina:PAGINAS.inicio+'#sobre'},
+    {k:'qr',       t:'QR Code para imprimir',  botao:'btn-qr',         pagina:PAGINAS.inicio+'#qr'},
+    {k:'contato',  t:'Fale comigo',            botao:'btn-mais',       pagina:PAGINAS.inicio+'#contato'},
+    {k:'gerenciar',t:'Gerenciar o site',       botao:'nav-gerenciar',  pagina:PAGINAS.inicio+'#gerenciar', soAdmin:true}
+  ];
+
+  /* ---------- 3) ACHA O BOTÃO DAS TRÊS BARRINHAS ---------- */
+  function acha(){ return document.querySelector('.topo .ic-b[aria-label="Menu"],button[aria-label="Menu"]'); }
+  function inicia(){
+    var gatilho=acha(); if(!gatilho||gatilho.getAttribute('data-cm')) return;
+    gatilho.setAttribute('data-cm','1'); gatilho.setAttribute('aria-haspopup','menu'); gatilho.setAttribute('aria-expanded','false');
+
+    var caixa=document.createElement('div'); caixa.className='cm-caixa'; caixa.setAttribute('role','menu'); caixa.setAttribute('aria-label','Menu principal');
+    var arq=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+    function mesmaPagina(p){ return p.split('#')[0].toLowerCase()===arq; }
+
+    var feitos=[];
+    ITENS.forEach(function(it){
+      if(it.sep){ var h=document.createElement('hr'); h.className='cm-sep'; caixa.appendChild(h); return; }
+      var b=document.createElement('button'); b.type='button'; b.className='cm-item'+(it.destaque?' destaque':''); b.setAttribute('role','menuitem'); b.setAttribute('data-k',it.k);
+      b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[it.k]+'</svg><span>'+it.t+'</span>';
+      if(!it.botao && mesmaPagina(it.pagina)){ b.classList.add('atual'); b.setAttribute('aria-current','page'); }
+      b.addEventListener('click',function(){ fecha(); setTimeout(function(){ vai(it); },160); });
+      if(it.soAdmin) b.hidden=true;
+      caixa.appendChild(b); feitos.push({it:it,el:b});
+    });
+    document.body.appendChild(caixa);
+
+    /* clica no botão que já existe na página; se não existir, abre a outra página */
+    function vai(it){
+      var alvo=it.botao&&document.getElementById(it.botao);
+      if(alvo&&!alvo.hidden){ alvo.click(); return; }
+      if(mesmaPagina(it.pagina)&&it.pagina.indexOf('#')<0){ window.scrollTo(0,0); return; }
+      location.href=it.pagina;
+    }
+    /* "Gerenciar" só aparece para o administrador (o mesmo botão escondido do site decide) */
+    function atualizaAdmin(){
+      feitos.forEach(function(f){ if(f.it.soAdmin){ var o=document.getElementById(f.it.botao); f.el.hidden=!(o&&!o.hidden); } });
+    }
+    function posiciona(){
+      var r=gatilho.getBoundingClientRect(), w=caixa.offsetWidth||268;
+      var esq=Math.min(Math.max(12,r.right-w),window.innerWidth-w-12);
+      caixa.style.left=esq+'px'; caixa.style.top=(r.bottom+10)+'px';
+      caixa.style.transformOrigin='top '+((r.right-esq>w/2)?'right':'left');
+    }
+    function abre(){ atualizaAdmin(); posiciona(); caixa.classList.add('aberto'); gatilho.setAttribute('aria-expanded','true'); }
+    function fecha(){ caixa.classList.remove('aberto'); gatilho.setAttribute('aria-expanded','false'); }
+    gatilho.addEventListener('click',function(e){ e.stopPropagation(); caixa.classList.contains('aberto')?fecha():abre(); });
+    document.addEventListener('click',function(e){ if(caixa.classList.contains('aberto')&&!caixa.contains(e.target)&&!gatilho.contains(e.target)) fecha(); },true);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') fecha(); });
+    window.addEventListener('resize',function(){ if(caixa.classList.contains('aberto')) posiciona(); });
+
+    /* quem chega por um endereço com # (vindo de outra página) já abre a tela certa */
+    var h=(location.hash||'').replace('#','');
+    var ALVO={sobre:'nav-sobre',favoritos:'nav-favoritos',avaliar:'btn-avaliar',qr:'btn-qr',contato:'btn-mais',gerenciar:'nav-gerenciar'};
+    if(h&&ALVO[h]){ window.addEventListener('load',function(){ setTimeout(function(){ var o=document.getElementById(ALVO[h]); if(o&&!o.hidden&&h!=='favoritos'){ o.click(); } },500); }); }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',inicia); else inicia();
+  window.addEventListener('load',inicia);
+})();
+</script>
+</body></html>
