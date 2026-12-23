@@ -1897,6 +1897,7 @@ body.embutido .tt-aviso{display:none!important}
         var li=document.createElement('li'); li.className='ms-item';
         var d=document.createElement('p'); d.className='ms-data'; d.textContent=quando(m.quando);
         var t=document.createElement('p'); t.className='ms-txt'; t.textContent=m.texto;   /* textContent: o que o professor escreve nunca vira código */
+        if(m.origem==='gamificacao'){ var sg=document.createElement('p'); sg.textContent='🎮 Sugestão de jogo (Gamificação)'; sg.style.cssText='display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;background:#fdece0;color:#b8470a;font:700 .8rem/1.4 system-ui,sans-serif'; li.appendChild(sg); }
         li.appendChild(d); li.appendChild(t);
         var rod=document.createElement('div'); rod.className='ms-rodape';
         var ehPedido=(m.origem==='pedido-reavaliacao');
