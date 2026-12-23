@@ -1834,22 +1834,22 @@ body{position:relative}
 @media (prefers-reduced-motion:reduce){.mat-prev .ex-pill{animation:none}}
 
 /* ===== Aviso da IA: abinha de vidro ===== */
-.iav{margin:0 0 var(--e2,14px);border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(227,243,242,.82));border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(15,139,141,.14),inset 0 0 0 1px rgba(15,139,141,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.iav{margin:0 0 var(--e2,14px);border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,246,232,.9));border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(232,89,12,.14),inset 0 0 0 1px rgba(232,89,12,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .iav summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;border-radius:22px}
 .iav summary::-webkit-details-marker{display:none}
-.iav summary:focus-visible{outline:3px solid #0f8b8d;outline-offset:2px}
-.iav-ic{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:#fff;background:radial-gradient(circle at 32% 28%,#4cc7c3,#0f8b8d 72%);box-shadow:0 0 0 5px rgba(15,139,141,.12),0 5px 12px rgba(15,139,141,.3)}
+.iav summary:focus-visible{outline:3px solid #e8590c;outline-offset:2px}
+.iav-ic{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:#fff;background:radial-gradient(circle at 32% 28%,#ffc24d,#e8590c 75%);box-shadow:0 0 0 5px rgba(232,89,12,.12),0 5px 12px rgba(232,89,12,.3)}
 .iav-ic .g{animation:iavBrilho 3s ease-in-out infinite;transform-origin:11px 10.6px}
-.iav-ic .p{fill:#ffd45e;animation:iavBrilho 3s ease-in-out -1.5s infinite;transform-origin:18.5px 18px}
+.iav-ic .p{fill:#fff3b0;animation:iavBrilho 3s ease-in-out -1.5s infinite;transform-origin:18.5px 18px}
 .iav-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.iav-tx b{text-wrap:balance;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.iav-tx b{text-wrap:balance;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#3a2a4d}
 .iav-tx small{font-size:.8rem;line-height:1.3;color:#5a5365}
-.iav-seta{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#e8590c;box-shadow:0 2px 6px rgba(15,139,141,.2);transition:transform .35s ease}
+.iav-seta{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#e8590c;box-shadow:0 2px 6px rgba(232,89,12,.2);transition:transform .35s ease}
 .iav[open] .iav-seta{transform:rotate(180deg)}
-.iav-corpo{margin:0 14px;padding:12px 0 14px;border-top:2px dashed rgba(15,139,141,.25)}
+.iav-corpo{margin:0 14px;padding:12px 0 14px;border-top:2px dashed rgba(232,89,12,.25)}
 .iav-corpo p{margin:0;font-size:.93rem;line-height:1.45;color:#2a2430}
 .iav-corpo p+p{margin-top:8px}
-.iav-corpo b{color:#0b6f71}
+.iav-corpo b{color:#c2470a}
 .iav[open] .iav-corpo{animation:iavAbre .4s ease both}
 @keyframes iavBrilho{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.6}}
 @keyframes iavAbre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -2894,9 +2894,9 @@ $("#dlg").showModal();
      Ele procura sozinho o botão das três barrinhas (aria-label="Menu").
      Nomes de arquivo que você deve usar no GitHub (tudo minúsculo, sem acento):
        index.html          -> Início (esta tela)
-       atividades.html     -> Buscar atividade
+       buscar.html         -> Buscar atividade
        enviar.html         -> Enviar atividade
-       planejamento.html   -> Gerador de planejamento
+       gerador.html        -> Gerador de planejamento
      =================================================================== -->
 <style>
 .cm-caixa{position:fixed;z-index:80;width:min(268px,calc(100vw - 24px));padding:8px;background:#fdf1e0;border:1.5px solid rgba(15,139,141,.22);border-radius:20px;box-shadow:0 14px 34px rgba(40,25,5,.28);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top right;transition:opacity .22s ease,transform .28s cubic-bezier(.22,.8,.3,1),visibility 0s linear .28s;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -2936,7 +2936,7 @@ $("#dlg").showModal();
 <script>
 (function(){
   /* ---------- 1) NOMES DAS PÁGINAS (mude aqui se um dia renomear no GitHub) ---------- */
-  var PAGINAS={ inicio:'index.html', buscar:'atividades.html', enviar:'enviar.html', gerador:'planejamento.html', gamif:'' };  /* quando a página existir, escreva o nome do arquivo em gamif (ex.: 'gamificacao.html') e tire emBreve do item */
+  var PAGINAS={ inicio:'index.html', buscar:'buscar.html', enviar:'enviar.html', gerador:'gerador.html', gamif:'gamificacao.html' };
 
   /* ---------- 2) ITENS DO MENU, NA ORDEM DE USO ----------
      botao  = id de um botão que já existe na página (se existir, o menu apenas "aperta" ele)
@@ -2961,7 +2961,7 @@ $("#dlg").showModal();
     {k:'enviar',   t:'Enviar atividade',       botao:'btn-enviar',     pagina:PAGINAS.enviar, destaque:true},
     {k:'fav',      t:'Favoritos',              botao:'nav-favoritos',  pagina:PAGINAS.inicio+'#favoritos'},
     {k:'gerador',  t:'Gerador de planejamento',                        pagina:PAGINAS.gerador},
-    {k:'gamif',    t:'Gamificação Pedagógica',                         pagina:PAGINAS.gamif, emBreve:true},
+    {k:'gamif',    t:'Gamificação Pedagógica',                         pagina:PAGINAS.gamif},
     {sep:true},
     {k:'avaliar',  t:'Avaliar a experiência',  botao:'btn-avaliar',    pagina:PAGINAS.inicio+'#avaliar'},
     {k:'sobre',    t:'Sobre a plataforma',     botao:'nav-sobre',      pagina:PAGINAS.inicio+'#sobre'},
