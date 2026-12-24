@@ -8323,4 +8323,23 @@ html.dz-arrasta .nav-baixo{z-index:70}
 .fav-hora-cheia.plan .fhc-hora span{color:#9b86c9}
 @media (max-width:360px){.fav-hora-cheia .fhc-hora{font-size:1.5rem}}
 </style>
+<style>/* cabeçalho dos Favoritos e botão "Abrir o calendário": vidro fosco verde-água, igual ao do Buscar atividade */
+.fav .fav-topo{
+  position:relative;z-index:6;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;
+  background:rgba(238,249,244,.94);
+  -webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);
+  border-bottom:1px solid rgba(15,139,141,.16);
+  box-shadow:0 6px 18px rgba(15,139,141,.10)
+}
+.fav .fav-topo .fav-marca,.fav .fav-topo .fav-sec{text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.fav .fav-topo .fav-barra{background:rgba(15,139,141,.45)}
+.fav .fav-botao[data-acao="reabrir-mes"]{
+  background:rgba(238,249,244,.94);color:#0a5a5c;
+  -webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);
+  border:1px solid rgba(15,139,141,.16);
+  box-shadow:0 6px 18px rgba(15,139,141,.10)
+}
+.fav .fav-botao[data-acao="reabrir-mes"]:active{background:rgba(214,240,235,.97)}
+</style>
 </body></html>
