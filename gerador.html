@@ -641,16 +641,16 @@ function desenhaRotina(){
   const box=$("rotina"); box.innerHTML="";
   rotina.forEach((r,i)=>{
     const x=TEMPOS[r.id], key=r.id, aberta=abertos.has(key), d=document.createElement("div");
-    d.className="it"+(aberta?" aberta":"")+(r.id==="movimentos"?" destaque":"");
-    const cs=camposDoTempo(r); if(cs.length) d.style.setProperty("--grad",gradiente(cs));
+    d.className="it"+(aberta?" aberta":"")+(r.id==="movimentos"?" destaque aula-it":"");
+    const cs=[];
     const nObj = r.id==="movimentos" ? escolhidos.size : (r.objs||[]).length;
-    const pills = cs.length ? `<div class="pills">${cs.map(c=>`<span class="pill" style="--c:${c.cor}" title="${attr(c.nome)}">${c.sig}</span>`).join("")}</div>` : `<div class="semc">${r.id==="movimentos"?"Os campos aparecem conforme os objetivos escolhidos":"Sem objetivos"}</div>`;
+    const pills = "";
     const dis = x.fixo ? "disabled" : "";
     const tipo = x.tipo && x.tipo!=="Ativi. Dirigida" ? ` <span style="font-weight:500;color:var(--mut);font-size:.8em">(${esc(x.tipo)})</span>` : "";
     d.innerHTML = `<span class="no">${i+1}</span><div class="corpo"><div class="tr"></div>
       <div class="top"><span class="mv"><button class="mini" ${dis} type="button" aria-label="Subir ${attr(x.nome)}">↑</button><button class="mini" ${dis} type="button" aria-label="Descer ${attr(x.nome)}">↓</button></span>
       <button class="tog" type="button" aria-expanded="${aberta}"><b>${esc(x.nome)}${tipo}</b><small>${x.fixo?'<span class="lock">🔒 posição fixa · </span>':""}Inciso ${ROM[r.inc]} · ${nObj} objetivo${nObj===1?"":"s"}</small></button>
-      <button class="mini x" type="button" aria-label="Excluir ${attr(x.nome)}">✕</button></div>
+      <button class="mini x" type="button" aria-label="Excluir ${attr(x.nome)}">✕</button>${r.id==="movimentos"?'<span class="alca" aria-hidden="true"><i>▲</i><b>⠿</b><i>▼</i></span>':""}</div>
       ${r.id==="movimentos"?`<div class="entra"><span class="fl">➜</span><span>${esc($("nome").value||"Atividade")}</span><span>·</span><span class="mb">Colabora, <b>Prof</b></span></div>`:""}
       ${pills}
       <div class="det"><label class="lb">Inciso do Art. 9º (DCNEI)</label><select class="selInc" aria-label="Inciso do Art. 9º">${INCISOS.map((t,k)=>`<option value="${k}" ${k===r.inc?"selected":""}>${ROM[k]} · ${esc(t.slice(0,48))}…</option>`).join("")}</select></div></div>`;
@@ -662,7 +662,40 @@ function desenhaRotina(){
     d.querySelector(".selInc").onchange=e=>{ r.inc=+e.target.value; desenhaRotina(); };
     d.querySelector(".det").appendChild(blocoObjs(r));
     box.appendChild(d);
+    if(r.id==="movimentos") ligaArrasteDiario(d,i);
   });
+}
+/* arrastar o cartão laranja da atividade pela rotina do diário (igual ao plano de aula) */
+function ligaArrasteDiario(card,idx){
+  const alca=card.querySelector(".alca"); if(!alca) return;
+  let on=false,y0=0,sc0=0,cy0=0,ly=0,tm=null,alvo=idx;
+  const outros=()=>[...document.querySelectorAll("#rotina .it")].filter(e=>e!==card);
+  function atualiza(){
+    const dy=(ly-y0)+(window.scrollY-sc0);
+    card.style.transform="translateY("+dy+"px)";
+    const centro=cy0+dy, f=outros(); let n=0;
+    f.forEach(el=>{ const r=el.getBoundingClientRect(); if(r.top+window.scrollY+r.height/2<centro) n++; });
+    alvo=Math.min(Math.max(n,1),f.length-1);
+    f.forEach((el,k)=>el.classList.toggle("alvo",k===alvo));
+  }
+  function fim(){
+    if(!on) return; on=false; clearInterval(tm);
+    card.style.transform=""; card.classList.remove("arrastando");
+    outros().forEach(el=>el.classList.remove("alvo"));
+    const item=rotina.splice(idx,1)[0]; rotina.splice(alvo,0,item);
+    desenhaRotina();
+  }
+  alca.addEventListener("pointerdown",e=>{
+    on=true; y0=ly=e.clientY; sc0=window.scrollY; alvo=idx;
+    const r=card.getBoundingClientRect(); cy0=r.top+window.scrollY+r.height/2;
+    try{ alca.setPointerCapture(e.pointerId); }catch(_){}
+    card.classList.add("arrastando");
+    tm=setInterval(()=>{ if(ly<90) window.scrollBy(0,-12); else if(ly>window.innerHeight-150) window.scrollBy(0,12); atualiza(); },16);
+    e.preventDefault();
+  });
+  alca.addEventListener("pointermove",e=>{ if(on){ ly=e.clientY; atualiza(); } });
+  alca.addEventListener("pointerup",fim);
+  alca.addEventListener("pointercancel",fim);
 }
 $("resetRotina").onclick=()=>{ const b=$("resetRotina"); b.classList.add("gira"); setTimeout(()=>b.classList.remove("gira"),550); abertos=new Set(); novaRotina(); desenhaRotina(); };
 
@@ -1299,7 +1332,7 @@ const MOMENTOS=[
 ];
 const momAtual=()=>MOMENTOS.find(m=>m.k===$("momento").value)||MOMENTOS[0];
 /* ---------- plano de aula: encaixe da aula na rotina ---------- */
-let aulaSlot=-1;
+let aulaSlot=-1, aulaRemovidos=new Set();
 /* depois de qual tempo da rotina a aula entra, e o momento (MOMENTOS) que isso representa */
 const ENCAIXE={acolhida:["acolhida"],roda:["roda"],livre:["roda"],antesbanho:["higiene"],aposbanho:["banho"],antesalmoco:["brincar","brincarExt"],aposono:["sono"],antessaida:["sono","higiene"]};
 function momentoDoEncaixe(depoisDe,est){
@@ -1309,7 +1342,7 @@ function momentoDoEncaixe(depoisDe,est){
 }
 function aulaCtx(){
   const t=turmaAtual(); if(!t) return null;
-  const est=t[4], ids=ESTRUTURAS[est].filter(id=>id!=="movimentos");
+  const est=t[4], ids=ESTRUTURAS[est].filter(id=>id!=="movimentos"&&!aulaRemovidos.has(id));
   if(aulaSlot<1||aulaSlot>ids.length-1) aulaSlot=Math.max(1,ids.indexOf("roda")+1);
   return {est,ids,slot:aulaSlot,prev:ids[aulaSlot-1],next:ids[aulaSlot]};
 }
@@ -1376,7 +1409,7 @@ function desenhaAulaRotina(){
   if(!c){ box.innerHTML='<p class="dica" style="margin:0">Escolha a turma na ficha para ver a rotina dela.</p>'; $("aulaDicas").innerHTML=""; return; }
   sincronizaMomento();
   const fixo=(id,n)=>{ const x=TEMPOS[id]; const tipo=x.tipo&&x.tipo!=="Ativi. Dirigida"?' <span style="font-weight:500;color:var(--mut);font-size:.8em">('+esc(x.tipo)+')</span>':"";
-    return '<div class="it"><span class="no">'+n+'</span><div class="corpo"><div class="tr"></div><div class="top"><span class="mv"><button class="mini" disabled type="button" tabindex="-1" aria-hidden="true">↑</button><button class="mini" disabled type="button" tabindex="-1" aria-hidden="true">↓</button></span><div class="tog"><b>'+esc(x.nome)+tipo+'</b><small><span class="lock">🔒 posição fixa</span></small></div></div></div></div>'; };
+    return '<div class="it"><span class="no">'+n+'</span><div class="corpo"><div class="tr"></div><div class="top"><span class="mv"><button class="mini" disabled type="button" tabindex="-1" aria-hidden="true">↑</button><button class="mini" disabled type="button" tabindex="-1" aria-hidden="true">↓</button></span><div class="tog"><b>'+esc(x.nome)+tipo+'</b><small><span class="lock">🔒 posição fixa</span></small></div><button class="mini x" data-rm="'+id+'" type="button" aria-label="Excluir '+attr(x.nome)+'"'+(c.ids.length<3?" disabled":"")+'>✕</button></div></div></div>'; };
   const aula='<div class="it destaque aula-it" id="aulaCard"><span class="no">'+(c.slot+1)+'</span><div class="corpo"><div class="tr"></div><div class="top"><span class="mv"><button class="mini" data-d="-1" '+(c.slot<=1?"disabled":"")+' type="button" aria-label="Subir a aula">↑</button><button class="mini" data-d="1" '+(c.slot>=c.ids.length-1?"disabled":"")+' type="button" aria-label="Descer a aula">↓</button></span><div class="tog"><b>Sua aula</b><small>Em qual momento você vai realizar?</small></div><span class="alca" aria-hidden="true"><i>▲</i><b>⠿</b><i>▼</i></span></div><div class="entra"><span class="fl">➜</span><span>'+esc($("nome").value||"Atividade")+'</span><span>·</span><span class="mb">Colabora, <b>Prof</b></span></div></div></div>';
 
   let h="";
@@ -1395,6 +1428,12 @@ function desenhaAulaRotina(){
       els.forEach(e=>{ if(e.style.transform){ e.style.transition="transform .45s cubic-bezier(.2,.8,.2,1)"; e.style.transform=""; } });
     }
     if(el) el.scrollIntoView({block:"nearest",behavior:"smooth"});
+  });
+  box.querySelectorAll(".mini.x[data-rm]").forEach(bt=>bt.onclick=()=>{
+    const id=bt.dataset.rm, i=c.ids.indexOf(id); if(i<0||c.ids.length<3) return;
+    aulaRemovidos.add(id);
+    let s2=c.slot; if(i<s2) s2--; aulaSlot=Math.min(Math.max(s2,1),c.ids.length-2);
+    desenhaAulaRotina();
   });
   ligaArraste($("aulaCard"),c);
   dicaArraste();
@@ -1464,7 +1503,7 @@ function atualizaMomentos(){
   }
   sel.addEventListener("click",e=>{ const b=e.target.closest("button[data-m]"); if(b) aplicaModo(b.dataset.m); });
   $("turmas").addEventListener("click",atualizaMomentos);
-  const e0=escolheTurma; escolheTurma=function(i){ e0(i); aulaSlot=-1; atualizaMomentos(); };
+  const e0=escolheTurma; escolheTurma=function(i){ e0(i); aulaSlot=-1; aulaRemovidos=new Set(); atualizaMomentos(); };
   const m0=mostra; mostra=function(n){
     m0(n);
     const aula=modoSaida==="aula";
