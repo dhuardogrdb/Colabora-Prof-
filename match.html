@@ -972,6 +972,25 @@ body{background:#fdf7ee;overflow:hidden}
 .jc .rodJ{color:#fff;margin:0}
 .jc .selo2{z-index:3}
 </style>
+<style>
+/* foto inteira em cima, texto embaixo, sem um cobrir o outro */
+.jc{inset:0 14px auto;max-height:100%;display:flex;flex-direction:column;background:#2b2633}
+.jc[data-p="1"],.jc[data-p="2"]{visibility:hidden}
+.jc .foto{position:relative;inset:auto;width:100%;height:auto;flex:0 1 auto;min-height:120px;overflow:hidden}
+.jc .foto:not(:has(img)){height:140px}
+.jc .foto img{position:static;display:block;width:100%;height:auto;max-height:44vh;object-fit:contain}
+.jc .corpo{position:static;flex:0 1 auto;min-height:0;max-height:none;background:#2b2633;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0}
+</style>
+<style>
+.jc .foto{display:flex;flex-direction:column}
+.jc .foto:has(img){background:#2b2633}
+.jc .foto img{flex:0 1 auto;min-height:0}
+.jc .foto:has(img)>:not(img):not(.selo2){display:none}
+.jc .corpo{flex:0 0 auto;max-height:calc(100% - 120px);padding:12px 16px}
+</style>
+<style>
+.jc{top:0;bottom:0;margin-top:auto;margin-bottom:auto;height:fit-content}
+</style>
 </head>
 <body>
 <div id="app">
