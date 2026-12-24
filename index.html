@@ -1847,8 +1847,8 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   try{ jaTinhaMarca=!!localStorage.getItem(CH); }catch(e){}
   /* quem já entrou antes não vê a tela de login piscar: ela fica escondida até o Firebase dizer se ainda está logado (se não estiver, volta) */
   if(jaTinhaMarca&&g) g.style.display='none';
-  /* ---- "Seja bem-vindo, fulano": aparece uma vez por abertura do site, logo depois que a conta Google é encontrada.
-     Quem acabou de clicar em "Entrar com o Google" vê a tela um pouco mais; quem já estava logado vê uma versão curtinha. ---- */
+  /* ---- "Seja bem-vindo, fulano": aparece só na primeira entrada, quando a pessoa clica em "Entrar com o Google" e a conta é encontrada.
+     Quem já estava logado e só recarregou a página não vê essa tela. ---- */
   var boasvFeito=false;
   function primeiroNome(n){
     n=String(n||'').trim(); if(!n||/^conta google$/i.test(n)) return '';
@@ -1858,6 +1858,9 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   }
   function mostraBoasVindas(nome,rapido){
     if(boasvFeito) return; boasvFeito=true;
+    /* v-novo: o "Seja bem-vindo" só aparece na primeira entrada (quando a pessoa acabou de clicar em "Entrar com o Google").
+       Quem já estava logado e só atualizou a página entra direto, sem essa tela (parecia um bug). */
+    if(!window._gtClicou) return;
     var pn=primeiroNome(nome);
     var el=document.createElement('div'); el.id='boasv'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite');
     el.innerHTML='<div class="bv-m"><p class="bv-t">Seja bem-vindo'+(pn?',':'!')+'</p>'
