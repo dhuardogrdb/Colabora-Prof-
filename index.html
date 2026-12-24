@@ -110,6 +110,26 @@
 .fav-ficha.fav-usada .fav-faixa .vz path{animation:vzDes .6s .1s ease-out both}
 @keyframes vzDes{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
 .painelU.peq{align-items:center;padding:18px}
+.fav .fav-ficha{cursor:pointer}
+.painelU.peq.passoU .jan{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);display:flex;flex-direction:column;gap:8px}
+.passoU .jan>*{flex:0 0 auto}
+.passoU .jan h2,.passoU .jan .nome{margin:0}
+.pp-trilha{display:flex;justify-content:center;gap:6px;margin:0;padding:0;list-style:none;font:700 .72rem/1 system-ui,sans-serif}
+.pp-trilha li{padding:6px 8px;border-radius:999px;white-space:nowrap}
+.pp-trilha .ok{background:#e3f6e9;color:#1f7f49}
+.pp-trilha .vez{background:#fff1e6;color:#b9470a;box-shadow:inset 0 0 0 1.5px #e8590c}
+.passoU .jan>.pp-usos{flex:0 1 auto;min-height:56px;overflow-y:auto;display:grid;gap:6px;text-align:left}
+.pp-uso{display:flex;border:2px solid #dbe7e6;border-radius:14px;overflow:hidden}
+.pp-uso.on{border-color:#2fa863;background:#eefaf0}
+.pp-uso button{border:0;background:none;cursor:pointer;color:#22403f;font:600 .9rem/1.3 system-ui,sans-serif}
+.pp-uso button[data-p="ver"]{flex:1;text-align:left;padding:8px 10px}
+.pp-uso small{display:block;color:#5b6b6a}
+.pp-uso .pp-x{width:44px;display:grid;place-items:center}
+.pp-uso .pp-x svg{width:16px;height:16px}
+.pp-junto{display:grid;gap:2px;font:500 .86rem/1.35 system-ui,sans-serif;color:#4a5a59}
+.passoU .btn{min-height:46px}
+.pp-pe{display:flex;justify-content:space-between}
+.pp-pe button{border:0;background:none;cursor:pointer;padding:10px 4px;text-decoration:underline;color:#0a5a5c;font:600 .9rem system-ui,sans-serif}
 .painelU.peq .jan{max-width:380px;border-radius:28px;padding:62px 20px 18px;text-align:center;overflow:visible;animation:sobeU .45s cubic-bezier(.3,1.5,.5,1) both}
 .painelU .selov{position:absolute;left:50%;top:-34px;width:78px;height:78px;margin-left:-39px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 28%,#6fdc9b,#2fa863 62%,#1f7f49);box-shadow:0 10px 24px rgba(47,168,99,.5),0 0 0 7px #fff}
 .painelU .selov svg{width:42px;height:42px}
@@ -835,11 +855,27 @@
 .fav-vazio svg{width:46px;height:46px;display:block;margin:0 auto 10px;color:#e8590c;opacity:.8}
 .fav-tela{display:none}
 .fav-tela.on{display:block;animation:favEntra .4s ease both}
-.fav-dica{position:absolute;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;padding:11px 40px 11px 14px;border-radius:16px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:600 .86rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.28);animation:favEntra .4s ease both}
+.fav-dica{position:absolute;left:14px;right:14px;max-width:360px;margin:0 auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;padding:30px 18px 14px;border-radius:26px;background:#fffaf1;border:2px solid #cfe8e5;text-align:center;color:#3d3326;font:500 .9rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 14px 34px -10px rgba(15,80,82,.4);animation:favEntra .4s ease both}
 .fav-dica[hidden]{display:none}
-.fav-dica p{margin:0 0 4px}
-.fav-dica p:last-child{margin-bottom:0}
-.fav-dica b{color:#ffd166}
+.fav-dica h3{margin:0 0 4px;font:700 1.25rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.fav-dica p{margin:0 0 8px}
+.fd-selo{position:absolute;left:50%;top:-24px;width:48px;height:48px;margin-left:-24px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #cfe8e5;color:#e9a800}
+.fd-selo svg{width:26px;height:26px}
+.fd-ficha{position:relative;height:104px;margin:0 0 10px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 10px 22px -12px rgba(15,100,102,.45),0 0 0 1px rgba(15,139,141,.10);pointer-events:none}
+.fd-ficha::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 6px 6px 0;background:#0f8b8d}
+.fd-linhas i{position:absolute;left:18px;height:8px;border-radius:8px;background:#e9e4da}
+.fd-linhas i:nth-child(1){top:18px;width:42%;height:12px;background:#b9dcd9}
+.fd-linhas i:nth-child(2){top:44px;right:110px}
+.fd-linhas i:nth-child(3){top:62px;width:36%}
+.fd-estrela{position:absolute;right:76px;top:10px;color:#e9a800}
+.fd-estrela svg{display:block;width:24px;height:24px}
+.fd-faixa{position:absolute;right:0;top:0;bottom:0;width:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 4px;color:#fff;background:linear-gradient(180deg,#ff7a2f,#e8590c);font:700 .7rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.fd-faixa svg{width:26px;height:26px;flex:none}
+.fd-ok{display:block;width:100%;min-height:46px;border:2px solid #0f8b8d;border-radius:999px;background:#fff;color:#0a5a5c;cursor:pointer;font:700 1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+@keyframes fdSalta{0%,60%,100%{transform:translateY(0)}70%{transform:translateY(-6px)}80%{transform:translateY(0)}88%{transform:translateY(-3px)}94%{transform:translateY(0)}}
+.fd-faixa.fd-salta svg{animation:fdSalta 1.8s ease-in-out infinite}
+.fav .fav-ficha .fav-faixa.fd-salta svg{animation:fdSalta 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.fd-faixa.fd-salta svg,.fav .fav-ficha .fav-faixa.fd-salta svg{animation:none}}
 .fav-dica .fav-dica-ou{font-weight:500;opacity:.85}
 .fav-dica-x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .fav-dica-x:active{background:rgba(255,255,255,.3)}
@@ -3015,7 +3051,7 @@ olha();
       <div class="fav-tela on" id="fav-t-fichas"></div>
       <div class="fav-tela" id="fav-t-cal"><div class="fav-cal-tela" id="fav-c-perg"></div><div class="fav-cal-tela" id="fav-c-mes"></div><div class="fav-cal-tela" id="fav-c-sem"></div></div>
     </div>
-    <div class="fav-dica" id="fav-dica" role="note" hidden><button type="button" class="fav-dica-x" id="fav-dica-x" aria-label="Fechar a dica"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p><b>1.</b> Toque em <b>Vou usar na minha aula</b> e escolha o dia e a turma.</p><p><b>2.</b> Depois, toque <b>duas vezes</b> na faixa verde da ficha para gerar o seu plano de aula.</p></div>
+    <div class="fav-dica" id="fav-dica" role="note" hidden><span class="fd-selo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg></span><h3>Seus favoritos</h3><p>Sua lista particular de atividades e uma ajuda no seu planejamento.</p><p>Toque na ficha ou no botão</p><div class="fd-ficha" role="img" aria-label="Exemplo do botão Vou usar na minha aula, ao lado da ficha"><span class="fd-linhas"><i></i><i></i><i></i></span><span class="fd-estrela"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg></span><span class="fd-faixa fd-salta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Vou usar na minha aula</span></div><p>Escolha o dia e a turma, e depois crie o seu plano de aula.</p><button type="button" class="fd-ok" id="fav-dica-x">Entendi</button></div>
   </section>
   <script>
   (function(){
@@ -3193,7 +3229,7 @@ olha();
     function htmlUsos(f){
       var usada=usosDaFicha(f.id).length>0;
       return usada
-        ? '<button type="button" class="fav-faixa" data-acao="uso-abrir" aria-label="Já usada. Toque para usar de novo ou ver os usos"><svg class="vz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>Já usada</button>'
+        ? '<button type="button" class="fav-faixa" data-acao="uso-abrir" aria-label="Já usada. Toque para criar o plano de aula ou agendar de novo"><svg class="vz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>Já usada</button>'
         : '<button type="button" class="fav-faixa" data-acao="uso-abrir" aria-label="Vou usar na minha aula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Vou usar na minha aula</button>';
     }
     function htmlAbaUso(f){
@@ -3952,7 +3988,8 @@ olha();
       /* a turma escolhida entra na lista de turmas do professor (é o que o calendário usa para mostrar os usos) */
       if(!estado.turmas) estado.turmas=[];
       if(usoSel.turma && estado.turmas.indexOf(usoSel.turma)<0){ estado.turmas.push(usoSel.turma); estado.turmas.sort(function(a,b){ return ordemTurma(a)-ordemTurma(b); }); }
-      salvar(); fechaJanU(); redesenhaFichaECal();
+      var id=usoId, d=usoSel.data, bl=usoSel.bloco;
+      salvar(); fechaJanU(); redesenhaFichaECal(); abrePasso(id,d,bl);
     }
 
     /* v35: ficha já usada → pergunta "Pretende usar de novo?" (com a lista dos usos e o X para desfazer) */
@@ -3984,94 +4021,167 @@ olha();
       perId=id; pintaPerU(); perU.hidden=false; document.body.style.overflow='hidden';
     }
     function fechaPerU(){ if(!perU) return; perU.hidden=true; document.body.style.overflow=''; perId=null; }
-    /* ----- dica no rodapé dos Favoritos (preto meio transparente): explica os 2 passos. Aparece só em "Fichas" e quando há ficha.
-       O X esconde só até fechar e abrir os Favoritos de novo. Não mexe em nada do desenho das fichas. ----- */
+    /* ----- aviso de boas-vindas dos Favoritos: aparece só na primeira vez que o professor entra (guardado no aparelho).
+       Some ao tocar em "Entendi", ao usar uma ficha ou ao sair dos Favoritos, e não volta mais. ----- */
     (function(){
-      var dica=document.getElementById('fav-dica'), xDica=document.getElementById('fav-dica-x'), fechadaAgora=false;
+      var dica=document.getElementById('fav-dica'), ok=document.getElementById('fav-dica-x');
       if(!dica) return;
-      function atualizaDica(){
-        var temFicha=!!tFichas.querySelector('.fav-ficha');
-        var emFichas=(document.getElementById('fav-seletor').getAttribute('data-modo')!=='calendario');
+      var VISTO='colaboraProf.avisoFavoritos.v1', visto=false, mostrando=false;
+      try{ visto=localStorage.getItem(VISTO)==='1'; }catch(x){}
+      /* o botão laranja da primeira ficha ainda não agendada salta junto com o aviso */
+      function salto(){
+        var antes=tFichas.querySelectorAll('.fav-faixa.fd-salta'); for(var i=0;i<antes.length;i++) antes[i].classList.remove('fd-salta');
+        var alvo=mostrando&&tFichas.querySelector('.fav-ficha:not(.fav-usada) .fav-faixa');
+        if(alvo) alvo.classList.add('fd-salta');
+      }
+      function encerra(){
+        visto=true; mostrando=false; dica.hidden=true; tFichas.style.paddingBottom=''; salto();
+        try{ localStorage.setItem(VISTO,'1'); }catch(x){}
+      }
+      function atualiza(){
         var aberto=painel.classList.contains('aberto');
-        if(!aberto) fechadaAgora=false;
-        dica.hidden=!(temFicha&&emFichas&&aberto&&!fechadaAgora);
-        /* abre espaço no fim da lista para a dica não tampar a última ficha */
-        tFichas.style.paddingBottom=dica.hidden?'':(dica.offsetHeight+16)+'px';
+        var emFichas=(document.getElementById('fav-seletor').getAttribute('data-modo')!=='calendario');
+        if(mostrando&&!aberto){ encerra(); return; }
+        mostrando=!visto&&aberto&&emFichas;
+        dica.hidden=!mostrando;
+        tFichas.style.paddingBottom=mostrando?(dica.offsetHeight+40)+'px':'';
+        salto();
       }
-      xDica.addEventListener('click',function(){ fechadaAgora=true; atualizaDica(); });
+      ok.addEventListener('click',encerra);
+      tFichas.addEventListener('click',function(e){ if(mostrando&&e.target.closest('.fav-ficha')) encerra(); });
       try{
-        new MutationObserver(atualizaDica).observe(tFichas,{childList:true});
-        new MutationObserver(atualizaDica).observe(painel,{attributes:true,attributeFilter:['class']});
-        new MutationObserver(atualizaDica).observe(document.getElementById('fav-seletor'),{attributes:true,attributeFilter:['data-modo']});
+        new MutationObserver(atualiza).observe(tFichas,{childList:true});
+        new MutationObserver(atualiza).observe(painel,{attributes:true,attributeFilter:['class']});
+        new MutationObserver(atualiza).observe(document.getElementById('fav-seletor'),{attributes:true,attributeFilter:['data-modo']});
       }catch(e){}
-      atualizaDica();
+      atualiza();
     })();
-    /* ----- ficha verdinha: 2 toques → "Criar o plano de aula desta ficha?" → Sim leva a ficha completa para o gerador ----- */
-    var toqueVerde={id:null,t:0}, planoU=null, planoId=null;
-    function fechaPlanoFicha(){ if(!planoU) return; planoU.hidden=true; document.body.style.overflow=''; planoId=null; }
-    function abrePlanoFicha(id){
-      var f=achar(id); if(!f) return;
-      if(!planoU){
-        planoU=document.createElement('section'); planoU.className='painelU peq'; planoU.hidden=true; planoU.setAttribute('role','alertdialog'); planoU.setAttribute('aria-modal','true');
-        planoU.innerHTML='<div class="jan"><span class="selov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg></span><h2>Plano de aula</h2><p class="nome" data-p="nome"></p><p class="perg2" data-p="perg">Você deseja criar o seu plano de aula desta ficha?</p><p class="nome" data-p="aviso" hidden></p><div class="bts"><button type="button" class="btn sec" data-p="nao">Não</button><button type="button" class="btn ok" data-p="sim">Sim</button></div></div>';
-        document.body.appendChild(planoU);
-        planoU.addEventListener('click',function(e){
-          if(e.target===planoU){ fechaPlanoFicha(); return; }
-          var u=e.target.closest('[data-p]'); if(!u) return; var ac=u.getAttribute('data-p');
-          if(ac==='nao') fechaPlanoFicha();
-          if(ac==='sim') enviaFichaAoGerador(planoId,u);
-        });
-        document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&planoU&&!planoU.hidden){ e.stopPropagation(); fechaPlanoFicha(); } },true);
-      }
-      planoId=id;
-      planoU.querySelector('[data-p="nome"]').textContent=f.nome;
-      planoU.querySelector('[data-p="aviso"]').hidden=true;
-      var bs=planoU.querySelectorAll('.btn'); for(var i=0;i<bs.length;i++) bs[i].disabled=false;
-      planoU.querySelector('[data-p="sim"]').textContent='Sim';
-      planoU.hidden=false; document.body.style.overflow='hidden';
+    /* ----- PRÓXIMO PASSO da ficha agendada: favoritada → agendada → plano de aula ----- */
+    var passoU=null, passoId=null, passoIx=0;
+    function fechaPasso(){ if(!passoU) return; passoU.hidden=true; document.body.style.overflow=''; passoId=null; }
+    /* o que mais está marcado no mesmo dia (todos os horários), sem contar este uso */
+    function outrasDoDia(u){
+      var r=[];
+      for(var b=0;b<4;b++) listaBloco(u.seg,u.dia,b).forEach(function(id,ix){
+        if(b===u.bl&&ix===u.idx) return;
+        var f=achar(id); if(f) r.push({bl:b,nome:f.nome});
+      });
+      return r;
     }
-    /* monta o MESMO pacote do "plano do dia" (versao 2), mas só com esta ficha, e abre o gerador */
-    function enviaFichaAoGerador(id,btn){
-      var f=achar(id); if(!f) return;
-      var av=planoU.querySelector('[data-p="aviso"]');
-      var us=usosDaFicha(id), u0=us.length?us[0]:null;
-      var dataF=u0?u0.data:new Date();
-      var at={id:id,nome:f.nome,descricao:f.descricao||'',tags:f.tags||[]};
-      var turmaF=u0&&u0.turma?u0.turma:'';
-      var bloco={horario:u0?HORAS_BL[u0.bl]:'',aulas:u0?BLOCOS[u0.bl]:'',turmas:turmaF?turmasDoBloco(turmaF):[],turmaTexto:turmaF?rotuloTurmas(turmaF):'',planejamento:false,atividades:[at]};
-      var pacote={versao:2,criadoEm:new Date().toISOString(),data:iso(dataF),diaDaSemana:DIAS[u0?u0.dia:0],blocos:[bloco],origem:'ficha'};
+    function pintaPasso(){
+      var f=achar(passoId), us=f?usosDaFicha(passoId):[];
+      if(!us.length){ fechaPasso(); return; }
+      if(passoIx>=us.length) passoIx=us.length-1;
+      var u=us[passoIx], outras=outrasDoDia(u);
+      var q=function(n){ return passoU.querySelector('[data-p="'+n+'"]'); };
+      q('nome').textContent=f.nome;
+      q('usos').innerHTML=us.map(function(x,i){
+        return '<div class="pp-uso'+(i===passoIx?' on':'')+'"><button type="button" data-p="ver" data-i="'+i+'" aria-pressed="'+(i===passoIx)+'">'+textoUso(x)+'</button><button type="button" class="pp-x" data-p="tirar" data-k="'+esc(x.k)+'" aria-label="Tirar este agendamento">'+ICO_X+'</button></div>';
+      }).join('');
+      q('junto').innerHTML=outras.length
+        ? '<b>Neste dia você também tem:</b>'+outras.map(function(o){ return '<span>'+BLOCOS[o.bl]+' · '+esc(o.nome)+'</span>'; }).join('')
+        : 'Por enquanto, só esta atividade está marcada neste dia.';
+      q('dia').textContent=outras.length?'Criar o plano do dia inteiro':'Criar o plano de aula';
+      q('ficha').hidden=!outras.length;
+      q('aviso').hidden=true;
+      var bs=passoU.querySelectorAll('button'); for(var i=0;i<bs.length;i++) bs[i].disabled=false;
+    }
+    /* dataIso/bl: quando acabou de agendar, mostra justamente aquele uso; senão, o próximo a partir de hoje */
+    function abrePasso(id,dataIso,bl){
+      var f=achar(id), us=f?usosDaFicha(id):[]; if(!us.length) return;
+      if(!passoU){
+        passoU=document.createElement('section'); passoU.className='painelU peq passoU'; passoU.hidden=true; passoU.setAttribute('role','dialog'); passoU.setAttribute('aria-modal','true'); passoU.setAttribute('aria-label','Próximo passo da ficha');
+        passoU.innerHTML='<div class="jan"><span class="selov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>'
+          +'<ol class="pp-trilha"><li class="ok">Favoritada</li><li class="ok">Agendada</li><li class="vez">Plano de aula</li></ol>'
+          +'<h2>Está no seu calendário</h2><p class="nome" data-p="nome"></p><div class="pp-usos" data-p="usos"></div><div class="pp-junto" data-p="junto"></div>'
+          +'<p class="nome" data-p="aviso" hidden></p>'
+          +'<button type="button" class="btn ok" data-p="dia"></button>'
+          +'<button type="button" class="btn sec" data-p="ficha">Plano só desta ficha</button>'
+          +'<button type="button" class="btn sec" data-p="calendario">Ver o dia no calendário</button>'
+          +'<div class="pp-pe"><button type="button" data-p="outro">Agendar outro dia</button><button type="button" data-p="fechar">Fechar</button></div></div>';
+        document.body.appendChild(passoU);
+        passoU.addEventListener('click',function(e){
+          if(e.target===passoU){ fechaPasso(); return; }
+          var x=e.target.closest('button[data-p]'); if(!x) return; var a=x.getAttribute('data-p');
+          if(a==='fechar'){ fechaPasso(); return; }
+          if(a==='ver'){ passoIx=+x.getAttribute('data-i'); pintaPasso(); return; }
+          if(a==='tirar'){
+            var k=x.getAttribute('data-k'), l=estado.agenda[k]||[], ix=l.indexOf(passoId);
+            if(ix>-1) l.splice(ix,1); if(!l.length) delete estado.agenda[k];
+            salvar(); redesenhaFichaECal(); pintaPasso(); return;
+          }
+          if(a==='outro'){ var id2=passoId; fechaPasso(); abreJanU(id2); return; }
+          var u=usosDaFicha(passoId)[passoIx]; if(!u) return;
+          if(a==='calendario'){
+            fechaPasso(); trocaModo('calendario');
+            segunda=u.seg; diaSel=u.dia; telaCal='sem'; desenhaCal(); return;
+          }
+          if(a==='dia'||a==='ficha'){
+            var av=passoU.querySelector('[data-p="aviso"]'), bs=passoU.querySelectorAll('button');
+            for(var i=0;i<bs.length;i++) bs[i].disabled=true;
+            x.textContent='Abrindo…';
+            enviaAoGerador(u.seg,u.dia,a==='ficha'?{id:passoId,bl:u.bl}:null,av);
+          }
+        });
+        document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&passoU&&!passoU.hidden){ e.stopPropagation(); fechaPasso(); } },true);
+      }
+      passoId=id;
+      var alvo=-1, i;
+      if(dataIso) for(i=0;i<us.length;i++) if(iso(us[i].data)===dataIso&&us[i].bl===bl){ alvo=i; break; }
+      if(alvo<0){ var hoje=new Date(); hoje.setHours(0,0,0,0); for(i=0;i<us.length;i++) if(us[i].data>=hoje){ alvo=i; break; } }
+      passoIx=alvo<0?us.length-1:alvo;
+      pintaPasso(); passoU.hidden=false; document.body.style.overflow='hidden';
+    }
+    /* monta o pacote do dia (horários, aulas, turmas e atividades) e abre o gerador.
+       filtro = {id,bl}: leva só aquela ficha, no horário dela. Usado pelo calendário e pela ficha. */
+    function enviaAoGerador(seg,dia,filtro,av){
+      var rotD=rotinaDaSemana(seg)[dia], dataD=diaDaSemana(seg,dia), blocosD=[];
+      for(var bd=0;bd<4;bd++){
+        if(filtro&&bd!==filtro.bl) continue;
+        var turD=rotD[bd], ids=filtro?[filtro.id]:listaBloco(seg,dia,bd);
+        var atD=ids.map(function(id){ var fx=achar(id); return fx?{id:id,nome:fx.nome,descricao:fx.descricao||'',tags:fx.tags||[]}:null; }).filter(Boolean);
+        blocosD.push({horario:HORAS_BL[bd],aulas:BLOCOS[bd],turmas:turmasDoBloco(turD),turmaTexto:turD?rotuloTurmas(turD):'',planejamento:(!turD&&ehPlan(dia,bd)),atividades:atD});
+      }
+      var pacote={versao:2,criadoEm:new Date().toISOString(),data:iso(dataD),diaDaSemana:DIAS[dia],blocos:blocosD};
+      if(filtro) pacote.origem='ficha';
+      /* v57: os Favoritos guardam só o resumo. Antes de abrir o gerador, busca no Firebase a ficha COMPLETA e a foto.
+         O pacote antigo é apagado: o gerador sempre recebe só o que foi enviado agora. */
       var jaAbriu=false;
-      function abre(){
+      function abreGerador(){
         if(jaAbriu) return; jaAbriu=true;
         try{ localStorage.removeItem('colabora-plano-do-dia'); }catch(x){}
         try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }
-        catch(x){ at.fotoData=''; try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }catch(y){} }
+        catch(x){
+          blocosD.forEach(function(b){ b.atividades.forEach(function(a){ if(a.fotoData) a.fotoData=''; }); });
+          try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }catch(y){}
+        }
         try{ sessionStorage.setItem('colabora-plano-novo','1'); }catch(x){}
         location.href='gerador.html';
       }
-      btn.disabled=true; planoU.querySelector('[data-p="nao"]').disabled=true; btn.textContent='Abrindo…';
-      if(/^ex\d+$/.test(String(id))||typeof window.colaboraLeFichaCompleta!=='function'){ abre(); return; }
-      av.textContent='Buscando a ficha completa…'; av.hidden=false;
-      var espera=setTimeout(abre,12000);   /* rede lenta: não prende o professor */
-      window.colaboraLeFichaCompleta(id).then(function(fc){
-        if(!fc) return;
-        at.nomeFirebase=fc.titulo; at.descricaoCompleta=fc.descricao; at.como=fc.como; at.materiais=fc.materiais;
-        at.objetivos=fc.objetivos; at.turmasFicha=fc.turmas; at.seq=fc.seq; at.seqN=fc.seqN; at.autor=fc.autor; at.fotoUrl=(fc.fotos&&fc.fotos[0])||'';
-        if(fc.titulo) at.nome=fc.titulo;
-        return window.colaboraBaixaFoto(at.fotoUrl).then(function(d){ at.fotoData=d; });
-      }).catch(function(){}).then(function(){ clearTimeout(espera); abre(); });
+      var todas=[]; blocosD.forEach(function(b){ b.atividades.forEach(function(a){ todas.push(a); }); });
+      if(!todas.length||typeof window.colaboraLeFichaCompleta!=='function'){ abreGerador(); return; }
+      if(av){ av.textContent='Buscando as fichas completas…'; av.hidden=false; clearTimeout(av._t); }
+      var espera=setTimeout(abreGerador,12000);   /* rede lenta: não prende o professor */
+      Promise.all(todas.map(function(a){
+        if(/^ex\d+$/.test(String(a.id))) return Promise.resolve();
+        return window.colaboraLeFichaCompleta(a.id).then(function(f){
+          if(!f) return;
+          a.nomeFirebase=f.titulo; a.descricaoCompleta=f.descricao; a.como=f.como; a.materiais=f.materiais;
+          a.objetivos=f.objetivos; a.turmasFicha=f.turmas; a.seq=f.seq; a.seqN=f.seqN; a.autor=f.autor; a.fotoUrl=(f.fotos&&f.fotos[0])||'';
+          if(f.titulo) a.nome=f.titulo;
+          return window.colaboraBaixaFoto(a.fotoUrl).then(function(d){ a.fotoData=d; });
+        }).catch(function(){});
+      })).then(function(){ clearTimeout(espera); abreGerador(); });
     }
+    /* tocar em qualquer parte da ficha leva ao próximo passo dela */
     tFichas.addEventListener('click',function(e){
-      var b=e.target.closest('[data-acao]'); if(!b) return;
-      var a=b.getAttribute('data-acao'); if(a.indexOf('uso-')!==0) return;
-      var ficha=abaDe(b); if(!ficha) return;
+      var ficha=e.target.closest('.fav-ficha'); if(!ficha||ficha.classList.contains('some')) return;
+      var b=e.target.closest('[data-acao]'), a=b?b.getAttribute('data-acao'):'';
+      if(!b){ if(e.target.closest('.fav-aba')) return; a='uso-abrir'; }
+      if(a.indexOf('uso-')!==0) return;
       var id=ficha.getAttribute('data-id');
       if(a==='uso-abrir'){
-        if(usosDaFicha(id).length){
-          /* ficha verdinha: o 1º toque não faz nada; o 2º (em até 6 s) abre a pergunta do plano de aula */
-          if(toqueVerde.id===id && (Date.now()-toqueVerde.t)<6000){ toqueVerde={id:null,t:0}; abrePlanoFicha(id); }
-          else toqueVerde={id:id,t:Date.now()};
-        } else abreJanU(id);
+        if(usosDaFicha(id).length) abrePasso(id); else abreJanU(id);
         return;
       }
       if(a==='uso-editar'){ abaFichaAberta=(abaFichaAberta===id)?null:id; desenhaFichas(); return; }
@@ -4286,46 +4396,7 @@ olha();
         return;
       }
       if(a==='plano-dia'){
-        var av=cSem.querySelector('.fav-plano-aviso');
-        /* v46: monta o pacote do dia (horários, aulas, turmas e atividades) e guarda no aparelho para a página do gerador ler */
-        var rotD=rotinaDaSemana(segunda)[diaSel], dataD=diaDaSemana(segunda,diaSel), blocosD=[];
-        for(var bd=0;bd<4;bd++){
-          var turD=rotD[bd], atD=listaBloco(segunda,diaSel,bd).map(function(id){ var fx=achar(id); return fx?{id:id,nome:fx.nome,descricao:fx.descricao||'',tags:fx.tags||[]}:null; }).filter(Boolean);
-          blocosD.push({horario:HORAS_BL[bd],aulas:BLOCOS[bd],turmas:turmasDoBloco(turD),turmaTexto:turD?rotuloTurmas(turD):'',planejamento:(!turD&&ehPlan(diaSel,bd)),atividades:atD});
-        }
-        var pacote={versao:2,criadoEm:new Date().toISOString(),data:iso(dataD),diaDaSemana:DIAS[diaSel],blocos:blocosD};
-        /* v56: os Favoritos guardam só o resumo. Aqui, antes de abrir o gerador, busca no Firebase a ficha COMPLETA
-           de cada atividade (materiais, objetivos, passo a passo, turmas, sequência) e baixa a foto, e põe tudo no pacote.
-           O pacote antigo é apagado de vez: o gerador sempre recebe só o que foi enviado agora. */
-        var PAGINA_GERADOR='gerador.html';
-        var jaAbriu=false;
-        function abreGerador(){
-          if(jaAbriu) return; jaAbriu=true;
-          try{ localStorage.removeItem('colabora-plano-do-dia'); }catch(x){}
-          try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }
-          catch(x){
-            /* sem espaço (fotos grandes): tenta de novo sem as fotos, só com o endereço delas */
-            blocosD.forEach(function(b){ b.atividades.forEach(function(a){ if(a.fotoData) a.fotoData=''; }); });
-            try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }catch(y){}
-          }
-          try{ sessionStorage.setItem('colabora-plano-novo','1'); }catch(x){}
-          if(PAGINA_GERADOR){ location.href=PAGINA_GERADOR; return; }
-          if(av){ av.textContent='Dados de '+DIAS[diaSel]+' prontos.'; av.hidden=false; clearTimeout(av._t); av._t=setTimeout(function(){ av.hidden=true; },3500); }
-        }
-        var todas=[]; blocosD.forEach(function(b){ b.atividades.forEach(function(a){ todas.push(a); }); });
-        if(!todas.length||typeof window.colaboraLeFichaCompleta!=='function'){ abreGerador(); return; }   /* sem Firebase ou sem atividades: manda o resumo mesmo */
-        if(av){ av.textContent='Buscando as fichas completas…'; av.hidden=false; clearTimeout(av._t); }
-        var espera=setTimeout(abreGerador,12000);   /* rede lenta: não prende o professor */
-        Promise.all(todas.map(function(a){
-          if(/^ex\d+$/.test(String(a.id))) return Promise.resolve();
-          return window.colaboraLeFichaCompleta(a.id).then(function(f){
-            if(!f) return;
-            a.nomeFirebase=f.titulo; a.descricaoCompleta=f.descricao; a.como=f.como; a.materiais=f.materiais;
-            a.objetivos=f.objetivos; a.turmasFicha=f.turmas; a.seq=f.seq; a.seqN=f.seqN; a.autor=f.autor; a.fotoUrl=f.fotos[0]||'';
-            if(f.titulo) a.nome=f.titulo;
-            return window.colaboraBaixaFoto(a.fotoUrl).then(function(d){ a.fotoData=d; });
-          }).catch(function(){});
-        })).then(function(){ clearTimeout(espera); abreGerador(); });
+        enviaAoGerador(segunda,diaSel,null,cSem.querySelector('.fav-plano-aviso'));
         return;
       }
       if(a==='reabrir-mes'){ semOkMostrada=''; if(voando) return; if(!SEM_MOVIMENTO&&cSem.querySelector('.fav-dias-aba')){ voltaMesVoando(); return; } mesVer=new Date(diaDaSemana(segunda,2).getFullYear(),diaDaSemana(segunda,2).getMonth(),1); telaCal='mes'; desenhaCal(); return; }
@@ -4511,6 +4582,7 @@ olha();
       trocarTudo:function(novo){
         var f=fabricaEstado();
         estado={itens:novo.itens||f.itens,agenda:novo.agenda||{},turmas:novo.turmas||[],rotina:novo.rotina||{},semanas:{},cancelados:novo.cancelados||{}};
+        if(novo.plan) estado.plan=novo.plan;   /* horários de planejamento (roxo) */
         try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch(x){}
         recarregaTela();
       },
@@ -5538,7 +5610,7 @@ olha();
     return !(e.itens&&e.itens.length) && !Object.keys(e.agenda||{}).length && !(e.turmas&&e.turmas.length)
         && !Object.keys(e.rotina||{}).length && !Object.keys(e.cancelados||{}).length;
   }
-  function recorta(e){ var o={}; CAMPOS.forEach(function(c){ o[c]=e&&e[c]!==undefined?e[c]:(c==='itens'||c==='turmas'?[]:{}); }); return o; }
+  function recorta(e){ var o={}; CAMPOS.forEach(function(c){ o[c]=e&&e[c]!==undefined?e[c]:(c==='itens'||c==='turmas'?[]:{}); }); if(e&&e.plan) o.plan=e.plan; return o; }
 
   /* Mescla simples e segura: nunca apaga o que já existe na nuvem. Favoritos juntam por id; o resto, a nuvem manda
      e o aparelho completa o que faltar. */
@@ -5550,6 +5622,7 @@ olha();
     ['agenda','rotina','semanas','cancelados'].forEach(function(c){
       Object.keys(l[c]).forEach(function(k){ if(r[c][k]===undefined) r[c][k]=l[c][k]; });
     });
+    if(!r.plan&&l.plan){ var p={}; Object.keys(l.plan).forEach(function(k){ var x=k.split('-'); if(!((r.rotina[x[0]]||[])[x[1]])) p[k]=1; }); r.plan=p; }
     return r;
   }
 
