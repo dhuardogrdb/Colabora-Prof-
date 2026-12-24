@@ -835,6 +835,16 @@
 .fav-vazio svg{width:46px;height:46px;display:block;margin:0 auto 10px;color:#e8590c;opacity:.8}
 .fav-tela{display:none}
 .fav-tela.on{display:block;animation:favEntra .4s ease both}
+.fav-dica{position:absolute;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;padding:11px 40px 11px 14px;border-radius:16px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:600 .86rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.28);animation:favEntra .4s ease both}
+.fav-dica[hidden]{display:none}
+.fav-dica p{margin:0 0 4px}
+.fav-dica p:last-child{margin-bottom:0}
+.fav-dica b{color:#ffd166}
+.fav-dica .fav-dica-ou{font-weight:500;opacity:.85}
+.fav-dica-x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.fav-dica-x:active{background:rgba(255,255,255,.3)}
+.fav:has(#fav-seletor[data-modo="calendario"]) .fav-dica{display:none}
+@media (prefers-reduced-motion:reduce){.fav-dica{animation:none}}
 @keyframes favEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .fav-ficha{position:relative;display:grid;gap:6px;margin:0 0 10px;padding:13px 14px;background:rgba(255,255,255,.75);border:1.5px solid rgba(15,139,141,.18);border-radius:18px}
 .fav-ficha h4{margin:0 40px 0 0;font:700 1.08rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
@@ -1835,6 +1845,8 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
      A porta fica fechada até o Firebase confirmar um usuário logado; se ninguém estiver logado, ela volta/fica. */
   var jaTinhaMarca=false;
   try{ jaTinhaMarca=!!localStorage.getItem(CH); }catch(e){}
+  /* quem já entrou antes não vê a tela de login piscar: ela fica escondida até o Firebase dizer se ainda está logado (se não estiver, volta) */
+  if(jaTinhaMarca&&g) g.style.display='none';
   /* ---- "Seja bem-vindo, fulano": aparece uma vez por abertura do site, logo depois que a conta Google é encontrada.
      Quem acabou de clicar em "Entrar com o Google" vê a tela um pouco mais; quem já estava logado vê uma versão curtinha. ---- */
   var boasvFeito=false;
@@ -1872,6 +1884,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   window.colaboraPortaFecha=function(){
     try{ localStorage.removeItem(CH); }catch(e){}
     if(!g) return;
+    g.style.display='';
     if(!g.parentNode) document.body.appendChild(g);
     g.classList.remove('sai');
   };
@@ -1884,6 +1897,32 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     if(dc) dc.textContent=n<cks.length?(n?'Faltam '+(cks.length-n)+' para entrar.':'Marque as três confirmações para entrar.'):'Tudo certo! Agora é só entrar.';
   }
   cks.forEach(function(c){ c.addEventListener('change',confere); });
+  /* ---- demonstração, só na primeira vez: espera uns 10 segundos (tempo de o professor olhar a tela e acalmar o olho), marca 1, 2, 3 sozinha, o botão do Google dá um saltinho e apaga tudo.
+     Só mexe nos marcadores (visual): não habilita o botão nem muda o texto da dica. ---- */
+  if(!jaTinhaMarca && !(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)){
+    (function(){
+      var tms=[], voltas=0, parou=false, PASSO=800, ESPERA=10000;
+      function T(f,ms){ tms.push(setTimeout(f,ms)); }
+      function limpa(){ cks.forEach(function(c){ c.checked=false; }); }
+      function para(){ if(parou) return; parou=true; tms.forEach(clearTimeout); limpa(); }
+      function salta(){
+        try{ bt.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)',offset:.3},{transform:'translateY(0)',offset:.55},{transform:'translateY(-6px)',offset:.75},{transform:'translateY(0)'}],{duration:800,easing:'ease-out'}); }catch(e){}
+      }
+      function ciclo(){
+        if(parou||!g.parentNode||g.classList.contains('sai')) return;
+        cks.forEach(function(c,i){ T(function(){ if(!parou) c.checked=true; },PASSO*(i+1)); });
+        T(function(){ if(!parou) salta(); },PASSO*cks.length+300);
+        T(function(){ if(!parou) limpa(); },PASSO*cks.length+2200);
+        T(ciclo,15000);   /* repete de 15 em 15 segundos, até o professor tocar na tela */
+      }
+      g.addEventListener('pointerdown',para,true);
+      g.addEventListener('keydown',para,true);
+      g.addEventListener('touchstart',para,true);
+      function inicia(){ T(ciclo,ESPERA); }
+      if(window.__introAcabou||!document.getElementById('intro')) inicia();
+      else { window.addEventListener('intro-fim',inicia,{once:true}); }
+    })();
+  }
   var veu=document.getElementById('gt-veu'), veuOk=document.getElementById('gt-veu-ok'), veuMail=document.getElementById('gt-veu-mail');
   var card=g.querySelector('.gt-c'), tEnv=0, tVoo=0, vooEls=[];
   /* aviãozinho de papel: sai da mão da professora, faz uma trajetória em curva (com um laço) e vai embora pela borda da tela */
@@ -1989,6 +2028,9 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   var hoje=new Date().toISOString().slice(0,10), KEY="colabora_intro_dia", ja=false;
   var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
   if(reduz){ el.remove(); window.__introAcabou=true; return; }
+  /* a partir da segunda vez no aparelho, pula a abertura (professores e aviãozinho) e vai direto para o "Seja bem-vindo" */
+  var jaViu=false; try{ jaViu=!!localStorage.getItem("colabora_intro_visto"); }catch(e){}
+  if(jaViu){ el.remove(); window.__introAcabou=true; window.dispatchEvent(new Event("intro-fim")); return; }
   var root=document.documentElement; root.classList.add("intro-on");
   var $=function(i){return document.getElementById(i)};
   var fill=$("introFill"), pct=$("introPct"), fim=false;
@@ -1997,6 +2039,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   var av=$("aviaoIntro"), wA=$("wA"), wB=$("wB"), mA=$("mA"), mB=$("mB"), W=$("w"), M=$("m");
   function sair(){
     if(fim) return; fim=true;
+    try{ localStorage.setItem("colabora_intro_visto","1"); }catch(e){}
     el.classList.add("sai"); root.classList.remove("intro-on");
     setTimeout(function(){ el.remove(); window.__introAcabou=true; window.dispatchEvent(new Event("intro-fim")); },900);
   }
@@ -2969,6 +3012,7 @@ olha();
       <div class="fav-tela on" id="fav-t-fichas"></div>
       <div class="fav-tela" id="fav-t-cal"><div class="fav-cal-tela" id="fav-c-perg"></div><div class="fav-cal-tela" id="fav-c-mes"></div><div class="fav-cal-tela" id="fav-c-sem"></div></div>
     </div>
+    <div class="fav-dica" id="fav-dica" role="note" hidden><button type="button" class="fav-dica-x" id="fav-dica-x" aria-label="Fechar a dica"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p><b>1.</b> Toque em <b>Vou usar na minha aula</b> e escolha o dia e a turma.</p><p><b>2.</b> Depois, toque <b>duas vezes</b> na faixa verde da ficha para gerar o seu plano de aula.</p></div>
   </section>
   <script>
   (function(){
@@ -3937,12 +3981,96 @@ olha();
       perId=id; pintaPerU(); perU.hidden=false; document.body.style.overflow='hidden';
     }
     function fechaPerU(){ if(!perU) return; perU.hidden=true; document.body.style.overflow=''; perId=null; }
+    /* ----- dica no rodapé dos Favoritos (preto meio transparente): explica os 2 passos. Aparece só em "Fichas" e quando há ficha.
+       O X esconde só até fechar e abrir os Favoritos de novo. Não mexe em nada do desenho das fichas. ----- */
+    (function(){
+      var dica=document.getElementById('fav-dica'), xDica=document.getElementById('fav-dica-x'), fechadaAgora=false;
+      if(!dica) return;
+      function atualizaDica(){
+        var temFicha=!!tFichas.querySelector('.fav-ficha');
+        var emFichas=(document.getElementById('fav-seletor').getAttribute('data-modo')!=='calendario');
+        var aberto=painel.classList.contains('aberto');
+        if(!aberto) fechadaAgora=false;
+        dica.hidden=!(temFicha&&emFichas&&aberto&&!fechadaAgora);
+        /* abre espaço no fim da lista para a dica não tampar a última ficha */
+        tFichas.style.paddingBottom=dica.hidden?'':(dica.offsetHeight+16)+'px';
+      }
+      xDica.addEventListener('click',function(){ fechadaAgora=true; atualizaDica(); });
+      try{
+        new MutationObserver(atualizaDica).observe(tFichas,{childList:true});
+        new MutationObserver(atualizaDica).observe(painel,{attributes:true,attributeFilter:['class']});
+        new MutationObserver(atualizaDica).observe(document.getElementById('fav-seletor'),{attributes:true,attributeFilter:['data-modo']});
+      }catch(e){}
+      atualizaDica();
+    })();
+    /* ----- ficha verdinha: 2 toques → "Criar o plano de aula desta ficha?" → Sim leva a ficha completa para o gerador ----- */
+    var toqueVerde={id:null,t:0}, planoU=null, planoId=null;
+    function fechaPlanoFicha(){ if(!planoU) return; planoU.hidden=true; document.body.style.overflow=''; planoId=null; }
+    function abrePlanoFicha(id){
+      var f=achar(id); if(!f) return;
+      if(!planoU){
+        planoU=document.createElement('section'); planoU.className='painelU peq'; planoU.hidden=true; planoU.setAttribute('role','alertdialog'); planoU.setAttribute('aria-modal','true');
+        planoU.innerHTML='<div class="jan"><span class="selov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg></span><h2>Plano de aula</h2><p class="nome" data-p="nome"></p><p class="perg2" data-p="perg">Você deseja criar o seu plano de aula desta ficha?</p><p class="nome" data-p="aviso" hidden></p><div class="bts"><button type="button" class="btn sec" data-p="nao">Não</button><button type="button" class="btn ok" data-p="sim">Sim</button></div></div>';
+        document.body.appendChild(planoU);
+        planoU.addEventListener('click',function(e){
+          if(e.target===planoU){ fechaPlanoFicha(); return; }
+          var u=e.target.closest('[data-p]'); if(!u) return; var ac=u.getAttribute('data-p');
+          if(ac==='nao') fechaPlanoFicha();
+          if(ac==='sim') enviaFichaAoGerador(planoId,u);
+        });
+        document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&planoU&&!planoU.hidden){ e.stopPropagation(); fechaPlanoFicha(); } },true);
+      }
+      planoId=id;
+      planoU.querySelector('[data-p="nome"]').textContent=f.nome;
+      planoU.querySelector('[data-p="aviso"]').hidden=true;
+      var bs=planoU.querySelectorAll('.btn'); for(var i=0;i<bs.length;i++) bs[i].disabled=false;
+      planoU.querySelector('[data-p="sim"]').textContent='Sim';
+      planoU.hidden=false; document.body.style.overflow='hidden';
+    }
+    /* monta o MESMO pacote do "plano do dia" (versao 2), mas só com esta ficha, e abre o gerador */
+    function enviaFichaAoGerador(id,btn){
+      var f=achar(id); if(!f) return;
+      var av=planoU.querySelector('[data-p="aviso"]');
+      var us=usosDaFicha(id), u0=us.length?us[0]:null;
+      var dataF=u0?u0.data:new Date();
+      var at={id:id,nome:f.nome,descricao:f.descricao||'',tags:f.tags||[]};
+      var turmaF=u0&&u0.turma?u0.turma:'';
+      var bloco={horario:u0?HORAS_BL[u0.bl]:'',aulas:u0?BLOCOS[u0.bl]:'',turmas:turmaF?turmasDoBloco(turmaF):[],turmaTexto:turmaF?rotuloTurmas(turmaF):'',planejamento:false,atividades:[at]};
+      var pacote={versao:2,criadoEm:new Date().toISOString(),data:iso(dataF),diaDaSemana:DIAS[u0?u0.dia:0],blocos:[bloco],origem:'ficha'};
+      var jaAbriu=false;
+      function abre(){
+        if(jaAbriu) return; jaAbriu=true;
+        try{ localStorage.removeItem('colabora-plano-do-dia'); }catch(x){}
+        try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }
+        catch(x){ at.fotoData=''; try{ localStorage.setItem('colabora-plano-do-dia',JSON.stringify(pacote)); }catch(y){} }
+        try{ sessionStorage.setItem('colabora-plano-novo','1'); }catch(x){}
+        location.href='gerador.html';
+      }
+      btn.disabled=true; planoU.querySelector('[data-p="nao"]').disabled=true; btn.textContent='Abrindo…';
+      if(/^ex\d+$/.test(String(id))||typeof window.colaboraLeFichaCompleta!=='function'){ abre(); return; }
+      av.textContent='Buscando a ficha completa…'; av.hidden=false;
+      var espera=setTimeout(abre,12000);   /* rede lenta: não prende o professor */
+      window.colaboraLeFichaCompleta(id).then(function(fc){
+        if(!fc) return;
+        at.nomeFirebase=fc.titulo; at.descricaoCompleta=fc.descricao; at.como=fc.como; at.materiais=fc.materiais;
+        at.objetivos=fc.objetivos; at.turmasFicha=fc.turmas; at.seq=fc.seq; at.seqN=fc.seqN; at.autor=fc.autor; at.fotoUrl=(fc.fotos&&fc.fotos[0])||'';
+        if(fc.titulo) at.nome=fc.titulo;
+        return window.colaboraBaixaFoto(at.fotoUrl).then(function(d){ at.fotoData=d; });
+      }).catch(function(){}).then(function(){ clearTimeout(espera); abre(); });
+    }
     tFichas.addEventListener('click',function(e){
       var b=e.target.closest('[data-acao]'); if(!b) return;
       var a=b.getAttribute('data-acao'); if(a.indexOf('uso-')!==0) return;
       var ficha=abaDe(b); if(!ficha) return;
       var id=ficha.getAttribute('data-id');
-      if(a==='uso-abrir'){ if(usosDaFicha(id).length) abrePerU(id); else abreJanU(id); return; }
+      if(a==='uso-abrir'){
+        if(usosDaFicha(id).length){
+          /* ficha verdinha: o 1º toque não faz nada; o 2º (em até 6 s) abre a pergunta do plano de aula */
+          if(toqueVerde.id===id && (Date.now()-toqueVerde.t)<6000){ toqueVerde={id:null,t:0}; abrePlanoFicha(id); }
+          else toqueVerde={id:id,t:Date.now()};
+        } else abreJanU(id);
+        return;
+      }
       if(a==='uso-editar'){ abaFichaAberta=(abaFichaAberta===id)?null:id; desenhaFichas(); return; }
       if(a==='uso-cancelar'){ abaFichaAberta=null; desenhaFichas(); return; }
       if(a==='uso-tirar'){
