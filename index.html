@@ -85,6 +85,12 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
 .painelU .g-bloco .chip{border-radius:16px;text-align:center;font:600 .92rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
 .painelU input[type=date]{width:100%;min-height:48px;padding:6px 12px;border:1.5px solid #bcdcd9;border-radius:16px;background:#fff;color:#0a5a5c;font:700 1rem system-ui,sans-serif;box-sizing:border-box}
 .painelU .diasem{margin-top:6px;font:600 .88rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;min-height:1em}
+.enc-lista{display:flex;flex-direction:column;gap:8px}
+.enc{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border:2px solid #cfe0df;border-radius:14px;background:#fff;color:#33484a;text-align:left;font:600 .88rem/1.3 system-ui,sans-serif;cursor:pointer}
+.enc i{flex:none;width:24px;height:24px;border:2px solid #0f8b8d;border-radius:7px;font:700 16px/20px system-ui;text-align:center;color:#fff;font-style:normal}
+.enc.on{border-color:#0f8b8d;background:#eef8f7}
+.enc.on i{background:#0f8b8d}
+.enc b{display:block;color:#0a5a5c}
 .passoU-qtd{display:flex;align-items:center;justify-content:center;gap:16px}
 .passoU-qtd button{width:44px;height:44px;border-radius:50%;border:2px solid #0f8b8d;background:#fff;color:#0a5a5c;font:700 1.3rem/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .passoU-qtd button:disabled{opacity:.35;cursor:default}
@@ -3322,14 +3328,17 @@ olha();
        pula para a semana seguinte, sem furo na sequência pedagógica. */
     function gravaUsoSequencia(f,dataIso,bl,turma,qtd){
       var p=dataIso.split('-'); if(p.length!==3) return {feitos:0,erro:'Escolha a data.'};
-      var encontros=(f.encontros||[]).slice(0,Math.max(1,qtd||f.encontros.length));
+      var encontros=Array.isArray(qtd)
+        ? (f.encontros||[]).filter(function(x){ return qtd.indexOf(x.id)>-1; })
+        : (f.encontros||[]).slice(0,Math.max(1,qtd||f.encontros.length));
+      var antes=JSON.stringify({a:estado.agenda,r:estado.rotina});
       if(!encontros.length) return {feitos:0,erro:'Esta sequência não tem encontros.'};
       var d=new Date(+p[0],+p[1]-1,+p[2]), feitos=0, erro='';
       for(var i=0;i<encontros.length;i++){
         /* pula semanas marcadas como "sem aula", até achar uma válida (limite de segurança: 8 tentativas) */
         for(var t=0;t<8;t++){ if(!diaCancelado(segundaDe(d),d.getDay()===0?6:d.getDay()-1)) break; d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7); }
         var e2=gravaUso(encontros[i].id,iso(d),bl,turma);
-        if(e2){ if(!feitos) return {feitos:0,erro:e2}; erro=e2; break; }
+        if(e2){ var v=JSON.parse(antes); estado.agenda=v.a; estado.rotina=v.r; return {feitos:0,erro:(feitos?'Semana de '+curta(d)+': ':'')+e2}; }
         feitos++;
         d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7);
       }
@@ -4020,7 +4029,7 @@ olha();
         +'<li class="gU g-turma up" style="--d:.3s" data-g="turma"><div class="gcab"><span class="gno"><b>1</b>'+SVG_OK+'</span><h3>Com qual turma?<small>Escolha uma turma</small></h3></div><div class="cx"><div class="chips" data-u="turmas"></div></div></li>'
         +'<li class="gU g-data up" style="--d:.37s" data-g="data"><div class="gcab"><span class="gno"><b>2</b>'+SVG_OK+'</span><h3>Em que dia?<small>De segunda a sexta</small></h3></div><div class="cx"><input type="date" data-u="data" aria-label="Dia da aula"><div class="diasem" data-u="diasem"></div></div></li>'
         +'<li class="gU g-per up" style="--d:.44s" data-g="per"><div class="gcab"><span class="gno"><b>3</b>'+SVG_OK+'</span><h3>Manhã ou tarde?<small>Escolha o período</small></h3></div><div class="cx"><div class="chips per" data-u="periodos"></div></div></li><li class="gU g-bloco" data-g="bloco"><div class="gbi"><div class="gcab"><span class="gno"><b>4</b>'+SVG_OK+'</span><h3 data-u="tbloco">Quais aulas?<small>Bloco de aulas do período escolhido</small></h3></div><div class="cx"><div class="chips" data-u="blocos"></div></div></div></li>'
-        +'<li class="gU g-qtd" data-g="qtd" hidden><div class="gbi"><div class="gcab"><span class="gno"><b>5</b>'+SVG_OK+'</span><h3>Quantos encontros?<small>Um por semana, no mesmo dia e horário</small></h3></div><div class="cx"><div class="passoU-qtd"><button type="button" data-u="qtd-menos" aria-label="Usar menos encontros">−</button><b data-u="qtd-n">1</b><button type="button" data-u="qtd-mais" aria-label="Usar mais encontros">+</button></div><p class="qtd-dica" data-u="qtd-dica"></p></div></div></li>'
+        +'<li class="gU g-qtd" data-g="qtd" hidden><div class="gbi"><div class="gcab"><span class="gno"><b>5</b>'+SVG_OK+'</span><h3>Quais encontros?<small>Toque para marcar ou desmarcar</small></h3></div><div class="cx"><div class="enc-lista" data-u="encs"></div><p class="qtd-dica" data-u="qtd-dica"></p></div></div></li>'
         +'</ol><p class="aviso" data-u="aviso" role="alert"></p></div>'
         +'<div class="acoesU"><button type="button" class="btn sec" data-u="fechar">Cancelar</button><button type="button" class="btn ok" data-u="salvar" disabled>Salvar</button></div></div>';
       document.body.appendChild(janU);
@@ -4037,9 +4046,9 @@ olha();
         if(!u) return; var a=u.getAttribute('data-u');
         if(a==='fechar') fechaJanU();
         if(a==='salvar') salvaJanU();
-        if(a==='qtd-menos'||a==='qtd-mais'){
-          var f2=achar(usoId), max2=(f2&&f2.encontros&&f2.encontros.length)||1;
-          usoSel.qtd=Math.max(1,Math.min(max2,(usoSel.qtd||1)+(a==='qtd-mais'?1:-1)));
+        if(a==='enc'){
+          var v=u.getAttribute('data-v'), i=usoSel.encs.indexOf(v);
+          if(i>-1) usoSel.encs.splice(i,1); else usoSel.encs.push(v);
           pintaJanU();
         }
       });
@@ -4063,19 +4072,20 @@ olha();
       var seq=!!(f.seq&&f.encontros&&f.encontros.length), totalEnc=seq?f.encontros.length:0;
       var liQtd=janU.querySelector('.g-qtd'); liQtd.hidden=!seq;
       if(seq){
-        if(!usoSel.qtd) usoSel.qtd=totalEnc;
-        janU.querySelector('[data-u="qtd-n"]').textContent=usoSel.qtd+(usoSel.qtd===1?' encontro':' encontros');
-        janU.querySelector('[data-u="qtd-menos"]').disabled=usoSel.qtd<=1;
-        janU.querySelector('[data-u="qtd-mais"]').disabled=usoSel.qtd>=totalEnc;
-        janU.querySelector('[data-u="qtd-dica"]').textContent=usoSel.qtd<totalEnc
-          ?('Esta sequência tem '+totalEnc+' encontros; você vai usar os '+usoSel.qtd+' primeiros, um por semana.')
-          :('Os '+totalEnc+' encontros entram um por semana, a partir da data escolhida.');
+        var sel=usoSel.encs;
+        janU.querySelector('[data-u="encs"]').innerHTML=f.encontros.map(function(x,i){
+          var on=sel.indexOf(x.id)>-1;
+          return '<button type="button" class="enc'+(on?' on':'')+'" data-u="enc" data-v="'+esc(x.id)+'" aria-pressed="'+on+'"><i aria-hidden="true">'+(on?'✓':'')+'</i><span><b>'+(x.seqN||i+1)+'º encontro</b>'+esc(x.titulo||f.nome)+'</span></button>';
+        }).join('');
+        janU.querySelector('[data-u="qtd-dica"]').textContent=sel.length
+          ?(sel.length+' de '+totalEnc+': um por semana, na ordem da sequência.')
+          :'Marque pelo menos um encontro.';
       }
-      var fez={turma:!!usoSel.turma,data:!!dd,per:!!usoSel.periodo,bloco:usoSel.bloco>-1,qtd:!seq||!!usoSel.qtd};
+      var fez={turma:!!usoSel.turma,data:!!dd,per:!!usoSel.periodo,bloco:usoSel.bloco>-1,qtd:!seq||usoSel.encs.length>0};
       Array.prototype.forEach.call(janU.querySelectorAll('.gU'),function(g){ g.classList.toggle('fez',!!fez[g.getAttribute('data-g')]); });
-      var precisa=seq?4:3, n=(fez.turma?1:0)+(fez.data?1:0)+(fez.bloco?1:0)+(seq?1:0);
+      var precisa=seq?4:3, n=(fez.turma?1:0)+(fez.data?1:0)+(fez.bloco?1:0)+(seq&&fez.qtd?1:0);
       var info=janU.querySelector('[data-u="info"]');
-      info.innerHTML=n?('<b>'+esc(f.nome)+'</b>'+(fez.turma?' · '+esc(usoSel.turma):'')+(fez.data?' · '+curta(dd):'')+(fez.bloco?' · '+BLOCOS[usoSel.bloco]:'')+(seq?' · '+usoSel.qtd+(usoSel.qtd===1?' encontro':' encontros'):'')):'Toque nas opções para organizar a sua aula';
+      info.innerHTML=n?('<b>'+esc(f.nome)+'</b>'+(fez.turma?' · '+esc(usoSel.turma):'')+(fez.data?' · '+curta(dd):'')+(fez.bloco?' · '+BLOCOS[usoSel.bloco]:'')+(seq?' · '+usoSel.encs.length+(usoSel.encs.length===1?' encontro':' encontros'):'')):'Toque nas opções para organizar a sua aula';
       janU.querySelector('[data-u="salvar"]').disabled=!(n===precisa);
       janU.querySelector('[data-u="aviso"]').textContent='';
     }
@@ -4090,7 +4100,7 @@ olha();
     }
     function abreJanU(id){
       var f=achar(id); if(!f) return;
-      montaJanU(); usoId=id; usoSel={turma:'',data:'',bloco:-1,periodo:'',qtd:(f.seq&&f.encontros)?f.encontros.length:0};
+      montaJanU(); usoId=id; usoSel={turma:'',data:'',bloco:-1,periodo:'',encs:(f.seq&&f.encontros)?f.encontros.map(function(x){ return x.id; }):[]};
       janU.querySelector('[data-u="data"]').value='';
       pintaJanU(); janU.querySelector('.g-bloco').classList.remove('on'); janU.hidden=false; document.body.style.overflow='hidden';
       janU.querySelector('.corpoJ').scrollTop=0;
@@ -4099,7 +4109,7 @@ olha();
     function salvaJanU(){
       var f=achar(usoId), seq=!!(f&&f.seq&&f.encontros&&f.encontros.length), erro;
       if(seq){
-        var res=gravaUsoSequencia(f,usoSel.data,usoSel.bloco,usoSel.turma,usoSel.qtd);
+        var res=gravaUsoSequencia(f,usoSel.data,usoSel.bloco,usoSel.turma,usoSel.encs);
         erro=res.erro;
       } else {
         erro=gravaUso(usoId,usoSel.data,usoSel.bloco,usoSel.turma);
@@ -5794,14 +5804,24 @@ olha();
      Só sai quando o SERVIDOR responde que não existe; se a consulta falhar, ela fica. ---- */
   function confereFichas(){
     var F=window.ColaboraFav, dono=uid; if(!dono||!pronto||!F) return;
-    Promise.all(F.lerTudo().itens.map(function(f){
-      return fsMod.getDocFromServer(fsMod.doc(db,'atividades',String(f.id)))
-        .then(function(sn){ return sn.exists()?null:f.id; }).catch(function(){ return null; });
+    var ids=[];
+    F.lerTudo().itens.forEach(function(f){
+      if(!f.seq) ids.push(f.id);
+      else (f.encontros||[]).forEach(function(x){ ids.push(x.id); });
+    });
+    Promise.all(ids.map(function(id){
+      return fsMod.getDocFromServer(fsMod.doc(db,'atividades',String(id)))
+        .then(function(sn){ return sn.exists()?null:id; }).catch(function(){ return null; });
     })).then(function(r){
       var fora=r.filter(function(id){ return id!==null; }); if(!fora.length||uid!==dono) return;
-      var e=F.lerTudo();
-      e.itens=e.itens.filter(function(f){ return fora.indexOf(f.id)<0; });
-      var nomes={}; F.lerTudo().itens.forEach(function(f){ nomes[f.id]=f.nome; });
+      var e=F.lerTudo(), nomes={};
+      e.itens=e.itens.filter(function(f){
+        if(!f.seq){ nomes[f.id]=f.nome; return fora.indexOf(f.id)<0; }
+        if(!f.encontros||!f.encontros.length) return true;
+        f.encontros.forEach(function(x){ nomes[x.id]=x.titulo||f.nome; });
+        f.encontros=f.encontros.filter(function(x){ return fora.indexOf(x.id)<0; });
+        return f.encontros.length>0;
+      });
       e.avisos=e.avisos||{};
       Object.keys(e.agenda||{}).forEach(function(k){
         var saiu=e.agenda[k].filter(function(id){ return fora.indexOf(id)>-1; }); if(!saiu.length) return;
