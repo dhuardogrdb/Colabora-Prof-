@@ -1518,7 +1518,12 @@ function desenhaFicha(dir){
     const nota='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>';
     const nomeSite=u=>{let d="link";try{d=new URL(u).hostname.replace(/^www\./,"")}catch(e){}return /(^|\.)(youtube\.com|youtu\.be)$/.test(d)?"YouTube":/(^|\.)spotify\.com$/.test(d)?"Spotify":d};
     const abre=(u,cls,dentro,rot)=>'<a class="'+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(rot)+'">'+dentro+'</a>';
-    const botao=lks.length===1?abre(lks[0],"mus",nota,"Ouvir no "+nomeSite(lks[0])):'<button type="button" class="mus" id="fMus" aria-label="Escolher o link da música">'+nota+'</button>';
+    /* desenho do botão: play para vídeo (YouTube), nota para música (Spotify), corrente para outros sites */
+    const sites=lks.map(nomeSite);
+    const play='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    const corrente='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg>';
+    const icone=sites.includes("Spotify")?nota:sites.includes("YouTube")?play:corrente;
+    const botao=lks.length===1?abre(lks[0],"mus",icone,"Abrir no "+sites[0]):'<button type="button" class="mus" id="fMus" aria-label="Escolher o link">'+icone+'</button>';
     const escolha=lks.length>1?'<dialog class="fichaD" id="musD"><p>Para onde você quer ir?</p>'+lks.map(u=>abre(u,"flink",esc("Ir para "+nomeSite(u)),"Ir para "+nomeSite(u))).join("")+'<button type="button" class="flink" id="musX">Fechar</button></dialog>':'';
     const corte=h.indexOf('<section class="bl">');   /* primeiro quadro: Descrição */
     h=h.slice(0,corte)+'<section class="bl com-mus">'+h.slice(corte+'<section class="bl">'.length).replace('</section>',()=>botao+escolha+'</section>');
