@@ -1086,6 +1086,24 @@ window.colaboraFbPronto=new Promise(function(r){ window.__colaboraFbOk=r; setTim
     return fs.deleteDoc(fs.doc(db,'denuncias_variacoes',varId+'__'+uid()))
       .then(function(){ return fs.updateDoc(fs.doc(db,'variacoes',varId),{denuncias:fs.increment(-1)}); });
   };
+  /* registro de cada toque do professor: grava e segue, sem esperar resposta (o Firestore já guarda na fila se a rede cair) */
+  window.colaboraEvento=function(tipo,fichaId,extra){
+    if(!uid()) return;
+    try{
+      var d={tipo:String(tipo),fichaId:String(fichaId||''),uid:uid(),email:mail(),criadoEm:fs.serverTimestamp()};
+      if(extra&&typeof extra==='object'){ Object.keys(extra).forEach(function(k){ var v=extra[k]; if(v!==undefined&&v!==null) d[k]=typeof v==='string'?v.slice(0,200):v; }); }
+      fs.addDoc(fs.collection(db,'eventos'),d).catch(function(e){ console.warn('evento não gravado',e); });
+    }catch(e){ console.warn(e); }
+  };
+  /* favorito: um documento por pessoa e por ficha (id = fichaId + "__" + uid); desfavoritar apaga o documento */
+  window.colaboraFavorito=function(fichaId,titulo,ligado){
+    if(!uid()) return;
+    try{
+      var r=fs.doc(db,'favoritos',fichaId+'__'+uid());
+      (ligado?fs.setDoc(r,{fichaId:fichaId,titulo:String(titulo||'').slice(0,200),uid:uid(),email:mail(),criadoEm:fs.serverTimestamp()}):fs.deleteDoc(r))
+        .catch(function(e){ console.warn('favorito não gravado',e); });
+    }catch(e){ console.warn(e); }
+  };
   /* só agora, com todas as funções definidas, espera o Firebase dizer quem está logado
      (o login fica guardado no navegador e vale para todas as páginas do site) e libera o script principal */
   var off=null; off=authMod.onAuthStateChanged(auth,function(){ try{ if(off) off(); }catch(e){} window.__colaboraFbOk(true); });
@@ -1106,6 +1124,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),3000)}
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+/* avisa o Firebase de um toque do professor, sem esperar e sem nunca travar a tela */
+function registra(tipo,fichaId,extra){try{if(window.colaboraEvento)window.colaboraEvento(tipo,fichaId,extra||{})}catch(e){}}
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 
 const ICO={
@@ -1371,6 +1391,8 @@ async function favoritar(itemId){
   if(agora===null){toast("Não consegui salvar nos favoritos agora.");return}
   if(agora===ja){toast("Entre na sua conta para usar os Favoritos.");return}   /* a trava do index não deixou gravar */
   document.querySelectorAll('[data-fav="'+itemId+'"]').forEach(b=>{b.classList.toggle("on",agora);b.setAttribute("aria-pressed",String(agora));b.classList.remove("pulo");void b.offsetWidth;if(agora)b.classList.add("pulo")});
+  try{if(window.colaboraFavorito)window.colaboraFavorito(it.capa.id,it.capa.titulo,agora)}catch(e){}
+  registra(agora?"favoritou":"desfavoritou",it.capa.id,{titulo:it.capa.titulo});
   toast(agora?"Ficha guardada nos seus Favoritos ★":"Ficha tirada dos Favoritos");
 }
 
@@ -1393,6 +1415,7 @@ async function curtir(itemId){
   if(CUR.has(itemId)){CUR.delete(itemId);agora=false}else{CUR.add(itemId);agora=true}
   const delta=agora?1:-1;
   ls("cp_curtidas",[...CUR]);
+  registra(agora?"curtiu":"descurtiu",alvo.id,{titulo:alvo.titulo});
   alvo.curtidas=Math.max(0,(+alvo.curtidas||0)+delta);
   it.curtidas=it.encontros.reduce((s,e)=>s+(+e.curtidas||0),0);
   try{
@@ -1435,6 +1458,7 @@ async function confirmaDenuncia(){
       if(desm) await window.colaboraDesmarcaDenuncia(f.id); else await window.colaboraDenuncia(f.id,f.titulo);
     }catch(e){ toast("Não consegui registrar agora. Confira a internet e tente de novo."); return; }
   }
+  registra(desm?"desmarcou_denuncia":"denunciou",f.id,{titulo:f.titulo});
   if(desm){DEN.delete(f.id);f.denuncias=Math.max(0,(+f.denuncias||0)-1)}
   else{DEN.add(f.id);f.denuncias=(+f.denuncias||0)+1}
   ls("cp_denuncias",[...DEN]);
@@ -1482,7 +1506,7 @@ function desenhaFicha(dir){
 }
 function abreFicha(id){
   const it=ITENS.find(x=>x.id===id);if(!it)return;
-  ABERTO=it;ENC=0;VAR_ABERTO=false;desenhaFicha(0);
+  ABERTO=it;ENC=0;VAR_ABERTO=false;desenhaFicha(0);registra("abriu_ficha",id,{titulo:it.capa.titulo});
   medeVh();$("#fichaM").hidden=false;document.body.classList.add("travado");
   $("#fbox").scrollTop=0;
   try{$("#fx").focus()}catch(e){}
@@ -1502,7 +1526,7 @@ $("#fichaM").addEventListener("click",e=>{
   if(e.target.closest("#fProx"))return vaiEnc(ENC+1);
   const p=e.target.closest(".pt");if(p)return vaiEnc(+p.dataset.e);
   if(e.target.closest("#fDen"))return abreDenuncia(ABERTO.encontros[ENC]);
-  const cp=e.target.closest("#fComp");if(cp)return window.cpCompartilhaFicha(cp);
+  const cp=e.target.closest("#fComp");if(cp){registra("compartilhou",ABERTO.encontros[ENC].id);return window.cpCompartilhaFicha(cp)}
 });
 
 /* ===== variações: conversa dentro da ficha =====
@@ -1520,7 +1544,7 @@ function blocoVariacoes(){
     '<div id="vbaixo"></div></div></section>';
 }
 function alternaVariacoes(){
-  VAR_ABERTO=!VAR_ABERTO;
+  VAR_ABERTO=!VAR_ABERTO;if(VAR_ABERTO&&ABERTO)registra("abriu_variacoes",ABERTO.encontros[ENC].id);
   const t=$("#vtog"),c=$("#vcorpo");if(!t||!c)return;
   t.setAttribute("aria-expanded",VAR_ABERTO?"true":"false");
   c.hidden=!VAR_ABERTO;
@@ -1575,6 +1599,7 @@ async function enviaVariacao(){
   try{
     const id=await window.colaboraEnviaVariacao(VAR_FICHA,t);
     VARS.push({id:id,fichaId:VAR_FICHA,texto:t.slice(0,VAR_MAX),uid:window.colaboraUid(),nome:window.colaboraNomeProf(),denuncias:0});
+    registra("publicou_variacao",VAR_FICHA,{varId:id});
     ta.value="";ta.style.height="";desenhaVariacoes();
   }catch(e){toast("Não consegui enviar agora. Confira a internet e tente de novo.")}
   bt.disabled=false;
@@ -1586,6 +1611,7 @@ async function denunciaVariacao(varId){
   try{
     if(desm)await window.colaboraDesmarcaDenunciaVar(varId);else await window.colaboraDenunciaVar(VAR_FICHA,varId);
   }catch(e){toast("Não consegui registrar agora. Confira a internet e tente de novo.");return}
+  registra(desm?"desmarcou_denuncia_variacao":"denunciou_variacao",VAR_FICHA,{varId:varId});
   if(desm){VAR_DEN.delete(varId);m.denuncias=Math.max(0,(+m.denuncias||0)-1);toast("Denúncia retirada.")}
   else{VAR_DEN.add(varId);m.denuncias=(+m.denuncias||0)+1;toast("Denúncia registrada. Obrigado!")}
   desenhaVariacoes();
