@@ -85,6 +85,11 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
 .painelU .g-bloco .chip{border-radius:16px;text-align:center;font:600 .92rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
 .painelU input[type=date]{width:100%;min-height:48px;padding:6px 12px;border:1.5px solid #bcdcd9;border-radius:16px;background:#fff;color:#0a5a5c;font:700 1rem system-ui,sans-serif;box-sizing:border-box}
 .painelU .diasem{margin-top:6px;font:600 .88rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;min-height:1em}
+.passoU-qtd{display:flex;align-items:center;justify-content:center;gap:16px}
+.passoU-qtd button{width:44px;height:44px;border-radius:50%;border:2px solid #0f8b8d;background:#fff;color:#0a5a5c;font:700 1.3rem/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.passoU-qtd button:disabled{opacity:.35;cursor:default}
+.passoU-qtd b{min-width:120px;text-align:center;font:700 1.05rem "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+.qtd-dica{margin:8px 2px 0;font:600 .82rem/1.3 system-ui,sans-serif;color:#5b6b6a;text-align:center}
 .painelU .aviso{margin:4px 0 0;padding:0 4px;font:700 .84rem/1.35 system-ui,sans-serif;color:#b45309;text-align:left}
 .painelU .aviso:empty{display:none}
 .painelU .acoesU{flex:none;display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1.5px solid rgba(15,139,141,.12);box-shadow:0 -8px 20px rgba(10,60,70,.07)}
@@ -930,6 +935,8 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
   .fav-aba label{display:block;margin:0 0 4px;font:700 .78rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#6b5a45}
   .fav-aba input,.fav-aba select{width:100%;min-height:42px;padding:6px 10px;border:1.5px solid rgba(15,139,141,.3);border-radius:10px;background:#fff;color:#2b1d12;font:500 .95rem system-ui,sans-serif}
   .fav-aba-diasem{font:600 .85rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.fav-aba-seq{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:#effbf9;border:1.5px solid #bcdcd9;font:600 .82rem/1.3 system-ui,sans-serif;color:#0a5a5c}
+.fav-selo-seq{display:inline-block;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#fff1e4;color:#c24a08;font:700 .74rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
   .fav-aba-aviso{font:500 .8rem/1.3 system-ui,sans-serif;color:#b45309}
   .fav-aba-aviso:empty{display:none}
   .fav-aba-bot{display:flex;gap:8px}
@@ -3145,11 +3152,14 @@ olha();
     var CHAVE='colaboraProf.favoritos.v1';
     var TURMAS=['Berçário','Infantil 1','Infantil 2','Infantil 3','Infantil 4','Infantil 5'];
     var DIAS=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira'];
-    var EXEMPLOS=[
-      {id:'ex1',nome:'Tartaruguinha 1, 2, 3',descricao:'As crianças andam devagar como tartarugas e, ao sinal, congelam na posição de casco.',tags:['Brincadeiras','Corpo, gestos e movimentos']},
-      {id:'ex2',nome:'Trem maluco',descricao:'Uma fila de crianças vira um trem que passa por túneis feitos de bambolês.',tags:['Brincadeiras','O eu, o outro e o nós']},
-      {id:'ex3',nome:'Dança das fitas',descricao:'Ao som da música, cada criança desenha formas no ar com uma fita colorida.',tags:['Danças','Traços, sons, cores e formas']}
-    ];
+    /* os antigos exemplos de fábrica (ex1, ex2, ex3) saíram; limpa() apaga os que ficaram salvos */
+    function limpa(e){
+      function ex(id){ return /^ex\d+$/.test(String(id)); }
+      e.itens=(e.itens||[]).filter(function(f){ return !ex(f.id); });
+      var a=e.agenda||{};
+      Object.keys(a).forEach(function(k){ a[k]=(a[k]||[]).filter(function(id){ return !ex(id); }); if(!a[k].length) delete a[k]; });
+      return e;
+    }
     var estado=lerEstado(); if(estado.semanas) estado.semanas={};   /* v33: sem semanas "congeladas": todas seguem a rotina */
     var modo='fichas', segunda=segundaDe(new Date()), turma=TURMAS[0], porNos=false;
     var ramoAberto={};   /* turmas cuja setinha de letras o professor abriu (só na tela, não salva) */
@@ -3157,12 +3167,12 @@ olha();
     var maisAberto={};   /* blocos em que o professor tocou no + para adicionar outra atividade (só na tela, não salva) */
 
     function lerEstado(){
-      try{ var e=JSON.parse(localStorage.getItem(CHAVE)); if(e&&e.itens&&e.agenda){ if(!e.turmas) e.turmas=[]; if(!e.rotina) e.rotina={}; if(!e.semanas) e.semanas={}; if(!e.cancelados) e.cancelados={}; return e; } }catch(x){}
-      return {itens:EXEMPLOS.map(function(a,i){ var o={id:a.id,nome:a.nome,descricao:a.descricao,tags:a.tags,quando:i+1,data:''}; return o; }),agenda:{},turmas:[],rotina:{},semanas:{},cancelados:{}};
+      try{ var e=JSON.parse(localStorage.getItem(CHAVE)); if(e&&e.itens&&e.agenda){ if(!e.turmas) e.turmas=[]; if(!e.rotina) e.rotina={}; if(!e.semanas) e.semanas={}; if(!e.cancelados) e.cancelados={}; return limpa(e); } }catch(x){}
+      return fabricaEstado();
     }
     function salvar(){ try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch(x){} if(window.ColaboraFav&&typeof window.ColaboraFav.aoSalvar==='function'){ try{ window.ColaboraFav.aoSalvar(); }catch(x){} } }
     /* v32: estado de fábrica e redesenho da tela depois que a nuvem troca os dados */
-    function fabricaEstado(){ return {itens:EXEMPLOS.map(function(a,i){ return {id:a.id,nome:a.nome,descricao:a.descricao,tags:a.tags,quando:i+1,data:''}; }),agenda:{},turmas:[],rotina:{},semanas:{},cancelados:{}}; }
+    function fabricaEstado(){ return {itens:[],agenda:{},turmas:[],rotina:{},semanas:{},cancelados:{},avisos:{}}; }
     function recarregaTela(){
       try{ desenhaFichas(); }catch(x){}
       try{ if(modo==='calendario'){ telaCal='mes'; desenhaCal(); } }catch(x){}
@@ -3172,7 +3182,25 @@ olha();
     function pad(n){ return (n<10?'0':'')+n; }
     function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
     function segundaDe(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); var w=x.getDay(); x.setDate(x.getDate()+(w===0?-6:1-w)); return x; }
-    function achar(id){ for(var i=0;i<estado.itens.length;i++) if(estado.itens[i].id===id) return estado.itens[i]; return null; }
+    function achar(id){
+      for(var i=0;i<estado.itens.length;i++) if(estado.itens[i].id===id) return estado.itens[i];
+      /* o id pode ser de UM encontro de uma sequência (é o que fica marcado no calendário, dia a dia) */
+      var en=acharEncontro(id); return en?en.ficha:null;
+    }
+    /* acha o encontro (de uma sequência favoritada) cujo id real é este; devolve {pai,encontro,ficha} ou null.
+       'ficha' é um objeto no formato de uma ficha comum (nome/descrição daquele encontro específico), para telas que só conhecem fichas soltas. */
+    function acharEncontro(id){
+      for(var i=0;i<estado.itens.length;i++){
+        var f=estado.itens[i]; if(!f.seq||!f.encontros) continue;
+        for(var j=0;j<f.encontros.length;j++){
+          if(f.encontros[j].id===id){
+            var e=f.encontros[j];
+            return {pai:f,encontro:e,ficha:{id:e.id,nome:e.titulo||f.nome,descricao:f.descricao,tags:f.tags,seqPai:f.id,seqN:e.seqN||(j+1)}};
+          }
+        }
+      }
+      return null;
+    }
     function curta(d){ return pad(d.getDate())+'/'+pad(d.getMonth()+1); }
 
     var ICO_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -3200,6 +3228,7 @@ olha();
       var h='';
       estado.itens.slice().sort(function(a,b){ return a.quando-b.quando; }).forEach(function(f,ix){
         h+='<article class="fav-ficha'+(anima?' fav-ent':'')+(usosDaFicha(f.id).length?' fav-usada':'')+'" style="--i:'+Math.min(ix,8)+'" data-id="'+esc(f.id)+'"><button class="fav-estrela" type="button" data-acao="tirar" aria-label="Tirar dos favoritos"><span class="fav-brilho"></span><span class="fav-raios">'+RAIOS+'</span>'+ICO_ESTRELA+'</button>'
+          +(f.seq&&f.encontros&&f.encontros.length?'<span class="fav-selo-seq">Sequência · '+f.encontros.length+' encontros</span>':'')
           +'<h4>'+esc(f.nome)+'</h4>'
           +(f.tags&&f.tags.length?'<div class="fav-tags">'+f.tags.map(function(t){ return '<span class="fav-tag">'+esc(t)+'</span>'; }).join('')+'</div>':'')
           +'<p>'+esc(f.descricao)+'</p>'
@@ -3213,23 +3242,32 @@ olha();
        A turma do bloco vem da ROTINA (estado.rotina), igual ao calendário. Se o bloco ainda não tem turma, a escolha da ficha grava a turma na rotina. */
     var abaFichaAberta=null;   /* id da ficha cuja abinha de editar está aberta (só na tela, não salva) */
     function dataDoBloco(seg,dia){ return diaDaSemana(seg,dia); }
+    /* ids a procurar na agenda para esta ficha: a própria (atividade única) OU todos os encontros (sequência) */
+    function idsDaFicha(id){
+      var f=achar(id);
+      if(f&&f.seq&&f.encontros&&f.encontros.length) return f.encontros.map(function(e){ return e.id; });
+      return [id];
+    }
     function usosDaFicha(id){
+      var alvo=idsDaFicha(id), porId={}; alvo.forEach(function(x,i){ porId[x]=i; });
       var r=[];
       Object.keys(estado.agenda||{}).forEach(function(k){
         var lista=estado.agenda[k]||[]; var n=0;
-        lista.forEach(function(x,idx){ if(x===id) r.push({k:k,idx:idx,n:n++}); });
+        lista.forEach(function(x,idx){ if(porId.hasOwnProperty(x)) r.push({k:k,idx:idx,n:n++,id:x}); });
       });
       r=r.map(function(u){
         var p=u.k.split('|'), s=p[0].split('-'), seg=new Date(+s[0],+s[1]-1,+s[2]), dia=parseInt(p[1],10), bl=parseInt(p[2],10);
         var d=dataDoBloco(seg,dia), rot=rotinaDaSemana(seg);
-        return {k:u.k,idx:u.idx,seg:seg,dia:dia,bl:bl,data:d,turma:(rot[dia]&&rot[dia][bl])||''};
+        var en=acharEncontro(u.id);
+        return {k:u.k,idx:u.idx,seg:seg,dia:dia,bl:bl,data:d,turma:(rot[dia]&&rot[dia][bl])||'',seqN:en?(en.encontro.seqN||1):0};
       });
       r.sort(function(a,b){ return (a.data-b.data)||(a.bl-b.bl); });
       return r;
     }
     function textoUso(u){
       var turma=u.turma?rotuloTurmas(u.turma):'sem turma definida';
-      return DIAS[u.dia]+', '+curta(u.data)+' · '+BLOCOS[u.bl]+'<small>'+esc(turma)+'</small>';
+      var pref=u.seqN?(u.seqN+'º encontro · '):'';
+      return pref+DIAS[u.dia]+', '+curta(u.data)+' · '+BLOCOS[u.bl]+'<small>'+esc(turma)+'</small>';
     }
     function htmlUsos(f){
       var usada=usosDaFicha(f.id).length>0;
@@ -3243,10 +3281,14 @@ olha();
       for(var i=0;i<BLOCOS.length;i++) op+='<option value="'+i+'">'+BLOCOS[i]+'</option>';
       var mt=minhasTurmas().sort(function(a,b){ return ordemTurma(a)-ordemTurma(b); });
       var ot='<option value="">Escolha a turma</option>'; mt.forEach(function(t){ ot+='<option value="'+esc(t)+'">'+esc(t)+'</option>'; });
+      var seq=f.seq&&f.encontros&&f.encontros.length;
+      var qtdCampo=seq?('<div><label for="uq-'+esc(f.id)+'">Quantos encontros usar<small style="display:block;font-weight:600;color:#7a8a89">Um por semana, no mesmo dia e horário escolhidos</small></label><select id="uq-'+esc(f.id)+'" data-aba-campo="qtd">'+f.encontros.map(function(e,i){ return '<option value="'+(i+1)+'"'+(i+1===f.encontros.length?' selected':'')+'>'+(i+1)+(i+1===1?' encontro':' encontros')+'</option>'; }).join('')+'</select></div>'):'';
       return '<div class="fav-aba" data-aba="'+esc(f.id)+'"'+(aberta?'':' hidden')+'>'
-        +'<div><label for="ud-'+esc(f.id)+'">Data</label><input type="date" id="ud-'+esc(f.id)+'" data-aba-campo="data"><div class="fav-aba-diasem" data-aba-diasem></div></div>'
+        +(seq?'<p class="fav-aba-seq">Sequência didática · '+f.encontros.length+' encontros. Escolha a data do <b>1º encontro</b>: os demais entram automaticamente nas semanas seguintes.</p>':'')
+        +'<div><label for="ud-'+esc(f.id)+'">Data'+(seq?' do 1º encontro':'')+'</label><input type="date" id="ud-'+esc(f.id)+'" data-aba-campo="data"><div class="fav-aba-diasem" data-aba-diasem></div></div>'
         +'<div><label for="ub-'+esc(f.id)+'">Horário (bloco de aulas)</label><select id="ub-'+esc(f.id)+'" data-aba-campo="bloco">'+op+'</select></div>'
         +'<div><label for="ut-'+esc(f.id)+'">Turma</label><select id="ut-'+esc(f.id)+'" data-aba-campo="turma">'+ot+'</select></div>'
+        +qtdCampo
         +'<div class="fav-aba-aviso" data-aba-aviso></div>'
         +'<div class="fav-aba-bot"><button type="button" class="fav-botao" data-acao="uso-salvar">Salvar uso</button><button type="button" class="fav-botao sec" data-acao="uso-cancelar">Cancelar</button></div>'
         +'</div>';
@@ -3271,6 +3313,27 @@ olha();
       if(l.indexOf(id)>-1) return 'Esta ficha já está neste dia e horário.';
       l.push(id);
       return '';
+    }
+    /* ----- sequência didática: um encontro por semana, no mesmo dia da semana e horário -----
+       f = ficha favoritada com f.seq=true e f.encontros=[{id,seqN,titulo}, ...] (na ordem dos encontros).
+       dataIso/bl/turma = quando será o 1º encontro. qtd = quantos encontros o professor quer usar (pode ser
+       menos que o total da sequência: "vou usar todas essas aulas? não/sim"). Cada encontro seguinte cai
+       automaticamente numa semana à frente; se aquela semana estiver marcada como "sem aula" no calendário,
+       pula para a semana seguinte, sem furo na sequência pedagógica. */
+    function gravaUsoSequencia(f,dataIso,bl,turma,qtd){
+      var p=dataIso.split('-'); if(p.length!==3) return {feitos:0,erro:'Escolha a data.'};
+      var encontros=(f.encontros||[]).slice(0,Math.max(1,qtd||f.encontros.length));
+      if(!encontros.length) return {feitos:0,erro:'Esta sequência não tem encontros.'};
+      var d=new Date(+p[0],+p[1]-1,+p[2]), feitos=0, erro='';
+      for(var i=0;i<encontros.length;i++){
+        /* pula semanas marcadas como "sem aula", até achar uma válida (limite de segurança: 8 tentativas) */
+        for(var t=0;t<8;t++){ if(!diaCancelado(segundaDe(d),d.getDay()===0?6:d.getDay()-1)) break; d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7); }
+        var e2=gravaUso(encontros[i].id,iso(d),bl,turma);
+        if(e2){ if(!feitos) return {feitos:0,erro:e2}; erro=e2; break; }
+        feitos++;
+        d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7);
+      }
+      return {feitos:feitos,erro:feitos===encontros.length?'':(erro||'')};
     }
     function redesenhaFichaECal(){
       var y=corpo.scrollTop;
@@ -3606,6 +3669,31 @@ olha();
 
     /* cenário do mês: faz parte do fluxo da tela, no rodapé, sem ficar atrás do calendário */
         /* ----- tela 2: mês grande ----- */
+    /* ----- aviso de ficha excluída: vale até o professor colocar outra atividade no bloco ----- */
+    function avisoDe(k){
+      var a=(estado.avisos||{})[k]; return a&&(estado.agenda[k]||[]).length<=a.ficaram?a:null;
+    }
+    function textoAviso(a){
+      var n=a.nomes.map(function(x){ return '“'+esc(x)+'”'; }).join(' e ');
+      return '<b>'+n+(a.nomes.length>1?' foram excluídas':' foi excluída')+' da plataforma.</b>';
+    }
+    function htmlAvisoBloco(k,passou){
+      var a=avisoDe(k); if(!a) return '';
+      return '<div role="alert" style="margin:0 0 8px;padding:12px 14px;border-radius:12px;background:#fff1e6;border:2px solid #e8590c;color:#3d3326;font:500 .92rem/1.4 system-ui,sans-serif">'
+        +textoAviso(a)+(passou?'':' Coloque outra atividade aqui.')+'</div>';
+    }
+    function htmlAvisosMes(){
+      var hoje=iso(new Date());
+      return Object.keys(estado.avisos||{}).map(function(k){
+        var a=avisoDe(k); if(!a) return null;
+        var p=k.split('|'), s=p[0].split('-'), seg=new Date(+s[0],+s[1]-1,+s[2]), d=diaDaSemana(seg,+p[1]);
+        return iso(d)<hoje?null:{d:d,seg:p[0],a:a};
+      }).filter(Boolean).sort(function(x,y){ return x.d-y.d; }).map(function(x){
+        return '<button type="button" data-acao="abrir-sem" data-seg="'+x.seg+'" style="display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border-radius:12px;background:#fff1e6;border:2px solid #e8590c;color:#3d3326;font:500 .9rem/1.4 system-ui,sans-serif;cursor:pointer">'
+          +textoAviso(x.a)+' Toque para escolher outra para o dia '+curta(x.d)+'.</button>';
+      }).join('');
+    }
+
     function desenhaMes(){
       var ano=mesVer.getFullYear(), mes=mesVer.getMonth();
       var hojeIso=iso(new Date()), segHoje=iso(segundaDe(new Date()));
@@ -3614,6 +3702,7 @@ olha();
       var h='<div class="fav-mes-capa"><div class="fav-mes-topo"><button type="button" data-acao="mes-ant" aria-label="Mês anterior">'+ICO_ANT+'</button>'
         +'<div class="fav-mes-t">'+NOMES_MES[mes]+' <em>'+ano+'</em></div>'
         +'<button type="button" data-acao="mes-prox" aria-label="Próximo mês">'+ICO_PROX+'</button></div></div>';
+      h+=htmlAvisosMes();
       h+='<div class="fav-mes-corpo"><div class="fav-mes-dias"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span></div><div class="fav-mes">';
       var guard=0;
       while(seg<=ultima && guard++<8){
@@ -3681,6 +3770,8 @@ olha();
       for(var b=0;b<4&&!cancDia;b++){
         var turmaB=rot[di][b], lista=listaBloco(segunda,di,b);
         if(b===0||b===2) h+='<h3 class="fav-periodo">'+(b===0?'Manhã':'Tarde')+'</h3>';
+        var kAv=chaveBloco(segunda,di,b);
+        h+=htmlAvisoBloco(kAv,iso(dd)<hojeIso);
         if(!turmaB&&!lista.length&&!ehPlan(di,b)){
           h+='<button type="button" class="fav-hora-vazia" data-acao="abre-hora" data-b="'+b+'" aria-label="Preencher o horário das '+HORAS_BL[b]+'">'+HORAS_BL[b].replace(' às ','<span> às </span>')+'</button>';
           continue;
@@ -3874,8 +3965,9 @@ olha();
       var ficha=b.closest('.fav-ficha'), id=ficha.getAttribute('data-id');
       if(ficha.classList.contains('some')) return;
       var tirar=function(){
+        var alvos=idsDaFicha(id);   /* a própria, ou todos os encontros se for sequência */
         estado.itens=estado.itens.filter(function(f){ return f.id!==id; });
-        Object.keys(estado.agenda).forEach(function(k){ estado.agenda[k]=estado.agenda[k].filter(function(x){ return x!==id; }); });
+        Object.keys(estado.agenda).forEach(function(k){ estado.agenda[k]=estado.agenda[k].filter(function(x){ return alvos.indexOf(x)<0; }); if(!estado.agenda[k].length) delete estado.agenda[k]; });
         salvar(); desenhaFichas(); redesenhaSemSalto();
       };
       if(SEM_MOVIMENTO_FAV){ tirar(); return; }
@@ -3928,6 +4020,7 @@ olha();
         +'<li class="gU g-turma up" style="--d:.3s" data-g="turma"><div class="gcab"><span class="gno"><b>1</b>'+SVG_OK+'</span><h3>Com qual turma?<small>Escolha uma turma</small></h3></div><div class="cx"><div class="chips" data-u="turmas"></div></div></li>'
         +'<li class="gU g-data up" style="--d:.37s" data-g="data"><div class="gcab"><span class="gno"><b>2</b>'+SVG_OK+'</span><h3>Em que dia?<small>De segunda a sexta</small></h3></div><div class="cx"><input type="date" data-u="data" aria-label="Dia da aula"><div class="diasem" data-u="diasem"></div></div></li>'
         +'<li class="gU g-per up" style="--d:.44s" data-g="per"><div class="gcab"><span class="gno"><b>3</b>'+SVG_OK+'</span><h3>Manhã ou tarde?<small>Escolha o período</small></h3></div><div class="cx"><div class="chips per" data-u="periodos"></div></div></li><li class="gU g-bloco" data-g="bloco"><div class="gbi"><div class="gcab"><span class="gno"><b>4</b>'+SVG_OK+'</span><h3 data-u="tbloco">Quais aulas?<small>Bloco de aulas do período escolhido</small></h3></div><div class="cx"><div class="chips" data-u="blocos"></div></div></div></li>'
+        +'<li class="gU g-qtd" data-g="qtd" hidden><div class="gbi"><div class="gcab"><span class="gno"><b>5</b>'+SVG_OK+'</span><h3>Quantos encontros?<small>Um por semana, no mesmo dia e horário</small></h3></div><div class="cx"><div class="passoU-qtd"><button type="button" data-u="qtd-menos" aria-label="Usar menos encontros">−</button><b data-u="qtd-n">1</b><button type="button" data-u="qtd-mais" aria-label="Usar mais encontros">+</button></div><p class="qtd-dica" data-u="qtd-dica"></p></div></div></li>'
         +'</ol><p class="aviso" data-u="aviso" role="alert"></p></div>'
         +'<div class="acoesU"><button type="button" class="btn sec" data-u="fechar">Cancelar</button><button type="button" class="btn ok" data-u="salvar" disabled>Salvar</button></div></div>';
       document.body.appendChild(janU);
@@ -3944,6 +4037,11 @@ olha();
         if(!u) return; var a=u.getAttribute('data-u');
         if(a==='fechar') fechaJanU();
         if(a==='salvar') salvaJanU();
+        if(a==='qtd-menos'||a==='qtd-mais'){
+          var f2=achar(usoId), max2=(f2&&f2.encontros&&f2.encontros.length)||1;
+          usoSel.qtd=Math.max(1,Math.min(max2,(usoSel.qtd||1)+(a==='qtd-mais'?1:-1)));
+          pintaJanU();
+        }
       });
       janU.querySelector('[data-u="data"]').addEventListener('input',function(){ usoSel.data=this.value; pintaJanU(); });
       document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&janU&&!janU.hidden){ e.stopPropagation(); fechaJanU(); } },true);
@@ -3962,12 +4060,23 @@ olha();
       if(usoSel.data){ var p=usoSel.data.split('-'); if(p.length===3){ dd=new Date(+p[0],+p[1]-1,+p[2]); } }
       var NOMES=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
       ds.textContent=dd?NOMES[dd.getDay()]+', '+curta(dd):'';
-      var fez={turma:!!usoSel.turma,data:!!dd,per:!!usoSel.periodo,bloco:usoSel.bloco>-1};
+      var seq=!!(f.seq&&f.encontros&&f.encontros.length), totalEnc=seq?f.encontros.length:0;
+      var liQtd=janU.querySelector('.g-qtd'); liQtd.hidden=!seq;
+      if(seq){
+        if(!usoSel.qtd) usoSel.qtd=totalEnc;
+        janU.querySelector('[data-u="qtd-n"]').textContent=usoSel.qtd+(usoSel.qtd===1?' encontro':' encontros');
+        janU.querySelector('[data-u="qtd-menos"]').disabled=usoSel.qtd<=1;
+        janU.querySelector('[data-u="qtd-mais"]').disabled=usoSel.qtd>=totalEnc;
+        janU.querySelector('[data-u="qtd-dica"]').textContent=usoSel.qtd<totalEnc
+          ?('Esta sequência tem '+totalEnc+' encontros; você vai usar os '+usoSel.qtd+' primeiros, um por semana.')
+          :('Os '+totalEnc+' encontros entram um por semana, a partir da data escolhida.');
+      }
+      var fez={turma:!!usoSel.turma,data:!!dd,per:!!usoSel.periodo,bloco:usoSel.bloco>-1,qtd:!seq||!!usoSel.qtd};
       Array.prototype.forEach.call(janU.querySelectorAll('.gU'),function(g){ g.classList.toggle('fez',!!fez[g.getAttribute('data-g')]); });
-      var n=(fez.turma?1:0)+(fez.data?1:0)+(fez.bloco?1:0);
+      var precisa=seq?4:3, n=(fez.turma?1:0)+(fez.data?1:0)+(fez.bloco?1:0)+(seq?1:0);
       var info=janU.querySelector('[data-u="info"]');
-      info.innerHTML=n?('<b>'+esc(f.nome)+'</b>'+(fez.turma?' · '+esc(usoSel.turma):'')+(fez.data?' · '+curta(dd):'')+(fez.bloco?' · '+BLOCOS[usoSel.bloco]:'')):'Toque nas opções para organizar a sua aula';
-      janU.querySelector('[data-u="salvar"]').disabled=!(n===3);
+      info.innerHTML=n?('<b>'+esc(f.nome)+'</b>'+(fez.turma?' · '+esc(usoSel.turma):'')+(fez.data?' · '+curta(dd):'')+(fez.bloco?' · '+BLOCOS[usoSel.bloco]:'')+(seq?' · '+usoSel.qtd+(usoSel.qtd===1?' encontro':' encontros'):'')):'Toque nas opções para organizar a sua aula';
+      janU.querySelector('[data-u="salvar"]').disabled=!(n===precisa);
       janU.querySelector('[data-u="aviso"]').textContent='';
     }
     /* rola a janelinha devagar enquanto o quadro dos blocos abre, para ele nunca ficar escondido embaixo */
@@ -3981,14 +4090,20 @@ olha();
     }
     function abreJanU(id){
       var f=achar(id); if(!f) return;
-      montaJanU(); usoId=id; usoSel={turma:'',data:'',bloco:-1,periodo:''};
+      montaJanU(); usoId=id; usoSel={turma:'',data:'',bloco:-1,periodo:'',qtd:(f.seq&&f.encontros)?f.encontros.length:0};
       janU.querySelector('[data-u="data"]').value='';
       pintaJanU(); janU.querySelector('.g-bloco').classList.remove('on'); janU.hidden=false; document.body.style.overflow='hidden';
       janU.querySelector('.corpoJ').scrollTop=0;
     }
     function fechaJanU(){ if(!janU) return; janU.hidden=true; document.body.style.overflow=''; usoId=null; }
     function salvaJanU(){
-      var erro=gravaUso(usoId,usoSel.data,usoSel.bloco,usoSel.turma);
+      var f=achar(usoId), seq=!!(f&&f.seq&&f.encontros&&f.encontros.length), erro;
+      if(seq){
+        var res=gravaUsoSequencia(f,usoSel.data,usoSel.bloco,usoSel.turma,usoSel.qtd);
+        erro=res.erro;
+      } else {
+        erro=gravaUso(usoId,usoSel.data,usoSel.bloco,usoSel.turma);
+      }
       if(erro){ janU.querySelector('[data-u="aviso"]').textContent=erro; return; }
       /* a turma escolhida entra na lista de turmas do professor (é o que o calendário usa para mostrar os usos) */
       if(!estado.turmas) estado.turmas=[];
@@ -4003,7 +4118,7 @@ olha();
       var f=achar(perId); if(!f){ fechaPerU(); return; }
       var us=usosDaFicha(perId); if(!us.length){ fechaPerU(); return; }
       perU.querySelector('[data-u="nome"]').textContent=f.nome;
-      perU.querySelector('[data-u="usos"]').innerHTML=us.map(function(u){ return '<div class="fav-uso"><span>'+textoUso(u)+'</span><button type="button" data-u="tirar" data-k="'+esc(u.k)+'" aria-label="Tirar este uso">'+ICO_X+'</button></div>'; }).join('');
+      perU.querySelector('[data-u="usos"]').innerHTML=us.map(function(u){ return '<div class="fav-uso"><span>'+textoUso(u)+'</span><button type="button" data-u="tirar" data-k="'+esc(u.k)+'" data-id="'+esc(u.id)+'" aria-label="Tirar este uso">'+ICO_X+'</button></div>'; }).join('');
     }
     function abrePerU(id){
       if(!perU){
@@ -4016,7 +4131,7 @@ olha();
           if(a==='nao') fechaPerU();
           if(a==='sim'){ var id=perId; fechaPerU(); abreJanU(id); }
           if(a==='tirar'){
-            var k=u.getAttribute('data-k'), l=estado.agenda[k]||[], ix=l.indexOf(perId);
+            var k=u.getAttribute('data-k'), eid=u.getAttribute('data-id')||perId, l=estado.agenda[k]||[], ix=l.indexOf(eid);
             if(ix>-1) l.splice(ix,1); if(!l.length) delete estado.agenda[k];
             salvar(); redesenhaFichaECal(); pintaPerU();
           }
@@ -4081,7 +4196,7 @@ olha();
       var q=function(n){ return passoU.querySelector('[data-p="'+n+'"]'); };
       q('nome').textContent=f.nome;
       q('usos').innerHTML=us.map(function(x,i){
-        return '<div class="pp-uso'+(i===passoIx?' on':'')+'"><button type="button" data-p="ver" data-i="'+i+'" aria-pressed="'+(i===passoIx)+'">'+textoUso(x)+'</button><button type="button" class="pp-x" data-p="tirar" data-k="'+esc(x.k)+'" aria-label="Tirar este agendamento">'+ICO_X+'</button></div>';
+        return '<div class="pp-uso'+(i===passoIx?' on':'')+'"><button type="button" data-p="ver" data-i="'+i+'" aria-pressed="'+(i===passoIx)+'">'+textoUso(x)+'</button><button type="button" class="pp-x" data-p="tirar" data-k="'+esc(x.k)+'" data-id="'+esc(x.id)+'" aria-label="Tirar este agendamento">'+ICO_X+'</button></div>';
       }).join('');
       q('junto').innerHTML=outras.length
         ? '<b>Neste dia você também tem:</b>'+outras.map(function(o){ return '<span>'+BLOCOS[o.bl]+' · '+esc(o.nome)+'</span>'; }).join('')
@@ -4111,7 +4226,7 @@ olha();
           if(a==='fechar'){ fechaPasso(); return; }
           if(a==='ver'){ passoIx=+x.getAttribute('data-i'); pintaPasso(); return; }
           if(a==='tirar'){
-            var k=x.getAttribute('data-k'), l=estado.agenda[k]||[], ix=l.indexOf(passoId);
+            var k=x.getAttribute('data-k'), eid=x.getAttribute('data-id')||passoId, l=estado.agenda[k]||[], ix=l.indexOf(eid);
             if(ix>-1) l.splice(ix,1); if(!l.length) delete estado.agenda[k];
             salvar(); redesenhaFichaECal(); pintaPasso(); return;
           }
@@ -4125,7 +4240,7 @@ olha();
             var av=passoU.querySelector('[data-p="aviso"]'), bs=passoU.querySelectorAll('button');
             for(var i=0;i<bs.length;i++) bs[i].disabled=true;
             x.textContent='Abrindo…';
-            enviaAoGerador(u.seg,u.dia,a==='ficha'?{id:passoId,bl:u.bl}:null,av);
+            enviaAoGerador(u.seg,u.dia,a==='ficha'?{id:(u.id||passoId),bl:u.bl}:null,av);
           }
         });
         document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&passoU&&!passoU.hidden){ e.stopPropagation(); fechaPasso(); } },true);
@@ -4192,7 +4307,7 @@ olha();
       if(a==='uso-editar'){ abaFichaAberta=(abaFichaAberta===id)?null:id; desenhaFichas(); return; }
       if(a==='uso-cancelar'){ abaFichaAberta=null; desenhaFichas(); return; }
       if(a==='uso-tirar'){
-        var k=b.getAttribute('data-k'), l=estado.agenda[k]||[], ix=l.indexOf(id);
+        var k=b.getAttribute('data-k'), eid=b.getAttribute('data-id')||id, l=estado.agenda[k]||[], ix=l.indexOf(eid);
         if(ix>-1) l.splice(ix,1);
         if(!l.length) delete estado.agenda[k];
         salvar(); redesenhaFichaECal(); return;
@@ -4201,8 +4316,17 @@ olha();
         var dt=ficha.querySelector('[data-aba-campo="data"]').value,
             bl=parseInt(ficha.querySelector('[data-aba-campo="bloco"]').value,10),
             tm=ficha.querySelector('[data-aba-campo="turma"]').value,
-            av=ficha.querySelector('[data-aba-aviso]');
-        var erro=gravaUso(id,dt,bl,tm);
+            av=ficha.querySelector('[data-aba-aviso]'),
+            fx=achar(id);
+        var erro;
+        if(fx&&fx.seq&&fx.encontros&&fx.encontros.length){
+          var qtdEl=ficha.querySelector('[data-aba-campo="qtd"]');
+          var qtd=qtdEl?parseInt(qtdEl.value,10):fx.encontros.length;
+          var res=gravaUsoSequencia(fx,dt,bl,tm,qtd);
+          erro=res.erro;
+        } else {
+          erro=gravaUso(id,dt,bl,tm);
+        }
         if(erro){ av.textContent=erro; return; }
         abaFichaAberta=null; salvar(); redesenhaFichaECal();
       }
@@ -4562,7 +4686,7 @@ olha();
       alternar:function(ficha){
         var ja=achar(ficha.id);
         if(ja){ estado.itens=estado.itens.filter(function(f){ return f.id!==ficha.id; }); }
-        else { estado.itens.push({id:ficha.id,nome:ficha.nome,descricao:ficha.descricao||'',tags:ficha.tags||[],quando:Date.now(),data:''}); }
+        else { estado.itens.push({id:ficha.id,nome:ficha.nome,descricao:ficha.descricao||'',tags:ficha.tags||[],seq:!!ficha.seq,encontros:ficha.seq?(ficha.encontros||[]):undefined,quando:Date.now(),data:''}); }
         salvar(); desenhaFichas(); redesenhaSemSalto();
         if(!ja&&painel.classList.contains('aberto')){ var fe=tFichas.querySelector('.fav-ficha[data-id="'+String(ficha.id).replace(/["\\]/g,'')+'"] .fav-estrela'); if(fe) acendeSol(fe); }
         return !ja;
@@ -4574,7 +4698,7 @@ olha();
         if(!cru||cru===JSON.stringify(estado)) return;
         try{ var e=JSON.parse(cru); if(!e||!e.itens||!e.agenda) return;
           if(!e.turmas) e.turmas=[]; if(!e.rotina) e.rotina={}; if(!e.cancelados) e.cancelados={}; e.semanas={};
-          estado=e; recarregaTela(); redesenhaSemSalto();
+          estado=limpa(e); recarregaTela(); redesenhaSemSalto();
           if(typeof window.ColaboraFav.aoSalvar==='function'){ try{ window.ColaboraFav.aoSalvar(); }catch(x){} }
         }catch(x){}
       },
@@ -4586,7 +4710,8 @@ olha();
       },
       trocarTudo:function(novo){
         var f=fabricaEstado();
-        estado={itens:novo.itens||f.itens,agenda:novo.agenda||{},turmas:novo.turmas||[],rotina:novo.rotina||{},semanas:{},cancelados:novo.cancelados||{}};
+        estado={itens:novo.itens||f.itens,agenda:novo.agenda||{},turmas:novo.turmas||[],rotina:novo.rotina||{},semanas:{},cancelados:novo.cancelados||{},avisos:novo.avisos||{}};
+        limpa(estado);
         if(novo.plan) estado.plan=novo.plan;   /* horários de planejamento (roxo) */
         try{ localStorage.setItem(CHAVE,JSON.stringify(estado)); }catch(x){}
         recarregaTela();
@@ -5605,7 +5730,7 @@ olha();
   window.colaboraNuvemAtiva=true;
   if(window.colaboraTrava) window.colaboraTrava.ativa(true);
 
-  var CAMPOS=['itens','agenda','turmas','rotina','semanas','cancelados'];   /* o que fica vinculado à conta */
+  var CAMPOS=['itens','agenda','turmas','rotina','semanas','cancelados','avisos'];   /* o que fica vinculado à conta */
   var uid=null, aplicando=false, tEnvio=null;
 
   function dados(u){ return {nome:u.displayName||'Conta Google', email:u.email||'', foto:u.photoURL||''}; }
@@ -5617,51 +5742,99 @@ olha();
   }
   function recorta(e){ var o={}; CAMPOS.forEach(function(c){ o[c]=e&&e[c]!==undefined?e[c]:(c==='itens'||c==='turmas'?[]:{}); }); if(e&&e.plan) o.plan=e.plan; return o; }
 
-  /* Mescla simples e segura: nunca apaga o que já existe na nuvem. Favoritos juntam por id; o resto, a nuvem manda
-     e o aparelho completa o que faltar. */
-  function mescla(nuvem,local){
-    var r=recorta(nuvem), l=recorta(local);
-    var ids={}; r.itens.forEach(function(f){ ids[f.id]=1; });
-    l.itens.forEach(function(f){ if(!ids[f.id]) r.itens.push(f); });
-    l.turmas.forEach(function(t){ if(r.turmas.indexOf(t)<0) r.turmas.push(t); });
-    ['agenda','rotina','semanas','cancelados'].forEach(function(c){
-      Object.keys(l[c]).forEach(function(k){ if(r[c][k]===undefined) r[c][k]=l[c][k]; });
-    });
-    if(!r.plan&&l.plan){ var p={}; Object.keys(l.plan).forEach(function(k){ var x=k.split('-'); if(!((r.rotina[x[0]]||[])[x[1]])) p[k]=1; }); r.plan=p; }
-    return r;
-  }
-
   /* ---- envia o estado atual para a nuvem (com uma pequena espera, para não gravar a cada toque) ---- */
   function agendaEnvio(){
-    if(!uid||aplicando) return;
+    if(!uid||!pronto||aplicando) return;
     clearTimeout(tEnvio);
     tEnvio=setTimeout(enviaAgora,900);
   }
   function enviaAgora(){
-    if(!uid||aplicando||!window.ColaboraFav||!window.ColaboraFav.lerTudo) return Promise.resolve();
+    if(!uid||!pronto||aplicando||!window.ColaboraFav||!window.ColaboraFav.lerTudo) return Promise.resolve();
     var corpo=recorta(window.ColaboraFav.lerTudo());
     corpo.atualizadoEm=fsMod.serverTimestamp();
-    return fsMod.setDoc(refUsuario(uid),corpo).catch(function(){ /* sem internet: o Firestore reenvia sozinho */ });
+    var dono=uid, copia=recorta(corpo);
+    return fsMod.setDoc(refUsuario(dono),corpo).then(function(){ if(uid===dono) gravaBase(dono,copia); }).catch(function(){ /* sem internet: o Firestore reenvia sozinho */ });
   }
   window.addEventListener('pagehide',function(){ clearTimeout(tEnvio); enviaAgora(); });
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ clearTimeout(tEnvio); enviaAgora(); } });
 
-  /* ---- ao entrar: junta aparelho + conta ---- */
-  async function aoEntrar(u){
-    uid=u.uid;
-    var F=window.ColaboraFav; if(!F||!F.lerTudo) return;
-    var local=F.lerTudo(), nuvem=null;
-    try{ var snap=await fsMod.getDoc(refUsuario(uid)); if(snap.exists()) nuvem=snap.data(); }catch(e){ return; }   /* sem rede: não mexe em nada */
-    var final;
-    if(nuvem&&!vazio(nuvem)) final=mescla(nuvem,F.eExemplo&&F.eExemplo()?null:local);
-    else final=F.eExemplo&&F.eExemplo()?recorta(null):recorta(local);
-    aplicando=true; try{ F.trocarTudo(final); }finally{ aplicando=false; }
-    await fsMod.setDoc(refUsuario(uid),Object.assign(recorta(final),{atualizadoEm:fsMod.serverTimestamp()})).catch(function(){});
-    /* escuta mudanças vindas de outro celular da mesma conta */
+  /* ---- a NUVEM manda. O aparelho só guarda a última versão confirmada (base), para saber o que o professor
+     marcou ou desmarcou depois dela (por exemplo, na página de Atividades) e ainda não subiu. ---- */
+  var CH_BASE='colaboraProf.sync.v1', pronto=false;
+  function leBase(id){ try{ var b=JSON.parse(localStorage.getItem(CH_BASE)); return b&&b.uid===id?b.estado:null; }catch(e){ return null; } }
+  function gravaBase(id,e){ try{ localStorage.setItem(CH_BASE,JSON.stringify({uid:id,estado:e})); }catch(x){} }
+  function igual(a,b){
+    if(a===b) return true;
+    if(!a||!b||typeof a!=='object'||typeof b!=='object') return false;
+    var k=Object.keys(a); return k.length===Object.keys(b).length&&k.every(function(x){ return igual(a[x],b[x]); });
+  }
+  /* parte da nuvem e aplica só o que mudou no aparelho desde a base: inclusões, alterações e remoções */
+  function concilia(nuvem,local,base){
+    var r=recorta(nuvem); if(!base) return r;
+    var l=recorta(local), b=recorta(base);
+    function porId(lista){ var m={}; lista.forEach(function(f){ m[f.id]=f; }); return m; }
+    var il=porId(l.itens), ib=porId(b.itens), ir=porId(r.itens);
+    r.itens=r.itens.filter(function(f){ return !(ib[f.id]&&!il[f.id]); })
+      .map(function(f){ return il[f.id]&&!igual(il[f.id],ib[f.id])?il[f.id]:f; });
+    l.itens.forEach(function(f){ if(!ib[f.id]&&!ir[f.id]) r.itens.push(f); });
+    r.turmas=r.turmas.filter(function(t){ return !(b.turmas.indexOf(t)>-1&&l.turmas.indexOf(t)<0); });
+    l.turmas.forEach(function(t){ if(b.turmas.indexOf(t)<0&&r.turmas.indexOf(t)<0) r.turmas.push(t); });
+    ['agenda','rotina','cancelados','avisos','plan'].forEach(function(c){
+      var lc=l[c]||{}, bc=b[c]||{}, rc=Object.assign({},r[c]||{});
+      Object.keys(Object.assign({},lc,bc)).forEach(function(k){
+        if(igual(lc[k],bc[k])) return;
+        if(lc[k]===undefined) delete rc[k]; else rc[k]=lc[k];
+      });
+      if(c!=='plan'||Object.keys(rc).length) r[c]=rc;
+    });
+    return r;
+  }
+
+  /* ---- ficha que não existe mais no Firebase sai dos favoritos e do calendário.
+     Só sai quando o SERVIDOR responde que não existe; se a consulta falhar, ela fica. ---- */
+  function confereFichas(){
+    var F=window.ColaboraFav, dono=uid; if(!dono||!pronto||!F) return;
+    Promise.all(F.lerTudo().itens.map(function(f){
+      return fsMod.getDocFromServer(fsMod.doc(db,'atividades',String(f.id)))
+        .then(function(sn){ return sn.exists()?null:f.id; }).catch(function(){ return null; });
+    })).then(function(r){
+      var fora=r.filter(function(id){ return id!==null; }); if(!fora.length||uid!==dono) return;
+      var e=F.lerTudo();
+      e.itens=e.itens.filter(function(f){ return fora.indexOf(f.id)<0; });
+      var nomes={}; F.lerTudo().itens.forEach(function(f){ nomes[f.id]=f.nome; });
+      e.avisos=e.avisos||{};
+      Object.keys(e.agenda||{}).forEach(function(k){
+        var saiu=e.agenda[k].filter(function(id){ return fora.indexOf(id)>-1; }); if(!saiu.length) return;
+        e.agenda[k]=e.agenda[k].filter(function(id){ return fora.indexOf(id)<0; });
+        var av=e.avisos[k]||{nomes:[]};
+        e.avisos[k]={nomes:av.nomes.concat(saiu.map(function(id){ return nomes[id]||'Atividade'; })),ficaram:e.agenda[k].length};
+        if(!e.agenda[k].length) delete e.agenda[k];
+      });
+      aplicando=true; try{ F.trocarTudo(e); }finally{ aplicando=false; }
+      enviaAgora();
+    });
+  }
+  var botaoFav=document.getElementById('nav-favoritos');
+  if(botaoFav) botaoFav.addEventListener('click',confereFichas);
+
+  /* ---- ao entrar: espera a resposta do servidor (não a cópia local) e depois acompanha as mudanças ---- */
+  function aoEntrar(u){
+    var F=window.ColaboraFav; if(!F||!F.lerTudo) return Promise.resolve();
     if(window._colaboraOuvinte) window._colaboraOuvinte();
-    window._colaboraOuvinte=fsMod.onSnapshot(refUsuario(uid),function(s){
-      if(!s.exists()||s.metadata.hasPendingWrites) return;
-      aplicando=true; try{ F.trocarTudo(recorta(s.data())); }finally{ aplicando=false; }
+    uid=u.uid; pronto=false;
+    return new Promise(function(libera){
+      window._colaboraOuvinte=fsMod.onSnapshot(refUsuario(u.uid),{includeMetadataChanges:true},function(s){
+        if(s.metadata.fromCache||s.metadata.hasPendingWrites||uid!==u.uid) return;
+        var nuvem=recorta(s.exists()?s.data():null);
+        var final=concilia(nuvem,F.lerTudo(),leBase(u.uid));
+        aplicando=true; try{ F.trocarTudo(final); }finally{ aplicando=false; }
+        pronto=true;
+        gravaBase(u.uid,nuvem);
+        /* grava de volta só se houve diferença (inclui apagar da conta os exemplos antigos) */
+        if(!igual(recorta(F.lerTudo()),nuvem)) enviaAgora();
+        confereFichas();
+        libera();
+      });
     });
   }
 
@@ -5671,7 +5844,8 @@ olha();
     clearTimeout(tEnvio);
     var F=window.ColaboraFav;
     if(uid&&F&&F.lerTudo){ try{ await enviaAgora(); }catch(e){} }
-    uid=null;
+    uid=null; pronto=false;
+    try{ localStorage.removeItem(CH_BASE); }catch(e){}
     if(F&&F.fabrica){ aplicando=true; try{ F.fabrica(); }finally{ aplicando=false; } }
   }
 

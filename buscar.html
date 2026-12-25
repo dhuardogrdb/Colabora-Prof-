@@ -1184,12 +1184,17 @@ function ehFav(id){
 }
 /* liga/desliga a favorita; devolve true se ficou favoritada, false se saiu; null se não deu para gravar */
 function alternaFav(it){
-  const c=it.capa,ficha={id:it.id,nome:c.titulo,descricao:c.descricao||"",tags:[c.unidade,c.campo].filter(Boolean)};
+  const c=it.capa;
+  /* sequência didática: leva TODOS os encontros (id real de cada um no Firebase + número do encontro),
+     não só a capa — é o que falta para o index montar o calendário de várias semanas. */
+  const ficha={id:it.id,nome:c.titulo,descricao:c.descricao||"",tags:[c.unidade,c.campo].filter(Boolean),
+    seq:!!it.seq,
+    encontros:it.seq?it.encontros.map(e=>({id:e.id,seqN:e.seqN||0,titulo:e.titulo||c.titulo})):undefined};
   try{if(window.ColaboraFav&&ColaboraFav.alternar)return !!ColaboraFav.alternar(ficha)}catch(x){}
   try{
     const e=favLer()||{itens:[],agenda:{},turmas:[],rotina:{},semanas:{},cancelados:{}};
     const k=e.itens.findIndex(f=>f.id===ficha.id);let on;
-    if(k>=0){e.itens.splice(k,1);on=false}else{e.itens.push({id:ficha.id,nome:ficha.nome,descricao:ficha.descricao,tags:ficha.tags,quando:Date.now(),data:""});on=true}
+    if(k>=0){e.itens.splice(k,1);on=false}else{e.itens.push({id:ficha.id,nome:ficha.nome,descricao:ficha.descricao,tags:ficha.tags,seq:ficha.seq,encontros:ficha.encontros,quando:Date.now(),data:""});on=true}
     localStorage.setItem(CHAVE_FAV,JSON.stringify(e));return on;
   }catch(x){return null}
 }
