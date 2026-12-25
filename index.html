@@ -5801,27 +5801,49 @@ olha();
   }
 
   /* ---- ficha que não existe mais no Firebase sai dos favoritos e do calendário.
-     Só sai quando o SERVIDOR responde que não existe; se a consulta falhar, ela fica. ---- */
+     Só sai quando o SERVIDOR responde que não existe; se a consulta falhar, ela fica.
+     Modo moderado: a ficha precisa continuar faltando depois de PRAZO_SUMIDA para sair,
+     e a sequência didática é uma coisa só: sai inteira, e só quando nada dela existe mais no Firebase. ---- */
+  var PRAZO_SUMIDA=3*24*60*60*1000;   /* 3 dias */
   function confereFichas(){
     var F=window.ColaboraFav, dono=uid; if(!dono||!pronto||!F) return;
     var ids=[];
     F.lerTudo().itens.forEach(function(f){
       if(!f.seq) ids.push(f.id);
-      else (f.encontros||[]).forEach(function(x){ ids.push(x.id); });
+      else { ids.push(f.id); (f.encontros||[]).forEach(function(x){ ids.push(x.id); }); }
     });
+    var falhou={};
     Promise.all(ids.map(function(id){
       return fsMod.getDocFromServer(fsMod.doc(db,'atividades',String(id)))
-        .then(function(sn){ return sn.exists()?null:id; }).catch(function(){ return null; });
+        .then(function(sn){ return sn.exists()?null:id; }).catch(function(){ falhou[id]=true; return null; });
     })).then(function(r){
-      var fora=r.filter(function(id){ return id!==null; }); if(!fora.length||uid!==dono) return;
-      var e=F.lerTudo(), nomes={};
-      e.itens=e.itens.filter(function(f){
-        if(!f.seq){ nomes[f.id]=f.nome; return fora.indexOf(f.id)<0; }
-        if(!f.encontros||!f.encontros.length) return true;
-        f.encontros.forEach(function(x){ nomes[x.id]=x.titulo||f.nome; });
-        f.encontros=f.encontros.filter(function(x){ return fora.indexOf(x.id)<0; });
-        return f.encontros.length>0;
+      if(uid!==dono) return;
+      /* anota quando cada ficha foi vista faltando pela primeira vez; se reaparecer, a anotação some */
+      var chave='colaboraProf.sumidas.v1.'+dono, antes={}, depois={}, agora=Date.now();
+      try{ antes=JSON.parse(localStorage.getItem(chave))||{}; }catch(x){}
+      var vencidas=r.filter(function(id){
+        if(id===null) return false;
+        depois[id]=antes[id]||agora;
+        return agora-depois[id]>=PRAZO_SUMIDA;
       });
+      /* consulta que falhou não apaga a anotação anterior nem conta como ausência */
+      ids.forEach(function(id,i){ if(r[i]===null&&falhou[id]&&antes[id]) depois[id]=antes[id]; });
+      try{ localStorage.setItem(chave,JSON.stringify(depois)); }catch(x){}
+      if(!vencidas.length) return;
+      var e=F.lerTudo(), nomes={}, fora=[];
+      e.itens=e.itens.filter(function(f){
+        if(!f.seq){
+          nomes[f.id]=f.nome;
+          if(vencidas.indexOf(f.id)<0) return true;
+          fora.push(f.id); return false;
+        }
+        if(!f.encontros||!f.encontros.length) return true;
+        if(vencidas.indexOf(f.id)<0||!f.encontros.every(function(x){ return vencidas.indexOf(x.id)>-1; })) return true;
+        nomes[f.id]=f.nome; fora.push(f.id);
+        f.encontros.forEach(function(x){ nomes[x.id]=x.titulo||f.nome; fora.push(x.id); });
+        return false;
+      });
+      if(!fora.length) return;
       e.avisos=e.avisos||{};
       Object.keys(e.agenda||{}).forEach(function(k){
         var saiu=e.agenda[k].filter(function(id){ return fora.indexOf(id)>-1; }); if(!saiu.length) return;
