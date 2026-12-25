@@ -1948,6 +1948,7 @@ body{position:relative}
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h8a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4.6 4.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 17a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 0 0 12 17zm4.6 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm0-4.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></span><span class="cp-r">Materiais <small>(opcional)</small></span><input id="mat" maxlength="200" autocomplete="off" placeholder="Ex.: sacos de pano ou de estopa, cones, giz"><span class="mat-dica">Escreva <b>só os objetos</b>, separados por vírgula, sem quantidade e sem frase. O site usa esta lista para organizar os materiais de cada aula.</span><div class="mat-prev" id="matPrev" hidden aria-live="polite"></div></label>
     <div class="veu" id="veuCampos" aria-hidden="true"></div>
   </div>
+  <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span><span class="cp-r">Link de música ou vídeo <small>(opcional)</small></span><input id="lk" type="text" inputmode="url" maxlength="600" autocomplete="off" placeholder="Cole o link do YouTube, Spotify..."><span class="mat-dica">Pode colar até <b>3 links</b>, separados por espaço.</span></label>
   <button type="button" class="btn sec ia-g" id="melhd" hidden>✍️ Melhorar o preenchimento com IA <span class="opc">OPCIONAL</span></button>
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5v.5h-17V21z"/></svg></span><span class="cp-r">Seu nome ou escola <small>(opcional)</small></span><input id="au" maxlength="60" placeholder="Ex.: CEI Ana Amélia Bezerra de Menezes"></label>
   <fieldset id="tfs">
@@ -2223,10 +2224,13 @@ function cpSet(id,v){document.querySelectorAll(id+" .chip").forEach(c=>{const on
 function cpEspUi(){const fora=cpVal("#loc")===LOCAIS[1];$("#esp").hidden=!fora;if(!fora)cpSet("#esp","")}
 cpChips("#tmp",TEMPOS);cpChips("#loc",LOCAIS);cpChips("#esp",ESPACOS);
 ["#tmp","#loc","#esp"].forEach(id=>{$(id).onclick=e=>{const c=e.target.closest("[data-v]");if(!c)return;cpSet(id,c.classList.contains("on")?"":c.dataset.v);if(id==="#loc")cpEspUi()}});
-function encCap(){return{tempo:cpVal("#tmp"),local:cpVal("#loc"),espaco:cpVal("#esp"),t:$("#t").value,d:$("#d").value,c:$("#c").value,mat:$("#mat").value,un:$("#un").value,ca:$("#ca").value,turmas:[...document.querySelectorAll("#tchk .chip.on")].map(c=>c.dataset.t),G:G,conf:((SEQ.on&&SEQ.enc[SEQ.cur])||{}).conf||null}}
+/* tira do texto colado só os endereços da web (até 3) */
+function cpLinks(v){return String(v||"").split(/\s+/).map(p=>{if(!/^(https?:\/\/|www\.|youtu\.be\/|youtube\.com\/|open\.spotify\.com\/)/i.test(p))return"";try{const u=new URL(/^https?:/i.test(p)?p:"https://"+p);return u.hostname.includes(".")?u.href:""}catch(e){return""}}).filter(Boolean).slice(0,3)}
+function cpLinkRuim(v){return !!String(v||"").trim()&&!cpLinks(v).length}
+function encCap(){return{lk:$("#lk").value,tempo:cpVal("#tmp"),local:cpVal("#loc"),espaco:cpVal("#esp"),t:$("#t").value,d:$("#d").value,c:$("#c").value,mat:$("#mat").value,un:$("#un").value,ca:$("#ca").value,turmas:[...document.querySelectorAll("#tchk .chip.on")].map(c=>c.dataset.t),G:G,conf:((SEQ.on&&SEQ.enc[SEQ.cur])||{}).conf||null}}
 function encAplica(e){
   resetGen();
-  $("#t").value=e.t;$("#d").value=e.d;$("#c").value=e.c;$("#mat").value=e.mat;$("#un").value=e.un;$("#ca").value=e.ca;
+  $("#t").value=e.t;$("#d").value=e.d;$("#c").value=e.c;$("#mat").value=e.mat;$("#lk").value=e.lk||"";$("#un").value=e.un;$("#ca").value=e.ca;
   document.querySelectorAll("#tchk .chip").forEach(c=>c.classList.toggle("on",e.turmas.includes(c.dataset.t)));cpSet("#tmp",e.tempo);cpSet("#loc",e.local);cpSet("#esp",e.espaco);cpEspUi();
   if(typeof dica==="function")dica();
   $("#d").dispatchEvent(new Event("input"));
@@ -2241,7 +2245,7 @@ function encPronto(e){return !!(e.t.trim()&&e.d.trim().length>=40&&e.turmas.leng
 function seqProntos(){const c=encCap();return SEQ.enc.map((e,i)=>encPronto({t:c.t,turmas:c.turmas,d:i===SEQ.cur?c.d:e.d,G:i===SEQ.cur?G:e.G}))}
 var _dkSig="";
 var seqBusyC=false;
-function seqSigs(){const c=encCap();return SEQ.enc.map((e,i)=>{const x=i===SEQ.cur?c:e;return JSON.stringify([c.t,c.turmas,c.un,c.ca,x.d,x.c,x.mat,x.tempo,x.local,x.espaco,x.G.n,x.G.aprovada,x.G.semImg])})}
+function seqSigs(){const c=encCap();return SEQ.enc.map((e,i)=>{const x=i===SEQ.cur?c:e;return JSON.stringify([c.t,c.turmas,c.un,c.ca,x.d,x.c,x.mat,x.lk,x.tempo,x.local,x.espaco,x.G.n,x.G.aprovada,x.G.semImg])})}
 function seqNome(i){return"Publicar "+(ORD[i]?ORD[i].toLowerCase():(i+1)+"º")+" encontro"}
 function seqDock(){
   if(!SEQ.on)return;
@@ -2278,7 +2282,7 @@ function seqLimpaFicha(){
   if(G.busy)return;
   if(!confirm("Limpar esta ficha? O que você escreveu nela será apagado."))return;
   const c=encCap(),um=SEQ.enc.length===1;
-  const n={t:um?"":c.t,d:"",c:"",mat:"",un:c.un,ca:c.ca,turmas:um?[]:c.turmas.slice(),G:G0(),conf:null};
+  const n={t:um?"":c.t,d:"",c:"",mat:"",lk:"",un:c.un,ca:c.ca,turmas:um?[]:c.turmas.slice(),G:G0(),conf:null};
   SEQ.enc[SEQ.cur]=n;encAplica(n);seqShare();seqUi();
 }
 function seqUi(){
@@ -2311,7 +2315,7 @@ function seqGo(i,dir){
 function seqAdd(){
   if(G.busy)return;
   const p=encCap();SEQ.enc[SEQ.cur]=p;seqShare();
-  SEQ.enc.push({t:p.t,d:"",c:"",mat:"",un:p.un,ca:p.ca,turmas:p.turmas.slice(),G:G0(),conf:null});
+  SEQ.enc.push({t:p.t,d:"",c:"",mat:"",lk:"",un:p.un,ca:p.ca,turmas:p.turmas.slice(),G:G0(),conf:null});
   seqGo(SEQ.enc.length-1,1);
 }
 $("#seqSel").onclick=e=>{const b=e.target.closest("button[data-s]");if(b)seqSet(b.dataset.s==="1")};
@@ -2332,8 +2336,9 @@ async function seqPublica(){
     else if(d.length<40)m="conte um pouco mais na descrição.";
     else if(!e.turmas.length)m="marque ao menos uma turma.";
     else if(!encOk(e))m="aprove a ilustração.";
+    else if(cpLinkRuim(e.lk))m="confira o link: cole o endereço completo.";
     if(m){seqGo(i);toast("Encontro "+(i+1)+": "+m);return}
-    L.push({turmas:e.turmas,titulo:t,descricao:d,como:e.c.trim(),materiais:(await matComIA(e.mat)).join(", "),autor:au,unidade:e.un,campo:e.ca,tempo:e.tempo||"",local:e.local||"",espaco:e.espaco||"",imagem:e.G.semImg?"":(e.G.img||""),imagemAprovada:!e.G.semImg,geracoes:e.G.n,t:Date.now()+i,seq:SEQ.id,seqN:i+1});
+    L.push({turmas:e.turmas,titulo:t,descricao:d,como:e.c.trim(),links:cpLinks(e.lk),materiais:(await matComIA(e.mat)).join(", "),autor:au,unidade:e.un,campo:e.ca,tempo:e.tempo||"",local:e.local||"",espaco:e.espaco||"",imagem:e.G.semImg?"":(e.G.img||""),imagemAprovada:!e.G.semImg,geracoes:e.G.n,t:Date.now()+i,seq:SEQ.id,seqN:i+1});
   }
   _pendente=L;
   $("#cfResumo").innerHTML=cfSeq(L,au);
@@ -2518,13 +2523,14 @@ function cfFicha(o){
     (o.como?cfC("star","Informações complementares",'<p class="cf-rola">'+esc(o.como)+'</p>'):'')+
     '<div class="cf-duo">'+cfC("turma","Turmas",cfPills(o.turmas))+cfC("tempo","Tempo",cfPills(o.tempo?[o.tempo]:[]))+'</div>'+
     '<div class="cf-duo">'+cfC("casa","Espaço",cfPills(o.local?[o.local.replace(" de referência","")+(o.espaco?" · "+o.espaco:"")]:[]))+cfC("pessoa","Autoria",'<p>'+(o.autor?esc(o.autor):'<span class="nao">não informada</span>')+'</p>')+'</div>'+
+    (o.links&&o.links.length?cfC("star","Links",o.links.map(u=>'<p style="overflow-wrap:anywhere">'+esc(u)+'</p>').join("")):'')+
     cfC("mat","Materiais",mats.length?cfPills(mats):'<p class="nao">nenhum</p>')+
     '<div class="cf-duo">'+cfC("livro","Unidade temática",'<p>'+esc(o.unidade||"—")+'</p>')+cfC("star","Campo de experiência",'<p>'+esc(o.campo||"—")+'</p>')+'</div>'+
     '</article>';
 }
 function cfSeq(L,au){
   return '<article class="cf-ficha"><div class="cf-nome"><span class="ex-fh-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor">'+CF_IC.livro+'</svg></span><div><span class="ex-fh-k">Sequência didática</span><h3 class="ex-fh-t">'+L.length+' encontros</h3></div></div>'+
-    L.map(o=>'<section class="cf-seq"><span class="num">'+o.seqN+'</span><div><b>'+esc(o.titulo)+'</b><p>'+esc(o.descricao)+'</p>'+cfPills(o.turmas)+'<p><b>Materiais:</b> '+esc(o.materiais||"nenhum")+'</p><small>'+[o.tempo,o.local?o.local.replace(" de referência","")+(o.espaco?" · "+o.espaco:""):"",o.unidade,o.campo].filter(Boolean).map(esc).join(" · ")+'</small></div></section>').join("")+
+    L.map(o=>'<section class="cf-seq"><span class="num">'+o.seqN+'</span><div><b>'+esc(o.titulo)+'</b><p>'+esc(o.descricao)+'</p>'+cfPills(o.turmas)+(o.links||[]).map(u=>'<p style="overflow-wrap:anywhere">'+esc(u)+'</p>').join("")+'<p><b>Materiais:</b> '+esc(o.materiais||"nenhum")+'</p><small>'+[o.tempo,o.local?o.local.replace(" de referência","")+(o.espaco?" · "+o.espaco:""):"",o.unidade,o.campo].filter(Boolean).map(esc).join(" · ")+'</small></div></section>').join("")+
     cfC("pessoa","Autoria",'<p>'+(au?esc(au):'<span class="nao">não informada</span>')+'</p>')+'</article>';
 }
 let _pendente=null;
@@ -2539,8 +2545,9 @@ $("#enviar").onclick=async()=>{
   if(!G.aprovada&&!G.semImg){toast("Aprove a ilustração para poder publicar.");return}
   const turmas=[...document.querySelectorAll("#tchk .chip.on")].map(c=>c.dataset.t);
   if(!turmas.length){toast("Marque ao menos uma turma onde a atividade foi realizada.");return}
+  if(cpLinkRuim($("#lk").value)){toast("Confira o link: cole o endereço completo, começando com https://");return}
   const matLista=await matComIA($("#mat").value);
-  _pendente={turmas:turmas,titulo:t,descricao:d,como:$("#c").value.trim(),materiais:matLista.join(", "),autor:$("#au").value.trim(),unidade:$("#un").value,campo:$("#ca").value,tempo:cpVal("#tmp"),local:cpVal("#loc"),espaco:cpVal("#esp"),imagem:G.semImg?"":(G.img||""),imagemAprovada:!G.semImg,geracoes:G.n,t:Date.now()};
+  _pendente={turmas:turmas,titulo:t,descricao:d,como:$("#c").value.trim(),links:cpLinks($("#lk").value),materiais:matLista.join(", "),autor:$("#au").value.trim(),unidade:$("#un").value,campo:$("#ca").value,tempo:cpVal("#tmp"),local:cpVal("#loc"),espaco:cpVal("#esp"),imagem:G.semImg?"":(G.img||""),imagemAprovada:!G.semImg,geracoes:G.n,t:Date.now()};
   if(SEQ.on){_pendente.seq=SEQ.id;_pendente.seqN=SEQ.n}
   const o=_pendente;
   $("#cfResumo").innerHTML=cfFicha(o);
@@ -2569,8 +2576,8 @@ $("#cfPub").onclick=async()=>{
 (function(){
   const CHAVE="cp_rascunho_v1", VALIDADE=14*24*3600*1000; /* rascunhos com mais de 14 dias são descartados */
   let timer=null, restaurando=false;
-  const txt=e=>({t:e.t||"",d:e.d||"",c:e.c||"",mat:e.mat||"",un:e.un||"",ca:e.ca||"",tempo:e.tempo||"",local:e.local||"",espaco:e.espaco||"",turmas:Array.isArray(e.turmas)?e.turmas:[]});
-  const vazio=e=>!(e.t.trim()||e.d.trim()||e.c.trim()||e.mat.trim());
+  const txt=e=>({t:e.t||"",d:e.d||"",c:e.c||"",mat:e.mat||"",lk:e.lk||"",un:e.un||"",ca:e.ca||"",tempo:e.tempo||"",local:e.local||"",espaco:e.espaco||"",turmas:Array.isArray(e.turmas)?e.turmas:[]});
+  const vazio=e=>!(e.t.trim()||e.d.trim()||e.c.trim()||e.mat.trim()||e.lk.trim());
   function foto(){
     const atual=encCap();
     if(SEQ.on){
