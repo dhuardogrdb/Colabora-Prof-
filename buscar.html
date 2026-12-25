@@ -767,8 +767,9 @@ html{scroll-behavior:smooth}
 .cartao .etq{display:block;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.cp-tit,.cp-sub,.faixa,.busca,.barra{animation:none}#lista>*{animation-delay:0s!important}html{scroll-behavior:auto}}
 .flink{display:block;margin-top:8px;padding:12px 16px;border-radius:999px;background:var(--soft);color:#0a5a5c;font-weight:800;text-decoration:none;text-align:center;overflow-wrap:anywhere}
-.bl.com-mus{position:relative;padding-right:70px;margin-top:28px}
-.mus{position:absolute;right:-6px;top:-20px;z-index:4;width:68px;height:68px;padding:0;border:4px solid #fff;border-radius:50%;background:linear-gradient(135deg,#ff7a2f,#e8590c);color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 #b8470a,0 12px 22px rgba(232,89,12,.45);animation:musSalta 2.4s ease-in-out infinite}
+.bl.com-mus{position:relative}
+.fcab:has(+ .com-mus){padding-right:108px}
+.mus{position:absolute;right:14px;top:-50px;z-index:4;width:68px;height:68px;padding:0;border:4px solid #fff;border-radius:50%;background:linear-gradient(135deg,#ff7a2f,#e8590c);color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 #b8470a,0 12px 22px rgba(232,89,12,.45);animation:musSalta 2.4s ease-in-out infinite}
 .mus:active{animation:none;transform:translateY(4px);box-shadow:0 1px 0 #b8470a}
 @keyframes musSalta{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 @media(prefers-reduced-motion:reduce){.mus{animation:none}}
@@ -1519,8 +1520,8 @@ function desenhaFicha(dir){
     const abre=(u,cls,dentro,rot)=>'<a class="'+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(rot)+'">'+dentro+'</a>';
     const botao=lks.length===1?abre(lks[0],"mus",nota,"Ouvir no "+nomeSite(lks[0])):'<button type="button" class="mus" id="fMus" aria-label="Escolher o link da música">'+nota+'</button>';
     const escolha=lks.length>1?'<dialog class="fichaD" id="musD"><p>Para onde você quer ir?</p>'+lks.map(u=>abre(u,"flink",esc("Ir para "+nomeSite(u)),"Ir para "+nomeSite(u))).join("")+'<button type="button" class="flink" id="musX">Fechar</button></dialog>':'';
-    const corte=h.lastIndexOf('<section class="bl">');
-    h=h.slice(0,corte)+'<section class="bl com-mus">'+h.slice(corte+'<section class="bl">'.length).replace(/<\/section>$/,()=>botao+escolha+'</section>');
+    const corte=h.indexOf('<section class="bl">');   /* primeiro quadro: Descrição */
+    h=h.slice(0,corte)+'<section class="bl com-mus">'+h.slice(corte+'<section class="bl">'.length).replace('</section>',()=>botao+escolha+'</section>');
   }
   const locF=f.espaco||f.local;
   if(f.tempo||locF)h+='<div class="duo">'+(f.tempo?blocoFicha("tempo","Tempo",'<p>'+esc(f.tempo)+'</p>'):'')+(locF?blocoFicha("local","Espaço",'<p>'+esc(locF)+'</p>'):'')+'</div>';
