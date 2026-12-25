@@ -1104,6 +1104,22 @@ window.colaboraFbPronto=new Promise(function(r){ window.__colaboraFbOk=r; setTim
         .catch(function(e){ console.warn('favorito não gravado',e); });
     }catch(e){ console.warn(e); }
   };
+  /* atualiza na hora a lista de favoritos da CONTA (a mesma que o index lê), para ela não ficar velha */
+  var filaFav=Promise.resolve();
+  window.colaboraFavoritoNuvem=function(id,item){
+    if(!uid()) return;
+    var r=fs.doc(db,'usuarios',uid(),'dados','favoritos');
+    filaFav=filaFav.then(function(){
+      return fs.runTransaction(db,function(t){
+        return t.get(r).then(function(s){
+          if(!s.exists()) return;   /* conta nova: o index cria a lista ao abrir */
+          var itens=(s.data().itens||[]).filter(function(f){ return f.id!==id; });
+          if(item) itens.push(item);
+          t.update(r,{itens:itens,atualizadoEm:fs.serverTimestamp()});
+        });
+      });
+    }).catch(function(e){ console.warn('favorito não foi para a conta',e); });
+  };
   /* só agora, com todas as funções definidas, espera o Firebase dizer quem está logado
      (o login fica guardado no navegador e vale para todas as páginas do site) e libera o script principal */
   var off=null; off=authMod.onAuthStateChanged(auth,function(){ try{ if(off) off(); }catch(e){} window.__colaboraFbOk(true); });
@@ -1392,6 +1408,7 @@ async function favoritar(itemId){
   if(agora===ja){toast("Entre na sua conta para usar os Favoritos.");return}   /* a trava do index não deixou gravar */
   document.querySelectorAll('[data-fav="'+itemId+'"]').forEach(b=>{b.classList.toggle("on",agora);b.setAttribute("aria-pressed",String(agora));b.classList.remove("pulo");void b.offsetWidth;if(agora)b.classList.add("pulo")});
   try{if(window.colaboraFavorito)window.colaboraFavorito(it.capa.id,it.capa.titulo,agora)}catch(e){}
+  try{const e=favLer();if(window.colaboraFavoritoNuvem&&e)window.colaboraFavoritoNuvem(itemId,agora?e.itens.find(f=>f.id===itemId):null)}catch(e){}
   registra(agora?"favoritou":"desfavoritou",it.capa.id,{titulo:it.capa.titulo});
   toast(agora?"Ficha guardada nos seus Favoritos ★":"Ficha tirada dos Favoritos");
 }
@@ -1786,6 +1803,9 @@ $("#fichaM").addEventListener("touchmove",e=>{if(!e.target.closest("#fbox"))e.pr
   b.addEventListener("touchstart",e=>{if(!ABERTO||!ABERTO.seq||e.touches.length!==1){x=null;return}x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
   b.addEventListener("touchend",e=>{if(x===null)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;x=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)vaiEnc(ENC+(dx<0?1:-1))},{passive:true});
 })();
+
+/* ao voltar para esta página, redesenha as estrelas com o que está salvo agora */
+window.addEventListener("pageshow",e=>{if(!e.persisted)return;document.querySelectorAll("[data-fav]").forEach(b=>{const on=ehFav(b.dataset.fav);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})});
 
 /* clique nos cartões da lista */
 $("#lista").addEventListener("click",e=>{
