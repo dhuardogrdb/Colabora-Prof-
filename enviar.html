@@ -2937,28 +2937,11 @@ $("#dlg").showModal();
 .cm-rot{margin:6px 12px 2px;font:700 .72rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a08a6a}
 @media (prefers-reduced-motion:reduce){.cm-caixa,.cm-caixa.aberto{transition:none}}
 
-/* ===== ENTRADA EM CASCATA: a página vai se montando em partes quando abre ===== */
-@keyframes cdDesce{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
-@keyframes cdSobe{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
-@keyframes cdZoom{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-@keyframes cdBarra{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
-#cpTopo{animation:cdDesce .6s cubic-bezier(.2,.8,.25,1) both}
-#f .cp-tit{animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .25s both}
-#f .cp-sub{animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .35s both}
-@keyframes cdZoomEnv{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-#f .aviso-env{transform-origin:50% 0;animation:cdZoomEnv .6s cubic-bezier(.2,.9,.3,1.1) .45s both}
-#f .exlinha{animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .6s both}
-#f .camposIA>.cp-card:nth-of-type(1){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .75s both}
-#f .camposIA>.cp-card:nth-of-type(2){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) .88s both}
-#f .camposIA>.cp-card:nth-of-type(3){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) 1.01s both}
-#f .camposIA>.cp-card:nth-of-type(4){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) 1.14s both}
-#f .camposIA>.cp-card:nth-of-type(n+5){animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) 1.25s both}
-#f .camposIA>.chips,#f .camposIA>.cats{animation:cdSobe .55s cubic-bezier(.2,.8,.25,1) 1.2s both}
-#f .cp-ilus{animation:cdSobe .6s cubic-bezier(.2,.8,.25,1) 1.35s both}
-#f #envRow{animation:cdSobe .6s cubic-bezier(.2,.8,.25,1) 1.5s both}
-@media (prefers-reduced-motion:reduce){
-  #cpTopo,#f .cp-tit,#f .cp-sub,#f .aviso-env,#f .exlinha,#f .camposIA>*,#f .cp-ilus,#f #envRow{animation:none!important}
-}
+/* ===== ENTRADA ÚNICA: um só movimento, de cima para baixo, na ordem da tela ===== */
+@keyframes cpEntra{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+#dlg,#dlg[open]{animation:none!important}
+.cp-ent{animation:cpEntra .6s cubic-bezier(.2,.85,.25,1.08) var(--ent,0s) backwards!important}
+@media (prefers-reduced-motion:reduce){.cp-ent{animation:none!important}}
 </style>
 <script>
 (function(){
@@ -3242,5 +3225,24 @@ d.addEventListener("input",ajusta);d.addEventListener("focus",ajusta);
 document.getElementById("f").addEventListener("reset",()=>setTimeout(ajusta,0));
 new ResizeObserver(()=>{if(d.offsetWidth!==d._w){d._w=d.offsetWidth;ajusta()}}).observe(d);
 setInterval(()=>{if(d.value!==d._v){d._v=d.value;ajusta()}},400);ajusta()})();
+</script>
+<script>
+/* dá a cada parte da tela a sua vez, seguindo a ordem em que aparece */
+(function(){
+  var L=[];
+  function poe(el){
+    if(!el||el.classList.contains('veu'))return;
+    if(el.id==='fichaSlide'||el.classList.contains('camposIA')||el.id==='cats'){Array.prototype.forEach.call(el.children,poe);return}
+    L.push(el);
+  }
+  poe(document.getElementById('cpTopo'));
+  Array.prototype.forEach.call((document.getElementById('f')||{}).children||[],poe);
+  var n=0;
+  L.forEach(function(el){
+    el.style.setProperty('--ent',Math.min(n*0.09,1.4).toFixed(2)+'s');
+    el.classList.add('cp-ent');
+    if(!el.hidden&&el.offsetParent!==null)n++;   /* partes escondidas não deixam buraco no ritmo */
+  });
+})();
 </script>
 </body></html>
