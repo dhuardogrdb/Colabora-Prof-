@@ -1906,8 +1906,8 @@ body{position:relative}
     <p class="var-sub">A IA só organiza o que você escreveu, colocando cada informação no campo certo, sem inventar nada. Você decide o que fica.</p>
     <div id="mhCampos"></div>
     <div class="mh-acoes">
-      <button class="btn sec" id="mhManter" type="button">Manter tudo como está</button>
-      <button class="btn ia-g" id="mhUsar" type="button" disabled>Usar as sugestões da IA</button>
+      <button class="btn sec" id="mhManter" type="button">Concluir</button>
+      <button class="btn ia-g" id="mhUsar" type="button" disabled>Aceitar as que faltam</button>
     </div>
   </div>
 </dialog>
@@ -1943,7 +1943,7 @@ body{position:relative}
   <div id="fichaSlide">
   <div class="cats camposIA" id="camposIA">
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.3V21h3.7L18 9.7 14.3 6 3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></span><span class="cp-r">Nome da atividade</span><input id="t" maxlength="80" required placeholder="Ex.: Corrida do saco"></label>
-  <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 12h8v1.8H8V12zm0 3.6h8v1.8H8v-1.8zM8 9h3v1.8H8V9z"/></svg></span><span class="cp-r">Descrição breve da atividade</span><textarea id="d" maxlength="1000" required placeholder="Ex.: As crianças ficam em fila, cada uma dentro de um saco, e pulam até a linha de chegada. Quem cair volta ao início e tenta de novo. A brincadeira termina quando todas chegam."></textarea><span class="aj cnt" id="dCnt"></span></label>
+  <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 12h8v1.8H8V12zm0 3.6h8v1.8H8v-1.8zM8 9h3v1.8H8V9z"/></svg></span><span class="cp-r">Descrição breve da atividade</span><textarea id="d" maxlength="1000" required placeholder="Ex.: As crianças ficam em fila, cada uma dentro de um saco, e pulam até a linha de chegada. Quem cair volta ao início e tenta de novo. A brincadeira termina quando todas chegam."></textarea><button type="button" id="ampD" aria-haspopup="dialog" aria-label="Ampliar a descrição" title="Ampliar a descrição"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><span class="aj cnt" id="dCnt"></span></label>
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></span><span class="cp-r">Informações complementares <small>(opcional)</small></span><textarea id="c" maxlength="500" placeholder="Ex.: crianças que ainda não pulam bem podem andar dentro do saco."></textarea></label>
   <label class="cp-card"><span class="cp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h8a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm4.6 4.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 17a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 0 0 12 17zm4.6 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm0-4.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></span><span class="cp-r">Materiais <small>(opcional)</small></span><input id="mat" maxlength="200" autocomplete="off" placeholder="Ex.: sacos de pano ou de estopa, cones, giz"><span class="mat-dica">Escreva <b>só os objetos</b>, separados por vírgula, sem quantidade e sem frase. O site usa esta lista para organizar os materiais de cada aula.</span><div class="mat-prev" id="matPrev" hidden aria-live="polite"></div></label>
     <div class="veu" id="veuCampos" aria-hidden="true"></div>
@@ -2410,16 +2410,46 @@ $("#ia").onclick=async()=>{
     if(G.n<MAX_GER)$("#nova").disabled=false;
     toast("Ilustração gerada! Confira se ela representa a atividade realizada.");
   }
+  const LIM={t:80,d:1000,c:500,mat:200};
+  let parte={},dados=null; /* parte: "ok" aceita, "no" recusada */
   function bloco(id,rot,orig,nova,load){
-    return '<div class="mh-campo"><h3>'+rot+'</h3>'+
-      '<span class="mh-lbl">Seu texto</span><div class="mh-q">'+(orig?esc(orig):'<span class="mh-vazio">(vazio)</span>')+'</div>'+
-      '<span class="mh-lbl g">✨ Sugestão da IA</span><div class="mh-q ia">'+(load?'<span class="mh-load">A IA está organizando…</span>':(nova?esc(nova):'<span class="mh-vazio">(vazio)</span>'))+'</div></div>';
+    const est=parte[id],igual=!load&&String(orig||"").trim()===String(nova||"").trim(),vz='<span class="mh-vazio">(vazio)</span>';
+    let baixo;
+    if(load)baixo='<span class="mh-load">A IA está organizando…</span>';
+    else if(est==="no")baixo='<p class="par-n">✕ Sugestão recusada. Fica o seu texto.</p><button type="button" class="par-b" data-p="'+id+'" data-a="volta">Ver de novo</button>';
+    else baixo='<div class="mh-q ia">'+(nova?esc(nova):vz)+'</div>'+(igual?'<p class="par-n">Igual ao seu texto.</p>':est==="ok"?'<p class="par-n">✓ Aceita e aplicada.</p>':'<div class="par-bs"><button type="button" class="par-b sim" data-p="'+id+'" data-a="ok">✓ Aceitar</button><button type="button" class="par-b" data-p="'+id+'" data-a="no" aria-label="Recusar a sugestão de '+rot+'">✕ Recusar</button></div>');
+    return '<div class="mh-campo par"><h3>'+rot+'</h3><div class="par-a"><span class="mh-lbl">Seu texto</span><div class="mh-q">'+(orig?esc(orig):vz)+'</div></div><div class="par-i"><span class="mh-lbl g">↓ ✨ Sugestão da IA para este texto</span>'+baixo+'</div></div>';
   }
+  const cats=o=>"Unidade: "+(o.un||"não escolhida")+" · Campo: "+(o.ca||"não escolhido");
   function desenha(orig,nova,load){
+    if(load)parte={};
+    dados={orig,nova};
     C.innerHTML=CAMPOS.map(([id,rot])=>bloco(id,rot,orig[id],nova&&nova[id],load)).join("")+
-      bloco("cat","Categorias da atividade",(orig.un||orig.ca)?("Unidade: "+(orig.un||"não escolhida")+" · Campo: "+(orig.ca||"não escolhido")):"",nova?("Unidade: "+(nova.un||"—")+" · Campo: "+(nova.ca||"—")):"",load)+
+      bloco("cat","Categorias da atividade",(orig.un||orig.ca)?cats(orig):"",nova?cats(nova):"",load)+
       bloco("ext","Turmas, tempo e espaço",resumoExtras(orig),nova?resumoExtras(nova):"",load);
   }
+  function aplica(id){
+    if(id==="cat"){
+      if(UN.includes(sug.un))$("#un").value=sug.un;
+      if(CA.includes(sug.ca))$("#ca").value=sug.ca;
+      if(typeof dica=="function")dica();
+    }else if(id==="ext"){
+      /* turmas, tempo e espaço: a sugestão já respeita o que o professor tinha marcado */
+      document.querySelectorAll("#tchk .chip").forEach(c=>c.classList.toggle("on",(sug.turmas||[]).includes(c.dataset.t)));
+      cpSet("#tmp",sug.tempo||"");cpSet("#loc",sug.local||"");cpEspUi();cpSet("#esp",sug.espaco||"");
+    }else{
+      const el=$("#"+id);el.value=String(sug[id]||"").slice(0,LIM[id]);
+      el.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+  }
+  C.addEventListener("click",e=>{
+    const x=e.target.closest(".par-b");if(!x||!sug)return;
+    const id=x.dataset.p,a=x.dataset.a,rol=[];
+    for(let p=C;p;p=p.parentElement)rol.push([p,p.scrollTop]);
+    if(a==="ok"){aplica(id);parte[id]="ok"}else if(a==="no")parte[id]="no";else delete parte[id];
+    desenha(dados.orig,dados.nova,false);
+    rol.forEach(([p,y])=>p.scrollTop=y);
+  });
   $("#mhX").onclick=()=>{descartaPre();fecha()};
   $("#mhManter").onclick=()=>{descartaPre();fecha()};
   M.addEventListener("click",e=>{if(e.target===M){descartaPre();fecha()}});
@@ -2427,23 +2457,13 @@ $("#ia").onclick=async()=>{
   function veuIA(on){['camposIA','cats'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('atualiza',!!on)})}
   usar.onclick=()=>{
     if(!sug)return;
-    const lim={t:80,d:1000,c:500,mat:200};
-    CAMPOS.forEach(([id])=>{
-      const el=$("#"+id);if(!el)return;
-      el.value=String(sug[id]||"").slice(0,lim[id]);
-      el.dispatchEvent(new Event("input",{bubbles:true}));
-    });
-    if(UN.includes(sug.un))$("#un").value=sug.un;
-    if(CA.includes(sug.ca))$("#ca").value=sug.ca;
-    if(typeof dica=="function")dica();
-    /* turmas, tempo e espaço: a sugestão já respeita o que o professor tinha marcado */
-    document.querySelectorAll("#tchk .chip").forEach(c=>c.classList.toggle("on",(sug.turmas||[]).includes(c.dataset.t)));
-    cpSet("#tmp",sug.tempo||"");cpSet("#loc",sug.local||"");cpEspUi();cpSet("#esp",sug.espaco||"");
+    [...CAMPOS.map(c=>c[0]),"cat","ext"].forEach(id=>{if(!parte[id])aplica(id)});
     const reg=pre;pre=null;usando=true;
     fecha();usando=false;
     veuIA(true);setTimeout(()=>veuIA(false),900);
-    if(reg&&reg.chave===chavePre(sug))entregaPre(reg);
-    else toast("Campos e categorias atualizados. Confira antes de publicar.");
+    const atual={};CAMPOS.forEach(([id])=>atual[id]=$("#"+id).value);
+    if(reg&&reg.chave===chavePre(atual))entregaPre(reg);
+    else toast("Sugestões aceitas aplicadas. Confira antes de publicar.");
   };
   $("#melhd").onclick=async()=>{
     const orig={t:$("#t").value.trim(),d:$("#d").value.trim(),c:$("#c").value.trim(),mat:$("#mat").value.trim(),un:$("#un").value,ca:$("#ca").value,
@@ -3174,5 +3194,46 @@ $("#dlg").showModal();
 (function(){var t=document.getElementById('cpTopo');if(!t)return;
 function a(){t.classList.toggle('rolou',(window.scrollY||document.documentElement.scrollTop||0)>24)}
 window.addEventListener('scroll',a,{passive:true});a();})();
+</script>
+<style>
+#f .cp-card #ampD{position:absolute;top:6px;right:52px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid #cfc8bc;background:#fff;color:#5d5768;cursor:pointer}
+#f .cp-card #ampD:focus-visible{outline:3px solid #0f8b8d;outline-offset:2px}
+#f .cp-card:has(#ampD) .cp-r{padding-right:92px}
+#f .cp-card textarea#d{min-height:64px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#ampDlg{width:min(94vw,720px);max-height:92dvh;box-sizing:border-box;margin:3dvh auto auto;padding:16px;border:0;border-radius:18px;background:#fff;color:#2a2430}
+#ampDlg::backdrop{background:rgba(0,0,0,.55)}
+#ampDlg h3{margin:0 0 14px;padding-right:52px;line-height:40px}
+#ampX{position:absolute;top:14px;right:14px;width:42px;height:42px;padding:0;border-radius:50%;border:1.5px solid #cfc8bc;background:#fff;color:#2a2430;font-size:18px;cursor:pointer}
+#ampT{display:block;width:100%;box-sizing:border-box;height:48dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;resize:none;font-size:18px;line-height:1.5;background:#fff;color:#2a2430}
+#ampOk{width:100%;margin-top:10px}
+.mh-campo.par{--c:#0f8a8a;--f:#e6f5f4;border:2px solid var(--c);border-radius:16px;padding:12px;background:var(--f);color:#2a2430;margin-bottom:16px}
+.mh-campo.par:nth-child(3n+2){--c:#b85c12;--f:#fdf0e3}
+.mh-campo.par:nth-child(3n){--c:#6b4bc4;--f:#f0ecfb}
+.par h3,.par .mh-lbl{color:var(--c)!important;margin-top:0}
+.par .mh-q{background:#fff;color:#2a2430}
+.par .mh-q.ia{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(110deg,#4285f4,#9b72cb,#d96570) border-box}
+.par-a .mh-q{border:1.5px solid var(--c)}
+.par-i{border-left:4px solid var(--c);padding-left:10px;margin-top:8px}
+.par-bs{display:flex;gap:8px;margin-top:8px}
+.par-b{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--c);background:#fff;color:var(--c);font:inherit;font-weight:700;cursor:pointer}
+.par-b.sim{background:var(--c);color:#fff}
+.par-n{margin:8px 0;font-weight:600}
+</style>
+<dialog id="ampDlg" aria-labelledby="ampH"><h3 id="ampH">Descrição da atividade</h3><button type="button" id="ampX" aria-label="Fechar" onclick="this.closest('dialog').close()">✕</button><textarea id="ampT" maxlength="1000"></textarea><button type="button" class="btn" id="ampOk">✓ Pronto</button></dialog>
+<script>
+(function(){const d=document.getElementById("d"),m=document.getElementById("ampDlg"),t=document.getElementById("ampT");
+document.getElementById("ampD").onclick=()=>{t.value=d.value;m.showModal()};
+t.addEventListener("input",()=>{d.value=t.value;d.dispatchEvent(new Event("input",{bubbles:true}))});
+document.getElementById("ampOk").onclick=()=>m.close();})();
+</script>
+<script>
+/* caixa da descrição: começa fina, cresce com o texto e, depois de 320px, rola */
+(function(){const d=document.getElementById("d");
+function ajusta(){const s=d.scrollTop;d.style.setProperty("height","64px","important");
+if(d.value)d.style.setProperty("height",Math.max(64,Math.min(d.scrollHeight+4,320))+"px","important");d.scrollTop=s}
+d.addEventListener("input",ajusta);d.addEventListener("focus",ajusta);
+document.getElementById("f").addEventListener("reset",()=>setTimeout(ajusta,0));
+new ResizeObserver(()=>{if(d.offsetWidth!==d._w){d._w=d.offsetWidth;ajusta()}}).observe(d);
+setInterval(()=>{if(d.value!==d._v){d._v=d.value;ajusta()}},400);ajusta()})();
 </script>
 </body></html>
