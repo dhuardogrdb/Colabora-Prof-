@@ -1603,15 +1603,18 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
 <body>
 <!-- Tela de conexão: cobre o site até a conta Google estar conectada e os dados carregados -->
 <style>
-#conecta{position:fixed;inset:0;z-index:99993;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#fdf1e0;color:#0a5a5c;font:600 1.05rem/1.4 "Fredoka","Trebuchet MS",system-ui,sans-serif;transition:opacity .4s,visibility .4s}
+#conecta{position:fixed;inset:0;z-index:99993;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#fdf1e0;color:#4a5150;font:500 1.1rem/1.4 "Fredoka","Trebuchet MS",system-ui,sans-serif;transition:opacity .4s,visibility .4s}
+.cn-card{width:100%;max-width:330px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 22px 28px;background:#fff;border-radius:28px;border-top:8px solid #0f8b8d;box-shadow:0 22px 50px rgba(60,40,10,.22);animation:cnsalta .55s cubic-bezier(.2,1.5,.4,1) both}
+.cn-card .cn-marca{font-size:1.6rem;font-weight:700;color:#0f8b8d}
+.cn-card .cn-marca b{color:#e8590c}
+@keyframes cnsalta{from{opacity:0;transform:scale(.6) translateY(30px)}to{opacity:1;transform:none}}
 #conecta.ok{opacity:0;visibility:hidden}
-#conecta i{width:52px;height:52px;border-radius:50%;border:5px solid rgba(15,139,141,.2);border-top-color:#0f8b8d;animation:cngira .8s linear infinite}
+#conecta svg{width:120px;height:120px}
 #conecta p{margin:0;max-width:280px}
 #conecta button{border:0;border-radius:999px;padding:12px 26px;background:#e8590c;color:#fff;font:inherit;cursor:pointer}
 #conecta button[hidden]{display:none}
-@keyframes cngira{to{transform:rotate(360deg)}}
 </style>
-<div id="conecta" role="status" aria-live="polite"><i></i><p><b>Conectando com o Google…</b><br>Calma, professor(a), estamos carregando.</p><p id="cn-lento" hidden>Está demorando. Confira a internet.</p><button type="button" hidden onclick="location.reload()">Tentar de novo</button></div>
+<div id="conecta" role="status" aria-live="polite"><div class="cn-card"><p class="cn-marca">Colabora, <b>Prof</b></p><svg viewBox="10 10 80 80" aria-hidden="true"><circle id="cn-arco" cx="50" cy="50" r="24.25" fill="none" stroke="#3b7ded" stroke-width="9.5" pathLength="360" stroke-dasharray="315 360"/><clipPath id="cn-corte"><circle cx="50" cy="50" r="29"/></clipPath><rect id="cn-barra" x="50" y="45.25" width="30" height="9.5" fill="#3b7ded" clip-path="url(#cn-corte)"/></svg><p>Estamos tentando conectar com a sua conta Google.<br>Aguarde um instante.</p><p id="cn-lento" hidden>Está demorando. Confira a internet.</p><button type="button" hidden onclick="location.reload()">Tentar de novo</button></div></div>
 <script>
 (function(){
   var c=document.getElementById('conecta'), t=0;
@@ -1621,6 +1624,23 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
     if(liga) t=setTimeout(function(){ l.hidden=b.hidden=false; },20000);
   };
   window.colaboraConecta(true);
+  /* animação do G (vetor): o G se desfaz, vira um anel girando e volta a ser G na próxima cor */
+  var arco=document.getElementById('cn-arco'), barra=document.getElementById('cn-barra');
+  var CORES=['#3b7ded','#e33e2b','#f0b501','#2ba24c'], CICLO=2600;
+  /* [quadro, início do arco, fim do arco, tamanho da barra] */
+  var K=[[0,0,315,1],[14,0,315,1],[18,30,315,0],[20,85,315,0],[24,250,315,0],[27,315,315,0],[27,270,270,0],[28,270,370,0],[32,270,535,0],[36,270,605,0],[44,270,630,0],[48,277,634,0],[52,320,655,0],[56,350,672,0],[58,358,675,.4],[62,360,675,1],[65,360,675,1]];
+  function quadro(t){
+    var q=(t%CICLO)/CICLO*65, n=Math.floor(t/CICLO), i=1;
+    while(i<K.length-1&&K[i][0]<=q) i++;
+    var A=K[i-1], B=K[i], u=Math.min(1,(q-A[0])/((B[0]-A[0])||1));
+    function v(j){ return A[j]+(B[j]-A[j])*u; }
+    var ini=v(1), tam=v(2)-ini, b=30*v(3), cor=CORES[(n+(q>=27?1:0))%4];
+    arco.setAttribute('stroke-dasharray',tam+' '+(360-tam)); arco.setAttribute('transform','rotate('+ini+' 50 50)');
+    arco.setAttribute('stroke',cor); arco.style.opacity=tam<1?0:1;
+    barra.setAttribute('x',80-b); barra.setAttribute('width',b); barra.setAttribute('fill',cor);
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
 })();
 </script>
   <style>
@@ -2091,19 +2111,19 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     bt.disabled=true; msg('Abrindo o Google...'); window._gtClicou=true;
     window.colaboraLoginGoogle().then(function(c){
       var mail=String(c.email||'').toLowerCase();
-      msg(''); veuCarrega();   /* logotipo do Google girando no meio do quadro: carregando a conta */
+      msg(''); window.colaboraConecta(true);   /* logotipo do Google girando no meio do quadro: carregando a conta */
       var checa=mail==='dhuardogrdb@gmail.com'?Promise.resolve(true):window.colaboraEhAdmin?window.colaboraEhAdmin(mail).then(function(a){ return a||(window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):false); }):window.colaboraEmailAutorizado?window.colaboraEmailAutorizado(mail):Promise.resolve((function(){ var L=window.COLABORA_PARTICIPANTES; return !(L&&L.length)||L.indexOf(mail)>=0; })());
       return checa.then(function(ok){
         if(!ok){
           /* administrador é avisado da tentativa; a pessoa vê a mensagem de que a plataforma é só para cadastrados (acesso em até 24 horas, se aprovado) */
-          return Promise.resolve(window.colaboraAvisaTentativa&&window.colaboraAvisaTentativa(c)).catch(function(){}).then(function(){ return window.colaboraSair&&window.colaboraSair(); }).catch(function(){}).then(function(){ veuAviso(mail); confere(); });
+          return Promise.resolve(window.colaboraAvisaTentativa&&window.colaboraAvisaTentativa(c)).catch(function(){}).then(function(){ return window.colaboraSair&&window.colaboraSair(); }).catch(function(){}).then(function(){ window.colaboraConecta(false); veuAviso(mail); confere(); });
         }
         return Promise.resolve(window.colaboraRegistraParticipante?window.colaboraRegistraParticipante(c):null).then(function(cod){
         try{ localStorage.setItem(CH,JSON.stringify({codigo:cod||null,aceiteEm:new Date().toISOString()})); }catch(e){}
         /* quem abre o site é a conexão (onAuthStateChanged), depois de carregar os dados */
         });
       });
-    }).catch(function(){ veuFecha(); msg('Não consegui entrar. Confira a internet e tente de novo.',true); confere(); });
+    }).catch(function(){ window.colaboraConecta(false); veuFecha(); msg('Não consegui entrar. Confira a internet e tente de novo.',true); confere(); });
   });
 })();
 </script>
@@ -8729,4 +8749,18 @@ html.dz-arrasta .nav-baixo{z-index:70}
 #ger .ger-topo{background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.8)!important;box-shadow:0 4px 14px rgba(20,80,80,.12)!important}
 @media(prefers-reduced-motion:reduce){.fv-selo .fv-st,.fv-selo .fv-raio{animation:none}}
 </style>
+<script>
+/* PRÉVIA NO CLAUDE: entra sem login só quando o arquivo é aberto na prévia. No site publicado (github.io) esta parte não faz nada. */
+(function(){
+  var h=location.hostname;
+  if(!(h===''||/(^|\.)(claude\.ai|claude\.site|claudeusercontent\.com)$/.test(h))) return;
+  var conecta=window.colaboraConecta;
+  conecta(true);
+  setTimeout(function(){ conecta(false); },4000);
+  window.colaboraConecta=function(){};
+  window.colaboraPortaFecha=window.colaboraPortaLibera=window.colaboraGateAviso=function(){};
+  var g=document.getElementById('gate');
+  if(g) g.remove();
+})();
+</script>
 </body></html>
