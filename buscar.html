@@ -1793,20 +1793,68 @@ function mostraFicha(blob,nome){
   d.addEventListener("close",()=>{setTimeout(()=>URL.revokeObjectURL(u),500);d.remove()});
   document.body.appendChild(d);d.showModal();
 }
-window.cpCompartilhaFicha=async function(btn){
+function linkDe(a){
+  const l=window.location,interno=!/^https?:$/.test(l.protocol)||/(claudeusercontent\.com|anthropic\.com)$/i.test(l.hostname);
+  return (interno?SITE_URL:l.origin+l.pathname)+"#a-"+a.id}
+/* imagem com a ilustração INTEIRA (4:5), sem cortar */
+const montaAntiga=montaCanvas;
+montaCanvas=function(a,img){
+  if(!img)return montaAntiga(a,img);
+  const cv=document.createElement("canvas");cv.width=1080;cv.height=2;const c=cv.getContext("2d");
+  const corta=(t,max)=>{const l=quebra(c,t,984);if(l.length>max){l.length=max;l[max-1]+="…"}return l};
+  /* nuvenzinhas dos materiais, como na ficha */
+  c.font="600 28px "+SF;const linhas=[[]];let x=0;
+  String(a.materiais||"").split(",").map(m=>m.trim()).filter(Boolean).forEach(m=>{
+    while(m.length>3&&c.measureText(m).width>930)m=m.slice(0,-2)+"…";
+    const w=c.measureText(m).width+40;if(x+w>984&&x){linhas.push([]);x=0}linhas[linhas.length-1].push([m,x,w]);x+=w+12});
+  if(!linhas[0].length)linhas.length=0;
+  if(linhas.length>3){linhas.length=3;const u=linhas[2][linhas[2].length-1];u[0]="e mais…";u[2]=c.measureText(u[0]).width+40}
+  c.font="700 46px "+FF;const tit=corta(a.titulo,2);
+  c.font="400 30px "+SF;const desc=corta(a.descricao,2);
+  const altM=linhas.length?44+linhas.length*58:0,altTexto=tit.length*54+desc.length*40+altM;
+  /* ilustração inteira, na largura toda quando couber */
+  const topo=100,k=Math.min(1080/img.width,900/img.height),dw=img.width*k,dh=img.height*k;
+  cv.height=Math.round(topo+dh+30+altTexto+150);
+  c.fillStyle="#fffaf3";c.fillRect(0,0,1080,cv.height);
+  c.font="700 56px "+FF;c.fillStyle=TEAL;c.fillText("Colabora, ",48,72);const wl=c.measureText("Colabora, ").width;c.fillStyle=ORG;c.fillText("Prof",48+wl,72);
+  c.drawImage(img,(1080-dw)/2,topo,dw,dh);
+  /* ondinhas em forma de nuvem sob a ilustração */
+  c.fillStyle="#fffaf3";const pe=topo+dh;c.fillRect(0,pe-6,1080,8);
+  for(let i=0;i<=12;i++){c.beginPath();c.arc(i*90,pe+(i%2?8:2),i%2?48:60,Math.PI,0);c.fill()}
+  let y=topo+dh+56;c.font="700 46px "+FF;c.fillStyle=INK;tit.forEach(t=>{c.fillText(t,48,y);y+=54});
+  c.font="400 30px "+SF;c.fillStyle=MUT;desc.forEach(t=>{c.fillText(t,48,y);y+=40});
+  if(linhas.length){c.font="600 30px "+FF;c.fillStyle=ORG;c.fillText("Materiais",48,y+6);y+=24;
+    linhas.forEach(l=>{l.forEach(([m,px,w])=>{c.fillStyle="#fdebd3";rr(c,48+px,y,w,48,24);c.fill();c.font="600 28px "+SF;c.fillStyle="#8a4b10";c.fillText(m,68+px,y+34)});y+=58})}
+  const base=cv.height;c.font="600 30px "+FF;c.fillStyle=ORG;c.fillText("Atividade completa no link ou no QR Code",48,base-56);
+  try{const q=qrcode(0,"M");q.addData(linkDe(a));q.make();const n=q.getModuleCount(),t=124/n;c.fillStyle="#fff";c.fillRect(898,base-144,140,140);c.fillStyle=INK;
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))c.fillRect(906+j*t,base-136+i*t,Math.ceil(t),Math.ceil(t))}catch(e){}
+  return cv};
+window.cpCompartilhaFicha=function(){
   const a=ABERTO&&ABERTO.encontros[ENC];if(!a)return;
-  btn.disabled=true;toast("Preparando a ficha…");
-  try{
-    const blob=await geraBlob(a);if(!blob)throw new Error("sem imagem");
-    const nome="colabora-prof-"+String(a.titulo||"atividade").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)+".png";
-    const file=new File([blob],nome,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:a.titulo,text:a.titulo+" · Colabora, Prof"});return}catch(e){if(e&&e.name==="AbortError")return}
-    }
-    mostraFicha(blob,nome);
-  }catch(err){toast("Não consegui montar a ficha agora. Tente de novo.")}
-  finally{btn.disabled=false}
-};
+  const link=linkDe(a),d=document.createElement("dialog");d.className="cmpD";
+  d.innerHTML='<h3>Compartilhar atividade</h3><img alt="Prévia da imagem" hidden><input readonly aria-label="Link da atividade">'+
+   '<button type="button" data-a="img" disabled>Preparando a imagem…</button><button type="button" data-a="copia">Copiar link</button><button type="button" data-a="baixa" disabled>Baixar imagem</button><button type="button" data-a="fecha">Fechar</button>';
+  const inp=d.querySelector("input"),bi=d.querySelector('[data-a="img"]'),bx=d.querySelector('[data-a="baixa"]');
+  inp.value=link;const texto=()=>'Professor(a), olha a atividade "'+a.titulo+'" no Colabora, Prof:\n'+link;let file=null,url="";
+  const baixa=()=>{const l=document.createElement("a");l.href=url;l.download=file.name;l.click()};
+  geraBlob(a).then(blob=>{if(!blob)throw 0;file=new File([blob],"colabora-prof-atividade.png",{type:"image/png"});url=URL.createObjectURL(blob);
+    const im=d.querySelector("img");im.src=url;im.hidden=false;bi.disabled=bx.disabled=false;
+    bi.textContent="Compartilhar (WhatsApp, Instagram…)"
+  }).catch(()=>{bi.textContent="Não consegui montar a imagem"});
+  d.onclick=async e=>{const q=e.target.dataset&&e.target.dataset.a;if(!q)return;
+    if(q==="fecha")return d.close();
+    if(q==="copia"){try{await navigator.clipboard.writeText(link);toast("Link copiado")}catch(x){inp.select();toast("Toque e segure no link para copiar")}return}
+    if(q==="baixa")return baixa();
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:texto()});return}catch(x){if(x&&x.name==="AbortError")return}}
+    baixa();toast("Imagem baixada. Envie pelo aplicativo que quiser.")};
+  d.addEventListener("close",()=>{if(url)URL.revokeObjectURL(url);d.remove()});
+  document.body.appendChild(d);d.showModal()};
+/* abre a atividade quando alguém chega pelo link */
+(function(){const m=/^#a-(.+)$/.exec(location.hash);if(!m)return;let n=0;
+  const t=setInterval(()=>{let it=null,i=-1;
+    try{it=ITENS.find(x=>x.id===m[1]||x.encontros.some(e=>e.id===m[1]))}catch(e){}
+    if(it){clearInterval(t);abreFicha(it.id);i=it.encontros.findIndex(e=>e.id===m[1]);if(i>0){ENC=i;desenhaFicha(0)}}
+    else if(++n>40){clearInterval(t);toast("Não achei a atividade. Entre com a sua conta e abra o link de novo.")}},500)})();
 })();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#fichaM").hidden&&$("#denM").hidden)fechaFicha()});
 
@@ -2069,4 +2117,16 @@ $("#lista").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.
   window.addEventListener('load',inicia);
 })();
 </script>
+<style>
+.cmpD{width:min(440px,92vw);max-height:92vh;overflow:auto;border:0;border-radius:22px;padding:18px;background:#fffaf3;color:#2a2430}
+.cmpD::backdrop{background:rgba(20,16,26,.6)}
+.cmpD h3{margin:0 0 10px;font:600 1.25rem "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.cmpD img{display:block;width:100%;max-height:42vh;object-fit:contain;margin-bottom:10px}
+.cmpD img[hidden]{display:none}
+.cmpD label{display:block;font-weight:700;font-size:.85rem;margin-bottom:8px}
+.cmpD textarea,.cmpD input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:10px;border:1px solid #e3d5c0;border-radius:12px;background:#fff;color:#2a2430;font:400 .95rem system-ui,sans-serif}
+.cmpD button{display:block;width:100%;min-height:46px;margin-top:8px;border:2px solid #0f8b8d;border-radius:999px;background:#fff;color:#0f8b8d;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.cmpD button[data-a="img"]{background:#0f8b8d;color:#fff}
+.cmpD button[data-a="fecha"]{border:0;background:none}
+</style>
 </body></html>
