@@ -2699,6 +2699,8 @@ function desenha(){
     if(p.data)dia.append(el('b',d.getDate()),el('span',d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')),el('small',d.getFullYear()));else dia.textContent='sem data';
     var a=el('button','','abre'),tipo=el('small');tipo.innerHTML=ROL;tipo.append(p.aula?'Plano de aula':'Planejamento diário');
     a.append(el('b',p.titulo),el('small',p.turma+(p.turno?' · '+p.turno:'')),tipo);a.onclick=function(){abre([p])};
+    var aviso='';try{aviso=parent.colaboraConfere(p)}catch(e){}
+    if(aviso){var av=el('small','⚠ '+aviso);av.style.cssText='display:block;color:#b3470a;font-weight:700;white-space:normal';a.appendChild(av)}
     var selo=el('span','','salvo');selo.innerHTML=OK+'Salvo';
     var m=el('button','⋮','mais');m.setAttribute('aria-label','Opções de '+p.titulo);
     m.onclick=function(){
@@ -2815,7 +2817,7 @@ try{new BroadcastChannel('colabora-planos').onmessage=carrega}catch(e){}
 addEventListener('focus',carrega);carrega();
 var sincronizando=false;
 function nuvem(){if(sincronizando)return;sincronizando=true;import('./planos-nuvem.js').then(function(){return window.colaboraNuvem.sincroniza(bancoPlanos)}).then(carrega).catch(function(e){console.error('Nuvem:',e);carrega()}).then(function(){sincronizando=false})}
-addEventListener('focus',nuvem);nuvem();
+addEventListener('focus',nuvem);addEventListener('storage',function(){desenha()});nuvem();
 /* passa o arrasto de lado para o index */
 function ponte(){try{return parent!==window&&$('leitor').hidden&&parent.colaboraArrasto}catch(e){return null}}
 addEventListener('touchstart',function(e){var p=ponte();if(p&&e.touches.length===1&&!e.target.closest('input,#cal,#varios'))p.comeca(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
@@ -3669,8 +3671,14 @@ olha();
       var rot=rotinaDaSemana(seg), atual=(rot[dia]&&rot[dia][bl])||'';
       if(atual){
         /* o calendário já tem uma turma neste bloco: a ficha respeita; se a turma escolhida for outra, avisa em vez de sobrescrever */
-        if(turma && turmasDoBloco(atual).indexOf(turma)<0 && rotuloTurmas(atual)!==turma)
-          return 'Neste dia e horário o calendário já tem a turma '+rotuloTurmas(atual)+'. Escolha essa turma ou troque no calendário.';
+        if(turma && turmasDoBloco(atual).indexOf(turma)<0 && rotuloTurmas(atual)!==turma){
+          var n=listaBloco(seg,dia,bl).length;
+          if(!window.confirm('Atenção: segundo o calendário, em '+curta(d)+', '+BLOCOS[bl]+', você está com a turma '+rotuloTurmas(atual)+', e você escolheu '+turma+'.\n\nVocê trocou de horário?'+(n?' As atividades já marcadas nesse horário ('+n+') passam para a turma '+turma+'.':'')+'\n\nOK: trocar só nesta semana.\nCancelar: manter como está.'))
+            return 'Nada foi marcado. O calendário continua com a turma '+rotuloTurmas(atual)+' neste horário.';
+          var nova=JSON.parse(JSON.stringify(rot)); nova[dia][bl]=turma;
+          gravaRotinaSemana(seg,nova); estado.semanas[iso(seg)].troca=true;
+          if(estado.turmas.indexOf(turma)<0) estado.turmas.push(turma);
+        }
       } else {
         if(!turma) return 'Escolha a turma.';
         mudaTurmaBloco(seg,dia,bl,turma,false);
@@ -3691,14 +3699,14 @@ olha();
       var encontros=Array.isArray(qtd)
         ? (f.encontros||[]).filter(function(x){ return qtd.indexOf(x.id)>-1; })
         : (f.encontros||[]).slice(0,Math.max(1,qtd||f.encontros.length));
-      var antes=JSON.stringify({a:estado.agenda,r:estado.rotina});
+      var antes=JSON.stringify({a:estado.agenda,r:estado.rotina,s:estado.semanas||{}});
       if(!encontros.length) return {feitos:0,erro:'Esta sequência não tem encontros.'};
       var d=new Date(+p[0],+p[1]-1,+p[2]), feitos=0, erro='';
       for(var i=0;i<encontros.length;i++){
         /* pula semanas marcadas como "sem aula", até achar uma válida (limite de segurança: 8 tentativas) */
         for(var t=0;t<8;t++){ if(!diaCancelado(segundaDe(d),d.getDay()===0?6:d.getDay()-1)) break; d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7); }
         var e2=gravaUso(encontros[i].id,iso(d),bl,turma);
-        if(e2){ var v=JSON.parse(antes); estado.agenda=v.a; estado.rotina=v.r; return {feitos:0,erro:(feitos?'Semana de '+curta(d)+': ':'')+e2}; }
+        if(e2){ var v=JSON.parse(antes); estado.agenda=v.a; estado.rotina=v.r; estado.semanas=v.s; return {feitos:0,erro:(feitos?'Semana de '+curta(d)+': ':'')+e2}; }
         feitos++;
         d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7);
       }
@@ -3946,7 +3954,8 @@ olha();
          Desmarcou: sai da rotina e para de aparecer nas outras semanas. Semanas antigas "congeladas" são soltas e voltam a seguir a rotina. */
       if(!estado.rotina) estado.rotina={};
       var p=rotinaPadrao(); p[dia][bl]=valor; estado.rotina=p;
-      if(estado.semanas&&estado.semanas[iso(seg)]) delete estado.semanas[iso(seg)];
+      var o=estado.semanas&&estado.semanas[iso(seg)];
+      if(o&&o.troca) o.rotina[dia][bl]=valor; else if(o) delete estado.semanas[iso(seg)];
     }
     /* contagem: blocos com turma e quantos já têm atividade */
     function resumoSemana(seg){
@@ -4275,6 +4284,26 @@ olha();
     function mcTxt(t){ return String(t||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
     function mcNorm(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
     function mcSalvo(data,nome){ return mcPlanos.some(function(p){ return p.data===data&&mcNorm(p.titulo).indexOf(mcNorm(nome))>-1; }); }
+    function colaboraTurmasBatem(plano,ts){
+      function n(x){ return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+      function ch(x){ var m=n(x).replace(/\s+/g,'').replace(/^(infantil)+(?=infantil|bercario)/,'').match(/^(bercario|infantil\d)([a-d])?$/); return m?{b:m[1],l:m[2]||''}:{b:n(x).trim(),l:''}; }
+      var base='', cal=ts.map(ch);
+      return String(plano).split(/,| e /).every(function(p){
+        var s=n(p).trim(), c=/^[a-d]$/.test(s)&&base?{b:base,l:s}:ch(p); base=c.b;
+        return cal.some(function(t){ return t.b===c.b&&(!t.l||!c.l||t.l===c.l); });
+      });
+    }
+    window.colaboraConfere=function(p){
+      if(!p||!p.data||!p.turma) return '';
+      var a=p.data.split('-'), d=new Date(+a[0],+a[1]-1,+a[2]), w=d.getDay();
+      if(w===0||w===6) return '';
+      var seg=segundaDe(d);
+      if(diaCancelado(seg,w-1)) return 'O calendário marca '+curta(d)+' como dia sem aula, mas há um plano salvo para a turma '+p.turma+'.';
+      var ts=[]; (rotinaDaSemana(seg)[w-1]||[]).forEach(function(v){ turmasDoBloco(v).forEach(function(t){ if(ts.indexOf(t)<0) ts.push(t); }); });
+      if(!ts.length) return '';
+      var ok=colaboraTurmasBatem(p.turma,ts);
+      return ok?'':'Segundo o calendário, em '+curta(d)+' você está com '+ts.join(', ')+', mas o plano salvo é da turma '+p.turma+'. Você trocou de horário?';
+    };
     function mcLePlanos(){
       try{ var rq=indexedDB.open('colaboraProf.planos',1);
         rq.onupgradeneeded=function(){ rq.result.createObjectStore('planos',{keyPath:'id'}); };
@@ -4297,6 +4326,7 @@ olha();
       h+='<div class="mc-dias"><button type="button" class="mc-seta" data-mc="ant" aria-label="Semana anterior">‹</button>';
       for(var i=0;i<5;i++) h+='<button type="button" class="mc-dia'+(i===diaSel?' on':'')+'" data-mc="dia" data-i="'+i+'">'+ABREV[i]+'<small>'+curta(diaDaSemana(segunda,i))+'</small></button>';
       h+='<button type="button" class="mc-seta" data-mc="prox" aria-label="Próxima semana">›</button></div>';
+      mcPlanos.forEach(function(p){ var m=p.data===data?window.colaboraConfere(p):''; if(m) h+='<div role="alert" style="margin:8px 0;padding:12px 14px;border-radius:12px;background:#fff1e6;border:2px solid #e8590c;color:#3d3326">'+mcTxt(m)+'</div>'; });
       var canc=diaCancelado(segunda,diaSel), total=0;
       h+='<div class="mc-caixa"><div class="mc-data">'+MC_CAL+'<b>'+mcTxt(dd.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b>'
         +'<div class="mc-per-sel"><button type="button" class="mc-pilula" data-mc="menu" aria-expanded="'+mcMenu+'">'+MC_PER[mcPeriodo][1]+MC_PER[mcPeriodo][0]+' <span>▾</span></button>'

@@ -2245,17 +2245,42 @@ function bancoPlanos(modo,acao){return new Promise(function(ok,falha){var r=inde
   var doc=document.getElementById('doc'), v3=document.getElementById('v3'), tempo=0, tNuvem=0;
   import('./planos-nuvem.js').catch(function(){});
   function val(i){ var e=document.getElementById(i); return e?String(e.value).trim():''; }
+  function colaboraTurmasBatem(plano,ts){
+      function n(x){ return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+      function ch(x){ var m=n(x).replace(/\s+/g,'').replace(/^(infantil)+(?=infantil|bercario)/,'').match(/^(bercario|infantil\d)([a-d])?$/); return m?{b:m[1],l:m[2]||''}:{b:n(x).trim(),l:''}; }
+      var base='', cal=ts.map(ch);
+      return String(plano).split(/,| e /).every(function(p){
+        var s=n(p).trim(), c=/^[a-d]$/.test(s)&&base?{b:base,l:s}:ch(p); base=c.b;
+        return cal.some(function(t){ return t.b===c.b&&(!t.l||!c.l||t.l===c.l); });
+      });
+    }
+    /* confere o plano com o calendário dos Favoritos */
+  function confereCalendario(p){
+    try{
+      var e=JSON.parse(localStorage.getItem('colaboraProf.favoritos.v1')), a=p.data.split('-'), d=new Date(+a[0],+a[1]-1,+a[2]), w=d.getDay();
+      if(!e||w<1||w>5) return '';
+      var dia=p.data.split('-').reverse().join('/');
+      if(e.cancelados&&e.cancelados[p.data]) return 'Atenção: o calendário marca '+dia+' como dia sem aula.';
+      d.setDate(d.getDate()-(w-1));
+      var seg=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+      var rot=(e.semanas&&e.semanas[seg]&&e.semanas[seg].rotina)||e.rotina||{}, ts=[];
+      (rot[w-1]||[]).forEach(function(v){ String(v||'').split('|').forEach(function(x){ if(x&&ts.indexOf(x)<0) ts.push(x); }); });
+      if(!ts.length||colaboraTurmasBatem(p.turma,ts)) return '';
+      return 'Atenção: segundo o calendário, em '+dia+' você está com '+ts.join(', ')+', mas este plano é da turma '+p.turma+'. Você trocou de horário?';
+    }catch(x){ return ''; }
+  }
+  var avisoCal='';
   function guardar(){
     clearTimeout(tempo); tempo=0;
     if(v3.hidden||!doc.textContent.trim()) return;
     var t=turmaAtual(), aula=document.body.classList.contains('modo-aula');
-    var p={data:val('data'),turma:'Infantil '+t[0]+(val('letras')?' '+val('letras'):''),turno:val('turno'),titulo:val('nome')||'Atividade',aula:aula};
+    var p={data:val('data'),turma:t[0]+(val('letras')?' '+val('letras'):''),turno:val('turno'),titulo:val('nome')||'Atividade',aula:aula};
     p.id=[p.data,p.turma,p.turno,aula?'aula':'diario',p.titulo].join('|');
     p.html=doc.innerHTML; p.css=[].map.call(document.querySelectorAll('style:not(#tema)'),function(s){return s.textContent}).join('\n'); p.salvo=Date.now();
     var dono=window.colaboraUid&&window.colaboraUid(); if(dono) p.uid=dono;
     var st=document.getElementById('status');
     return bancoPlanos('readwrite',function(s){return s.put(p)}).then(function(){
-      st.textContent='Guardado em Meus planos.';
+      avisoCal=confereCalendario(p); st.textContent='Guardado em Meus planos. '+avisoCal;
       clearTimeout(tNuvem); tNuvem=setTimeout(function(){ if(!window.colaboraNuvem) return;
         window.colaboraNuvem.envia(p).then(function(ok){ if(ok) return bancoPlanos('readwrite',function(s){ var g=s.get(p.id); g.onsuccess=function(){ if(g.result&&g.result.salvo===p.salvo) s.put(Object.assign(g.result,{nuvem:p.salvo})); }; return g; }); }).catch(function(e){ console.error('Nuvem:',e); });
       },4000);
@@ -2277,6 +2302,7 @@ function bancoPlanos(modo,acao){return new Promise(function(ok,falha){var r=inde
       '<h3 id="envio-t" aria-live="polite">Enviando seu plano…</h3><p>Ele vai ficar organizado em <b>Meus planejamentos</b>.</p>'+
       '<button type="button" class="bt verde ir">Ver em Meus planejamentos</button><button type="button" class="fica">Continuar aqui</button></div>';
     document.body.appendChild(v);
+    if(avisoCal){ var al=document.createElement('p'); al.setAttribute('role','alert'); al.textContent=avisoCal; al.style.cssText='color:#b3470a;font-weight:700'; v.querySelector('.ir').before(al); }
     var antes=document.activeElement;
     function fecha(){ v.remove(); document.removeEventListener('keydown',esc); if(antes&&antes.focus) antes.focus(); }
     function esc(e){ if(e.key==='Escape') fecha(); }
