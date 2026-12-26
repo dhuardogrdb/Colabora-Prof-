@@ -30,7 +30,7 @@ button{font:inherit;cursor:pointer}
 /* barra: abinha de filtros + ordenação + contador */
 .barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .abaF{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--pri);background:var(--soft);color:#0b6f71;border-radius:999px;padding:8px 14px;font-weight:800;font-size:.9rem}
-.abaF svg{width:18px;height:18px}
+.abaF svg{width:24px;height:24px}
 .abaF .seta{transition:transform .3s}
 .abaF[aria-expanded=true] .seta{transform:rotate(180deg)}
 .abaF .nF{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--pri2);color:#fff;font-size:.74rem;font-weight:800;place-items:center}
@@ -446,7 +446,8 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .linha .busca input{height:48px;padding:0 14px 0 42px;font-size:.95rem;font-weight:700;border:2px solid #cfe7e5;box-shadow:0 3px 10px rgba(15,139,141,.08)}
 .linha .busca svg{left:15px;width:19px;height:19px}
 .abaF{flex:none;gap:6px;padding:0 14px;height:48px;background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 3px 10px rgba(15,139,141,.28)}
-.abaF .rot{display:none}
+.abaF .rot{display:inline}
+@media(max-width:380px){.abaF{gap:4px;padding:0 10px;font-size:.82rem}.abaF svg{width:20px;height:20px}}
 .abaF .nF{background:var(--amarelo);color:#5b3a00}
 .abaF[aria-expanded=true]{background:var(--teal-d);border-color:var(--teal-d)}
 .contador{flex:none;width:auto;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;height:48px;padding:0 10px;border-radius:16px;background:#fff;border:1.5px solid #cfe7e5;color:var(--teal-d);font-size:.62rem;font-weight:800;line-height:1.05;text-align:center}
@@ -963,7 +964,7 @@ button.flink{width:100%;border:0}
       <input id="q" type="search" placeholder="Buscar atividades..." autocomplete="off" aria-label="Buscar atividades">
     </div>
     <button type="button" class="abaF" id="abaF" aria-expanded="false" aria-controls="painelF" aria-label="Filtros">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18l-7 8.500V21l-4-2.500v-7z"/></svg>
       <span class="rot">Filtros</span> <span class="nF" id="nF">0</span>
     </button>
     <div class="contador" id="contador" aria-live="polite"></div>
@@ -1987,6 +1988,7 @@ $("#lista").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.
     inicio:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"/>',
     buscar:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
     enviar:'<path d="M12 20V6"/><path d="m6 11 6-6 6 6"/><path d="M5 20h14"/>',
+    planos:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     fav:'<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/>',
     gamif:'<path d="M6.5 8h11a4 4 0 0 1 3.9 4.9l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L15 16H9l-1.5 1.6a2.4 2.4 0 0 1-4.1-1.1l-.8-3.6A4 4 0 0 1 6.5 8z"/><path d="M8 10.5v3M6.5 12h3"/><path d="M15.5 11.2h.01M17.5 12.8h.01"/>',
     gerador:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
@@ -2001,6 +2003,7 @@ $("#lista").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.
     {k:'buscar',   t:'Buscar atividade',       botao:'btn-buscar',     pagina:PAGINAS.buscar},
     {k:'enviar',   t:'Enviar atividade',       botao:'btn-enviar',     pagina:PAGINAS.enviar, destaque:true},
     {k:'fav',      t:'Favoritos',              botao:'nav-favoritos',  pagina:PAGINAS.inicio+'#favoritos'},
+    {k:'planos',   t:'Meus planos',            botao:'nav-planos',     pagina:PAGINAS.inicio+'#planos'},
     {k:'gerador',  t:'Gerador de planejamento',                        pagina:PAGINAS.gerador},
     {k:'gamif',    t:'Gamificação Pedagógica',                      pagina:PAGINAS.gamif},
     {sep:true},

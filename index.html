@@ -6390,6 +6390,7 @@ olha();
     inicio:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"/>',
     buscar:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
     enviar:'<path d="M12 20V6"/><path d="m6 11 6-6 6 6"/><path d="M5 20h14"/>',
+    planos:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     fav:'<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/>',
     gerador:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     gamificacao:'<path d="M7.5 7.5h9a4.5 4.5 0 0 1 4.4 3.5l1 4.4a2.6 2.6 0 0 1-4.5 2.3l-1.6-2a2 2 0 0 0-1.5-.7H9.7a2 2 0 0 0-1.5.7l-1.6 2a2.6 2.6 0 0 1-4.5-2.3l1-4.4a4.5 4.5 0 0 1 4.4-3.5Z"/><path d="M8 10.5v3.2M6.4 12.1h3.2"/><path d="M15.6 11.2h.01M17.4 13h.01"/>',
@@ -8614,4 +8615,29 @@ html.dz-arrasta .nav-baixo{z-index:70}
 }
 .fav .fav-botao[data-acao="reabrir-mes"]:active{background:rgba(214,240,235,.97)}
 </style>
+<script>
+/* Adiantamento: enquanto o professor ainda está na tela de login, deixa prontas as telas e imagens
+   que ele vai usar depois. Uma coisa de cada vez, com pausa, para não travar a tela. */
+(function(){
+  var começou=false;
+  function pausa(ms){ return new Promise(function(ok){ setTimeout(ok,ms); }); }
+  async function adianta(){
+    if(começou||!document.getElementById('gate')) return;
+    var rede=navigator.connection; if(rede&&rede.saveData) return;
+    começou=true;
+    /* 1) páginas vizinhas, depois que o index inteiro já chegou */
+    for(var p of ['planos.html','buscar.html','gerador.html']){
+      try{ var r=await fetch(p,{priority:'low',credentials:'same-origin'}); await r.blob(); }catch(e){}
+      await pausa(150);
+    }
+    /* 2) fotos do Sobre a plataforma e dos Favoritos já decodificadas */
+    for(var img of document.querySelectorAll('#sobre img, #fav img')){
+      try{ img.loading='eager'; await Promise.race([img.decode(),pausa(3000)]); }catch(e){}
+      await pausa(60);
+    }
+  }
+  if(document.readyState==='complete') setTimeout(adianta,400);
+  else window.addEventListener('load',function(){ setTimeout(adianta,400); });
+})();
+</script>
 </body></html>

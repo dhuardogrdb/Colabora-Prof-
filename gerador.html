@@ -2094,6 +2094,7 @@ window.confereComFirebase=async function(d){
     inicio:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"/>',
     buscar:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
     enviar:'<path d="M12 20V6"/><path d="m6 11 6-6 6 6"/><path d="M5 20h14"/>',
+    planos:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     fav:'<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/>',
     gamif:'<path d="M6.5 8h11a4 4 0 0 1 3.9 4.9l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L15 16H9l-1.5 1.6a2.4 2.4 0 0 1-4.1-1.1l-.8-3.6A4 4 0 0 1 6.5 8z"/><path d="M8 10.5v3M6.5 12h3"/><path d="M15.5 11.2h.01M17.5 12.8h.01"/>',
     gerador:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
@@ -2108,6 +2109,7 @@ window.confereComFirebase=async function(d){
     {k:'buscar',   t:'Buscar atividade',       botao:'btn-buscar',     pagina:PAGINAS.buscar},
     {k:'enviar',   t:'Enviar atividade',       botao:'btn-enviar',     pagina:PAGINAS.enviar, destaque:true},
     {k:'fav',      t:'Favoritos',              botao:'nav-favoritos',  pagina:PAGINAS.inicio+'#favoritos'},
+    {k:'planos',   t:'Meus planos',            botao:'nav-planos',     pagina:PAGINAS.inicio+'#planos'},
     {k:'gerador',  t:'Gerador de planejamento',                        pagina:PAGINAS.gerador},
     {k:'gamif',    t:'Gamificação Pedagógica',                      pagina:PAGINAS.gamif},
     {sep:true},
@@ -2240,7 +2242,8 @@ window.confereComFirebase=async function(d){
 /* ---------- Meus planos: guarda o planejamento pronto (e atualiza quando o texto é editado) ---------- */
 (function(){
 function bancoPlanos(modo,acao){return new Promise(function(ok,falha){var r=indexedDB.open('colaboraProf.planos',1);r.onupgradeneeded=function(){r.result.createObjectStore('planos',{keyPath:'id'})};r.onerror=function(){falha(r.error)};r.onsuccess=function(){var t=r.result.transaction('planos',modo),q=acao(t.objectStore('planos'));t.oncomplete=function(){ok(q.result);r.result.close()};t.onabort=function(){falha(t.error);r.result.close()}}})}
-  var doc=document.getElementById('doc'), v3=document.getElementById('v3'), tempo=0;
+  var doc=document.getElementById('doc'), v3=document.getElementById('v3'), tempo=0, tNuvem=0;
+  import('./planos-nuvem.js').catch(function(){});
   function val(i){ var e=document.getElementById(i); return e?String(e.value).trim():''; }
   function guardar(){
     clearTimeout(tempo); tempo=0;
@@ -2249,9 +2252,13 @@ function bancoPlanos(modo,acao){return new Promise(function(ok,falha){var r=inde
     var p={data:val('data'),turma:'Infantil '+t[0]+(val('letras')?' '+val('letras'):''),turno:val('turno'),titulo:val('nome')||'Atividade',aula:aula};
     p.id=[p.data,p.turma,p.turno,aula?'aula':'diario',p.titulo].join('|');
     p.html=doc.innerHTML; p.css=[].map.call(document.querySelectorAll('style:not(#tema)'),function(s){return s.textContent}).join('\n'); p.salvo=Date.now();
+    var dono=window.colaboraUid&&window.colaboraUid(); if(dono) p.uid=dono;
     var st=document.getElementById('status');
     return bancoPlanos('readwrite',function(s){return s.put(p)}).then(function(){
       st.textContent='Guardado em Meus planos.';
+      clearTimeout(tNuvem); tNuvem=setTimeout(function(){ if(!window.colaboraNuvem) return;
+        window.colaboraNuvem.envia(p).then(function(ok){ if(ok) return bancoPlanos('readwrite',function(s){ var g=s.get(p.id); g.onsuccess=function(){ if(g.result&&g.result.salvo===p.salvo) s.put(Object.assign(g.result,{nuvem:p.salvo})); }; return g; }); }).catch(function(e){ console.error('Nuvem:',e); });
+      },4000);
       try{ new BroadcastChannel('colabora-planos').postMessage(1); }catch(e){}
       return true;
     },function(){ st.textContent='Não consegui guardar em Meus planos. Baixe em PDF ou Word.'; return false; });
