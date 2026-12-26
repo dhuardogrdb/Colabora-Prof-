@@ -1601,6 +1601,28 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
 </script>
 </head>
 <body>
+<!-- Tela de conexão: cobre o site até a conta Google estar conectada e os dados carregados -->
+<style>
+#conecta{position:fixed;inset:0;z-index:99993;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#fdf1e0;color:#0a5a5c;font:600 1.05rem/1.4 "Fredoka","Trebuchet MS",system-ui,sans-serif;transition:opacity .4s,visibility .4s}
+#conecta.ok{opacity:0;visibility:hidden}
+#conecta i{width:52px;height:52px;border-radius:50%;border:5px solid rgba(15,139,141,.2);border-top-color:#0f8b8d;animation:cngira .8s linear infinite}
+#conecta p{margin:0;max-width:280px}
+#conecta button{border:0;border-radius:999px;padding:12px 26px;background:#e8590c;color:#fff;font:inherit;cursor:pointer}
+#conecta button[hidden]{display:none}
+@keyframes cngira{to{transform:rotate(360deg)}}
+</style>
+<div id="conecta" role="status" aria-live="polite"><i></i><p><b>Conectando com o Google…</b><br>Calma, professor(a), estamos carregando.</p><p id="cn-lento" hidden>Está demorando. Confira a internet.</p><button type="button" hidden onclick="location.reload()">Tentar de novo</button></div>
+<script>
+(function(){
+  var c=document.getElementById('conecta'), t=0;
+  window.colaboraConecta=function(liga){
+    clearTimeout(t); c.classList.toggle('ok',!liga);
+    var l=document.getElementById('cn-lento'), b=c.querySelector('button'); l.hidden=b.hidden=true;
+    if(liga) t=setTimeout(function(){ l.hidden=b.hidden=false; },20000);
+  };
+  window.colaboraConecta(true);
+})();
+</script>
   <style>
 /* ===== PORTA DE ENTRADA: boas-vindas ao professor participante ===== */
 #gate{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;background:radial-gradient(120% 90% at 15% 0%,#ffe9cf 0%,transparent 55%),radial-gradient(110% 90% at 100% 100%,#c9f1ee 0%,transparent 55%),#fff8ee;transition:opacity .4s ease,visibility .4s}
@@ -1913,7 +1935,6 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     if(boasvFeito) return; boasvFeito=true;
     /* v-novo: o "Seja bem-vindo" só aparece na primeira entrada (quando a pessoa acabou de clicar em "Entrar com o Google").
        Quem já estava logado e só atualizou a página entra direto, sem essa tela (parecia um bug). */
-    if(!window._gtClicou) return;
     var pn=primeiroNome(nome);
     var el=document.createElement('div'); el.id='boasv'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite');
     el.innerHTML='<div class="bv-m"><p class="bv-t">Seja bem-vindo'+(pn?',':'!')+'</p>'
@@ -1926,18 +1947,27 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
     function sai(){ if(fim) return; fim=true; el.classList.add('fim'); setTimeout(function(){ if(el.parentNode) el.remove(); },700); }
     el.addEventListener('click',sai);
     var comecou=false;
-    function inicia(){ if(comecou) return; comecou=true; void el.offsetWidth; el.classList.add('on'); setTimeout(sai,tempo); }
+    function inicia(){ if(comecou) return; comecou=true; setTimeout(function(){ window.colaboraConecta(false); },600); void el.offsetWidth; el.classList.add('on'); setTimeout(sai,tempo); }
     /* a abertura (professores e aviãozinho) vem primeiro: a tela de boas-vindas já fica pronta por baixo dela e só começa quando ela termina */
     if(window.__introAcabou||!document.getElementById('intro')) inicia();
     else { window.addEventListener('intro-fim',function(){ setTimeout(inicia,150); },{once:true}); setTimeout(inicia,9000); }
   }
+  /* reabriu em menos de 10 minutos: só a conexão com o Google, sem "Seja bem-vindo" */
+  var VOLTA_RAPIDA=10*60*1000, UV='colabora-ultima', liberado=false;
+  function marcaUso(){ if(liberado){ try{ localStorage.setItem(UV,String(Date.now())); }catch(e){} } }
+  window.addEventListener('pagehide',marcaUso);
+  document.addEventListener('visibilitychange',marcaUso);
+  /* chamada só depois de: conta conectada + e-mail autorizado + dados carregados */
   window.colaboraPortaLibera=function(nome){
-    if(g&&g.parentNode&&!g.classList.contains('sai')){
-      mostraBoasVindas(nome,!window._gtClicou);
-      g.classList.add('sai'); setTimeout(function(){ if(g.parentNode&&g.classList.contains('sai')) g.remove(); },500);
-    }
+    var ult=0; try{ ult=parseInt(localStorage.getItem(UV)||'0',10)||0; }catch(e){}
+    var saudar=!!window._gtClicou||Date.now()-ult>=VOLTA_RAPIDA;
+    liberado=true; marcaUso();
+    if(g&&g.parentNode) g.remove();
+    if(saudar&&!boasvFeito) mostraBoasVindas(nome,!window._gtClicou);
+    else window.colaboraConecta(false);
   };
   window.colaboraPortaFecha=function(){
+    liberado=false; boasvFeito=false; window.colaboraConecta(false);
     try{ localStorage.removeItem(CH); }catch(e){}
     if(!g) return;
     g.style.display='';
@@ -2070,7 +2100,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
         }
         return Promise.resolve(window.colaboraRegistraParticipante?window.colaboraRegistraParticipante(c):null).then(function(cod){
         try{ localStorage.setItem(CH,JSON.stringify({codigo:cod||null,aceiteEm:new Date().toISOString()})); }catch(e){}
-        window.colaboraPortaLibera(c.nome);
+        /* quem abre o site é a conexão (onAuthStateChanged), depois de carregar os dados */
         });
       });
     }).catch(function(){ veuFecha(); msg('Não consegui entrar. Confira a internet e tente de novo.',true); confere(); });
@@ -2087,6 +2117,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   /* a abertura (professores e aviãozinho) aparece de novo a cada 10 minutos: se o professor viu há menos de 10 minutos, pula direto; passados 10 minutos, mostra outra vez */
   var DEZ_MIN=10*60*1000, jaViu=false;
   try{ var ult=parseInt(localStorage.getItem("colabora_intro_visto")||"0",10); jaViu=!!ult && (Date.now()-ult)<DEZ_MIN && (Date.now()-ult)>=0; }catch(e){}
+  try{ if(localStorage.getItem("colabora-participante")) jaViu=true; }catch(e){}
   if(jaViu){ el.remove(); window.__introAcabou=true; window.dispatchEvent(new Event("intro-fim")); return; }
   var root=document.documentElement; root.classList.add("intro-on");
   var $=function(i){return document.getElementById(i)};
@@ -6315,7 +6346,7 @@ olha();
       var mailU=String(u.email||'').toLowerCase();
       var okAdm=(mailU==='dhuardogrdb@gmail.com')||await window.colaboraEhAdmin(mailU);
       var okPart=okAdm||await window.colaboraEmailAutorizado(mailU);
-      if(okPart){ try{ localStorage.setItem('colabora-participante',localStorage.getItem('colabora-participante')||JSON.stringify({codigo:null,aceiteEm:new Date().toISOString()})); }catch(e){} if(window.colaboraPortaLibera) window.colaboraPortaLibera(u.displayName); }
+      if(okPart){ try{ localStorage.setItem('colabora-participante',localStorage.getItem('colabora-participante')||JSON.stringify({codigo:null,aceiteEm:new Date().toISOString()})); }catch(e){} window.colaboraConecta(true); }
       else {
         if(window.colaboraPortaFecha) window.colaboraPortaFecha();
         try{ if(window.colaboraAvisaTentativa) await window.colaboraAvisaTentativa(dados(u)); }catch(e){}   /* avisa o administrador enquanto ainda está logado */
@@ -6326,6 +6357,7 @@ olha();
     }catch(e){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
     await aoEntrar(u);
     if(window.colaboraTrava) window.colaboraTrava.logada(true);   /* libera os favoritos só depois dos dados chegarem */
+    if(window.colaboraPortaLibera) window.colaboraPortaLibera(u.displayName||'');
     var ehAdmin=false;
     try{ var tk=await u.getIdTokenResult(); ehAdmin=((tk.claims&&tk.claims.admin===true)||String(u.email||'').toLowerCase()==='dhuardogrdb@gmail.com')&&u.emailVerified===true; }catch(e){}
     if(!ehAdmin&&u.emailVerified===true){ try{ ehAdmin=await window.colaboraEhAdmin(u.email); }catch(e){} }
