@@ -2496,9 +2496,43 @@ function qrMatriz(texto){
   <nav class="nav-baixo" aria-label="Navegação principal">
     <button class="nav-b ativo" id="nav-inicio" type="button" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"/></svg><span>Início</span></button>
     <button class="nav-b" id="nav-favoritos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21Z"/></svg><span>Favoritos</span></button>
+    <button class="nav-b" id="nav-planos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Meus planos</span></button>
     <button class="nav-b" id="nav-sobre" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg><span>Sobre a plataforma</span></button>
   <button class="nav-b" id="nav-gerenciar" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Gerenciar</span></button>
   </nav>
+  <section class="ger planos" id="planos" role="dialog" aria-modal="true" aria-label="Meus planos de aula" aria-hidden="true">
+    <header class="fav-topo"><h2><button type="button" class="fav-marca" id="planos-voltar" aria-label="Colabora, Prof: voltar"><b class="cm-v">Colabora,</b> <b class="cm-l">Prof</b></button><i class="fav-barra"></i><span class="fav-sec">Planos</span></h2></header>
+    <div class="ger-corpo"><iframe class="ger-frame" id="planos-frame" title="Meus planos de aula"></iframe></div>
+  </section>
+  <script>
+  (function(){
+    var painel=document.getElementById('planos'), btn=document.getElementById('nav-planos'), inicio=document.getElementById('nav-inicio'), frame=document.getElementById('planos-frame');
+    function el(i){ return document.getElementById(i); }
+    function carrega(){ if(!frame.getAttribute('src')) frame.src='planos.html'; }
+    function marca(b,on){ if(!b) return; b.classList.toggle('ativo',on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }
+    function fechar(){ painel.classList.remove('aberto'); painel.setAttribute('aria-hidden','true'); marca(btn,false); }
+    function abrir(){
+      carrega();
+      ['fav','sobre','ger'].forEach(function(i){ var p=el(i); if(p){ p.classList.remove('aberto'); p.setAttribute('aria-hidden','true'); } });
+      ['nav-inicio','nav-favoritos','nav-sobre','nav-gerenciar'].forEach(function(i){ marca(el(i),false); });
+      var v=el('sobre-video'); if(v){ try{ v.pause(); }catch(e){} }
+      try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+      painel.classList.add('aberto'); painel.setAttribute('aria-hidden','false'); marca(btn,true);
+      document.body.classList.add('fora-inicio');
+    }
+    function voltarInicio(){ if(!painel.classList.contains('aberto')) return; fechar(); marca(inicio,true); document.body.classList.remove('fora-inicio'); }
+    btn.addEventListener('click',abrir);
+    el('planos-voltar').addEventListener('click',voltarInicio);
+    document.addEventListener('DOMContentLoaded',function(){
+      var ceu=document.querySelector('#fav .fav-fundo'); if(ceu) painel.insertBefore(ceu.cloneNode(true),painel.firstChild);
+      inicio.addEventListener('click',voltarInicio,true);
+      ['nav-favoritos','nav-sobre','nav-gerenciar'].forEach(function(i){ var b=el(i); if(b) b.addEventListener('click',fechar,true); });
+    });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') voltarInicio(); });
+    /* carrega lá no fundo, sem atrasar a abertura do início */
+    window.addEventListener('load',function(){ setTimeout(carrega,1500); if(location.hash==='#planos') abrir(); });
+  })();
+  </script>
   <section class="sobre" id="sobre" role="dialog" aria-modal="true" aria-label="Sobre a plataforma" aria-hidden="true">
     <div class="sobre-ceu" aria-hidden="true"><div class="fv-ceu"></div><span class="fv-sol"></span><span class="fv-nv e f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv a"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv b f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv c"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv d f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-balao"><svg viewBox="0 0 34 48" aria-hidden="true"><path d="M17 1C8 1 2 8 2 16c0 8 7 14 11 18h8c4-4 11-10 11-18C32 8 26 1 17 1Z" fill="#ff8fa3"/><path d="M17 1c-5 5-6 20-4 33h8c2-13 1-28-4-33Z" fill="#ffc83d"/><path d="M13 34l1.5 6h5l1.5-6Z" fill="#fff"/><path d="M14.5 40v3M19.5 40v3" stroke="#6b4a2f" stroke-width="1.2"/><rect x="13.5" y="43" width="7" height="5" rx="1.5" fill="#e8590c"/></svg></span><svg class="fv-ave v1" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-ave v2" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg>
       <svg class="sobre-cenario" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70Q180 30 360 62T720 58T1200 52V120H0Z" fill="#cdeccf"/><path d="M0 92Q220 60 460 84T900 80T1200 78V120H0Z" fill="#a8dcb2"/><g class="fl"><path d="M120 118v-16" stroke="#4a9a62" stroke-width="2"/><circle cx="120" cy="102" r="4.2" fill="#ff8fa3"/></g><g class="fl"><path d="M210 118v-12" stroke="#4a9a62" stroke-width="2"/><circle cx="210" cy="106" r="4.2" fill="#ffc83d"/></g><g class="fl"><path d="M330 118v-18" stroke="#4a9a62" stroke-width="2"/><circle cx="330" cy="100" r="4.2" fill="#ff8fa3"/></g><g class="fl"><path d="M520 118v-13" stroke="#4a9a62" stroke-width="2"/><circle cx="520" cy="105" r="4.2" fill="#fff"/></g><g class="fl"><path d="M760 118v-17" stroke="#4a9a62" stroke-width="2"/><circle cx="760" cy="101" r="4.2" fill="#ffc83d"/></g><g class="fl"><path d="M880 118v-12" stroke="#4a9a62" stroke-width="2"/><circle cx="880" cy="106" r="4.2" fill="#ff8fa3"/></g><g class="fl"><path d="M1040 118v-16" stroke="#4a9a62" stroke-width="2"/><circle cx="1040" cy="102" r="4.2" fill="#fff"/></g><g class="fl"><path d="M1130 118v-13" stroke="#4a9a62" stroke-width="2"/><circle cx="1130" cy="105" r="4.2" fill="#ffc83d"/></g><g transform="translate(980 40)"><rect x="0" y="30" width="64" height="40" fill="#fff"/><path d="M-6 32 32 6l38 26Z" fill="#e8590c"/><rect x="26" y="46" width="12" height="24" rx="2" fill="#0f8b8d"/><rect x="8" y="40" width="10" height="10" fill="#bfe8e4"/><rect x="46" y="40" width="10" height="10" fill="#bfe8e4"/><path d="M32 6V-14" stroke="#6b4a2f" stroke-width="2"/><path class="bd" d="M32 -14l16 5-16 5Z" fill="#ffc83d"/></g><g transform="translate(140 52)"><rect x="18" y="26" width="8" height="22" fill="#8a5a3c"/><circle cx="22" cy="18" r="22" fill="#5fb878"/></g></svg></div>
@@ -6370,6 +6404,7 @@ olha();
     {k:'buscar',   t:'Buscar atividade',       botao:'btn-buscar',     pagina:PAGINAS.buscar},
     {k:'enviar',   t:'Enviar atividade',       botao:'btn-enviar',     pagina:PAGINAS.enviar, destaque:true},
     {k:'fav',      t:'Favoritos',              botao:'nav-favoritos',  pagina:PAGINAS.inicio+'#favoritos'},
+    {k:'planos',   t:'Meus planos',            botao:'nav-planos',     pagina:PAGINAS.inicio+'#planos'},
     {k:'gerador',  t:'Gerador de planejamento',                        pagina:PAGINAS.gerador},
     {k:'gamificacao', t:'Gamificação Pedagógica',                       pagina:PAGINAS.gamificacao},
     {sep:true},
@@ -6436,7 +6471,7 @@ olha();
 
     /* quem chega por um endereço com # (vindo de outra página) já abre a tela certa */
     var h=(location.hash||'').replace('#','');
-    var ALVO={sobre:'nav-sobre',favoritos:'nav-favoritos',avaliar:'btn-avaliar',qr:'btn-qr',contato:'btn-mais',gerenciar:'nav-gerenciar'};
+    var ALVO={planos:'nav-planos',sobre:'nav-sobre',favoritos:'nav-favoritos',avaliar:'btn-avaliar',qr:'btn-qr',contato:'btn-mais',gerenciar:'nav-gerenciar'};
     if(h&&ALVO[h]){ window.addEventListener('load',function(){ setTimeout(function(){ var o=document.getElementById(ALVO[h]); if(o&&!o.hidden&&h!=='favoritos'){ o.click(); } },500); }); }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',inicia); else inicia();
@@ -7696,6 +7731,11 @@ html.dz-arrasta .nav-baixo .nav-pilula{transition:none!important}
    Regra do site: o Início (título "Colabora, Prof", avião, botões) é a camada de BAIXO.
    Favoritos vem por cima cobrindo tudo, e o Sobre vem por cima dos Favoritos. */
 /* o Sobre passa a ficar acima dos Favoritos (antes era 35, abaixo do 36), mas ainda abaixo da barra de baixo (40) */
+.planos{z-index:37}
+/* mesmo céu e mesmo cabeçalho dos Favoritos */
+.planos>.fav-topo,.planos>.ger-corpo{position:relative;z-index:1}
+.planos>.fav-topo{min-height:60px}
+.planos .ger-frame{background:transparent}
 .sobre{z-index:38}
 .ger{z-index:39}
 /* enquanto os painéis estão sendo arrastados (ou animados), o que é do Início fica por baixo deles.
@@ -7703,8 +7743,9 @@ html.dz-arrasta .nav-baixo .nav-pilula{transition:none!important}
 html.dz-arrasta .texto-inicial h1{z-index:1!important}
 html.dz-arrasta #aviao,html.dz-arrasta #rastro,html.dz-arrasta #sombra-aviao{z-index:1!important}
 html.dz-arrasta .fav{z-index:60}
-html.dz-arrasta .sobre{z-index:61}
-html.dz-arrasta .ger{z-index:62}
+html.dz-arrasta .planos{z-index:61}
+html.dz-arrasta .sobre{z-index:62}
+html.dz-arrasta .ger{z-index:63}
 /* a barra de baixo continua inteira por cima de tudo, para a bolinha aparecer */
 html.dz-arrasta .nav-baixo{z-index:70}
 @media (prefers-reduced-motion:reduce){
@@ -7732,11 +7773,11 @@ html.dz-arrasta .nav-baixo{z-index:70}
 
    AJUSTES (números que podem ser mexidos) */
 (function(){
-  var TODAS=['nav-inicio','nav-favoritos','nav-sobre','nav-gerenciar'];
-  var PAINEIS=[null,'fav','sobre','ger'];    /* painel de cada folha */
+  var TODAS=['nav-inicio','nav-favoritos','nav-planos','nav-sobre','nav-gerenciar'];
+  var PAINEIS=[null,'fav','planos','sobre','ger'];    /* painel de cada folha */
   /* a ordem é montada na hora: o Gerenciar só entra se o botão existir e estiver visível (só para o administrador) */
   function ordem(){
-    var o=TODAS.slice(0,3), g=document.getElementById('nav-gerenciar');
+    var o=TODAS.slice(0,4), g=document.getElementById('nav-gerenciar');
     if(g&&!g.hidden) o.push('nav-gerenciar');
     return o;
   }
@@ -7760,9 +7801,10 @@ html.dz-arrasta .nav-baixo{z-index:70}
   /* qual tela está aberta agora (0 = Início, 1 = Favoritos, 2 = Sobre); -1 se for outra (ex.: Gerenciar) */
   function atual(){
     atualizaOrdem();
-    if(aberto('ger')&&ORDEM.length>3) return 3;
+    if(aberto('ger')&&ORDEM.length>4) return 4;
     if(aberto('ger')) return -1;
-    if(aberto('sobre')) return 2;
+    if(aberto('sobre')) return 3;
+    if(aberto('planos')) return 2;
     if(aberto('fav')) return 1;
     return 0;
   }
@@ -7772,7 +7814,7 @@ html.dz-arrasta .nav-baixo{z-index:70}
     var q=document.querySelectorAll('[aria-modal="true"].aberto, .fundo.aberto, [class*="fundo"].aberto');
     for(var i=0;i<q.length;i++){
       var id=q[i].id;
-      if(id==='fav'||id==='sobre'||id==='ger') continue;
+      if(id==='fav'||id==='planos'||id==='sobre'||id==='ger') continue;
       var r=q[i].getBoundingClientRect();
       if(r.width>0&&r.height>0&&getComputedStyle(q[i]).visibility!=='hidden') return true;
     }
@@ -7960,6 +8002,9 @@ html.dz-arrasta .nav-baixo{z-index:70}
     if(s&&s.decidido&&s.horiz) termina(s.de,s.p,s.de);
   }
 
+  /* o dedo sobre a moldura dos planos não chega aqui sozinho: o planos.html avisa por esta ponte */
+  window.colaboraArrasto={comeca:function(x,y){ comeca(x,y,el('planos'),'toque'); },anda:anda,solta:solta,cancela:cancela};
+
   /* ---------- dedo ---------- */
   document.addEventListener('touchstart',function(e){
     if(e.touches.length!==1){ if(ini&&ini.decidido) cancela(); ini=null; return; }
@@ -8017,7 +8062,7 @@ html.dz-arrasta .nav-baixo{z-index:70}
   var temMouse=!!(window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches);
   var jaUsou=false;
   try{ jaUsou=localStorage.getItem('colaboraProf.setaUsada')==='1'; }catch(e){}
-  var NOMES=['Início','Favoritos','Sobre a plataforma','Gerenciar'];
+  var NOMES=['Início','Favoritos','Meus planos','Sobre a plataforma','Gerenciar'];
   function atualizaSetas(){
     if(!sEsq||!sDir||!temMouse) return;
     var i=atual(), livre=(i>=0)&&!temJanelaPorCima();
@@ -8199,8 +8244,8 @@ html.dz-arrasta .nav-baixo{z-index:70}
 .fav-intro .fi-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
 .fav-intro .fi-meus{font:600 clamp(1.3rem,6vw,2rem)/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#e8590c;opacity:0}
 .fav-intro .fi-fav{display:inline-block;font:700 clamp(2.8rem,15vw,5rem)/1.05 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;opacity:0;will-change:transform}
-.fav.fav-intro-on .fav-sec{visibility:hidden}
-@media (prefers-reduced-motion:reduce){.fav-intro{display:none!important}.fav.fav-intro-on .fav-sec{visibility:visible}}
+.fav.fav-intro-on .fav-sec,.planos.fav-intro-on .fav-sec{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.fav-intro{display:none!important}.fav.fav-intro-on .fav-sec,.planos.fav-intro-on .fav-sec{visibility:visible}}
 
 /* ===== v42: calendário mensal maior, dias em quadrado, cabendo na tela sem rolar; cartão das turmas mais rico ===== */
 #fav-c-mes{--n:5;--celh:clamp(32px,calc((100dvh - 342px - var(--n)*21px)/var(--n)),104px);width:100%;max-width:max(calc(var(--celh)*5 + 62px),min(100%,480px));margin-left:auto;margin-right:auto}
@@ -8219,10 +8264,12 @@ html.dz-arrasta .nav-baixo{z-index:70}
 .fav-turmas-card .ftc-seta{background:none;color:#0f8b8d;box-shadow:none;animation:none}
 </style>
 <script>
-(function(){
-  var painel=document.getElementById('fav'); if(!painel||!painel.animate) return;
+/* a mesma introdução vale para Favoritos e Meus planos: aparece na primeira vez e depois só passados 5 minutos */
+[['fav','Favoritos'],['planos','Planos']].forEach(function(cfg){
+  var painel=document.getElementById(cfg[0]); if(!painel||!painel.animate) return;
+  var CHAVE_INTRO='colaboraProf.intro.'+cfg[0]+'.v1', CINCO_MIN=5*60*1000;
   var intro=document.createElement('div'); intro.className='fav-intro'; intro.setAttribute('aria-hidden','true');
-  intro.innerHTML='<i class="fi-bg"></i><div class="fi-txt"><span class="fi-meus">Meus</span><span class="fi-fav">Favoritos</span></div>';
+  intro.innerHTML='<i class="fi-bg"></i><div class="fi-txt"><span class="fi-meus">Meus</span><span class="fi-fav">'+cfg[1]+'</span></div>';
   painel.appendChild(intro);
   var bg=intro.querySelector('.fi-bg'), meus=intro.querySelector('.fi-meus'), fav=intro.querySelector('.fi-fav');
   var tempos=[], anims=[], ativo=0;
@@ -8235,6 +8282,10 @@ html.dz-arrasta .nav-baixo{z-index:70}
   function reduz(){ return window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches; }
   function roda(){
     if(reduz()) return;
+    var agora=Date.now(), ult=0;
+    try{ ult=parseInt(localStorage.getItem(CHAVE_INTRO),10)||0; }catch(e){}
+    if(ult&&agora-ult>=0&&agora-ult<CINCO_MIN) return;
+    try{ localStorage.setItem(CHAVE_INTRO,String(agora)); }catch(e){}
     limpa(); var meu=++ativo;
     painel.classList.add('fav-intro-on'); intro.style.display='block';
     bg.style.opacity='1'; meus.style.opacity='0'; fav.style.opacity='0'; fav.style.transform='none';
@@ -8272,7 +8323,7 @@ html.dz-arrasta .nav-baixo{z-index:70}
     if(!aberto&&abertoAntes){ ativo++; limpa(); }
     abertoAntes=aberto;
   }).observe(painel,{attributes:true,attributeFilter:['class']});
-})();
+});
 </script>
 
 <script>
@@ -8545,7 +8596,7 @@ html.dz-arrasta .nav-baixo{z-index:70}
 @media (max-width:360px){.fav-hora-cheia .fhc-hora{font-size:1.5rem}}
 </style>
 <style>/* cabeçalho dos Favoritos e botão "Abrir o calendário": vidro fosco verde-água, igual ao do Buscar atividade */
-.fav .fav-topo{
+.fav .fav-topo,.planos .fav-topo,.sobre .sobre-topo{
   position:relative;z-index:6;
   padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;
   background:rgba(238,249,244,.94);
@@ -8553,8 +8604,8 @@ html.dz-arrasta .nav-baixo{z-index:70}
   border-bottom:1px solid rgba(15,139,141,.16);
   box-shadow:0 6px 18px rgba(15,139,141,.10)
 }
-.fav .fav-topo .fav-marca,.fav .fav-topo .fav-sec{text-shadow:0 1px 0 rgba(255,255,255,.7)}
-.fav .fav-topo .fav-barra{background:rgba(15,139,141,.45)}
+.fav .fav-topo .fav-marca,.fav .fav-topo .fav-sec,.planos .fav-topo .fav-marca,.planos .fav-topo .fav-sec{text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.fav .fav-topo .fav-barra,.planos .fav-topo .fav-barra{background:rgba(15,139,141,.45)}
 .fav .fav-botao[data-acao="reabrir-mes"]{
   background:rgba(238,249,244,.94);color:#0a5a5c;
   -webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);

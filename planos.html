@@ -1,0 +1,147 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meus planos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:14px 14px 30px;background:transparent;color:#14142b;font:500 1rem/1.4 Roboto,system-ui,sans-serif;touch-action:pan-y}
+html.solto body{background:linear-gradient(#bfece8,#fdf4e6 300px) no-repeat #fdf4e6}
+main{max-width:720px;margin:0 auto}h1,h2{margin:0}
+h1{font-size:clamp(1.55rem,7.2vw,2.6rem);line-height:1.12;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.1rem,4.8vw,1.45rem);font-weight:800}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.topo{display:flex;align-items:flex-end;justify-content:space-between;min-height:176px;padding:0 4px 4px}
+.topo>div{padding-bottom:34px;text-shadow:0 1px 6px #fff}.topo p{margin:10px 0 0;font-size:clamp(.88rem,3.8vw,1.05rem);max-width:17em}
+.pasta{width:31%;max-width:150px;flex:0 0 auto;margin-bottom:-6px;filter:drop-shadow(0 8px 8px rgba(160,90,0,.25))}
+.resumo{display:flex;align-items:center;background:#d9ebe2;border:1px solid #c3ddd4;border-radius:20px;padding:14px 6px;font-size:clamp(.74rem,3.2vw,.9rem);line-height:1.25}
+.resumo>div{flex:1;display:flex;align-items:center;justify-content:center;gap:10px}.resumo>div+div{border-left:2px solid #8fc3bd}
+.resumo b{display:block}.resumo #total{font-size:1.8rem;line-height:1}.resumo .i{width:42px;height:42px;color:#0b7270}
+.resumo .ok{background:#0b7270;color:#fff;border-radius:50%;padding:8px;width:40px;height:40px;stroke-width:3}
+.busca{display:flex;align-items:center;gap:10px;margin:14px 0 12px;background:#fff;border:1.5px solid #e4dccd;border-radius:30px;padding:0 16px;color:#77737d}
+.busca input{flex:1;min-width:0;height:50px;border:0;background:none;outline:0;font-size:.92rem}.busca:focus-within{border-color:#0f8b8d}
+.filtros{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.filtros button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 2px;border-radius:16px;border:1px solid rgba(0,0,0,.05);font-weight:800;font-size:clamp(.72rem,3.2vw,.92rem);line-height:1.15}
+.filtros small{font-weight:500;color:#55515c;font-size:.82em}
+.filtros [data-f=data]{background:#e7f2e4;color:#0b6664}.filtros [data-f=turma]{background:#fdebd3;color:#5a3d22}
+.filtros [data-f=periodo]{background:#ede5f6;color:#3f2b73}#tudo{background:#e1ebfa;color:#163f70}
+.filtros [aria-pressed=true]{box-shadow:inset 0 0 0 2.5px currentColor}
+#opc{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.acao{flex:1 1 130px;min-height:44px;border-radius:14px;background:#fff;border:1.5px solid #cfe3df;font-weight:700;color:#0b6664}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;flex-basis:100%;background:#fff;border-radius:18px;padding:8px}
+#cal button{min-height:38px;border-radius:12px}#cal .tem{background:#0f8b8d;color:#fff;font-weight:800}#cal .sel{outline:3px solid #e8590c}
+.cab{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px}.cab button{display:flex;align-items:center;color:#0b6664;font-weight:800;min-height:44px}.cab .i{width:20px;height:20px}
+.item{position:relative;display:flex;align-items:center;gap:8px;background:#fffdf9;border:1.5px solid #e8ddcb;border-radius:18px;padding:9px 4px 9px 9px;margin-bottom:9px}
+.dia{flex:0 0 58px;text-align:center;background:#e6f5f1;border-radius:12px;padding:8px 2px;font-size:.78rem;line-height:1.2;text-transform:capitalize}.dia b{display:block;font-size:1.6rem;line-height:1}.dia small{display:block}
+.abre{flex:1;min-width:0;text-align:left;padding:0 0 0 10px;border-left:2px solid #b9d9d3;overflow-wrap:anywhere}
+.abre b{display:block;font-weight:800;font-size:clamp(.88rem,3.9vw,1.05rem);line-height:1.2}.abre small{display:flex;align-items:center;gap:6px;color:#62606c;font-size:.8rem;margin-top:2px}.abre .i{width:16px;height:16px}
+.salvo{display:flex;align-items:center;gap:4px;background:#d8f0da;color:#086b35;border-radius:20px;padding:5px 9px;font-size:.74rem;font-weight:800}.salvo .i{width:16px;height:16px;background:#0b8a43;color:#fff;border-radius:50%;padding:2px;stroke-width:3.5}
+@media(max-width:380px){.salvo{font-size:0;padding:4px}.topo>div{padding-bottom:22px}}
+.mais{min-width:30px;min-height:44px;font-size:1.5rem;font-weight:900;color:#5c5866}.item input{width:22px;height:22px;flex:0 0 auto}
+.menu{position:absolute;right:8px;top:52px;z-index:3;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px}
+.menu button{display:block;width:100%;min-height:44px;padding:0 24px;text-align:left;font-weight:700}
+.dica{display:flex;align-items:center;gap:10px;background:#efe7f7;border:1px solid #ddcfee;border-radius:18px;padding:12px;margin-top:14px;color:#4d3487;font-size:.82rem}
+.dica>.i{background:#8a6fc4;color:#fff;border-radius:50%;padding:6px;width:36px;height:36px}.dica p{margin:0;flex:1}.dica b{display:block;font-size:.98rem}
+.dica button{border:1.5px solid #8a6fc4;border-radius:22px;min-height:44px;padding:0 14px;font-weight:800}
+#leitor{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;z-index:5}
+#leitor div{display:flex;justify-content:space-between;padding:8px;background:#e8f7f2;color:#0a5a5c;font-weight:700}#leitor button{min-height:44px}#leitor iframe{flex:1;border:0;width:100%}
+</style></head><body><main>
+<div class="topo"><div><h1>Meus<br>planejamentos</h1><p>Seu espaço para organizar e consultar seus planos de aula</p></div>
+<svg class="pasta" viewBox="0 0 120 108" aria-hidden="true"><path d="M16 26L6 14M30 18L27 4M12 40L1 38" stroke="#f4a51c" stroke-width="4" stroke-linecap="round"/><path fill="#ec9512" d="M18 34q0-8 8-8h24q5 0 8 5l3 5h44q9 0 9 9v48q0 8-8 8H26q-8 0-8-8z"/><path fill="#ffbe3c" d="M15 50q0-7 8-7h86q8 0 7 8l-6 45q-1 7-9 7H27q-8 0-9-8z"/><path fill="#fff6dd" d="M65 87C43 73 53 58 65 68c12-10 22 5 0 19z"/></svg></div>
+<div class="resumo"><div><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span><b id="total">0</b>planejamentos salvos</span></div><div><svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Último planejamento<b id="ultimo">–</b></span></div></div>
+<label class="busca"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="busca" type="search" placeholder="Buscar por data, turma ou atividade..." aria-label="Buscar planejamentos"></label>
+<div class="filtros"><button data-f="data" aria-pressed="false"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Por data<small>Consultar por dia</small></button><button data-f="turma" aria-pressed="false"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M6 20c0-8 12-8 12 0"/><circle cx="4.5" cy="10" r="2"/><circle cx="19.5" cy="10" r="2"/><path d="M1.5 18c0-3 2-4 4-4M22.5 18c0-3-2-4-4-4"/></svg>Por turma<small>Ver por grupo</small></button><button data-f="periodo" aria-pressed="false"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V20l-4-2v-5.500z"/></svg>Por período<small>Semana ou mês</small></button><button id="tudo"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Todos os planos<small>Minha biblioteca</small></button></div>
+<div id="opc"></div>
+<div class="cab"><h2 id="titLista"></h2><button id="todos">Ver todos<svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div id="lista" aria-live="polite"></div>
+<div class="dica"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7h.01"/></svg><p><b>Dica!</b><span id="dicaTxt">Você pode imprimir vários planejamentos de uma só vez, selecionando os que desejar.</span></p><button id="selecionar">Saiba mais</button></div>
+</main>
+<div id="leitor" hidden><div><button id="fecha">Voltar</button><button id="imprime">Imprimir ou salvar PDF</button></div><iframe id="folha" title="Planejamento"></iframe></div>
+<script>
+function bancoPlanos(modo,acao){return new Promise(function(ok,falha){var r=indexedDB.open('colaboraProf.planos',1);r.onupgradeneeded=function(){r.result.createObjectStore('planos',{keyPath:'id'})};r.onerror=function(){falha(r.error)};r.onsuccess=function(){var t=r.result.transaction('planos',modo),q=acao(t.objectStore('planos'));t.oncomplete=function(){ok(q.result);r.result.close()};t.onabort=function(){falha(t.error);r.result.close()}}})}
+var planos=[],filtro='',valor='',todos=false,marcando=false,marcados={},mes=new Date();
+function $(i){return document.getElementById(i)}
+var OK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',ROL='<svg class="i" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>';
+if(parent===window)document.documentElement.className='solto';
+function el(tag,txt,cls){var e=document.createElement(tag);e.textContent=txt||'';if(cls)e.className=cls;return e}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function br(d){return d?d.split('-').reverse().join('/'):'sem data'}
+function sem(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function carrega(){bancoPlanos('readonly',function(s){return s.getAll()}).then(function(l){planos=l.sort(function(a,b){return b.data.localeCompare(a.data)||b.salvo-a.salvo});desenha()},function(){$('lista').textContent='Não consegui abrir seus planos neste aparelho.'})}
+function filtrados(){
+  var q=sem($('busca').value.trim()),h=new Date(),ini,fim;
+  if(valor==='semana'){ini=new Date(h.getFullYear(),h.getMonth(),h.getDate()-h.getDay());fim=new Date(ini.getFullYear(),ini.getMonth(),ini.getDate()+6)}
+  if(valor==='mes'){ini=new Date(h.getFullYear(),h.getMonth(),1);fim=new Date(h.getFullYear(),h.getMonth()+1,0)}
+  return planos.filter(function(p){
+    if(q&&sem([p.titulo,p.turma,br(p.data)].join(' ')).indexOf(q)<0)return false;
+    if(!valor)return true;
+    if(filtro==='data')return p.data===valor;
+    if(filtro==='turma')return p.turma===valor;
+    return p.data>=iso(ini)&&p.data<=iso(fim);
+  });
+}
+function opcoes(){
+  var o=$('opc');o.textContent='';
+  document.querySelectorAll('[data-f]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===filtro)});
+  function escolha(v,t){var b=el('button',t,'acao');b.onclick=function(){valor=v;desenha()};o.appendChild(b)}
+  if(filtro==='periodo'){escolha('semana','Esta semana');escolha('mes','Este mês')}
+  if(filtro==='turma')planos.map(function(p){return p.turma}).filter(function(t,i,l){return l.indexOf(t)===i}).sort().forEach(function(t){escolha(t,t)});
+  if(filtro==='data'){
+    var c=el('div');c.id='cal';
+    function nav(t,n,rot){var b=el('button',t);b.setAttribute('aria-label',rot);b.onclick=function(){mes=new Date(mes.getFullYear(),mes.getMonth()+n,1);opcoes()};return b}
+    var nome=el('b',mes.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));nome.style.gridColumn='span 5';nome.style.alignSelf='center';
+    c.append(nav('‹',-1,'Mês anterior'),nome,nav('›',1,'Próximo mês'));
+    'DSTQQSS'.split('').forEach(function(x){c.appendChild(el('b',x))});
+    var p1=new Date(mes.getFullYear(),mes.getMonth(),1),n=new Date(mes.getFullYear(),mes.getMonth()+1,0).getDate();
+    for(var i=0;i<p1.getDay();i++)c.appendChild(el('span'));
+    for(var d=1;d<=n;d++){(function(dia,num){var tem=planos.some(function(p){return p.data===dia}),b=el('button',num,(tem?'tem ':'')+(valor===dia?'sel':''));b.onclick=function(){valor=dia;desenha()};c.appendChild(b)})(iso(new Date(mes.getFullYear(),mes.getMonth(),d)),d)}
+    o.appendChild(c);
+  }
+}
+function desenha(){
+  opcoes();
+  var l=filtrados(),buscando=valor||$('busca').value,curta=!todos&&!buscando&&!marcando,ul=$('lista');ul.textContent='';
+  $('total').textContent=planos.length;$('ultimo').textContent=planos.length?br(planos.slice().sort(function(a,b){return b.salvo-a.salvo})[0].data):'–';
+  $('titLista').textContent=curta?'Planejamentos recentes':'Planejamentos';
+  (curta?l.slice(0,4):l).forEach(function(p){
+    var it=el('div','','item'),dia=el('div','','dia'),d=new Date(p.data+'T12:00');
+    if(marcando){var c=el('input');c.type='checkbox';c.checked=!!marcados[p.id];c.setAttribute('aria-label','Selecionar '+p.titulo);c.onchange=function(){marcados[p.id]=c.checked;botao()};it.appendChild(c)}
+    if(p.data)dia.append(el('b',d.getDate()),el('span',d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')),el('small',d.getFullYear()));else dia.textContent='sem data';
+    var a=el('button','','abre'),tipo=el('small');tipo.innerHTML=ROL;tipo.append(p.aula?'Plano de aula':'Planejamento diário');
+    a.append(el('b',p.titulo),el('small',p.turma+(p.turno?' · '+p.turno:'')),tipo);a.onclick=function(){abre([p])};
+    var selo=el('span','','salvo');selo.innerHTML=OK+'Salvo';
+    var m=el('button','⋮','mais');m.setAttribute('aria-label','Opções de '+p.titulo);
+    m.onclick=function(){
+      var velho=it.querySelector('.menu');document.querySelectorAll('.menu').forEach(function(x){x.remove()});if(velho)return;
+      var menu=el('div','','menu'),ver=el('button','Abrir'),ex=el('button','Excluir');
+      ver.onclick=function(){menu.remove();abre([p])};
+      ex.onclick=function(){if(ex.textContent==='Excluir'){ex.textContent='Confirmar exclusão';return}bancoPlanos('readwrite',function(s){return s.delete(p.id)}).then(carrega)};
+      menu.append(ver,ex);it.appendChild(menu);
+    };
+    it.append(dia,a,selo,m);ul.appendChild(it);
+  });
+  if(!l.length)ul.appendChild(el('p',planos.length?'Nenhum planejamento encontrado.':'Crie um planejamento no gerador e ele aparece aqui.'));
+  botao();
+}
+function escolhidos(){return planos.filter(function(p){return marcados[p.id]})}
+function botao(){var n=escolhidos().length;$('selecionar').textContent=!marcando?'Saiba mais':n?'Imprimir '+n:'Cancelar';$('dicaTxt').textContent=marcando?'Marque os planejamentos na lista e toque em Imprimir.':'Você pode imprimir vários planejamentos de uma só vez, selecionando os que desejar.'}
+function abre(l){
+  var aula=l[0].aula;
+  if(l.some(function(p){return p.aula!==aula})){$('selecionar').textContent='Escolha só um tipo de plano por vez';return}
+  $('folha').srcdoc='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+l[0].css+'\n@page{size:A4 '+(aula?'portrait;margin:0':'landscape;margin:10mm')+'}</style><body class="'+(aula?'modo-aula':'')+'"><div class="app"><section id="v3">'+l.map(function(p,i){return '<div class="folha"'+(i?' style="break-before:page"':'')+'><div class="sheet">'+p.html.replace(/ contenteditable(="[^"]*")?/g,'')+'</div></div>'}).join('')+'</section></div>';
+  $('leitor').hidden=false;
+}
+$('fecha').onclick=function(){$('leitor').hidden=true};
+$('imprime').onclick=function(){var w=$('folha').contentWindow;w.focus();w.print()};
+$('busca').oninput=desenha;
+document.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){filtro=filtro===b.dataset.f?'':b.dataset.f;valor='';desenha()}});
+$('tudo').onclick=function(){$('todos').onclick()};
+$('todos').onclick=function(){todos=true;filtro=valor=$('busca').value='';desenha()};
+$('selecionar').onclick=function(){if(!marcando){marcando=true;marcados={};desenha();return}var l=escolhidos();if(l.length){abre(l.reverse())}else{marcando=false;desenha()}};
+try{new BroadcastChannel('colabora-planos').onmessage=carrega}catch(e){}
+addEventListener('focus',carrega);carrega();
+/* passa o arrasto de lado para o index */
+function ponte(){try{return parent!==window&&$('leitor').hidden&&parent.colaboraArrasto}catch(e){return null}}
+addEventListener('touchstart',function(e){var p=ponte();if(p&&e.touches.length===1&&!e.target.closest('input,#cal'))p.comeca(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+addEventListener('touchmove',function(e){var p=ponte();if(p&&e.touches.length===1)p.anda(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+addEventListener('touchend',function(){var p=ponte();if(p)p.solta()});
+addEventListener('touchcancel',function(){var p=ponte();if(p)p.cancela()});
+</script></body></html>

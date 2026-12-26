@@ -312,11 +312,114 @@ body.modo-aula .sheet{min-width:0;max-width:794px;margin:0 auto;padding:0}
 .resumo-ficha .rf-aviso[hidden]{display:none}
 @media print{.resumo-ficha{display:none!important}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style id="tema">
+/* visual alegre da tela do gerador; só na tela, não muda o documento impresso */
+@media screen{
+body{background:#fdf4e6;color:#17324a;font-family:"Nunito",system-ui,sans-serif}
+.ceu{background:linear-gradient(180deg,#8ee6de 0%,#cdf4ee 55%,#fdf4e6 100%);padding-bottom:6px}
+.ceu::after{display:none}
+.ceu .marca{background:rgba(232,248,244,.92);box-shadow:0 6px 18px rgba(15,139,141,.10);text-shadow:none}
+.ceu h1{color:#06393f;text-shadow:0 2px 0 rgba(255,255,255,.6);font:900 clamp(1.7rem,7.6vw,2.6rem)/1.1 "Nunito",sans-serif;margin-top:26px}
+.ceu .sub{color:#10313a;max-width:none;font-size:1.05rem;font-weight:700}
+.ceu .sub b{display:inline-block;margin-top:8px;padding:8px 18px;border-radius:99px;background:#fff;color:#0b6664;font-size:.9rem;font-weight:800;box-shadow:0 4px 10px rgba(15,139,141,.15)}
+.ceu .sol{right:24px;top:calc(76px + env(safe-area-inset-top,0px));width:56px;height:56px;box-shadow:0 0 0 10px rgba(255,214,102,.3),0 0 0 22px rgba(255,214,102,.15)}
+.nu{height:auto;aspect-ratio:120/56;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 56' fill='white'%3E%3Ccircle cx='26' cy='38' r='13'/%3E%3Ccircle cx='46' cy='30' r='17'/%3E%3Ccircle cx='68' cy='22' r='19'/%3E%3Ccircle cx='92' cy='32' r='16'/%3E%3Ccircle cx='104' cy='40' r='10'/%3E%3Crect x='8' y='34' width='104' height='18' rx='9'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 4px 5px rgba(15,139,141,.15))}
+.nu::before,.nu::after{display:none}
+.n1{top:66px;width:76px}.n2{top:150px;width:64px;opacity:.9}.n3{top:128px;width:130px;opacity:.95}
+.balao{position:absolute;right:104px;top:calc(78px + env(safe-area-inset-top,0px));width:34px;animation:sobe 6s ease-in-out infinite}
+@keyframes sobe{50%{transform:translateY(-10px)}}
+.passos{background:#fff5e2;border:1px solid #f0e0c4;border-radius:24px;padding:14px 20px;margin:0 0 16px;box-shadow:0 6px 16px rgba(80,50,10,.07)}
+.pa i{width:40px;height:40px;font:900 1.1rem/1 "Nunito",sans-serif}.pa span{font:800 .82rem/1.2 "Nunito",sans-serif}
+.cartao{border:1px solid #f0e6d6;border-radius:24px;box-shadow:0 8px 20px rgba(80,50,10,.08);padding:18px}
+.cartao>h2{color:#0b6664;font:900 1.3rem/1.25 "Nunito",sans-serif}
+.cartao label{color:#0b6664;font-weight:800}
+.cartao input,.cartao textarea{border-radius:14px;background:#fff;border:1.5px solid #ddd5c6}
+.modo-bt{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modo-bt button{position:relative;text-align:left;padding:14px 40px 14px 14px;border-radius:16px;border:2px solid #7fcac3;background:#fff;color:#0b4f52;box-shadow:none}
+.modo-bt button span{display:block;font:900 1rem/1.2 "Nunito",sans-serif}.modo-bt button small{display:block;font-weight:700;color:#5d6778;font-size:.8rem}
+.modo-bt button::after{content:"";position:absolute;right:12px;top:calc(50% - 12px);width:24px;height:24px;border-radius:50%;border:2px solid #cfc8bc;font:900 .95rem/20px system-ui;text-align:center}
+.modo-bt button.on{background:#08837d;border-color:#08837d;color:#fff}.modo-bt button.on small{color:#e4fffc}
+.modo-bt button.on::after{content:"✓";background:#fff;border-color:#fff;color:#08837d}
+.modo-bt .selo-pref{display:none}
+.turma{min-height:58px;display:flex;align-items:center;justify-content:center;border-radius:16px;border:1.5px solid #e2d9c8;background:#fdf9f0;padding:10px 6px}
+.turma b{font:900 1rem/1.15 "Nunito",sans-serif;color:#10313a}.turma small{display:none}
+.turma.on{border-color:#0f8b8d;background:#dcf3ef;padding-right:28px}
+.turma.on::after{top:calc(50% - 12px);right:6px}
+.marca-bts.m-turno{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;gap:0}
+.marca-bts.m-turno button:first-child{grid-column:auto}
+.marca-bts.m-turno button{border-radius:14px;font:800 .9rem/1.1 "Nunito",sans-serif;background:#fffdf9}
+.bt{font:900 1.1rem/1 "Nunito",sans-serif}
+.bt.go{background:#ff6b00;box-shadow:0 8px 18px rgba(255,107,0,.32)}
+}
+@media screen and (max-width:420px){.modo-bt{grid-template-columns:1fr}.balao{right:96px}.cartao{padding:16px 14px}}
+/* ajustes: título sem sombra, marca de seleção, logo da Prefeitura, botões mais gordinhos */
+@media screen{
+.ceu h1{text-shadow:none!important;filter:none!important}
+body .modo-card .modo-gira{display:none}
+body .modo-card .modo-bt{grid-template-columns:1fr 1fr}
+body .modo-card .modo-bt button{padding:14px 42px 14px 14px}
+body .modo-card .modo-bt button[data-m="diario"]{padding-bottom:38px}
+body .modo-card .modo-bt button::after{inset:auto;top:12px;right:12px;transform:none;animation:none;width:24px;height:24px;background:#fff}
+body .modo-card .modo-bt button.on::after{background:#fff}
+body .modo-bt .selo-pref{display:flex;right:8px;bottom:8px}
+body .turma{min-height:66px}
+body .turma b{font:700 1.08rem/1.15 "Fredoka",sans-serif}
+body .marca-bts{gap:8px}
+body .marca-bts.m-turno{gap:8px}
+body #data,body .marca-bts.m-turno{height:58px}
+body .marca-bts button{min-height:54px;border-radius:16px;font:700 1.02rem/1.1 "Fredoka",sans-serif}
+body .marca-bts.m-turno button{min-height:0;padding:0 2px}
+}
+@media screen and (max-width:420px){body .modo-card .modo-bt{grid-template-columns:1fr}body .marca-bts.m-turno button{font-size:.92rem}}
+/* título sem sombra nas letras; letras das turmas finas como antes */
+@media screen{
+.ceu .ceu-txt h1,.ceu .ceu-txt .sub{text-shadow:none!important}
+body .marca-bts.m-letras button{min-height:34px;padding:7px 4px;border-radius:12px;font-size:.9rem}
+}
+/* convite visual: setinhas por cima e um salto suave, um botão de cada vez; some no primeiro toque */
+@media screen{
+body .modo-card .modo-bt{position:relative}
+body .modo-card .modo-bt::after{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f8b8d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4'/%3E%3C/svg%3E") center/22px no-repeat;box-shadow:0 4px 12px rgba(0,60,60,.22);pointer-events:none;z-index:2;opacity:0;animation:convSeta 4s ease-in-out .8s 4}
+body .modo-card .modo-bt button{animation:convSalto 4s ease-in-out .8s 4}
+body .modo-card .modo-bt button[data-m="aula"]{animation-delay:2.8s}
+body.conv-fim .modo-card .modo-bt::after,body.conv-fim .modo-card .modo-bt button{animation:none}
+@keyframes convSalto{0%,30%,100%{transform:translateY(0)}15%{transform:translateY(-6px)}}
+@keyframes convSeta{0%,100%{opacity:0;transform:scale(.8)}20%,70%{opacity:1;transform:scale(1)}35%{transform:translateX(5px)}55%{transform:translateX(-5px)}}
+}
+@media screen and (max-width:420px){body .modo-card .modo-bt::after{rotate:90deg}}
+@media (prefers-reduced-motion:reduce){body .modo-card .modo-bt::after,body .modo-card .modo-bt button{animation:none}}
+/* botão amarelo de guardar, com o calendário de Meus planos no canto */
+@media screen{
+body .acoes{flex-wrap:wrap}
+body #guardarBtn{position:relative;order:-1;flex:1 1 100%;flex-direction:column;gap:4px;min-height:66px;margin-top:10px;background:#ffd23f;color:#4a3300;animation:gSalta 3s ease-in-out .6s 6}
+#guardarBtn small{font:700 .8rem/1.2 "Nunito",sans-serif}
+#guardarBtn i{position:absolute;top:-12px;right:-4px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#0f8b8d;color:#fff;border:3px solid #fff}
+#guardarBtn .g-aula,body.modo-aula #guardarBtn .g-diario{display:none}
+body.modo-aula #guardarBtn .g-aula{display:inline}
+body #guardarBtn.feito{animation:none}
+@keyframes gSalta{0%,40%,100%{transform:translateY(0);box-shadow:0 6px 14px rgba(230,170,0,.3)}15%{transform:translateY(-6px);box-shadow:0 12px 26px rgba(255,200,0,.65)}28%{transform:translateY(0)}}
+}
+@media (prefers-reduced-motion:reduce){body #guardarBtn{animation:none}}
+/* telinha de envio */
+@media screen{
+#envio{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(6,57,63,.45)}
+#envio>div{position:relative;width:100%;max-width:340px;background:#fff;border-radius:26px;padding:28px 20px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#envio h3{margin:10px 0 4px;color:#0b6664;font:900 1.3rem/1.2 "Nunito",sans-serif}#envio p{margin:0 0 16px;color:#4d5566}
+#envio .x{position:absolute;top:8px;right:8px;width:44px;height:44px;font-size:1.6rem;color:#5d6778}
+#envio .ir{width:100%}#envio .fica{min-height:44px;margin-top:6px;font-weight:800;color:#0b6664}
+#envio .voo{position:relative;height:64px;margin:0 10px}
+#envio .cal{position:absolute;right:0;top:8px;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#fff1b8;color:#0b6664}
+#envio .aviao{position:absolute;left:0;top:16px;animation:envVoo 1.6s ease-in-out both}
+@keyframes envVoo{0%{left:0;transform:translateY(8px)}50%{transform:translateY(-12px) rotate(8deg)}85%{opacity:1}100%{left:calc(100% - 50px);opacity:0;transform:scale(.5)}}
+}
+@media (prefers-reduced-motion:reduce){#envio .aviao{animation:none}}
+</style>
 </head>
 <body>
 
 <header class="ceu" aria-label="Topo">
-  <span class="sol"></span><span class="nu n1"></span><span class="nu n2"></span><span class="nu n3"></span>
+  <span class="sol"></span><svg class="balao" viewBox="0 0 34 50" aria-hidden="true"><path fill="#ff7f9c" d="M17 1C-3 1-1 26 13 37h8C35 26 37 1 17 1z"/><path fill="#ffd34d" d="M17 1C7 6 9 27 14 37h6c5-10 7-31-3-36z"/><path stroke="#8a5a2b" d="M13 37l1 6M21 37l-1 6"/><rect x="12" y="43" width="10" height="7" rx="2" fill="#e8722c"/></svg><span class="nu n1"></span><span class="nu n2"></span><span class="nu n3"></span>
   <div class="marca">
     <a class="logo" id="fechar" href="index.html" aria-label="Colabora, Prof: tela inicial"><b class="cm-v">Colabora,</b> <b class="cm-l">Prof</b></a>
     <i class="marca-barra" aria-hidden="true"></i>
@@ -397,11 +500,12 @@ body.modo-aula .sheet{min-width:0;max-width:794px;margin:0 auto;padding:0}
   <section id="v3" hidden>
     <div class="cartao">
       <h2 class="topo-plano">Planejamento pronto</h2>
-      <p class="dica topo-plano">Toque em qualquer texto da tabela para editar. Mudou a atividade? Toque em Revisar planejamento e o site ajusta o resto para combinar.</p>
+      <p class="dica topo-plano">Toque em qualquer texto da tabela para editar. Mudou a atividade? Toque em Revisar com IA e o site ajusta o resto para combinar.</p>
       <div class="acoes">
         <button class="bt verde" id="pdfBtn" type="button">Salvar em PDF</button>
         <button class="bt go" id="copiar" type="button">Baixar em Word</button>
-        <button class="bt rev" id="revBtn" type="button">✨ Revisar planejamento</button>
+        <button class="bt verde" id="guardarBtn" type="button"><span class="g-diario">Guardar planejamento</span><span class="g-aula">Guardar plano de aula</span><small>Vai para Meus planejamentos</small><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i></button>
+        <button class="bt rev" id="revBtn" type="button">✨ Revisar com IA</button>
       </div>
       <div class="revbox" id="revBox" hidden></div>
       <p class="status" id="status" role="status"></p>
@@ -1560,7 +1664,7 @@ function atualizaMomentos(){
     document.querySelector(".modo-selo").textContent=au?"PDF ou doc, para uso em qualquer escola":"Padrão da Prefeitura de Fortaleza";
     document.title="Gerador de "+nomeM+" · Colabora, Prof";
     document.querySelector("h2.topo-plano").textContent=au?"Plano de aula pronto":"Planejamento pronto";
-    $("revBtn").textContent=au?"Revisar plano de aula":"Revisar planejamento";
+    $("revBtn").textContent="✨ Revisar com IA";
     $("passos").style.display="";
     $("revBtn").hidden=false;
     if(dicaV3) dicaV3.textContent=m==="aula"?"Toque em qualquer texto do plano para editar. Depois salve em PDF ou copie para o Docs.":dicaOrig;
@@ -2130,6 +2234,75 @@ window.confereComFirebase=async function(d){
       liga(false);
     }
   };
+})();
+</script>
+<script>
+/* ---------- Meus planos: guarda o planejamento pronto (e atualiza quando o texto é editado) ---------- */
+(function(){
+function bancoPlanos(modo,acao){return new Promise(function(ok,falha){var r=indexedDB.open('colaboraProf.planos',1);r.onupgradeneeded=function(){r.result.createObjectStore('planos',{keyPath:'id'})};r.onerror=function(){falha(r.error)};r.onsuccess=function(){var t=r.result.transaction('planos',modo),q=acao(t.objectStore('planos'));t.oncomplete=function(){ok(q.result);r.result.close()};t.onabort=function(){falha(t.error);r.result.close()}}})}
+  var doc=document.getElementById('doc'), v3=document.getElementById('v3'), tempo=0;
+  function val(i){ var e=document.getElementById(i); return e?String(e.value).trim():''; }
+  function guardar(){
+    clearTimeout(tempo); tempo=0;
+    if(v3.hidden||!doc.textContent.trim()) return;
+    var t=turmaAtual(), aula=document.body.classList.contains('modo-aula');
+    var p={data:val('data'),turma:'Infantil '+t[0]+(val('letras')?' '+val('letras'):''),turno:val('turno'),titulo:val('nome')||'Atividade',aula:aula};
+    p.id=[p.data,p.turma,p.turno,aula?'aula':'diario',p.titulo].join('|');
+    p.html=doc.innerHTML; p.css=[].map.call(document.querySelectorAll('style:not(#tema)'),function(s){return s.textContent}).join('\n'); p.salvo=Date.now();
+    var st=document.getElementById('status');
+    return bancoPlanos('readwrite',function(s){return s.put(p)}).then(function(){
+      st.textContent='Guardado em Meus planos.';
+      try{ new BroadcastChannel('colabora-planos').postMessage(1); }catch(e){}
+      return true;
+    },function(){ st.textContent='Não consegui guardar em Meus planos. Baixe em PDF ou Word.'; return false; });
+  }
+  function marca(){ clearTimeout(tempo); tempo=setTimeout(guardar,900); }
+  new MutationObserver(marca).observe(doc,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(marca).observe(v3,{attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('pagehide',function(){ if(tempo) guardar(); });
+  document.getElementById('guardarBtn').addEventListener('click',function(){ this.classList.add('feito'); var envio=guardar(); if(envio) envio.then(function(ok){ if(ok) telinha(); }); });
+
+  /* telinha de envio: mostra o plano indo para Meus planejamentos e oferece o caminho até lá */
+  function telinha(){
+    var v=document.createElement('div'); v.id='envio';
+    v.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="envio-t"><button type="button" class="x" aria-label="Fechar">×</button>'+
+      '<div class="voo" aria-hidden="true"><span class="aviao"><svg viewBox="0 0 24 24" width="34" height="34" fill="#ff6b00"><path d="M2 11l20-8-8 19-3-8z"/></svg></span><span class="cal"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.500 15.500l2.500 2.500 4.500-5"/></svg></span></div>'+
+      '<h3 id="envio-t" aria-live="polite">Enviando seu plano…</h3><p>Ele vai ficar organizado em <b>Meus planejamentos</b>.</p>'+
+      '<button type="button" class="bt verde ir">Ver em Meus planejamentos</button><button type="button" class="fica">Continuar aqui</button></div>';
+    document.body.appendChild(v);
+    var antes=document.activeElement;
+    function fecha(){ v.remove(); document.removeEventListener('keydown',esc); if(antes&&antes.focus) antes.focus(); }
+    function esc(e){ if(e.key==='Escape') fecha(); }
+    document.addEventListener('keydown',esc);
+    v.querySelector('.x').onclick=v.querySelector('.fica').onclick=fecha;
+    v.querySelector('.ir').onclick=function(){
+      try{ var nav=window.parent!==window&&parent.document.getElementById('nav-planos'); if(nav){ parent.postMessage({cpgFechar:1},'*'); nav.click(); return; } }catch(e){}
+      location.href='index.html#planos';
+    };
+    v.querySelector('.ir').focus();
+    setTimeout(function(){ var t=v.querySelector('h3'); if(t) t.textContent='Plano enviado!'; },1600);
+  }
+})();
+</script>
+<script>
+/* o convite das setinhas para assim que o professor toca na tela */
+['pointerdown','keydown','wheel'].forEach(function(t){ document.addEventListener(t,function(){ document.body.classList.add('conv-fim'); },{once:true,passive:true,capture:true}); });
+</script>
+<script>
+/* Infantil 4 e 5 são só parciais: o turno Integral sai para essas turmas */
+(function(){
+  var turmas=document.getElementById('turmas'), campo=document.getElementById('turno');
+  var bt=document.querySelector('.marca-bts.m-turno button[data-v="Integral"]');
+  if(!turmas||!campo||!bt) return;
+  function confere(){
+    var on=turmas.querySelector('.turma.on b'), parcial=!!on&&/Infantil\s*[45](\D|$)/i.test(on.textContent);
+    bt.style.display=parcial?'none':'';
+    bt.parentNode.style.gridTemplateColumns=parcial?'repeat(2,1fr)':'';
+    if(parcial&&campo.value==='Integral'){ campo.value=''; bt.setAttribute('aria-pressed','false'); }
+  }
+  new MutationObserver(confere).observe(turmas,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',function(){ setTimeout(confere,0); });
+  window.addEventListener('load',confere); confere();
 })();
 </script>
 </body>
