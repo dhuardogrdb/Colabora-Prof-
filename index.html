@@ -2793,7 +2793,10 @@ function desenha(){
       var menu=el('div','','menu'),ver=el('button','Abrir'),ex=el('button','Excluir');
       ver.onclick=function(){menu.remove();abre([p])};
       ex.onclick=function(){if(ex.textContent==='Excluir'){ex.textContent='Confirmar exclusão';return}if(p.uid&&window.colaboraNuvem)window.colaboraNuvem.apaga(p.id).catch(function(){});bancoPlanos('readwrite',function(s){return s.delete(p.id)}).then(carrega)};
-      menu.append(ver,ex);it.appendChild(menu);
+      menu.append(ver);
+      var w=p.data?new Date(p.data+'T12:00').getDay():0;
+      if(w>0&&w<6&&parent!==window&&parent.colaboraVerDia){var cal=el('button','Ver no calendário');cal.onclick=function(){menu.remove();parent.colaboraVerDia(p.data)};menu.append(cal)}
+      menu.append(ex);it.appendChild(menu);
     };
     it.append(dia,a,selo,m);ul.appendChild(it);
   });
@@ -5605,6 +5608,14 @@ olha();
       mostrar(false);
     }
     btnFav.addEventListener('click',abrir);
+    /* usado por "Meus planos": abre o calendário no dia do plano */
+    window.colaboraVerDia=function(dataIso){
+      var a=String(dataIso).split('-'), d=new Date(+a[0],+a[1]-1,+a[2]);
+      /* mesmo caminho do botão "Calendário" no topo de Meus planos */
+      var bc=document.querySelectorAll('#planos .fav-seletor button')[1];
+      if(bc) bc.click(); else { btnFav.click(); trocaModo('calendario'); }
+      segunda=segundaDe(d); diaSel=d.getDay()-1; mcPeriodo='todo'; telaCal='sem'; desenhaCal(); corpo.scrollTop=0;
+    };
     btnInicio.addEventListener('click',fechar);
     if(voltar) voltar.addEventListener('click',fechar);
     var marcaFav=document.getElementById('fav-marca'); if(marcaFav) marcaFav.addEventListener('click',fechar);
