@@ -4265,7 +4265,7 @@ olha();
     /* decide qual tela do calendário mostrar */
     /* ===== MEU CALENDÁRIO: primeira tela do calendário (dia a dia) ===== */
     var hojeEl=document.createElement('div'); hojeEl.className='fav-cal-tela mc'; tCal.appendChild(hojeEl);
-    var mcPeriodo='todo', mcPlanos=[], mcFotos={}, mcAbriu=false, mcInicio=false;
+    var mcPeriodo='todo', mcPlanos=[], mcFotos={}, mcAbriu=false, mcInicio=false, mcDoDia=[];
     var mcS=function(c,v){ return '<svg viewBox="0 0 24 24" class="'+c+'" aria-hidden="true">'+v+'</svg>'; };
     var MC_SOL=mcS('mc-i','<circle cx="12" cy="12" r="5" fill="#f9b91c"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200 19 19M19 5l-1.800 1.800M6.800 17.200 5 19" stroke="#f9a51c" stroke-width="2.200" stroke-linecap="round"/>');
     var MC_TARDE=mcS('mc-i','<path d="M6 16a6 6 0 0 1 12 0z" fill="#8b5cf6"/><path d="M12 4v3M4.500 8.500l2 2M19.500 8.500l-2 2M3 19h18M7 22h10" stroke="#8b5cf6" stroke-width="2.200" stroke-linecap="round"/>');
@@ -4307,7 +4307,9 @@ olha();
         });
         mcFolha.addEventListener('click',function(e){
           if(e.target===mcFolha){ mcFolha.hidden=true; return; }
-          var x=e.target.closest('[data-f]'); if(!x) return;
+          var x=e.target.closest('[data-f]');
+          if(!x){ var ln=e.target.closest('.mc-op'); if(ln) x=ln.querySelector('[data-f]'); }
+          if(!x) return;
           var a=x.getAttribute('data-f'), id=x.getAttribute('data-id'), k=chaveBloco(segunda,diaSel,mcBl);
           if(a==='fecha'){ mcFolha.hidden=true; return; }
           if(a==='turma'){
@@ -4326,6 +4328,21 @@ olha();
     }
     function mcTxt(t){ return String(t||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
     function mcNorm(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+    function mcAcha(data,nome){ for(var i=0;i<mcPlanos.length;i++){ var p=mcPlanos[i]; if(p.data===data&&mcNorm(p.titulo).indexOf(mcNorm(nome))>-1) return p; } return null; }
+    function mcImprimeDia(btn){
+      var l=mcDoDia.slice(); if(!l.length) return;
+      var dd=diaDaSemana(segunda,diaSel), nome='Planos '+iso(dd).split('-').reverse().join('-');
+      var aula=l.some(function(p){ return p.aula; });
+      var paginas=l.map(function(p,i){ return '<div class="folha"'+(i?' style="break-before:page"':'')+'><div class="sheet">'+String(p.html||'').replace(/ contenteditable(="[^"]*")?/g,'')+'</div></div>'; }).join('');
+      var doc='<!doctype html><html><head><meta charset="utf-8"><title>'+nome+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+(l[0].css||'')+'\n@page{size:A4 '+(aula?'portrait;margin:0':'landscape;margin:10mm')+'}</style></head><body class="'+(aula?'modo-aula':'')+'"><div class="app"><section id="v3">'+paginas+'</section></div></body></html>';
+      var f=document.createElement('iframe'); f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+      f.onload=function(){
+        var w=f.contentWindow, antes=document.title; document.title=nome;
+        setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} setTimeout(function(){ document.title=antes; f.remove(); if(btn) btn.disabled=false; },1500); },400);
+      };
+      if(btn) btn.disabled=true;
+      f.srcdoc=doc; document.body.appendChild(f);
+    }
     function mcSalvo(data,nome){ return mcPlanos.some(function(p){ return p.data===data&&mcNorm(p.titulo).indexOf(mcNorm(nome))>-1; }); }
     function colaboraTurmasBatem(plano,ts){
       function n(x){ return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
@@ -4370,7 +4387,7 @@ olha();
       for(var i=0;i<5;i++) h+='<button type="button" class="mc-dia'+(i===diaSel?' on':'')+'" data-mc="dia" data-i="'+i+'">'+ABREV[i]+'<small>'+curta(diaDaSemana(segunda,i))+'</small></button>';
       h+='<button type="button" class="mc-seta" data-mc="prox" aria-label="Próxima semana">›</button></div>';
       mcPlanos.forEach(function(p){ var m=p.data===data?window.colaboraConfere(p):''; if(m) h+='<div role="alert" style="margin:8px 0;padding:12px 14px;border-radius:12px;background:#fff1e6;border:2px solid #e8590c;color:#3d3326">'+mcTxt(m)+'</div>'; });
-      var canc=diaCancelado(segunda,diaSel), total=0;
+      var canc=diaCancelado(segunda,diaSel), total=0; mcDoDia=[];
       h+='<div class="mc-caixa"><div class="mc-data">'+MC_CAL+'<b>'+mcTxt(dd.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b>'
         +'<div class="mc-per-sel"><button type="button" class="mc-pilula" data-mc="menu" aria-expanded="'+mcMenu+'">'+MC_PER[mcPeriodo][1]+MC_PER[mcPeriodo][0]+' <span>▾</span></button>'
         +(mcMenu?'<div class="mc-menu">'+['todo','m','t'].map(function(k){ return '<button type="button" data-mc="periodo" data-p="'+k+'" class="'+(k===mcPeriodo?'on':'')+'">'+MC_PER[k][1]+MC_PER[k][0]+'</button>'; }).join('')+'</div>':'')+'</div></div>';
@@ -4389,16 +4406,18 @@ olha();
           }
           lista.forEach(function(id){
             var ok=mcSalvo(data,achar(id).nome); total++;
-            h+='<div class="mc-ficha'+(ok?' feito':' falta')+'">'+mcFoto(id)+'<div><b>'+mcTxt(achar(id).nome)+'</b><small>'+mcTxt(turma||'Sem turma')+' · '+HORAS_BL[b]+'</small><span class="mc-linha">'
+            h+='<div class="mc-ficha'+(ok?' feito':' falta')+'">'+mcFoto(id)+'<div><b>'+mcTxt(achar(id).nome)+'</b><small>'+mcTxt(turma||'Sem turma')+' · '+HORAS_BL[b]+'</small></div>'
               +(ok?'<span class="mc-salvo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Salvo</span>'
-                  :'<span class="mc-nfeito"><b aria-hidden="true">✕</b>Sem plano</span>')
-              +'</span></div>'+(ok?'':'<button type="button" class="mc-bt" data-mc="gerar" data-b="'+b+'" data-id="'+mcTxt(id)+'">Gerar plano</button>')+mais+'</div>';
+                  :'<button type="button" class="mc-bt" data-mc="gerar" data-b="'+b+'" data-id="'+mcTxt(id)+'">Gerar plano</button>')+mais+'</div>';
           });
         })();
         });
         h+='</div>';
       });
-      if(total) h+='<div class="mc-pronto"><div><b>Pronto para planejar?</b><small>Gere o plano de todas as aulas deste dia.</small></div><button type="button" class="mc-laranja" data-mc="todos">✨ Gerar plano do dia</button></div>';
+      if(total){
+        if(mcDoDia.length===total) h+='<div class="mc-pronto"><div><b>Tudo planejado!</b><small>'+(total>1?'Os '+total+' planos':'O plano')+' deste dia '+(total>1?'estão prontos':'está pronto')+'. Cada um sai em uma página.</small></div><button type="button" class="mc-laranja" data-mc="imprimir">🖨️ Imprimir planos do dia</button></div>';
+        else h+='<div class="mc-pronto"><div><b>Pronto para planejar?</b><small>Gere o plano de todas as aulas deste dia.</small></div><button type="button" class="mc-laranja" data-mc="todos">✨ Gerar plano do dia</button></div>';
+      }
       var ic=function(d){ return '<i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.500" width="18" height="16.500" rx="4"/><path d="M3 9.500h18M8 2.500v4M16 2.500v4'+d+'"/></svg></i>'; };
       h+='<p class="mc-aviso" hidden></p></div><div class="mc-tres">'
         +'<button type="button" class="t-org" data-mc="organizar">'+ic('M9 9.500V21M15 9.500V21M3 15h18')+'Organizar sua semana</button>'
@@ -4484,6 +4503,7 @@ olha();
       else if(a==='organizar'){ abreJanR(); return; }
       else if(a==='mes'){ telaCal='mes'; mesVer=new Date(segunda.getFullYear(),segunda.getMonth(),1); desenhaCal(); return; }
       else if(a==='voltar'){ telaCal='hoje'; desenhaCal(); corpo.scrollTop=0; return; }
+      else if(a==='imprimir'){ mcImprimeDia(x); return; }
       else if(a==='gerar'||a==='todos'){ x.disabled=true; enviaAoGerador(segunda,diaSel,a==='gerar'?{id:x.getAttribute('data-id'),bl:+x.getAttribute('data-b')}:null,hojeEl.querySelector('.mc-aviso')); return; }
       desenhaHoje();
     });
@@ -9529,7 +9549,7 @@ html.dz-arrasta .nav-baixo{z-index:70}
 .mc-fala button{min-height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:#0a5a5c;text-align:left;font:700 .86rem inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
 .mc-fala button:active{background:#d3f1ea}.mc-fala button.perigo{color:#b3261e}
 .mc-ficha .mc-linha{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
-.mc-salvo,.mc-nfeito{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:5px 9px;font-size:.74rem;font-weight:800}
+.mc-salvo,.mc-nfeito{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:5px 9px;font-size:.74rem;font-weight:800}.mc-ficha>.mc-salvo{flex:0 0 auto;white-space:nowrap}
 .mc-salvo{background:#d8f0da;color:#086b35}
 .mc-salvo svg{width:16px;height:16px;box-sizing:border-box;background:#0b8a43;border-radius:50%;padding:2px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .mc-nfeito{background:#fdecea;color:#a32a20}
@@ -9546,7 +9566,7 @@ button.mc-add{background:#d3f1ea!important;color:#0f8b8d;font:800 1.9rem/1 sans-
 .mc-painel{box-sizing:border-box;width:100%;max-width:560px;max-height:85dvh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#fffdfa}
 .mc-pt{display:flex;justify-content:space-between;align-items:center}.mc-pt small{display:block}.mc-pt button{width:36px;height:36px;border:0;border-radius:50%;background:#e3f3f0;font-size:1.4rem;color:#0a5a5c}
 .mc-painel h4{margin:16px 0 8px}.mc-chips{display:flex;flex-wrap:wrap;gap:8px}.mc-chips button{padding:8px 14px;border:1.5px solid #bcdcd9;border-radius:999px;background:#fff;color:#0a5a5c;font-weight:700}.mc-chips button.on{background:#0f8b8d;color:#fff}
-.mc-op{display:flex;align-items:center;gap:10px;margin-bottom:6px;padding:8px;border:1.5px solid #eee8e0;border-radius:16px}.mc-op b{flex:1}.mc-op button{border:0;border-radius:999px;min-width:38px;height:38px;padding:0 12px;font-weight:700;background:#0f8b8d;color:#fff}.mc-op button.tira{background:#fbe5e1;color:#b03a2a}
+.mc-op{display:flex;align-items:center;gap:10px;margin-bottom:6px;padding:8px;border:1.5px solid #eee8e0;border-radius:16px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.mc-op:active{background:#dcf0ed}.mc-op b{flex:1}.mc-op button{border:0;border-radius:999px;min-width:38px;height:38px;padding:0 12px;font-weight:700;background:#0f8b8d;color:#fff}.mc-op button.tira{background:#fbe5e1;color:#b03a2a}
 .mc-painel>.mc-laranja{width:100%;margin-top:14px}
 </style>
 <style>
