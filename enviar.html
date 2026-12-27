@@ -3131,7 +3131,7 @@ $("#dlg").showModal();
   var IDS=["t","d","c","mat","au"],ativo=null;
   var ICONE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 0 0-7 0v5a3.5 3.5 0 0 0 3.5 3.5zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.92V19H9.5a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H13v-2.08A6 6 0 0 0 18 11z"/></svg>';
   function aviso(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
-  function maximo(el){var n=parseInt(el.getAttribute("maxlength"),10);return n>0?n:Infinity}
+  function maximo(el){if(el.id==="au")return 300;/* sobra para as repetições; a limpeza corta no fim */var n=parseInt(el.getAttribute("maxlength"),10);return n>0?n:Infinity}
   function junta(base,txt){
     txt=(txt||"").trim();if(!txt)return base;
     var inicio=!base.trim()||/[.!?]\s*$/.test(base);
@@ -3204,7 +3204,7 @@ $("#dlg").showModal();
     para();
     var rec=new SR();
     rec.lang="pt-BR";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
-    var a={el:el,btn:btn,rec:rec,base:el.value,inicio:el.value,on:true,esc:false,pula:0,total:0,falhas:0};
+    var a={el:el,btn:btn,rec:rec,base:el.id==="au"?"":el.value,inicio:el.value,on:true,esc:false,pula:0,total:0,falhas:0};
     ativo=a;marca(a,true);bipe();
     rec.onresult=function(e){
       if(ativo!==a)return;
@@ -3782,8 +3782,23 @@ html body #cpIlus.parou .rb-mao,html body #cpIlus.parou .rb-voa{display:none}
       return p===p.toLowerCase()?p.charAt(0).toUpperCase()+p.slice(1):p;
     }).join(" ");
   }
+  /* tira pedaços repetidos e, se o professor disse o CEI mais de uma vez, fica a última tentativa */
+  function semRepetir(t){
+    /* no começo do campo, o celular às vezes ouve "CEI" como outra palavra */
+    t=t.trim().replace(/^(?:foi|ceia|ceis|seis|sai|seu|céu|sim|ser|sem|sê|se)(?=\s)/i,"CEI").replace(/\s(?:ceia|ceis)(?=\s)/gi," CEI");
+    var p=arruma(t).split(" "),n,i;
+    var k=function(a){return a.join(" ").toLowerCase()};
+    for(n=6;n>0;n--)for(i=0;i+2*n<=p.length;i++)if(k(p.slice(i,i+n))===k(p.slice(i+n,i+2*n))&&!(n===1&&p[i].length<2)){p.splice(i,n);i--}
+    var partes=p.join(" ").split(/(?:^| )CEI(?= |$)/);
+    if(partes.length<3)return p.join(" ");
+    var antes=partes.shift().trim(),tent=partes.map(function(x){return x.trim()}).filter(Boolean);
+    var fim=tent.pop()||"";
+    /* a última saiu cortada? usa a tentativa completa que começa igual */
+    tent.forEach(function(x){if(x.toLowerCase().indexOf(fim.toLowerCase())===0&&x.length>fim.length)fim=x});
+    return ((/^Prof/.test(antes)?antes+" ":"")+"CEI "+fim).trim();
+  }
   window.cpNome=function(){
-    var v=arruma(au.value),max=au.maxLength;
+    var v=semRepetir(au.value),max=au.maxLength;
     if(max>0)v=v.slice(0,max);
     if(v!==au.value){au.value=v;au.dispatchEvent(new Event("input",{bubbles:true}));au.dispatchEvent(new Event("change",{bubbles:true}))}
   };
