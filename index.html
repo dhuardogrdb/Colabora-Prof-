@@ -3739,6 +3739,23 @@ olha();
       var pref=u.seqN?(u.seqN+'º encontro · '):'';
       return pref+DIAS[u.dia]+', '+curta(u.data)+' · '+BLOCOS[u.bl]+'<small>'+esc(turma)+'</small>';
     }
+    function planoDoUso(u){
+      var f=achar(u.id), rot=rotinaDaSemana(u.seg)[u.dia]||[];
+      return f?mcAcha(iso(u.data),f.nome,turmasDoBloco(rot[u.bl])):null;
+    }
+    function atualizaFaixas(){
+      Array.prototype.forEach.call(tFichas.querySelectorAll('.fav-ficha.fav-usada'),function(a){
+        var id=a.getAttribute('data-id'), x=a.querySelector('.fav-faixa'); if(!x) return;
+        var us=usosDaFicha(id), n=us.filter(planoDoUso).length, t=x.querySelector('.fx-plano');
+        if(!t){ t=document.createElement('small'); t.className='fx-plano'; t.style.cssText='display:block;flex-basis:100%;width:100%;font-weight:700'; x.appendChild(t); x.style.flexWrap='wrap'; }
+        t.textContent=us.length+(us.length>1?' datas no calendário':' data no calendário')+(n?' · '+n+(n>1?' planos prontos':' plano pronto'):'');
+        x.setAttribute('aria-label',t.textContent+'. Toque para ver');
+      });
+    }
+    function relePlanos(){ mcLePlanos(); }
+    new MutationObserver(function(){ if(painel.classList.contains('aberto')) relePlanos(); }).observe(painel,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(atualizaFaixas).observe(tFichas,{childList:true});
+    window.addEventListener('pageshow',relePlanos);
     function htmlUsos(f){
       var usada=usosDaFicha(f.id).length>0;
       return usada
@@ -4496,7 +4513,7 @@ olha();
         rq.onupgradeneeded=function(){ rq.result.createObjectStore('planos',{keyPath:'id'}); };
         rq.onsuccess=function(){ var db=rq.result, g=db.transaction('planos').objectStore('planos').getAll();
           g.onsuccess=function(){ var eu=''; try{ eu=JSON.parse(localStorage.getItem('cp_uid'))||''; }catch(e){}
-            mcPlanos=g.result.filter(function(p){ return !p.uid||p.uid===eu; }); db.close(); if(telaCal==='hoje'&&modo==='calendario') desenhaHoje(); }; };
+            mcPlanos=g.result.filter(function(p){ return !p.uid||p.uid===eu; }); db.close(); if(telaCal==='hoje'&&modo==='calendario') desenhaHoje(); atualizaFaixas(); if(passoU&&!passoU.hidden) pintaPasso(); }; };
       }catch(e){}
     }
     function desenhaHoje(){
@@ -5044,13 +5061,21 @@ olha();
       var q=function(n){ return passoU.querySelector('[data-p="'+n+'"]'); };
       q('nome').textContent=f.nome;
       q('usos').innerHTML=us.map(function(x,i){
-        return '<div class="pp-uso'+(i===passoIx?' on':'')+'"><button type="button" data-p="ver" data-i="'+i+'" aria-pressed="'+(i===passoIx)+'">'+textoUso(x)+'</button><button type="button" class="pp-x" data-p="tirar" data-k="'+esc(x.k)+'" data-id="'+esc(x.id)+'" aria-label="Tirar este agendamento">'+ICO_X+'</button></div>';
+        return '<div class="pp-uso'+(i===passoIx?' on':'')+'"><button type="button" data-p="ver" data-i="'+i+'" aria-pressed="'+(i===passoIx)+'">'+textoUso(x)+'<small style="font-weight:800">'+(planoDoUso(x)?'✓ Plano pronto':'Falta o plano')+'</small></button><button type="button" class="pp-x" data-p="tirar" data-k="'+esc(x.k)+'" data-id="'+esc(x.id)+'" aria-label="Tirar este agendamento">'+ICO_X+'</button></div>';
       }).join('');
       q('junto').innerHTML=outras.length
         ? '<b>Neste dia você também tem:</b>'+outras.map(function(o){ return '<span>'+BLOCOS[o.bl]+' · '+esc(o.nome)+'</span>'; }).join('')
         : 'Por enquanto, só esta atividade está marcada neste dia.';
-      q('dia').textContent=outras.length?'Criar o plano do dia inteiro':'Criar o plano de aula';
-      q('ficha').hidden=!outras.length;
+      var pronto=!!planoDoUso(u), bt=q('dia'), cal=q('calendario');
+      q('frase').textContent='Esta atividade consta no calendário: '+DIAS[u.dia].toLowerCase()+', '+curta(u.data)+', '+(u.turma?'turma '+rotuloTurmas(u.turma):'sem turma definida')+'. '+(pronto?'O plano de aula desta data já está pronto.':'O plano de aula desta data ainda não foi criado.');
+      q('trilha').className=pronto?'ok':'vez';
+      q('plano').hidden=!pronto;
+      bt.hidden=pronto;
+      bt.textContent=outras.length?'Criar o plano do dia inteiro':'Criar o plano de aula';
+      q('ficha').hidden=pronto||!outras.length;
+      /* com plano pronto, o calendário vira o botão principal */
+      cal.className='btn '+(pronto?'ok':'sec');
+      bt.parentNode.insertBefore(cal,pronto?q('plano'):q('ficha').nextSibling);
       q('aviso').hidden=true;
       var bs=passoU.querySelectorAll('button'); for(var i=0;i<bs.length;i++) bs[i].disabled=false;
     }
@@ -5060,13 +5085,14 @@ olha();
       if(!passoU){
         passoU=document.createElement('section'); passoU.className='painelU peq passoU'; passoU.hidden=true; passoU.setAttribute('role','dialog'); passoU.setAttribute('aria-modal','true'); passoU.setAttribute('aria-label','Próximo passo da ficha');
         passoU.innerHTML='<div class="jan"><span class="selov" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>'
-          +'<ol class="pp-trilha"><li class="ok">Favoritada</li><li class="ok">Agendada</li><li class="vez">Plano de aula</li></ol>'
-          +'<h2>Está no seu calendário</h2><p class="nome" data-p="nome"></p><div class="pp-usos" data-p="usos"></div><div class="pp-junto" data-p="junto"></div>'
+          +'<ol class="pp-trilha"><li class="ok">Favoritada</li><li class="ok">Agendada</li><li class="vez" data-p="trilha">Plano de aula</li></ol>'
+          +'<h2>Está no seu calendário</h2><p class="nome" data-p="nome"></p><p data-p="frase" style="margin:0;text-align:center"></p><div class="pp-usos" data-p="usos"></div><div class="pp-junto" data-p="junto"></div>'
           +'<p class="nome" data-p="aviso" hidden></p>'
           +'<button type="button" class="btn ok" data-p="dia"></button>'
           +'<button type="button" class="btn sec" data-p="ficha">Plano só desta ficha</button>'
           +'<button type="button" class="btn sec" data-p="calendario">Ver o dia no calendário</button>'
-          +'<div class="pp-pe"><button type="button" data-p="outro">Agendar outro dia</button><button type="button" data-p="fechar">Fechar</button></div></div>';
+          +'<button type="button" class="btn sec" data-p="plano" hidden>Ver o plano de aula</button>'
+          +'<div class="pp-pe"><button type="button" data-p="outro">Usar em outro dia ou turma</button><button type="button" data-p="fechar">Fechar</button></div></div>';
         document.body.appendChild(passoU);
         passoU.addEventListener('click',function(e){
           if(e.target===passoU){ fechaPasso(); return; }
@@ -5080,6 +5106,7 @@ olha();
           }
           if(a==='outro'){ var id2=passoId; fechaPasso(); abreJanU(id2); return; }
           var u=usosDaFicha(passoId)[passoIx]; if(!u) return;
+          if(a==='plano'){ var pl=planoDoUso(u); if(pl) mcVePlano(pl); return; }
           if(a==='calendario'){
             fechaPasso(); trocaModo('calendario');
             segunda=u.seg; diaSel=u.dia; telaCal='sem'; desenhaCal(); return;
@@ -5098,7 +5125,7 @@ olha();
       if(dataIso) for(i=0;i<us.length;i++) if(iso(us[i].data)===dataIso&&us[i].bl===bl){ alvo=i; break; }
       if(alvo<0){ var hoje=new Date(); hoje.setHours(0,0,0,0); for(i=0;i<us.length;i++) if(us[i].data>=hoje){ alvo=i; break; } }
       passoIx=alvo<0?us.length-1:alvo;
-      pintaPasso(); passoU.hidden=false; document.body.style.overflow='hidden';
+      pintaPasso(); passoU.hidden=false; document.body.style.overflow='hidden'; relePlanos();
     }
     /* monta o pacote do dia (horários, aulas, turmas e atividades) e abre o gerador.
        filtro = {id,bl}: leva só aquela ficha, no horário dela. Usado pelo calendário e pela ficha. */
