@@ -3732,7 +3732,7 @@ olha();
         var p=u.k.split('|'), s=p[0].split('-'), seg=new Date(+s[0],+s[1]-1,+s[2]), dia=parseInt(p[1],10), bl=parseInt(p[2],10);
         var d=dataDoBloco(seg,dia), rot=rotinaDaSemana(seg);
         var en=acharEncontro(u.id);
-        return {k:u.k,idx:u.idx,seg:seg,dia:dia,bl:bl,data:d,turma:(rot[dia]&&rot[dia][bl])||'',seqN:en?(en.encontro.seqN||1):0};
+        return {k:u.k,idx:u.idx,id:u.id,seg:seg,dia:dia,bl:bl,data:d,turma:(rot[dia]&&rot[dia][bl])||'',seqN:en?(en.encontro.seqN||1):0};
       });
       r.sort(function(a,b){ return (a.data-b.data)||(a.bl-b.bl); });
       return r;
