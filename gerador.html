@@ -224,6 +224,8 @@ body.modo-aula .sheet{min-width:0;max-width:794px;margin:0 auto;padding:0}
 .dia-item b{display:block;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
 .dia-item small{display:block;margin-top:2px;font-size:.82rem;line-height:1.3;color:#4a6b6b}
 .dia-item button{flex:none;border:0;border-radius:99px;padding:9px 14px;background:#e8590c;color:#fff;font:700 .85rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dia-item button.dia-junta,button.dia-junta{align-self:center;background:none;border:0;padding:8px;color:#0a5a5c;font:600 .84rem/1.3 inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
+.dia-item button.dia-apaga{background:#fff;color:#b3261e;border:1.5px solid #f0b7b2}
 .dia-item button:active{transform:scale(.97)}
 .barra-limpar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:11px 14px;border-radius:16px;background:#fff;border:1.5px dashed rgba(232,89,12,.55);color:#6b3a10;font:700 .88rem/1.3 system-ui,sans-serif}
 .barra-limpar[hidden]{display:none}
@@ -1284,6 +1286,17 @@ $("pdfBtn").onclick = ()=>{
 const FICHA_PACOTE = { ativa:false, tempo:"", local:"", espaco:"", como:"", editando:false };
 const minDoTempo = t => { const s=String(t||""); if(/mais de 30/i.test(s)) return 35; const m=s.match(/(\d+)/); return m?parseInt(m[1]):0; };
 const localTxt = () => { const l=FICHA_PACOTE.local.replace(" de referência",""), e=FICHA_PACOTE.espaco; return l ? l+(e?" · "+e:"") : ""; };
+/* duas ou mais atividades no mesmo plano: os tempos se somam (numa faixa "20 a 30", conta o maior) */
+function somaTempos(ts){
+  if(ts.length<2) return "";
+  let total=0, mais=false;
+  for(const t of ts){
+    const n=String(t||"").match(/\d+/g);
+    if(!n||/hora|\d\s*h/i.test(t)) return ts.filter(Boolean).join(" + ");
+    total+=Math.max(...n.map(Number)); if(/mais de/i.test(t)) mais=true;
+  }
+  return (mais?"mais de ":"")+total+" minutos";
+}
 function pacoteDaFicha(f){
   if(!f) return;
   if(f.tempo) FICHA_PACOTE.tempo=String(f.tempo);
@@ -1334,6 +1347,7 @@ function receberDados(d){
   FICHA_PACOTE.ativa = FICHA_PACOTE.ativa || veio;
   if(d.tempo||d.local||d.espaco||d.como) pacoteDaFicha(d);
   if(Array.isArray(d.fichas)) d.fichas.forEach(pacoteDaFicha);
+  if(Array.isArray(d.fichas)&&d.fichas.length>1) FICHA_PACOTE.tempo=somaTempos(d.fichas.map(f=>f&&f.tempo));
   if(Array.isArray(d.turmas)){
     const nomes = d.turmas.map(x=>String(x).trim());
     const idxs = TURMAS.map((t,i)=>nomes.includes(t[0])?i:-1).filter(i=>i>=0);
@@ -1455,15 +1469,32 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.c
   }
   const card=document.createElement("div"); card.className="dia-card"; card.id="diaCard";
   card.innerHTML="<h2>Seu dia"+(dataTxt?" · "+esc(dataTxt):"")+"</h2><p class=\"dia-sub\">Trouxemos as aulas do calendário. Toque numa turma para planejar.</p><div class=\"dia-lista\">"+
-    ordem.map(k=>{ const gr=grupos.get(k);
-      return "<div class=\"dia-item\"><div class=\"dia-txt\"><b>"+esc(k)+(gr.letras.length?" · "+esc(gr.letras.map(l=>l.slice(k.length)).join(" e ")):"")+"</b><small>"+esc(gr.aulas.join(" · "))+(gr.ativ.length?" — "+esc(gr.ativ.join(", ")):"")+"</small></div><button type=\"button\" data-k=\""+attr(k)+"\">Planejar</button></div>"; }).join("")+"</div>";
+    ordem.map(k=>{ const gr=grupos.get(k); gr.ids=gr.ativ.map(n=>(FICHAS_DIA.get(n)||{}).id);
+      const bt=(a,txt,cls)=>"<button type=\"button\""+(cls?" class=\""+cls+"\"":"")+" data-k=\""+attr(k)+"\" data-a=\""+a+"\">"+txt+"</button>";
+      const cab="<b>"+esc(k)+(gr.letras.length?" · "+esc(gr.letras.map(l=>l.slice(k.length)).join(" e ")):"")+"</b><small>"+esc(gr.aulas.join(" · "))+"</small>";
+      if(gr.ativ.length<2) return "<div class=\"dia-item\"><div class=\"dia-txt\">"+cab+(gr.ativ.length?"<small>"+esc(gr.ativ[0])+"</small>":"")+"</div>"+bt(0,"Planejar")+"</div>";
+      return "<p class=\"dia-sub\"><b>Vieram "+gr.ativ.length+" atividades juntas para "+esc(k)+".</b> Quer separar, apagar alguma ou manter juntas?</p>"+gr.ativ.map((n,i)=>"<div class=\"dia-item\"><div class=\"dia-txt\">"+cab+"<small>"+esc(n)+"</small></div>"+bt(i,"Separar")+bt(i,"Apagar","dia-apaga")+"</div>").join("")+bt(-1,"Manter juntas em um só plano","dia-junta");
+    }).join("")+"</div>";
   const v1=$("v1"); v1.insertBefore(card, v1.querySelector(".cartao"));
   card.addEventListener("click",e=>{
     const b=e.target.closest("button[data-k]"); if(!b) return;
-    const k=b.dataset.k, gr=grupos.get(k);
-    const fichas=gr.ativ.map(n=>FICHAS_DIA.get(n)).filter(Boolean);
+    const k=b.dataset.k, gr=grupos.get(k), a=+b.dataset.a;
+    if(b.classList.contains("dia-apaga")){
+      const n=gr.ativ[a];
+      if(!confirm("Apagar \""+n+"\" deste dia? Ela também sai do calendário.")) return;
+      try{
+        const fila=JSON.parse(localStorage.getItem("colabora-tirar-do-dia")||"[]");
+        fila.push({data:p.data,turma:k,id:gr.ids[a]});
+        localStorage.setItem("colabora-tirar-do-dia",JSON.stringify(fila));
+      }catch(x){ alert("Não consegui apagar agora."); return; }
+      gr.ativ[a]=null; b.closest(".dia-item").remove();
+      if(gr.ativ.filter(Boolean).length<2){ const j=card.querySelector("button.dia-junta[data-k=\""+k+"\"]"); if(j) j.remove(); }
+      return;
+    }
+    const escolhidas=(a<0?gr.ativ:gr.ativ.slice(a,a+1)).filter(Boolean);
+    const fichas=escolhidas.map(n=>FICHAS_DIA.get(n)).filter(Boolean);
     receberDados({
-      nome: gr.ativ.join(" + "),
+      nome: escolhidas.join(" + "),
       descricao: fichas.map(f=>f.descricaoCompleta||f.descricao||"").filter(Boolean).join("\n\n"),
       materiais: fichas.map(f=>Array.isArray(f.materiais)?f.materiais.join(", "):String(f.materiais||"")).filter(Boolean).join(", "),
       tempo: fichas.map(f=>f.tempo).filter(Boolean).join(" + "),
@@ -1988,6 +2019,7 @@ window.confereComFirebase=async function(d){
   if(novosNomes.join(" + ")!==nomesAtuais.join(" + ")) $("nome").value=novosNomes.join(" + ");
   if(!$("desc").value.trim() && descs.length) $("desc").value=descs.join("\n\n");
   const mt=$("materiais"); if(mt && !mt.value.trim() && mats.length) mt.value=mats.join(", ");
+  if(novosNomes.length>1) FICHA_PACOTE.tempo=somaTempos(novosNomes.map(n=>(FICHAS_DIA.get(n)||{}).tempo));
   mostraFotoFicha(); atualizaBarraLimpar(); atualizaResumoFicha();
   if(mudou.length) avisa("Conferi com o site e corrigi o nome: "+mudou.join("; ")+".");
   else if(falhou===fichas.length) avisa("Não achei essa atividade no site. Usei os dados dos Favoritos.");
@@ -2279,7 +2311,7 @@ function bancoPlanos(modo,acao){return new Promise(function(ok,falha){var r=inde
     p.html=doc.innerHTML; p.css=[].map.call(document.querySelectorAll('style:not(#tema)'),function(s){return s.textContent}).join('\n'); p.salvo=Date.now();
     var dono=window.colaboraUid&&window.colaboraUid(); if(dono) p.uid=dono;
     var st=document.getElementById('status');
-    return bancoPlanos('readwrite',function(s){return s.put(p)}).then(function(){
+    return bancoPlanos('readwrite',function(s){var q=s.get(p.id);q.onsuccess=function(){var v=q.result;p.criado=v&&(v.criado||v.salvo)||p.salvo;s.put(p)};return q}).then(function(){
       avisoCal=confereCalendario(p); st.textContent='Guardado em Meus planos. '+avisoCal;
       clearTimeout(tNuvem); tNuvem=setTimeout(function(){ if(!window.colaboraNuvem) return;
         window.colaboraNuvem.envia(p).then(function(ok){ if(ok) return bancoPlanos('readwrite',function(s){ var g=s.get(p.id); g.onsuccess=function(){ if(g.result&&g.result.salvo===p.salvo) s.put(Object.assign(g.result,{nuvem:p.salvo})); }; return g; }); }).catch(function(e){ console.error('Nuvem:',e); });
