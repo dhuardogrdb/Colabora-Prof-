@@ -2851,6 +2851,8 @@ $('fecha').onclick=function(){fechaPlano();if(history.state&&history.state.plano
 addEventListener('popstate',function(e){if(!(e.state&&e.state.plano))fechaPlano()});
 $('imprime').onclick=function(){$('aviso').textContent='';$('escolha').hidden=false;$('baixa').focus()};
 $('cancela').onclick=function(){$('escolha').hidden=true};
+/* tocar fora da janelinha fecha, igual ao Cancelar */
+$('escolha').onclick=function(e){if(e.target===this)this.hidden=true};
 $('soImprime').onclick=function(){$('escolha').hidden=true;var w=$('folha').contentWindow;w.focus();w.print()};
 function carregaJs(u){return new Promise(function(ok,falha){if(document.querySelector('script[src="'+u+'"]'))return ok();var t=document.createElement('script');t.src=u;t.onload=ok;t.onerror=function(){t.remove();falha()};document.head.appendChild(t)})}
 function baixaPdf(){
