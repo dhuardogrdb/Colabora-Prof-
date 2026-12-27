@@ -3750,15 +3750,34 @@ olha();
       Array.prototype.forEach.call(tFichas.querySelectorAll('.fav-ficha.fav-usada'),function(a){
         var id=a.getAttribute('data-id'), x=a.querySelector('.fav-faixa'); if(!x) return;
         var us=usosDaFicha(id), n=us.filter(planoDoUso).length, t=x.querySelector('.fx-plano');
-        if(!t){ t=document.createElement('small'); t.className='fx-plano'; t.style.cssText='display:block;flex-basis:100%;width:100%;font-weight:700'; x.appendChild(t); x.style.flexWrap='wrap'; }
-        t.textContent=us.length+(us.length>1?' datas no calendário':' data no calendário')+(n?' · '+n+(n>1?' planos prontos':' plano pronto'):'');
-        x.setAttribute('aria-label',t.textContent+'. Toque para ver');
+        if(!t){ t=document.createElement('small'); t.className='fx-plano'; t.style.cssText='display:block;font-weight:700'; x.appendChild(t); }
+        t.textContent=n===us.length?'Plano pronto':n?n+' de '+us.length+' prontos':'Falta plano';
+        x.setAttribute('aria-label',t.textContent+'. Toque para ver no calendário');
       });
     }
     function relePlanos(){ mcLePlanos(); }
     new MutationObserver(function(){ if(painel.classList.contains('aberto')) relePlanos(); }).observe(painel,{attributes:true,attributeFilter:['class']});
     new MutationObserver(atualizaFaixas).observe(tFichas,{childList:true});
     window.addEventListener('pageshow',relePlanos);
+    /* pisca o "Gerar plano" daquela aula. É uma regra de estilo, então continua valendo se o calendário se redesenhar */
+    function piscaGerar(id,bl){
+      var velho=document.getElementById('cp-pisca'); if(velho) velho.remove();
+      var sel='#fav [data-mc="gerar"][data-b="'+bl+'"][data-id="'+String(id).replace(/["\\]/g,'\\$&')+'"]';
+      var st=document.createElement('style'); st.id='cp-pisca';
+      st.textContent='@keyframes cpPisca{0%,100%{box-shadow:0 0 0 0 rgba(246,106,27,0)}50%{background:#f66a1b;color:#fff;box-shadow:0 0 0 7px rgba(246,106,27,.4)}}'+sel+'{animation:cpPisca 1s ease-in-out infinite}';
+      document.head.appendChild(st);
+      setTimeout(function(){ var b=document.querySelector(sel); if(b) b.scrollIntoView({block:'center',behavior:'smooth'}); },500);
+      setTimeout(function(){ st.remove(); },12000);
+    }
+    /* abre o calendário na próxima data desta atividade (de preferência uma ainda sem plano) */
+    function verNoCalendario(id){
+      var us=usosDaFicha(id), hoje=new Date(); hoje.setHours(0,0,0,0);
+      var prox=us.filter(function(x){ return x.data>=hoje; });
+      var u=prox.filter(function(x){ return !planoDoUso(x); })[0]||prox[0]||us[us.length-1];
+      trocaModo('calendario');
+      segunda=u.seg; diaSel=u.dia; mcPeriodo='todo'; mcDobra.m=mcDobra.t=false; telaCal='sem'; desenhaCal();
+      piscaGerar(u.id,u.bl);
+    }
     function htmlUsos(f){
       var usada=usosDaFicha(f.id).length>0;
       return usada
@@ -5182,6 +5201,7 @@ olha();
       if(a.indexOf('uso-')!==0) return;
       var id=ficha.getAttribute('data-id');
       if(a==='uso-abrir'){
+        if(b&&b.classList.contains('fav-faixa')&&usosDaFicha(id).length){ verNoCalendario(id); return; }
         if(usosDaFicha(id).length) abrePasso(id); else abreJanU(id);
         return;
       }
