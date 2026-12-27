@@ -1400,6 +1400,37 @@ window.addEventListener("message",ev=>{ const d=ev.data; if(d && d.tipo==="plane
   mostra(1);
 })();
 
+/* ---------- cada turma tem o SEU momento da rotina ----------
+   A arrumação é guardada por turma + letra + turno. Turma que ainda não tem a sua começa no padrão,
+   nunca com a arrumação da turma anterior. */
+let chaveRotina=null;
+(function(){
+  const CAIXA="colabora-rotina-turma";
+  const le=()=>{ try{ return JSON.parse(localStorage.getItem(CAIXA)||"{}")||{}; }catch(e){ return {}; } };
+  const chave=()=>{ const t=turmaAtual(); return t?[t[0],$("letras").value.trim(),$("turno").value.trim()].join("|"):""; };
+  function aplica(){
+    const k=chave(); if(!k||k===chaveRotina) return;
+    const trocouDeTurma=chaveRotina!==null; chaveRotina=k;
+    const s=le()[k]||{};
+    if(modoSaida==="aula"){
+      if(trocouDeTurma||s.aula){ aulaRemovidos=new Set((s.aula&&s.aula.removidos)||[]); aulaSlot=s.aula?s.aula.slot:-1; desenhaAulaRotina(); }
+    }else if(trocouDeTurma||s.diario){
+      novaRotina();
+      if(s.diario) rotina=s.diario.map(id=>rotina.find(r=>r.id===id)).filter(Boolean);
+      desenhaRotina();
+    }
+  }
+  function guarda(){
+    const k=chave(); if(!k) return;
+    const tudo=le(), s=tudo[k]||{};
+    if(modoSaida==="aula") s.aula={slot:aulaSlot,removidos:[...aulaRemovidos]};
+    else s.diario=rotina.map(r=>r.id);
+    tudo[k]=s; try{ localStorage.setItem(CAIXA,JSON.stringify(tudo)); }catch(e){}
+  }
+  const escolhe0=escolheTurma; escolheTurma=function(i){ chaveRotina=null; escolhe0(i); };
+  const mostra0=mostra; mostra=function(n){ mostra0(n); if(n===2) aplica(); if(n===3) guarda(); };
+})();
+
 /* ---------- o dia vindo do calendário do index (localStorage "colabora-plano-do-dia") ----------
    v56: o pacote é lido UMA vez e logo apagado do aparelho. Assim, sair do gerador e voltar pelo menu abre ele LIMPO.
    Só quando o professor aperta "enviar para o gerador" nos Favoritos é que um pacote novo aparece (e o antigo some).
@@ -1449,31 +1480,32 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.c
   if(!p || !Array.isArray(p.blocos)) return;
   const base=t=>{ const m=String(t).trim().match(/^(.*\d)\s*[A-Za-z]?$/); return m?m[1].trim():String(t).trim(); };
   const grupos=new Map();
-  p.blocos.forEach(b=>{
+  p.blocos.forEach((b,bi)=>{
     (b.turmas||[]).forEach(t=>{
-      const k=base(t); if(!TURMAS.some(x=>x[0]===k)) return;
-      let gr=grupos.get(k); if(!gr){ gr={aulas:[],ativ:[],letras:[]}; grupos.set(k,gr); }
+      const tb=base(t); if(!TURMAS.some(x=>x[0]===tb)) return;
+      const k=bi+"|"+tb;
+      let gr=grupos.get(k); if(!gr){ gr={turma:tb,ordem:bi,horario:b.horario||"",aulas:[],ativ:[],letras:[]}; grupos.set(k,gr); }
       const au=(b.aulas||"")+(b.horario?" ("+b.horario+")":""); if(au && !gr.aulas.includes(au)) gr.aulas.push(au);
       (b.atividades||[]).forEach(a=>{
         if(a && a.nome && !gr.ativ.includes(a.nome)){ gr.ativ.push(a.nome); if(!FICHAS_DIA.has(a.nome)) FICHAS_DIA.set(a.nome,a); }
       });
-      if(t!==k && !gr.letras.includes(t)) gr.letras.push(t);
+      if(t!==tb && !gr.letras.includes(t)) gr.letras.push(t);
     });
   });
   if(!grupos.size) return;
-  const ordem=TURMAS.map(x=>x[0]).filter(k=>grupos.has(k));
+  const ordem=[...grupos.keys()];
   let dataTxt="";
   if(p.data){
     const m=String(p.data).match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if(m){ $("data").value=p.data; dataTxt=(p.diaDaSemana?p.diaDaSemana+", ":"")+m[3]+"/"+m[2]; }
   }
   const card=document.createElement("div"); card.className="dia-card"; card.id="diaCard";
-  card.innerHTML="<h2>Seu dia"+(dataTxt?" · "+esc(dataTxt):"")+"</h2><p class=\"dia-sub\">Trouxemos as aulas do calendário. Toque numa turma para planejar.</p><div class=\"dia-lista\">"+
+  card.innerHTML="<h2>Seu dia"+(dataTxt?" · "+esc(dataTxt):"")+"</h2><p class=\"dia-sub\">Trouxemos as aulas do calendário, uma de cada vez. Toque numa aula para planejar.</p><div class=\"dia-lista\">"+
     ordem.map(k=>{ const gr=grupos.get(k); gr.ids=gr.ativ.map(n=>(FICHAS_DIA.get(n)||{}).id);
       const bt=(a,txt,cls)=>"<button type=\"button\""+(cls?" class=\""+cls+"\"":"")+" data-k=\""+attr(k)+"\" data-a=\""+a+"\">"+txt+"</button>";
-      const cab="<b>"+esc(k)+(gr.letras.length?" · "+esc(gr.letras.map(l=>l.slice(k.length)).join(" e ")):"")+"</b><small>"+esc(gr.aulas.join(" · "))+"</small>";
+      const tb=gr.turma, cab="<b>"+esc(tb)+(gr.letras.length?" · "+esc(gr.letras.map(l=>l.slice(tb.length).trim()).join(" e ")):"")+"</b><small>"+esc(gr.aulas.join(" · "))+"</small>";
       if(gr.ativ.length<2) return "<div class=\"dia-item\"><div class=\"dia-txt\">"+cab+(gr.ativ.length?"<small>"+esc(gr.ativ[0])+"</small>":"")+"</div>"+bt(0,"Planejar")+"</div>";
-      return "<p class=\"dia-sub\"><b>Vieram "+gr.ativ.length+" atividades juntas para "+esc(k)+".</b> Quer separar, apagar alguma ou manter juntas?</p>"+gr.ativ.map((n,i)=>"<div class=\"dia-item\"><div class=\"dia-txt\">"+cab+"<small>"+esc(n)+"</small></div>"+bt(i,"Separar")+bt(i,"Apagar","dia-apaga")+"</div>").join("")+bt(-1,"Manter juntas em um só plano","dia-junta");
+      return "<p class=\"dia-sub\"><b>Esta aula de "+esc(tb)+" tem "+gr.ativ.length+" atividades.</b> Quer planejar só uma, apagar alguma ou juntar no mesmo plano?</p>"+gr.ativ.map((n,i)=>"<div class=\"dia-item\"><div class=\"dia-txt\">"+cab+"<small>"+esc(n)+"</small></div>"+bt(i,"Só esta")+bt(i,"Apagar","dia-apaga")+"</div>").join("")+bt(-1,"Juntar em um só plano","dia-junta");
     }).join("")+"</div>";
   const v1=$("v1"); v1.insertBefore(card, v1.querySelector(".cartao"));
   card.addEventListener("click",e=>{
@@ -1484,7 +1516,7 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.c
       if(!confirm("Apagar \""+n+"\" deste dia? Ela também sai do calendário.")) return;
       try{
         const fila=JSON.parse(localStorage.getItem("colabora-tirar-do-dia")||"[]");
-        fila.push({data:p.data,turma:k,id:gr.ids[a]});
+        fila.push({data:p.data,turma:gr.turma,id:gr.ids[a],horario:gr.horario});
         localStorage.setItem("colabora-tirar-do-dia",JSON.stringify(fila));
       }catch(x){ alert("Não consegui apagar agora."); return; }
       gr.ativ[a]=null; b.closest(".dia-item").remove();
@@ -1493,6 +1525,11 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.c
     }
     const escolhidas=(a<0?gr.ativ:gr.ativ.slice(a,a+1)).filter(Boolean);
     const fichas=escolhidas.map(n=>FICHAS_DIA.get(n)).filter(Boolean);
+    ["nome","desc","materiais","seqN","seqT"].forEach(id=>{ const el=$(id); if(el) el.value=""; });
+    const fv=document.getElementById("fotoFicha"); if(fv) fv.remove();
+    Object.assign(FICHA_PACOTE,{ativa:false,tempo:"",local:"",espaco:"",como:"",unidade:"",campo:"",editando:false});
+    $("seqInfo").hidden=true; $("vem").hidden=true; atualizaResumoFicha();
+    const hora=parseInt(gr.horario); $("turno").value=hora?(hora<12?"Manhã":"Tarde"):"";
     receberDados({
       nome: escolhidas.join(" + "),
       descricao: fichas.map(f=>f.descricaoCompleta||f.descricao||"").filter(Boolean).join("\n\n"),
@@ -1500,11 +1537,11 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.closest&&e.target.c
       tempo: fichas.map(f=>f.tempo).filter(Boolean).join(" + "),
       local: (fichas.find(f=>f.local)||{}).local||"",
       espaco: (fichas.find(f=>f.espaco)||{}).espaco||"",
-      turmas:[k],
+      turmas:[gr.turma],
       encontro: fichas.length===1?(fichas[0].seqN||""):"",
       fichas: fichas
     });
-    $("letras").value=gr.letras.map(l=>l.slice(k.length).trim()).filter(Boolean).sort().join(", "); pintaMarcas();
+    $("letras").value=gr.letras.map(l=>l.slice(gr.turma.length).trim()).filter(Boolean).sort().join(", "); pintaMarcas(); chaveRotina=null;
     const alvo=v1.querySelector(".cartao"); if(alvo) alvo.scrollIntoView({behavior:"smooth",block:"start"});
   });
   atualizaBarraLimpar();
