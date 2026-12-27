@@ -3746,18 +3746,8 @@ olha();
       var f=achar(u.id), rot=rotinaDaSemana(u.seg)[u.dia]||[];
       return f?mcAcha(iso(u.data),f.nome,turmasDoBloco(rot[u.bl])):null;
     }
-    function atualizaFaixas(){
-      Array.prototype.forEach.call(tFichas.querySelectorAll('.fav-ficha.fav-usada'),function(a){
-        var id=a.getAttribute('data-id'), x=a.querySelector('.fav-faixa'); if(!x) return;
-        var us=usosDaFicha(id), n=us.filter(planoDoUso).length, t=x.querySelector('.fx-plano');
-        if(!t){ t=document.createElement('small'); t.className='fx-plano'; t.style.cssText='display:block;font-weight:700'; x.appendChild(t); }
-        t.textContent=n===us.length?'Plano pronto':n?n+' de '+us.length+' prontos':'Falta plano';
-        x.setAttribute('aria-label',t.textContent+'. Toque para ver no calendário');
-      });
-    }
     function relePlanos(){ mcLePlanos(); }
     new MutationObserver(function(){ if(painel.classList.contains('aberto')) relePlanos(); }).observe(painel,{attributes:true,attributeFilter:['class']});
-    new MutationObserver(atualizaFaixas).observe(tFichas,{childList:true});
     window.addEventListener('pageshow',relePlanos);
     /* pisca o "Gerar plano" daquela aula. É uma regra de estilo, então continua valendo se o calendário se redesenhar */
     function piscaGerar(id,bl){
@@ -3774,6 +3764,9 @@ olha();
       var us=usosDaFicha(id), hoje=new Date(); hoje.setHours(0,0,0,0);
       var prox=us.filter(function(x){ return x.data>=hoje; });
       var u=prox.filter(function(x){ return !planoDoUso(x); })[0]||prox[0]||us[us.length-1];
+      irAoUso(u);
+    }
+    function irAoUso(u){
       trocaModo('calendario');
       segunda=u.seg; diaSel=u.dia; mcPeriodo='todo'; mcDobra.m=mcDobra.t=false; telaCal='sem'; desenhaCal();
       piscaGerar(u.id,u.bl);
@@ -3781,7 +3774,7 @@ olha();
     function htmlUsos(f){
       var usada=usosDaFicha(f.id).length>0;
       return usada
-        ? '<button type="button" class="fav-faixa" data-acao="uso-abrir" aria-label="Já usada. Toque para criar o plano de aula ou agendar de novo"><svg class="vz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>Já usada</button>'
+        ? '<button type="button" class="fav-faixa" data-acao="uso-abrir" aria-label="Já usada. Ver no calendário"><svg class="vz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>Ver no calendário</button>'
         : '<button type="button" class="fav-faixa" data-acao="uso-abrir" aria-label="Vou usar na minha aula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Vou usar na minha aula</button>';
     }
     function htmlAbaUso(f){
@@ -4535,7 +4528,7 @@ olha();
         rq.onupgradeneeded=function(){ rq.result.createObjectStore('planos',{keyPath:'id'}); };
         rq.onsuccess=function(){ var db=rq.result, g=db.transaction('planos').objectStore('planos').getAll();
           g.onsuccess=function(){ var eu=''; try{ eu=JSON.parse(localStorage.getItem('cp_uid'))||''; }catch(e){}
-            mcPlanos=g.result.filter(function(p){ return !p.uid||p.uid===eu; }); db.close(); if(telaCal==='hoje'&&modo==='calendario') desenhaHoje(); atualizaFaixas(); if(passoU&&!passoU.hidden) pintaPasso(); }; };
+            mcPlanos=g.result.filter(function(p){ return !p.uid||p.uid===eu; }); db.close(); if(telaCal==='hoje'&&modo==='calendario') desenhaHoje(); if(passoU&&!passoU.hidden) pintaPasso(); }; };
       }catch(e){}
     }
     function desenhaHoje(){
@@ -5123,7 +5116,7 @@ olha();
           if(e.target===passoU){ fechaPasso(); return; }
           var x=e.target.closest('button[data-p]'); if(!x) return; var a=x.getAttribute('data-p');
           if(a==='fechar'){ fechaPasso(); return; }
-          if(a==='ver'){ passoIx=+x.getAttribute('data-i'); pintaPasso(); return; }
+          if(a==='ver'){ var uv=usosDaFicha(passoId)[+x.getAttribute('data-i')]; if(uv){ fechaPasso(); irAoUso(uv); } return; }
           if(a==='tirar'){
             var k=x.getAttribute('data-k'), eid=x.getAttribute('data-id')||passoId, l=estado.agenda[k]||[], ix=l.indexOf(eid);
             if(ix>-1) l.splice(ix,1); if(!l.length) delete estado.agenda[k];
