@@ -909,6 +909,11 @@ function montaPlano(){
 
 /* ---------- revisão por IA: deixa o planejamento "casadinho" depois que o professor mexe no texto ---------- */
 let backupPlano = null;
+function registraIA(itens){
+  const el=document.getElementById("doc").firstElementChild; if(!el||!itens.length) return;
+  let l=[]; try{ l=JSON.parse(el.getAttribute("data-reg-ia")||"[]"); }catch(e){}
+  el.setAttribute("data-reg-ia",JSON.stringify(l.concat(itens)));
+}
 
 /* lê a tabela como está agora, linha por linha (inclui o que o professor digitou) */
 function lerTabela(){
@@ -1025,6 +1030,7 @@ $("revBtn").onclick = async ()=>{
    if(a.incTexto){ tds[0].textContent=a.incTexto; tds[0].classList.add("mudou"); }
    if(a.objTexto){ tds[1].innerHTML=esc(a.objTexto).replace(/\n+/g,"<br><br>"); tds[1].classList.add("mudou"); }
   });
+  registraIA(aplicar.map(a=>({t:TEMPOS[rotina[a.idx].id].nome, m:a.motivo||"ajustado para combinar"})));
   const itens = aplicar.map(a=>"<li><b style='display:inline;font-size:inherit'>"+esc(TEMPOS[rotina[a.idx].id].nome)+":</b> "+esc(a.motivo||"ajustado para combinar")+"</li>").join("");
   caixaRev('<b>Pronto, ajustei '+aplicar.length+(aplicar.length===1?" tempo":" tempos")+'</b>'+esc(res.resumo||"")+'<ul>'+itens+'</ul><p style="margin-top:8px;font-weight:500">As partes ajustadas estão em roxo claro. Confira e edite o que quiser.</p>'+txtPagina()+'<div class="fx"><button class="ok" type="button" id="revManter">Manter</button><button class="nao" type="button" id="revDesfaz">Desfazer</button></div>');
   $("revManter").onclick=()=>{ document.querySelectorAll("#doc td.mudou").forEach(td=>td.classList.remove("mudou")); backupPlano=null; fechaRev(); };
@@ -1113,6 +1119,7 @@ ${lista}`;
       td[1].innerHTML=esc(a.texto).replace(/\n+/g,"<br>");
       td[1].classList.add("mudou");
     });
+    registraIA(aplicar.map(a=>({t:linhas[a.idx].rot.split("(")[0].trim(), m:a.motivo||"encurtado"})));
     const itens=aplicar.map(a=>"<li><b style='display:inline;font-size:inherit'>"+esc(linhas[a.idx].rot.split("(")[0].trim())+":</b> "+esc(a.motivo||"encurtado")+"</li>").join("");
     caixaRev('<b>Pronto, compactei '+aplicar.length+(aplicar.length===1?" parte":" partes")+'</b>'+esc(res.resumo||"")+'<ul>'+itens+'</ul><p style="margin-top:8px;font-weight:500">As partes encurtadas estão em roxo claro. Confira e edite o que quiser. A descrição da atividade não foi mexida.</p>'+txtPagina()+'<div class="fx"><button class="ok" type="button" id="revManter">Manter</button><button class="nao" type="button" id="revDesfaz">Desfazer</button></div>');
     $("revManter").onclick=()=>{ document.querySelectorAll("#doc td.mudou").forEach(td=>td.classList.remove("mudou")); backupPlano=null; fechaRev(); };
@@ -1864,6 +1871,7 @@ window.__revisaAula=async function(){
       else if(m&&m.texto) h=PA_LI(m.texto.split(/\n+/).filter(Boolean).map(esc));
       if(h){ b.innerHTML=h; n++; }
     });
+    if(n) registraIA([{t:"Plano de aula", m:res.resumo||("A IA revisou "+n+(n>1?" partes":" parte"))}]);
     setTimeout(paPagina,60);
     const ref=document.querySelector("#doc [data-ref]");
     if(ref){ const c=(document.querySelector('#doc [data-ia="obj"]').innerText.match(/EI\d\d[A-Z]{2}\d\d/g)||[]); ref.textContent=c.join(", "); }
