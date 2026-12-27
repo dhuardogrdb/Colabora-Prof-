@@ -5011,31 +5011,26 @@ olha();
     (function(){
       var dica=document.getElementById('fav-dica'), ok=document.getElementById('fav-dica-x');
       if(!dica) return;
-      var VISTO='colaboraProf.avisoFavoritos.v3', visto=false, mostrando=false;
-      var PAUSA=30*60*1000;   /* meia hora fora do site para o aviso voltar */
-      function venceu(){ try{ return Date.now()-(+localStorage.getItem(VISTO)||0)>=PAUSA; }catch(x){ return true; } }
-      function marca(){ try{ localStorage.setItem(VISTO,String(Date.now())); }catch(x){} }
-      visto=!venceu();
-      window.addEventListener('pagehide',function(){ if(visto) marca(); });
-      document.addEventListener('visibilitychange',function(){
-        if(document.visibilityState==='hidden'){ if(visto) marca(); }
-        else if(visto&&venceu()){ visto=false; atualiza(); }
-      });
+      var VISTO='colaboraProf.avisoFavoritos.v1', visto=false, mostrando=false;
+      try{ visto=localStorage.getItem(VISTO)==='1'; }catch(x){}
       /* o botão laranja da primeira ficha ainda não agendada salta junto com o aviso */
       function salto(){
         var antes=tFichas.querySelectorAll('.fav-faixa.fd-salta'); for(var i=0;i<antes.length;i++) antes[i].classList.remove('fd-salta');
         var alvo=mostrando&&tFichas.querySelector('.fav-ficha:not(.fav-usada) .fav-faixa');
         if(alvo) alvo.classList.add('fd-salta');
       }
+      var fechou=false;   /* fechado nesta visita aos Favoritos */
+      /* professor novo: ainda não levou nenhuma atividade ao calendário nem tem plano de aula */
+      function novato(){ return !Object.keys(estado.agenda||{}).some(function(k){ return (estado.agenda[k]||[]).length; })&&!mcPlanos.length; }
       function encerra(){
-        visto=true; mostrando=false; dica.hidden=true; tFichas.style.paddingBottom=''; salto();
-        marca();
+        visto=true; fechou=true; mostrando=false; dica.hidden=true; tFichas.style.paddingBottom=''; salto();
+        try{ localStorage.setItem(VISTO,'1'); }catch(x){}
       }
       function atualiza(){
         var aberto=painel.classList.contains('aberto');
         var emFichas=(document.getElementById('fav-seletor').getAttribute('data-modo')!=='calendario');
-                if(mostrando&&!aberto){ encerra(); return; }
-        mostrando=!visto&&aberto&&emFichas;
+        if(!aberto){ if(mostrando) encerra(); fechou=false; return; }
+        mostrando=!fechou&&emFichas&&(!visto||novato());
         dica.hidden=!mostrando;
         tFichas.style.paddingBottom=mostrando?(dica.offsetHeight+40)+'px':'';
         salto();
