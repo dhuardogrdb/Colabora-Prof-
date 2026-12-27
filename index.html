@@ -4396,6 +4396,19 @@ olha();
     function mcTxt(t){ return String(t||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
     function mcNorm(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
     function mcAcha(data,nome,ts){ for(var i=0;i<mcPlanos.length;i++){ var p=mcPlanos[i]; if(p.data===data&&mcNorm(p.titulo).indexOf(mcNorm(nome))>-1&&(!ts||!ts.length||(p.turma&&colaboraTurmasBatem(p.turma,ts)))) return p; } return null; }
+    /* mostra o plano já salvo, só para ver (e imprimir) */
+    function mcVePlano(p){
+      var v=document.createElement('div'); v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','Plano de aula');
+      v.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#fff';
+      var bt='min-height:44px;padding:0 16px;border:1.5px solid #2a9d98;border-radius:22px;background:#fff;color:#0a5a5c;font-weight:800';
+      v.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;background:#e8f7f2"><button type="button" style="'+bt+'">‹ Voltar</button><button type="button" style="'+bt+'">Imprimir</button></div><iframe title="Plano de aula" style="flex:1;width:100%;border:0"></iframe>';
+      var f=v.querySelector('iframe'), b=v.querySelectorAll('button');
+      f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+(p.css||'')+'\n@page{size:A4 '+(p.aula?'portrait;margin:0':'landscape;margin:10mm')+'}</style></head><body class="'+(p.aula?'modo-aula':'')+'"><div class="app"><section id="v3"><div class="folha"><div class="sheet">'+String(p.html||'').replace(/ contenteditable(="[^"]*")?/g,'')+'</div></div></section></div></body></html>';
+      f.onload=function(){ var d=f.contentDocument, w=d.documentElement.scrollWidth; if(w>f.clientWidth) d.body.style.zoom=f.clientWidth/w; };
+      b[0].onclick=function(){ v.remove(); };
+      b[1].onclick=function(){ var z=f.contentDocument.body.style.zoom; f.contentDocument.body.style.zoom=''; f.contentWindow.focus(); f.contentWindow.print(); f.contentDocument.body.style.zoom=z; };
+      document.body.appendChild(v);
+    }
     function mcImprimeDia(btn){
       var l=mcDoDia.slice(); if(!l.length) return;
       var dd=diaDaSemana(segunda,diaSel), nome='Planos '+iso(dd).split('-').reverse().join('-');
@@ -4473,7 +4486,7 @@ olha();
           }
           lista.forEach(function(id){
             var tsF=turmasDoBloco(rot[b]), ok=mcSalvo(data,achar(id).nome,tsF); total++; if(ok){ var pl1=mcAcha(data,achar(id).nome,tsF); if(pl1&&mcDoDia.indexOf(pl1)<0) mcDoDia.push(pl1); }
-            h+='<div class="mc-ficha toca'+(ok?' feito':' falta')+'" data-mc="abre" data-b="'+b+'">'+mcFoto(id)+'<div class="mc-meio"><b>'+mcTxt(achar(id).nome)+'</b><small>'+mcTxt(turma||'Sem turma')+' · '+HORAS_BL[b]+'</small></div>'
+            h+='<div class="mc-ficha toca'+(ok?' feito':' falta')+'" data-mc="'+(ok?'ver':'abre')+'" data-id="'+mcTxt(id)+'" data-b="'+b+'">'+mcFoto(id)+'<div class="mc-meio"><b>'+mcTxt(achar(id).nome)+'</b><small>'+mcTxt(turma||'Sem turma')+' · '+HORAS_BL[b]+'</small></div>'
               +(ok?'<span class="mc-salvo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Salvo</span>'
                   :'<button type="button" class="mc-bt" data-mc="gerar" data-b="'+b+'" data-id="'+mcTxt(id)+'">Gerar plano</button>')+mais+'</div>';
           });
@@ -4575,6 +4588,10 @@ olha();
       else if(a==='periodo') mcPeriodo=x.getAttribute('data-p');
       else if(a==='dobra') mcDobra[x.getAttribute('data-p')]=!mcDobra[x.getAttribute('data-p')];
       else if(a==='abre'){ mcAbre(+x.getAttribute('data-b')); return; }
+      else if(a==='ver'){
+        var pv=mcAcha(iso(diaDaSemana(segunda,diaSel)),achar(x.getAttribute('data-id')).nome,turmasDoBloco(rotinaDaSemana(segunda)[diaSel][+x.getAttribute('data-b')]));
+        if(pv) mcVePlano(pv);
+      }
       else if(a==='opcoes'){ var q=diaSel+'-'+x.getAttribute('data-b'); mcOp=mcOp===q?'':q; }
       else if(a==='limpa'){
         var lb=+x.getAttribute('data-b'), lk=chaveBloco(segunda,diaSel,lb);
@@ -9766,5 +9783,19 @@ button.mc-add{background:#d3f1ea!important;color:#0f8b8d;font:800 1.9rem/1 sans-
   window.addEventListener('resize',mexeu);
   confere();
 })();
+</script>
+<style>.mc-foto:has(img),.fv-img:has(img){cursor:zoom-in;pointer-events:auto!important}</style>
+<script>
+/* toque na foto da atividade: abre ampliada, com X no canto superior direito */
+window.addEventListener('click',function(e){
+  var c=e.target.closest&&e.target.closest('.mc-foto,.fv-img'), img=c&&c.querySelector('img'); if(!img) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var v=document.createElement('div'); v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','Foto ampliada');
+  v.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(6,45,48,.8)';
+  v.innerHTML='<div style="position:relative;width:100%;max-width:520px;padding:10px;border-radius:22px;background:#fff"><img alt="Foto da atividade" referrerpolicy="no-referrer" style="display:block;width:100%;max-height:75vh;object-fit:contain;border-radius:14px"><button type="button" aria-label="Fechar" style="position:absolute;top:-14px;right:-8px;width:44px;height:44px;border:2px solid #9fdcd5;border-radius:50%;background:#fff;color:#0a5a5c;font:700 1.1rem sans-serif">✕</button></div>';
+  v.querySelector('img').src=img.src;
+  v.addEventListener('click',function(ev){ ev.stopPropagation(); if(ev.target===v||ev.target.closest('button')) v.remove(); });
+  document.body.appendChild(v);
+},true);
 </script>
 </body></html>
