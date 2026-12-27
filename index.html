@@ -4499,35 +4499,24 @@ olha();
     function mcNorm(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
     function mcAcha(data,nome,ts){ for(var i=0;i<mcPlanos.length;i++){ var p=mcPlanos[i]; if(p.data===data&&mcNorm(p.titulo).indexOf(mcNorm(nome))>-1&&(!ts||!ts.length||(p.turma&&colaboraTurmasBatem(p.turma,ts)))) return p; } return null; }
     /* mostra o plano já salvo, só para ver (e imprimir) */
-    function mcVePlano(p){
-      var v=document.createElement('div'); v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','Plano de aula');
-      v.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#fff';
-      var bt='min-height:44px;padding:0 16px;border:1.5px solid #2a9d98;border-radius:22px;background:#fff;color:#0a5a5c;font-weight:800';
-      v.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;background:#e8f7f2"><button type="button" style="'+bt+'">‹ Voltar</button><button type="button" style="'+bt+'">Imprimir</button></div><iframe title="Plano de aula" style="flex:1;width:100%;border:0"></iframe>';
-      var f=v.querySelector('iframe'), b=v.querySelectorAll('button');
-      f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+(p.css||'')+'\n@page{size:A4 '+(p.aula?'portrait;margin:0':'landscape;margin:10mm')+'}</style></head><body class="'+(p.aula?'modo-aula':'')+'"><div class="app"><section id="v3"><div class="folha"><div class="sheet">'+String(p.html||'').replace(/ contenteditable(="[^"]*")?/g,'')+'</div></div></section></div></body></html>';
-      f.onload=function(){ var d=f.contentDocument, w=d.documentElement.scrollWidth; if(w>f.clientWidth) d.body.style.zoom=f.clientWidth/w; };
-      /* o voltar do aparelho fecha só o plano e deixa o calendário aberto */
-      history.pushState({cpPlano:1},'');
-      function some(){ v.remove(); window.removeEventListener('popstate',some); }
-      window.addEventListener('popstate',some);
-      b[0].onclick=function(){ history.back(); };
-      b[1].onclick=function(){ var z=f.contentDocument.body.style.zoom; f.contentDocument.body.style.zoom=''; f.contentWindow.focus(); f.contentWindow.print(); f.contentDocument.body.style.zoom=z; };
-      document.body.appendChild(v);
-    }
-    function mcImprimeDia(btn){
-      var l=mcDoDia.slice(); if(!l.length) return;
-      var dd=diaDaSemana(segunda,diaSel), nome='Planos '+iso(dd).split('-').reverse().join('-');
-      var aula=l.some(function(p){ return p.aula; });
-      var paginas=l.map(function(p,i){ return '<div class="folha"'+(i?' style="break-before:page"':'')+'><div class="sheet">'+String(p.html||'').replace(/ contenteditable(="[^"]*")?/g,'')+'</div></div>'; }).join('');
-      var doc='<!doctype html><html><head><meta charset="utf-8"><title>'+nome+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+(l[0].css||'')+'\n@page{size:A4 '+(aula?'portrait;margin:0':'landscape;margin:10mm')+'}</style></head><body class="'+(aula?'modo-aula':'')+'"><div class="app"><section id="v3">'+paginas+'</section></div></body></html>';
-      var f=document.createElement('iframe'); f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    /* O calendário usa o MESMO leitor de "Meus planos": mesma tela, mesmo botão e mesma janelinha de PDF/imprimir */
+    function mcAbreLeitor(lista,pergunta){
+      if(document.getElementById('cp-leitor')) return;
+      var f=document.createElement('iframe'); f.id='cp-leitor'; f.title='Plano de aula';
+      f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#fff';
       f.onload=function(){
-        var w=f.contentWindow, antes=document.title; document.title=nome;
-        setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} setTimeout(function(){ document.title=antes; f.remove(); if(btn) btn.disabled=false; },1500); },400);
+        var w=f.contentWindow, d=f.contentDocument, leitor=d.getElementById('leitor');
+        w.abre(lista);
+        new MutationObserver(function(){ if(leitor.hidden) f.remove(); }).observe(leitor,{attributes:true,attributeFilter:['hidden']});
+        if(pergunta) d.getElementById('imprime').click();
       };
-      if(btn) btn.disabled=true;
-      f.srcdoc=doc; document.body.appendChild(f);
+      f.srcdoc=document.getElementById('planos-html').textContent.replace(/<\/sc~ript/g,'<\/script').replace(/<!~--/g,'<!--');
+      document.body.appendChild(f);
+    }
+    function mcVePlano(p){ mcAbreLeitor([p]); }
+    function mcImprimeDia(){
+      if(!mcDoDia.length) return;
+      mcAbreLeitor(mcDoDia.filter(function(p){ return !!p.aula===!!mcDoDia[0].aula; }),true);
     }
     function mcSalvo(data,nome,ts){ return !!mcAcha(data,nome,ts); }
     function colaboraTurmasBatem(plano,ts){
