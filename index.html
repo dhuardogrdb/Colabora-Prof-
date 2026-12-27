@@ -2674,13 +2674,32 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 .dica{position:fixed;left:14px;right:14px;bottom:8px;max-width:692px;margin:0 auto;z-index:3;box-shadow:0 4px 16px rgba(10,60,62,.22)}
 .dica{background:#bfe9e5;border-color:#9fdcd5}.dica button{background:#fff;color:#0a5a5c}
 .vTopo{background:#bfe9e5;color:#063b40}.vTopo p{color:#0a5a5c}#vFecha{background:#fff;color:#0a5a5c}
+/* tela vazia: a pasta procurando os planejamentos */
+.nada{margin:8px 0 70px;padding:18px 18px 24px;background:rgba(255,255,255,.94);border-radius:26px;box-shadow:0 12px 26px -14px rgba(15,100,102,.45);text-align:center;color:#5a4a36;font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif}
+.nada svg{display:block;width:min(230px,80%);margin:0 auto 8px}
+.nada b{display:block;font-size:1.18rem;line-height:1.25;color:#063b40;text-wrap:balance}
+.nada span{display:block;margin-top:6px;font:600 .95rem/1.4 Fredoka,system-ui,sans-serif;text-wrap:balance}
+.nada g,.nada path{transform-box:fill-box;transform-origin:center}
+.nPasta{animation:nBoia 4s ease-in-out infinite}
+.nSombra{transform-box:fill-box;transform-origin:center;animation:nSombra 4s ease-in-out infinite}
+.nFolha{animation:nEspia 4s ease-in-out infinite}
+.nLupa{animation:nProcura 6s ease-in-out infinite}
+.nOlhos{animation:nPisca 4s infinite}
+.nada .nBrilho{animation:nBrilho 2.4s ease-in-out infinite}
+.nada .nBrilho+.nBrilho{animation-delay:.8s}.nada .nBrilho+.nBrilho+.nBrilho{animation-delay:1.6s}
+@keyframes nBoia{50%{transform:translateY(-7px)}}
+@keyframes nSombra{50%{transform:scaleX(.86);opacity:.6}}
+@keyframes nEspia{0%,20%,100%{transform:translateY(8px) rotate(-3deg)}55%,75%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes nProcura{0%,100%{transform:translate(0,0) rotate(0)}30%{transform:translate(-84px,-48px) rotate(-14deg)}55%{transform:translate(-46px,-42px) rotate(6deg)}80%{transform:translate(-4px,-30px) rotate(10deg)}}
+@keyframes nPisca{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.1)}}
+@keyframes nBrilho{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.nada *{animation:none!important}}
 </style></head><body><main>
-<div class="topo"><span class="pasta-caixa" aria-hidden="true"><svg class="pasta" viewBox="0 0 120 108"><path class="riscos" d="M16 26L6 14M30 18L27 4M12 40L1 38" stroke="#f4a51c" stroke-width="4" stroke-linecap="round"/><path fill="#ec9512" d="M18 34q0-8 8-8h24q5 0 8 5l3 5h44q9 0 9 9v48q0 8-8 8H26q-8 0-8-8z"/><path fill="#ffbe3c" d="M15 50q0-7 8-7h86q8 0 7 8l-6 45q-1 7-9 7H27q-8 0-9-8z"/><path class="coracao" fill="#fff6dd" d="M65 87C43 73 53 58 65 68c12-10 22 5 0 19z"/></svg></span><div><h1>Meus Planos</h1><p>Seu espaço para organizar e consultar seus planos de aula</p></div></div>
-<div class="resumo"><div><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span><b id="total">0</b>planejamentos salvos</span></div><div><svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Último planejamento<b id="ultimo">–</b></span></div></div>
+<div class="topo"><span class="pasta-caixa" aria-hidden="true"><svg class="pasta" viewBox="12 16.5 108 96"><path fill="#ec9512" d="M18 34q0-8 8-8h24q5 0 8 5l3 5h44q9 0 9 9v48q0 8-8 8H26q-8 0-8-8z"/><path fill="#ffbe3c" d="M15 50q0-7 8-7h86q8 0 7 8l-6 45q-1 7-9 7H27q-8 0-9-8z"/><path class="coracao" fill="#fff6dd" d="M65 87C43 73 53 58 65 68c12-10 22 5 0 19z"/></svg></span><div><h1>Meus Planos</h1><p>Seu espaço para organizar e consultar seus planos de aula</p></div></div>
 <label class="busca"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="busca" type="search" placeholder="Buscar por data, turma ou atividade..." aria-label="Buscar planejamentos"></label>
 <div class="filtros"><button data-f="data" aria-pressed="false"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Por data<small>Consultar por dia</small></button><button data-f="turma" aria-pressed="false"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M6 20c0-8 12-8 12 0"/><circle cx="4.5" cy="10" r="2"/><circle cx="19.5" cy="10" r="2"/><path d="M1.5 18c0-3 2-4 4-4M22.5 18c0-3-2-4-4-4"/></svg>Por turma<small>Ver por grupo</small></button><button data-f="periodo" aria-pressed="false"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V20l-4-2v-5.500z"/></svg>Por período<small>Semana ou mês</small></button><button id="tudo" aria-pressed="true"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Todos os planos<small>Minha biblioteca</small></button></div>
 <div id="opc"></div>
-<div class="cab"><h2 id="titLista">Planejamentos</h2><button id="abreOrdem" aria-label="Ordenar a lista" aria-expanded="false" aria-controls="ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4 9l4-4 4 4M16 5v14M12 15l4 4 4-4"/></svg><span>Ordenar</span></button><div id="ordem" hidden><p>Ordenar por</p><button data-o="recentes" aria-pressed="true"><span>Ordem de geração<small>Do primeiro gerado ao mais novo</small></span></button><button data-o="data" aria-pressed="false"><span>Ordem cronológica<small>Segue o calendário, do mais antigo ao mais novo</small></span></button></div></div>
+<div class="cab"><h2 id="titLista">Planejamentos</h2><button id="abreOrdem" aria-label="Ordenar a lista" aria-expanded="false" aria-controls="ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4 9l4-4 4 4M16 5v14M12 15l4 4 4-4"/></svg><span>Ordenar</span></button><div id="ordem" hidden><p>Ordenar por</p><button data-o="recentes" aria-pressed="true"><span>Últimos salvos<small>O que você salvou por último aparece primeiro</small></span></button><button data-o="data" aria-pressed="false"><span>Data da aula<small>Da data mais recente para a mais antiga</small></span></button></div></div>
 <div id="lista" aria-live="polite"></div>
 <style>.dica[hidden]{display:none!important}.dica button.fecha-barra{position:absolute;top:-10px;right:-6px;width:32px;height:32px;min-height:0;padding:0;display:grid;place-items:center;border:1.5px solid #9fdcd5;border-radius:50%;background:#fff;color:#0a5a5c;font:700 .9rem/1 sans-serif;box-shadow:0 2px 6px rgba(10,60,62,.25);cursor:pointer}</style><div class="dica"><button type="button" class="fecha-barra" aria-label="Fechar aviso" onclick="event.stopPropagation();this.closest('.dica').hidden=true">✕</button><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7h.01"/></svg><p><b>Dica!</b><span id="dicaTxt">Você pode imprimir vários planejamentos de uma só vez, selecionando os que desejar.</span></p><button id="selecionar">Saiba mais</button></div>
 </main>
@@ -2697,7 +2716,9 @@ function el(tag,txt,cls){var e=document.createElement(tag);e.textContent=txt||''
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function br(d){return d?d.split('-').reverse().join('/'):'sem data'}
 function sem(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-function carrega(){bancoPlanos('readonly',function(s){return s.getAll()}).then(function(l){var eu='';try{eu=JSON.parse(localStorage.getItem('cp_uid'))||''}catch(e){}planos=l.filter(function(p){return !p.uid||p.uid===eu}).sort(function(a,b){return b.data.localeCompare(a.data)||b.salvo-a.salvo});desenha()},function(){$('lista').textContent='Não consegui abrir seus planos neste aparelho.'})}
+var DESENHO='<svg viewBox="0 0 220 160" aria-hidden="true"><ellipse class="nSombra" cx="108" cy="146" rx="62" ry="7" fill="#d6ece8"/><g transform="translate(30 48)"><path class="nBrilho" fill="#f4a51c" d="M0-8Q1.5-1.5 8 0Q1.5 1.5 0 8Q-1.5 1.5-8 0Q-1.5-1.5 0-8z"/></g><g transform="translate(186 34)"><path class="nBrilho" fill="#2a9d98" d="M0-8Q1.5-1.5 8 0Q1.5 1.5 0 8Q-1.5 1.5-8 0Q-1.5-1.5 0-8z"/></g><g transform="translate(196 108)"><path class="nBrilho" fill="#f4a51c" d="M0-8Q1.5-1.5 8 0Q1.5 1.5 0 8Q-1.5 1.5-8 0Q-1.5-1.5 0-8z"/></g><g class="nPasta"><path fill="#ec9512" d="M46 52q0-9 9-9h30q6 0 9 5l4 6h56q10 0 10 10v62q0 10-10 10H56q-10 0-10-10z"/><g class="nFolha"><rect x="68" y="30" width="80" height="70" rx="8" fill="#fff" stroke="#b9d9d3" stroke-width="2.5"/><path d="M82 47h50M82 59h38" stroke="#8fc3bd" stroke-width="5" stroke-linecap="round"/></g><path fill="#ffbe3c" d="M41 76q0-8 9-8h116q10 0 9 9l-7 52q-1 8-10 8H59q-9 0-10-8z"/><g class="nOlhos" fill="#5a3d22"><circle cx="90" cy="98" r="5"/><circle cx="126" cy="98" r="5"/></g><path d="M101 115q7-6 14 0" fill="none" stroke="#5a3d22" stroke-width="3.5" stroke-linecap="round"/><g fill="#f7877a" opacity=".55"><circle cx="76" cy="110" r="6"/><circle cx="140" cy="110" r="6"/></g></g><g class="nLupa"><path d="M177 112l19 20" stroke="#0a5a5c" stroke-width="10" stroke-linecap="round"/><circle cx="162" cy="96" r="22" fill="#d9f4f0" fill-opacity=".55" stroke="#0f8b8d" stroke-width="7"/><path d="M150 92q2-9 11-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></svg>';
+function vazio(titulo,texto){var d=el('div','','nada');d.innerHTML=DESENHO;d.append(el('b',titulo),el('span',texto));return d}
+function carrega(){bancoPlanos('readonly',function(s){return s.getAll()}).then(function(l){var eu='';try{eu=JSON.parse(localStorage.getItem('cp_uid'))||''}catch(e){}planos=l.filter(function(p){return !p.uid||p.uid===eu}).sort(function(a,b){return b.data.localeCompare(a.data)||b.salvo-a.salvo});desenha()},function(){$('lista').textContent='';$('lista').appendChild(vazio('Você ainda não tem planejamentos.','Vá nos Favoritos e crie o seu primeiro plano. Ele vai aparecer aqui.'))})}
 function filtrados(){
   var q=sem($('busca').value.trim()),h=new Date(),ini,fim;
   if(valor==='semana'){ini=new Date(h.getFullYear(),h.getMonth(),h.getDate()-h.getDay());fim=new Date(ini.getFullYear(),ini.getMonth(),ini.getDate()+6)}
@@ -2706,9 +2727,32 @@ function filtrados(){
     if(q&&sem([p.titulo,p.turma,br(p.data)].join(' ')).indexOf(q)<0)return false;
     if(!valor)return true;
     if(filtro==='data')return p.data===valor;
-    if(filtro==='turma')return p.turma===valor;
+    if(filtro==='turma'){var ts=lerTurmas(p.turma),v=valor.split('|');if(v[0]==='?')return !ts;return !!ts&&ts.some(function(t){return t.b===v[0]&&(!v[1]||t.l===v[1])})}
     return p.data>=iso(ini)&&p.data<=iso(fim);
   });
+}
+/* lê "Infantil 3 A, B" em turmas; devolve null se o nome não for reconhecido */
+function lerTurmas(txt){
+  var base='',r=[],ok=String(txt||'').split(/,| e |\|/).every(function(x){
+    var n=sem(x).replace(/\s+/g,''),m=n.match(/^(bercario|infantil[1-5])([a-d])?$/);
+    if(!m&&base&&/^[a-d]$/.test(n))m=[n,base,n];
+    if(!m)return false;
+    base=m[1];r.push({b:base==='bercario'?'Berçário':'Infantil '+base.slice(-1),l:(m[2]||'').toUpperCase()});return true;
+  });
+  return ok&&r.length?r:null;
+}
+/* uma linha com os grupos; as letras só aparecem no grupo escolhido */
+function opcoesTurma(o,escolha){
+  var grupos={},erro=false;
+  planos.forEach(function(p){var ts=lerTurmas(p.turma);if(!ts){erro=true;return}ts.forEach(function(t){grupos[t.b]=grupos[t.b]||{};if(t.l)grupos[t.b][t.l]=1})});
+  var atual=String(valor).split('|')[0];
+  Object.keys(grupos).sort().forEach(function(g){escolha(g,g);if(atual===g)o.lastChild.setAttribute('aria-pressed',true)});
+  if(erro){escolha('?','⚠ Conferir nome');o.lastChild.style.cssText='border:1.5px solid #e8590c;color:#b3470a'}
+  if(grupos[atual]&&Object.keys(grupos[atual]).length){
+    var q=el('div');q.style.cssText='flex-basis:100%;height:0';o.appendChild(q);
+    escolha(atual,'Todas');
+    Object.keys(grupos[atual]).sort().forEach(function(x){escolha(atual+'|'+x,'Turma '+x)});
+  }
 }
 function opcoes(){
   var o=$('opc');o.textContent='';
@@ -2716,7 +2760,7 @@ function opcoes(){
   $('tudo').setAttribute('aria-pressed',!filtro&&!$('busca').value);
   function escolha(v,t){var b=el('button',t,'acao');b.setAttribute('aria-pressed',valor===v);b.onclick=function(){valor=v;desenha()};o.appendChild(b)}
   if(filtro==='periodo'){escolha('semana','Esta semana');escolha('mes','Este mês')}
-  if(filtro==='turma')planos.map(function(p){return p.turma}).filter(function(t,i,l){return l.indexOf(t)===i}).sort().forEach(function(t){escolha(t,t)});
+  if(filtro==='turma')opcoesTurma(o,escolha);
   if(filtro==='data'){
     var c=el('div');c.id='cal';
     function nav(t,n,rot){var b=el('button',t);b.setAttribute('aria-label',rot);b.onclick=function(){mes=new Date(mes.getFullYear(),mes.getMonth()+n,1);opcoes()};return b}
@@ -2732,9 +2776,8 @@ function opcoes(){
 function desenha(){
   opcoes();
   var l=filtrados(),ul=$('lista');ul.textContent='';
-  $('total').textContent=planos.length;$('ultimo').textContent=planos.length?br(planos.slice().sort(function(a,b){return b.salvo-a.salvo})[0].data):'–';
   /* recentes: o que o professor salvou por último; cronológica: segue o calendário */
-  l.sort(function(a,b){return ordem==='data'?a.data.localeCompare(b.data)||a.salvo-b.salvo:(a.criado||a.salvo)-(b.criado||b.salvo)});
+  l.sort(function(a,b){return ordem==='data'?b.data.localeCompare(a.data)||b.salvo-a.salvo:b.salvo-a.salvo});
   l.forEach(function(p){
     var it=el('div','','item'),dia=el('div','','dia'),d=new Date(p.data+'T12:00');
     if(marcando){var c=el('input');c.type='checkbox';c.checked=!!marcados[p.id];c.setAttribute('aria-label','Selecionar '+p.titulo);c.onchange=function(){marcados[p.id]=c.checked;botao()};it.appendChild(c)}
@@ -2754,7 +2797,7 @@ function desenha(){
     };
     it.append(dia,a,selo,m);ul.appendChild(it);
   });
-  if(!l.length)ul.appendChild(el('p',planos.length?'Nenhum planejamento encontrado.':'Crie um planejamento no gerador e ele aparece aqui.'));
+  if(!l.length)ul.appendChild(planos.length?vazio('Não encontrei nenhum planejamento.','Tente buscar outra palavra ou escolher outro filtro.'):vazio('Você ainda não tem planejamentos.','Vá nos Favoritos e crie o seu primeiro plano. Ele vai aparecer aqui.'));
   botao();
 }
 function escolhidos(){return planos.filter(function(p){return marcados[p.id]})}
@@ -3486,7 +3529,7 @@ olha();
       <div class="fav-tela on" id="fav-t-fichas"></div>
       <div class="fav-tela" id="fav-t-cal"><div class="fav-cal-tela" id="fav-c-perg"></div><div class="fav-cal-tela" id="fav-c-mes"></div><div class="fav-cal-tela" id="fav-c-sem"></div></div>
     </div>
-    <style>.fav-pe[hidden]{display:none!important}.fp-aviso button.fecha-barra{position:absolute;top:-10px;right:-6px;width:32px;height:32px;min-height:0;padding:0;display:grid;place-items:center;border:1.5px solid #9fdcd5;border-radius:50%;background:#fff;color:#0a5a5c;font:700 .9rem/1 sans-serif;box-shadow:0 2px 6px rgba(10,60,62,.25);cursor:pointer}</style><div class="fav-pe"><button type="button" class="fp-cal" id="fav-bt-semana"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg>Organizar minha semana</button><div class="fp-aviso" id="fav-av-horario"><button type="button" class="fecha-barra" aria-label="Fechar aviso" onclick="event.stopPropagation();this.closest('.fav-pe').hidden=true">✕</button>
+    <style>.fav-pe[hidden]{display:none!important}.fav .fav-pe{position:absolute;left:0;right:0;bottom:0;background:none;pointer-events:none}.fav .fp-aviso{pointer-events:auto;box-shadow:0 4px 16px rgba(10,60,62,.22)}.fav:has(.fav-pe:not([hidden])):not(.como-planos):not(:has(#fav-seletor[data-modo="calendario"])) .fav-corpo{padding-bottom:128px}.fp-aviso button.fecha-barra{position:absolute;top:-10px;right:-6px;width:32px;height:32px;min-height:0;padding:0;display:grid;place-items:center;border:1.5px solid #9fdcd5;border-radius:50%;background:#fff;color:#0a5a5c;font:700 .9rem/1 sans-serif;box-shadow:0 2px 6px rgba(10,60,62,.25);cursor:pointer}</style><div class="fav-pe"><button type="button" class="fp-cal" id="fav-bt-semana"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg>Organizar minha semana</button><div class="fp-aviso" id="fav-av-horario"><button type="button" class="fecha-barra" aria-label="Fechar aviso" onclick="event.stopPropagation();this.closest('.fav-pe').hidden=true">✕</button>
 <span class="fp-ic" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="#067d7f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="24" height="23" rx="5"/><path d="M4 13.5h24M11 3v6M21 3v6"/><path class="fp-v" pathLength="100" d="M11.500 21.500l3.200 3.200 6-6.200"/></svg></span>
 <p><b>Organize sua semana!</b>Monte sua tabelinha de aulas e saiba onde usar cada favorito.</p>
 <button type="button">Organizar <svg class="fp-seta" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
@@ -4319,7 +4362,7 @@ olha();
     var MC_TARDE=mcS('mc-i','<path d="M6 16a6 6 0 0 1 12 0z" fill="#8b5cf6"/><path d="M12 4v3M4.500 8.500l2 2M19.500 8.500l-2 2M3 19h18M7 22h10" stroke="#8b5cf6" stroke-width="2.200" stroke-linecap="round"/>');
     var MC_DIA=mcS('mc-i','<circle cx="12" cy="12" r="9" fill="#cdeee9"/><path d="M12 7v5l3.500 2" fill="none" stroke="#0f8b8d" stroke-width="2.400" stroke-linecap="round"/>');
     var MC_CAL=mcS('mc-i','<rect x="3" y="5" width="18" height="16" rx="4" fill="#fff" stroke="#0f8b8d" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#0f8b8d" stroke-width="2" stroke-linecap="round"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.500h.01M12 17.500h.01" stroke="#0f8b8d" stroke-width="2.400" stroke-linecap="round"/>');
-    var MC_TOPO='<div class="fv-hero"><span class="fv-selo" aria-hidden="true">'+mcS('mc-pula','<g class="mc-corpo"><rect x="3" y="4.500" width="18" height="17" rx="4.500" fill="#fff"/><path d="M3 10V9a4.500 4.500 0 0 1 4.500-4.500h9A4.500 4.500 0 0 1 21 9v1z" fill="#f66a1b"/><path d="M8 2.500v4M16 2.500v4" stroke="#0a5a5c" stroke-width="2.200" stroke-linecap="round"/><path d="M8.500 15.500l2.500 2.500 4.500-5" fill="none" stroke="#0f8b8d" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></g>')+'</span><div><h3>Meu calendário</h3><p>Suas atividades da semana, prontas para planejar.</p></div></div>';
+    var MC_TOPO='<div class="fv-hero"><button type="button" class="fv-selo" data-mc="mes" aria-label="Ver calendário completo" style="border:0;padding:0;cursor:pointer">'+mcS('mc-pula','<g class="mc-corpo"><rect x="3" y="4.500" width="18" height="17" rx="4.500" fill="#fff"/><path d="M3 10V9a4.500 4.500 0 0 1 4.500-4.500h9A4.500 4.500 0 0 1 21 9v1z" fill="#f66a1b"/><path d="M8 2.500v4M16 2.500v4" stroke="#0a5a5c" stroke-width="2.200" stroke-linecap="round"/><path d="M8.500 15.500l2.500 2.500 4.500-5" fill="none" stroke="#0f8b8d" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></g>')+'</button><div><h3>Meu calendário</h3><p>Suas atividades da semana, prontas para planejar.</p></div></div>';
     var mcMenu=false, mcDobra={}, mcFolha=null, mcBl=0;
     var MC_PER={todo:['Dia todo',MC_DIA],m:['Manhã',MC_SOL],t:['Tarde',MC_TARDE]};
     function mcFoto(id){ return '<span class="mc-foto" data-foto="'+mcTxt(id)+'">'+(mcFotos[id]?'<img alt="" referrerpolicy="no-referrer" src="'+mcTxt(mcFotos[id])+'">':'🤸')+'</span>'; }
@@ -9798,4 +9841,5 @@ window.addEventListener('click',function(e){
   document.body.appendChild(v);
 },true);
 </script>
+<style>#fav #fav-c-mes .fav-mes-topo .fav-mes-t,#fav #fav-c-mes .fav-mes-topo .fav-mes-t em{font-weight:800!important}</style>
 </body></html>
