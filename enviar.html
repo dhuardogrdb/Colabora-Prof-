@@ -3169,6 +3169,7 @@ $("#dlg").showModal();
     marca(a,false);
     if(aviseFim)aviso(aviseFim);
     if(a.el.value!==a.inicio&&/^(d|c|ampT)$/.test(a.el.id))ponto(a.el);
+    if(a.el.id==="au"&&window.cpNome)window.cpNome();
     /* materiais: vírgulas entre os itens e "e" antes do último */
     if(a.el.value!==a.inicio&&a.el.id==="mat"){
       var v=a.el.value.replace(/[\s,.]+$/,"");
@@ -3765,5 +3766,28 @@ html body #cpIlus.parou .rb-mao,html body #cpIlus.parou .rb-voa{display:none}
 </style>
 <script>
 ["pointerdown","click"].forEach(function(t){document.addEventListener(t,function(e){var g=e.target.closest&&e.target.closest("#gerar");if(g)document.getElementById("cpIlus").classList.add("parou")},true)});
+</script>
+<script>
+/* Seu nome ou escola: CEI, Prof., Prof.(a) e iniciais maiúsculas */
+(function(){
+  var au=document.getElementById("au");if(!au)return;
+  function arruma(t){
+    t=" "+t.replace(/\s+/g," ").trim()+" ";
+    t=t.replace(/ (?:centro de educa[çc][ãa]o infantil|[sc][eéê] ?[iy]|[sc][eéê]\.? ?[eé]\.? ?i|c\.? ?e\.? ?i)\.?(?=[ ,\-])/gi," CEI")
+       .replace(/ CEI,/g," CEI")
+       .replace(/ (?:professora|profia|profa\.?|profª|prof\.? ?\(a\))(?=[ ,\-])/gi," Prof.(a)")
+       .replace(/ (?:professor|profº|prof\.?)(?=[ ,\-])/gi," Prof.");
+    return t.trim().split(" ").map(function(p,i){
+      if(i&&/^(de|da|do|das|dos|e)$/i.test(p))return p.toLowerCase();
+      return p===p.toLowerCase()?p.charAt(0).toUpperCase()+p.slice(1):p;
+    }).join(" ");
+  }
+  window.cpNome=function(){
+    var v=arruma(au.value),max=au.maxLength;
+    if(max>0)v=v.slice(0,max);
+    if(v!==au.value){au.value=v;au.dispatchEvent(new Event("input",{bubbles:true}));au.dispatchEvent(new Event("change",{bubbles:true}))}
+  };
+  au.addEventListener("blur",window.cpNome);
+})();
 </script>
 </body></html>
