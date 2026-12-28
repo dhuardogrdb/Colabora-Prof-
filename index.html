@@ -286,6 +286,20 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
   .lg-caixa p{margin:0 0 16px;font:400 .98rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a4a4a}
   .lg-passo{display:none}
   .lg-passo.on{display:block}
+  /* ===== procurando a conta: duas animações próprias, que se alternam ===== */
+  .lg-busca svg{display:block;width:170px;height:170px;margin:0 auto 8px;overflow:visible}
+  .lg-busca p{font-weight:600;color:#0f6b6d;margin:0}
+  .lg-v{display:none}.lg-v.on{display:block}
+  .lg-orbita{transform-origin:85px 85px;animation:lgGira 2.2s linear infinite}
+  .lg-orbita.volta{animation:lgGira 3s linear infinite reverse}
+  .lg-onda{transform-origin:85px 85px;animation:lgOnda 1.8s ease-out infinite}
+  .lg-lupa{animation:lgLupa 2.4s ease-in-out infinite}
+  .lg-ficha{animation:lgFicha 2.4s ease-in-out infinite}
+  @keyframes lgGira{to{transform:rotate(360deg)}}
+  @keyframes lgOnda{from{transform:scale(.7);opacity:.8}to{transform:scale(1.6);opacity:0}}
+  @keyframes lgLupa{0%,100%{transform:translate(-38px,0)}50%{transform:translate(38px,8px)}}
+  @keyframes lgFicha{0%,100%{opacity:.45}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.lg-busca *{animation-duration:6s!important}}
   .lg-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:10px 16px;background:#fff;border:1.5px solid rgba(15,139,141,.45);border-radius:999px;color:#0a5a5c;cursor:pointer;font:700 1rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 4px 12px rgba(15,139,141,.15)}
   .lg-google:active{transform:scale(.97);background:rgba(15,139,141,.08)}
   .lg-g{width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:#0f8b8d;color:#fff;font:700 .95rem/1 "Fredoka",system-ui,sans-serif}
@@ -1654,6 +1668,50 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
 #conecta button[hidden]{display:none}
 </style>
 <div id="conecta" role="status" aria-live="polite"><div class="cn-card"><p class="cn-marca">Colabora, <b>Prof</b></p><svg viewBox="10 10 80 80" aria-hidden="true"><circle id="cn-arco" cx="50" cy="50" r="24.25" fill="none" stroke="#3b7ded" stroke-width="9.5" pathLength="360" stroke-dasharray="315 360"/><clipPath id="cn-corte"><circle cx="50" cy="50" r="29"/></clipPath><rect id="cn-barra" x="50" y="45.25" width="30" height="9.5" fill="#3b7ded" clip-path="url(#cn-corte)"/></svg><p>Estamos tentando conectar com a sua conta Google.<br>Aguarde um instante.</p><p id="cn-lento" hidden>Está demorando. Confira a internet.</p><button type="button" hidden onclick="location.reload()">Tentar de novo</button></div></div>
+<style>
+#conecta svg.cn-v{width:180px;height:180px;overflow:visible}
+#conecta .cn-v *{transform-box:view-box}
+#conecta .cn-v .bola{transform-origin:50px 81px;animation:cnBola .9s infinite}
+#conecta .cn-v .sombra{transform-origin:50px 82px;animation:cnSombra .9s infinite}
+#conecta .cn-v .arco{transform-origin:50px 56px;animation:cnArco .7s ease-in-out infinite}
+#conecta .cn-v .corda{transform-origin:50px 53px;animation:cnCorda 1s linear infinite}
+#conecta .cn-v .pulo{animation:cnPulo 1s ease-in-out infinite}
+#conecta .cn-v .lupa{animation:cnLupa 2.4s ease-in-out infinite}
+#conecta .cn-v .av{transform-origin:50px 47px;animation:cnGira 2.6s linear infinite}
+@keyframes cnBola{0%,100%{transform:translateY(0) scale(1.15,.82);animation-timing-function:ease-out}12%{transform:translateY(-4px) scale(1)}50%{transform:translateY(-44px) scale(1);animation-timing-function:ease-in}88%{transform:translateY(-4px) scale(1)}}
+@keyframes cnSombra{0%,100%{transform:scaleX(1.1);opacity:.35}50%{transform:scaleX(.5);opacity:.12}}
+@keyframes cnArco{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes cnCorda{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.82)}}
+@keyframes cnPulo{0%,20%,80%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes cnLupa{0%,100%{transform:translate(-16px,-17px)}33%{transform:translate(12px,3px)}66%{transform:translate(-12px,23px)}}
+@keyframes cnGira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#conecta .cn-v *{animation-duration:5s!important}}
+</style>
+<script>
+/* sorteia a animação de carregamento a cada abertura, sem repetir a anterior */
+(function(){
+  var V=[
+    '<circle cx="50" cy="50" r="47" fill="#e6f4f3"/><path d="M12 82h76" stroke="#0f8b8d" stroke-width="3" stroke-linecap="round"/><ellipse class="sombra" cx="50" cy="82" rx="17" ry="3" fill="#0f8b8d"/><g class="bola"><circle cx="50" cy="66" r="15" fill="#e8590c"/><path d="M36 61q14 10 28 0M50 51q-9 15 0 30" stroke="#fff" stroke-width="2.5" fill="none"/></g>',
+    '<circle cx="50" cy="50" r="47" fill="#e6f4f3"/><path d="M12 82h76" stroke="#0f8b8d" stroke-width="3" stroke-linecap="round"/><ellipse class="arco" cx="50" cy="56" rx="27" ry="8" fill="none" stroke="#7e22ce" stroke-width="4"/><circle cx="50" cy="30" r="7" fill="#f2b880"/><path d="M50 38v18M50 43l-10 7M50 43l10 7M50 56l-7 14M50 56l7 14" stroke="#0f8b8d" stroke-width="5" stroke-linecap="round" fill="none"/><path class="arco" d="M23 56a27 8 0 0 0 54 0" fill="none" stroke="#f68a1b" stroke-width="4"/>',
+    '<circle cx="50" cy="50" r="47" fill="#e6f4f3"/><path d="M12 82h76" stroke="#0f8b8d" stroke-width="3" stroke-linecap="round"/><path class="corda" d="M25 53Q50 -20 75 53" fill="none" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/><g class="pulo"><circle cx="50" cy="34" r="7" fill="#f2b880"/><path d="M50 42v18M50 47l-10 7M50 47l10 7M50 60l-7 14M50 60l7 14" stroke="#0f8b8d" stroke-width="5" stroke-linecap="round" fill="none"/></g>',
+    '<circle cx="50" cy="50" r="47" fill="#e6f4f3"/><path d="M12 82h76" stroke="#0f8b8d" stroke-width="3" stroke-linecap="round"/><rect x="18" y="20" width="64" height="16" rx="6" fill="#fff" stroke="#0f8b8d" stroke-width="1.5"/><circle cx="28" cy="28" r="5" fill="#e8590c"/><path d="M38 28h30" stroke="#b9d8d8" stroke-width="3" stroke-linecap="round"/><rect x="18" y="41" width="64" height="16" rx="6" fill="#fff" stroke="#0f8b8d" stroke-width="1.5"/><circle cx="28" cy="49" r="5" fill="#7e22ce"/><path d="M38 49h30" stroke="#b9d8d8" stroke-width="3" stroke-linecap="round"/><rect x="18" y="62" width="64" height="16" rx="6" fill="#fff" stroke="#0f8b8d" stroke-width="1.5"/><circle cx="28" cy="70" r="5" fill="#f68a1b"/><path d="M38 70h30" stroke="#b9d8d8" stroke-width="3" stroke-linecap="round"/><g class="lupa"><circle cx="50" cy="45" r="15" fill="rgba(255,255,255,.45)" stroke="#e8590c" stroke-width="4"/><path d="M61 56l12 12" stroke="#e8590c" stroke-width="6" stroke-linecap="round"/></g>',
+    '<circle cx="50" cy="50" r="47" fill="#e6f4f3"/><path d="M12 82h76" stroke="#0f8b8d" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="47" r="30" fill="none" stroke="#0f8b8d" stroke-width="2" stroke-dasharray="2 6"/><circle cx="50" cy="47" r="17" fill="#0f8b8d"/><circle cx="50" cy="42" r="6" fill="#fff"/><path d="M39 57c1-12 21-12 22 0z" fill="#fff"/><g class="av"><path d="M62 17L40 8l6 9-6 9z" fill="#e8590c"/></g>'
+  ];
+  var svg=document.querySelector('#conecta svg'), CH='colabora-anim', ultima=-1;
+  try{ var u=localStorage.getItem(CH); if(u!==null) ultima=+u; }catch(e){}
+  var total=V.length+1, n;   /* o número 0 é o G que já existia */
+  do{ n=Math.floor(Math.random()*total); }while(n===ultima);
+  try{ localStorage.setItem(CH,n); }catch(e){}
+  if(n){
+    var novo=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    novo.setAttribute('viewBox','0 0 100 100'); novo.setAttribute('class','cn-v'); novo.setAttribute('aria-hidden','true');
+    novo.innerHTML=V[n-1]; svg.style.display='none'; svg.parentNode.insertBefore(novo,svg);
+    /* frases que vão mudando enquanto procura */
+    var p=svg.parentNode.querySelector('p:not(.cn-marca)'), F=['Procurando a sua conta Google…','Conferindo o seu acesso…','Preparando as atividades…','Quase lá, professor(a)!'], i=0;
+    if(p){ p.textContent=F[0]; setInterval(function(){ if(i<F.length-1) p.textContent=F[++i]; },1600); }
+  }
+})();
+</script>
 <script>
 (function(){
   var c=document.getElementById('conecta'), t=0;
@@ -2302,6 +2360,25 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   <div class="lg-fundo" id="lg-fundo" aria-hidden="true">
     <div class="lg-caixa" id="lg-caixa" role="dialog" aria-modal="true" aria-labelledby="lg-titulo">
       <button class="lg-fechar" id="lg-fechar" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="lg-passo lg-busca" id="lg-p0" role="status">
+        <svg class="lg-v" viewBox="0 0 170 170" aria-hidden="true">
+          <circle class="lg-onda" cx="85" cy="85" r="40" fill="none" stroke="#0f8b8d" stroke-width="3"/>
+          <circle cx="85" cy="85" r="36" fill="#0f8b8d"/>
+          <circle cx="85" cy="75" r="11" fill="#fff"/><path d="M65 107c2-24 38-24 40 0z" fill="#fff"/>
+          <g class="lg-orbita"><circle cx="85" cy="23" r="9" fill="#e8590c"/><circle cx="85" cy="147" r="6" fill="#15a3a5"/></g>
+          <g class="lg-orbita volta"><circle cx="15" cy="85" r="5" fill="#f68a1b"/><circle cx="155" cy="85" r="7" fill="#7e22ce"/></g>
+        </svg>
+        <svg class="lg-v" viewBox="0 0 170 170" aria-hidden="true">
+          <g fill="#fff" stroke="#0f8b8d" stroke-width="2.5">
+            <rect class="lg-ficha" x="20" y="28" width="130" height="30" rx="10"/>
+            <rect class="lg-ficha" style="animation-delay:.3s" x="20" y="70" width="130" height="30" rx="10"/>
+            <rect class="lg-ficha" style="animation-delay:.6s" x="20" y="112" width="130" height="30" rx="10"/>
+          </g>
+          <g fill="#e8590c"><circle cx="37" cy="43" r="8"/><circle cx="37" cy="85" r="8"/><circle cx="37" cy="127" r="8"/></g>
+          <g class="lg-lupa"><circle cx="85" cy="80" r="27" fill="rgba(255,255,255,.55)" stroke="#e8590c" stroke-width="7"/><path d="M104 100l22 23" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/></g>
+        </svg>
+        <p>Procurando a sua conta…</p>
+      </div>
       <div class="lg-passo on" id="lg-p1">
         <div class="lg-bolha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-4.2 3.6-6.4 7.5-6.4s6.9 2.2 7.5 6.4"/></svg></div>
         <h2 id="lg-titulo">Conecte sua conta Google</h2>
@@ -6473,7 +6550,7 @@ olha();
   window.colaboraLoginGoogle=window.colaboraLoginGoogle||function(){ return Promise.resolve({nome:'Sua conta Google',email:'seu.email@gmail.com',foto:''}); };
   window.colaboraSair=window.colaboraSair||function(){ return Promise.resolve(); };
 
-  function passo(n){ for(var i=0;i<passos.length;i++) passos[i].classList.toggle('on',i===n-1); }
+  function passo(n){ $('lg-p0').classList.remove('on'); for(var i=0;i<passos.length;i++) passos[i].classList.toggle('on',i===n-1); }
   function abre(){ passo(conta?3:1); fundo.classList.add('aberto'); fundo.setAttribute('aria-hidden','false'); }
   function fecha(){ fundo.classList.remove('aberto'); fundo.setAttribute('aria-hidden','true'); try{ botao.focus({preventScroll:true}); }catch(e){} }
   function inicialDe(c){ return ((c.nome||c.email||'?').trim().charAt(0)||'?').toUpperCase(); }
@@ -6502,7 +6579,18 @@ olha();
   fundo.addEventListener('click',function(e){ if(e.target===fundo) fecha(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&fundo.classList.contains('aberto')) fecha(); });
 
-  function pedeConta(){ window.colaboraLoginGoogle().then(function(c){ fotoConta(c); passo(2); window._lgPendente=c; }).catch(function(){}); }
+  var buscando=false, vez=0;
+  function pedeConta(){
+    if(buscando) return; buscando=true;
+    var antes=0; passos.forEach(function(p,i){ if(p.classList.contains('on')) antes=i+1; p.classList.remove('on'); });
+    var v=$('lg-p0').querySelectorAll('.lg-v'); v.forEach(function(x,i){ x.classList.toggle('on',i===vez%v.length); }); vez++;
+    $('lg-p0').classList.add('on');
+    var minimo=new Promise(function(ok){ setTimeout(ok,1800); });
+    /* o login é chamado já no toque, para o navegador não bloquear a janela do Google */
+    Promise.all([window.colaboraLoginGoogle(),minimo]).then(function(r){
+      buscando=false; fotoConta(r[0]); window._lgPendente=r[0]; passo(2);
+    }).catch(function(){ buscando=false; passo(antes||1); });
+  }
   $('lg-entrar').addEventListener('click',pedeConta);
   $('lg-troca').addEventListener('click',pedeConta);
   $('lg-confirma').addEventListener('click',function(){
