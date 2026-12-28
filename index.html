@@ -805,13 +805,15 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
   #aviao.pegado{cursor:grabbing}
 
   /* Cartãozinho do QR Code: canto de baixo à direita, do lado oposto ao professor. O QR é de verdade e lê sozinho o endereço da página. O QR fica inteiro (com margem branca de segurança, sem corte) e só aparece depois de 5 segundos. */
-  .qr-card{position:fixed;z-index:30;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:clamp(92px,25vw,112px);padding:6px;background:#fff;border:3px solid #0f8b8d;border-radius:16px;box-shadow:0 8px 20px rgba(15,139,141,.22);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .3s cubic-bezier(.3,1.5,.5,1);overflow:hidden;box-sizing:border-box;animation:qrEntra 1.2s cubic-bezier(.22,.8,.3,1) 5s backwards}
+  .qr-card{position:fixed;z-index:30;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:clamp(92px,25vw,112px);padding:6px;background:#fff;border:3px solid #0f8b8d;border-radius:16px;box-shadow:0 8px 20px rgba(15,139,141,.22);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .3s cubic-bezier(.3,1.5,.5,1);overflow:hidden;box-sizing:border-box;animation:qrEntra .7s cubic-bezier(.22,.8,.3,1) 2s backwards}
+  /* o QR espera a tela de conexão sair e entra logo em seguida */
+  body:has(#conecta:not(.ok)) .qr-card{animation:none;opacity:0;pointer-events:none}
   .qr-card:active{transform:scale(.96)}
   .qr-card svg{display:block;width:100%;height:auto;aspect-ratio:1/1;overflow:visible;background:#fff;border-radius:6px}
   @keyframes qrEntra{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
   .qr-tag{position:relative;display:block;margin:6px -6px -6px;padding:6px 2px 7px;background:#0f8b8d;color:#fff;border-radius:0;white-space:nowrap;font:700 clamp(.58rem,2.5vw,.76rem)/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-align:center}
   @media (orientation:landscape){.qr-card{width:clamp(88px,13vw,118px)}}
-  @media (prefers-reduced-motion:reduce){.qr-card{animation:qrSurge 0s linear 5s backwards}@keyframes qrSurge{from{opacity:0}to{opacity:1}}}
+  @media (prefers-reduced-motion:reduce){.qr-card{animation:qrSurge 0s linear 2s backwards}@keyframes qrSurge{from{opacity:0}to{opacity:1}}}
 
   /* ===== CÉU DA TELA INICIAL: degradê turquesa bem clarinho que some no creme, sol discreto e nuvens brancas e fofas.
      A faixa (#nuvens) vai do topo até perto dos botões; a altura (--band) é calculada pelo script mais abaixo. ===== */
