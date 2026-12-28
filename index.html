@@ -2170,13 +2170,11 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   <script>
 (function(){
   var el=document.getElementById("intro"); if(!el) return;
-  var hoje=new Date().toISOString().slice(0,10), KEY="colabora_intro_dia", ja=false;
   var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
   if(reduz){ el.remove(); window.__introAcabou=true; return; }
-  /* a abertura (professores e aviãozinho) aparece de novo a cada 10 minutos: se o professor viu há menos de 10 minutos, pula direto; passados 10 minutos, mostra outra vez */
-  var DEZ_MIN=10*60*1000, jaViu=false;
-  try{ var ult=parseInt(localStorage.getItem("colabora_intro_visto")||"0",10); jaViu=!!ult && (Date.now()-ult)<DEZ_MIN && (Date.now()-ult)>=0; }catch(e){}
-  try{ if(localStorage.getItem("colabora-participante")) jaViu=true; }catch(e){}
+  /* a abertura (professores e aviãozinho) aparece só na primeira vez do dia em cada aparelho (inclusive para quem já é participante); nas outras vezes, só o G carregando */
+  var KEY="colabora_intro_dia", d=new Date(), hoje=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(), jaViu=false;
+  try{ jaViu=localStorage.getItem(KEY)===hoje; }catch(e){}
   if(jaViu){ el.remove(); window.__introAcabou=true; window.dispatchEvent(new Event("intro-fim")); return; }
   var root=document.documentElement; root.classList.add("intro-on");
   var $=function(i){return document.getElementById(i)};
@@ -2186,7 +2184,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
   var av=$("aviaoIntro"), wA=$("wA"), wB=$("wB"), mA=$("mA"), mB=$("mB"), W=$("w"), M=$("m");
   function sair(){
     if(fim) return; fim=true;
-    try{ localStorage.setItem("colabora_intro_visto",String(Date.now())); }catch(e){}
+    try{ localStorage.setItem(KEY,hoje); }catch(e){}
     el.classList.add("sai"); root.classList.remove("intro-on");
     setTimeout(function(){ el.remove(); window.__introAcabou=true; window.dispatchEvent(new Event("intro-fim")); },900);
   }
