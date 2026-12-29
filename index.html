@@ -2897,12 +2897,12 @@ function abre(l){
   var f=$('folha').cloneNode(false);f.srcdoc='<!doctype html><title>'+nomeAtual.replace(/&/g,'&amp;')+'</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+l[0].css+'\n@page{size:A4 '+(aula?'portrait;margin:0':'landscape;margin:10mm')+'}</style><body class="'+(aula?'modo-aula':'')+'"><div class="app"><section id="v3">'+l.map(function(p,i){return '<div class="folha"'+(i?' style="break-before:page"':'')+'><div class="sheet">'+p.html.replace(/ contenteditable(="[^"]*")?/g,'')+'</div></div>'}).join('')+'</section></div>';
   $('folha').replaceWith(f);
   mostraRegistroIA(l);
-  if($('leitor').hidden)history.pushState({plano:1},'');
+  
   $('leitor').hidden=false;
 }
 function fechaPlano(){tiraTitulo();$('escolha').hidden=true;$('leitor').hidden=true}
-$('fecha').onclick=function(){fechaPlano();if(history.state&&history.state.plano)history.back()};
-addEventListener('popstate',function(e){if(!(e.state&&e.state.plano))fechaPlano()});
+$('fecha').onclick=function(){fechaPlano()};
+
 $('imprime').onclick=function(){$('aviso').textContent='';$('escolha').hidden=false;$('baixa').focus()};
 $('cancela').onclick=function(){$('escolha').hidden=true};
 /* tocar fora da janelinha fecha, igual ao Cancelar */
@@ -3638,14 +3638,10 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
     }
     function abrir(){
       if(painel.classList.contains('aberto')) return;
-      porNos=true;
-      try{ location.hash='sobre'; }catch(e){}
       mostrar(true);
     }
     function fechar(){
       if(!painel.classList.contains('aberto')) return;
-      if(porNos){ porNos=false; try{ history.back(); }catch(e){} }
-      else { try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ try{ location.hash=''; }catch(e2){} } }
       mostrar(false);
     }
     btnSobre.addEventListener('click',abrir);
@@ -5674,7 +5670,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
         var vd=document.getElementById('sobre-video'); if(vd){ try{ vd.pause(); }catch(e){} }
       }
       porNos=false;
-      try{ history.replaceState(null,'',location.pathname+location.search+'#favoritos'); }catch(e){ try{ location.hash='favoritos'; }catch(e2){} }
+      try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
       mostrar(true);
     }
     function fechar(){
@@ -9425,34 +9421,61 @@ html.dz-arrasta *,html.dz-arrasta *::before,html.dz-arrasta *::after{animation-p
 })();
 </script>
 <script>
-/* v44: voltar do celular pede confirmação antes de sair do site (aperte duas vezes) */
+/* v57: o voltar do celular sobe uma etapa por vez até o Início; no Início, dois toques saem do site.
+   Calendário -> Meus planos -> Início. Todas as outras telas -> Início. */
 (function(){
-  try{
-    if(!window.history||!history.pushState) return;
-    var pronto=false, aviso=0, toast=null, tt=0;
-    function mostra(){
-      if(!toast){
-        toast=document.createElement('div'); toast.setAttribute('role','status'); toast.setAttribute('aria-live','polite');
-        toast.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);max-width:86vw;padding:10px 16px;border-radius:14px;background:#0a5a5c;color:#fff;font:600 .9rem/1.25 system-ui,sans-serif;text-align:center;z-index:99999;opacity:0;transition:opacity .25s ease;pointer-events:none';
-        toast.textContent='Aperte voltar de novo para sair do site';
-        document.body.appendChild(toast);
+  if(!window.history||!history.pushState) return;
+  var FOLGA=4, aviso=0, saindo=false, toast=null, tt=0;
+  var troca=history.replaceState.bind(history);
+  /* as telas limpam o endereço com replaceState(null): aqui a contagem das etapas é preservada */
+  history.replaceState=function(st,t,u){ troca(st==null?history.state:st,t,u); };
+  function el(i){ return document.getElementById(i); }
+  function aberto(i){ var p=el(i); return !!p&&p.classList.contains('aberto'); }
+  function nivel(){ var s=history.state; return s&&typeof s.cp==='number'?s.cp:null; }
+  function toca(e){ if(e){ e.click(); return true; } return false; }
+  /* faz uma etapa de volta; devolve false quando já está no Início */
+  function volta(){
+    var ff=el('ff'); if(ff&&!ff.hidden) return toca(el('fechaJ'));
+    if(aberto('planos')){
+      var d=null; try{ d=el('planos-frame').contentDocument; }catch(e){}
+      if(d){
+        var l=d.getElementById('leitor'); if(l&&!l.hidden) return toca(d.getElementById('fecha'));
+        var v=d.getElementById('varios'); if(v&&!v.hidden) return toca(d.getElementById('vFecha'));
       }
-      void toast.offsetWidth; toast.style.opacity='1';
-      clearTimeout(tt); tt=setTimeout(function(){ toast.style.opacity='0'; },2500);
+      return toca(el('nav-inicio'));
     }
-    function arma(){
-      if(pronto) return; pronto=true;
-      history.replaceState({cpBase:1},'',location.href);
-      history.pushState({cpGuard:1},'',location.href);
-      window.addEventListener('popstate',function(e){
-        if(!(e.state&&e.state.cpBase)) return;      /* só age quando chegou ao começo: telas e janelinhas já tratam o voltar delas */
-        if(Date.now()-aviso<2500){ aviso=0; history.back(); return; }   /* segundo toque: sai de verdade */
-        aviso=Date.now(); mostra();
-        history.pushState({cpGuard:1},'',location.href);
-      });
+    var balao=document.querySelector('[data-r="bfecha"]'); if(balao&&balao.offsetParent) return toca(balao);
+    var sel=el('fav-seletor');
+    if(aberto('fav')&&sel&&sel.getAttribute('data-modo')==='calendario') return toca(el('nav-planos'));
+    if(aberto('fav')||aberto('sobre')||aberto('ger')) return toca(el('nav-inicio'));
+    return false;
+  }
+  function mostra(){
+    if(!toast){
+      toast=document.createElement('div'); toast.setAttribute('role','status');
+      toast.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:86vw;padding:10px 16px;border-radius:14px;background:#0a5a5c;color:#fff;font:600 .9rem/1.25 system-ui,sans-serif;text-align:center;z-index:2147483647;pointer-events:none;transition:opacity .25s';
+      toast.textContent='Aperte voltar de novo para sair do Colabora, Prof';
+      document.body.appendChild(toast);
     }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arma); else arma();
-  }catch(err){}
+    toast.style.opacity='1'; clearTimeout(tt); tt=setTimeout(function(){ toast.style.opacity='0'; },2500);
+  }
+  /* o navegador só respeita etapas criadas depois de um toque: repõe a folga a cada toque */
+  function arma(e){
+    if(!e.isTrusted) return;
+    aviso=0; saindo=false;
+    var n=nivel(); if(n===null){ troca({cp:0},''); n=0; }
+    while(n<FOLGA) history.pushState({cp:++n},'');
+  }
+  ['click','touchend','keydown'].forEach(function(t){ window.addEventListener(t,arma,true); });
+  if(nivel()===null) troca({cp:0},'');
+  window.addEventListener('popstate',function(){
+    var n=nivel(); if(n===null) return;
+    if(saindo){ if(n===0) history.back(); return; }
+    if(volta()){ aviso=0; return; }
+    if(Date.now()-aviso<2500){ saindo=true; if(n>0) history.go(-n); else history.back(); return; }
+    aviso=Date.now(); mostra();
+    if(n===0) history.pushState({cp:1},'');
+  });
 })();
 </script>
 <style>
