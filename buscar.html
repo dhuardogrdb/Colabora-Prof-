@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="theme-color" content="#fdf1e0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Atividades | Colabora, Prof</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="theme-color" content="#bfece8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Atividades | Colabora, Prof</title>
 <meta name="claude:search" content="Página de busca de atividades para professores da educação infantil. A pessoa procura fichas de atividades de sala, filtra por turma, unidade e tempo, e vê os cartões em páginas de 12. Parecida com uma vitrine de planos de aula compartilhados.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
 <style>
@@ -776,7 +776,17 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){.mus{animation:none}}
 .mus svg{width:32px;height:32px}
 button.flink{width:100%;border:0}
-</style></head>
+</style><style>
+/* topo com as mesmas medidas de Favoritos e Meus planos; faixa das notificações no azul do céu */
+.cp-topo{box-sizing:border-box;height:calc(50px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0 14px;display:flex;align-items:center;
+ background:linear-gradient(180deg,#bfece8 0,#bfece8 env(safe-area-inset-top,0px),rgba(236,250,246,.96) 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
+.cp-topo .cp-linha{flex:1;min-width:0;max-width:none;gap:4px}
+.cp-topo .cp-marca{padding:6px 0;font-size:1.15rem}
+.cp-topo .cp-sep{margin:0 3px}
+.cp-topo .cp-ttl{font-size:1.1rem}
+@media(max-width:380px){.cp-topo .cp-marca{font-size:1.02rem}.cp-topo .cp-ttl{font-size:.98rem}}
+</style>
+</head>
 <body>
 <div class="cp-ceu" aria-hidden="true"><span class="fv-sol"></span><span class="fv-nv e f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv a"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv b f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="26" cy="38" r="13"/><circle cx="46" cy="30" r="17"/><circle cx="68" cy="22" r="19"/><circle cx="92" cy="32" r="16"/><circle cx="104" cy="40" r="10"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv c"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="34" cy="38" r="15"/><circle cx="60" cy="30" r="20"/><circle cx="88" cy="36" r="15"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-nv d f2"><svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="30" cy="36" r="15"/><circle cx="52" cy="26" r="21"/><circle cx="78" cy="30" r="18"/><circle cx="98" cy="38" r="13"/><rect x="8" y="34" width="104" height="18" rx="9"/></svg></span><span class="fv-balao"><svg viewBox="0 0 34 48" aria-hidden="true"><path d="M17 1C8 1 2 8 2 16c0 8 7 14 11 18h8c4-4 11-10 11-18C32 8 26 1 17 1Z" fill="#ff8fa3"/><path d="M17 1c-5 5-6 20-4 33h8c2-13 1-28-4-33Z" fill="#ffc83d"/><path d="M13 34l1.5 6h5l1.5-6Z" fill="#fff"/><path d="M14.5 40v3M19.5 40v3" stroke="#6b4a2f" stroke-width="1.2"/><rect x="13.5" y="43" width="7" height="5" rx="1.5" fill="#e8590c"/></svg></span><svg class="fv-ave v1" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg><svg class="fv-ave v2" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8Q6 0 11 7Q16 0 21 8"/></svg></div>
 <header class="cp-topo">
