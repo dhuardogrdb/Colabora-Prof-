@@ -901,7 +901,8 @@ window.colaboraBolaFoto=function(classe,o){
       if(typeof window.colaboraApagaDados!=='function'){ info('O Firebase ainda está conectando. Tente de novo.',true); return; }
       info('Apagando os dados...'); ocupadoGravando=true;
       var nova=lista.filter(function(x){return x!==m;});
-      window.colaboraGravaLista(nova).then(function(){ lista=nova; return window.colaboraApagaDados(m); })
+      Promise.resolve(window.colaboraMarcaExclusao&&window.colaboraMarcaExclusao(m,false))
+        .then(function(){ return window.colaboraGravaLista(nova); }).then(function(){ lista=nova; return window.colaboraApagaDados(m); })
         .then(function(){ contas=contas.filter(function(x){return x!==m;}); ocupadoGravando=false; desenha(); info('Dados apagados. As fichas foram mantidas.'); agenda(INTERVALO); })
         .catch(function(){ ocupadoGravando=false; desenha(); info('Não consegui apagar tudo. Confira a internet e as regras do Firestore.',true); agenda(INTERVALO); });
     }
@@ -1181,7 +1182,17 @@ window.colaboraBolaFoto=function(classe,o){
     for(var j=0;j<refs.length;j++) await fsMod.deleteDoc(refs[j]);
     for(var k=0;k<uids.length;k++) await fsMod.deleteDoc(ref('participantes',uids[k]));   /* por último: se algo falhar, dá para tentar de novo */
   };
-  window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
+  /* ---- AVISO DE EXCLUSÃO: "excluidos/{e-mail}" avisa o aparelho do professor que a conta foi apagada ---- */
+  window.colaboraMarcaExclusao=function(mail,pedido){
+    mail=String(mail||'').toLowerCase(); if(!mail) return Promise.resolve();
+    return fsMod.setDoc(fsMod.doc(db,'excluidos',mail),{email:mail,pedido:!!pedido,em:fsMod.serverTimestamp()});
+  };
+  window.colaboraGravaLista=function(l){
+    return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}).then(function(){
+      /* quem está (de novo) na lista não pode continuar marcado como excluído */
+      (l||[]).forEach(function(m){ fsMod.deleteDoc(fsMod.doc(db,'excluidos',String(m).toLowerCase())).catch(function(){}); });
+    });
+  };
   /* ---- PRESENÇA: cada professor logado grava "presenca/{e-mail}" com a hora, a cada 20 s. O administrador lê. ---- */
   var ADM_MAIL='dhuardogrdb@gmail.com', timerPres=null, mailPres=null, perfilPres={};
   /* nome e foto da conta Google; se as regras do Firestore recusarem esses campos, grava sem eles para nada parar */
@@ -1376,6 +1387,8 @@ window.colaboraBolaFoto=function(classe,o){
     async function tenta(nome,fn){ try{ await fn(); }catch(e){ falhas.push(nome); } }
     /* 1) fichas: some o nome e o vínculo, a ficha continua no site */
     var ids=Object.keys(fichas||{});
+    /* 0) antes de tudo, avisa o aparelho do professor, para ele parar de gravar */
+    if(mail){ try{ await window.colaboraMarcaExclusao(mail,true); }catch(e){ return {ok:false,falhas:['aviso ao professor (publique as regras novas)']}; } }
     for(var i=0;i<ids.length;i++){
       await tenta('ficha '+ids[i],function(){ return fsMod.updateDoc(fsMod.doc(db,'atividades',ids[i]),{autor:'Professor da rede',autorUid:fsMod.deleteField(),autorEmail:fsMod.deleteField()}); });
     }

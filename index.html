@@ -1726,6 +1726,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
   window.colaboraZeraTentativas=function(){ n=0; clearTimeout(tv); v.hidden=true; try{ localStorage.removeItem(TENT); }catch(e){} };
   /* começa do zero: apaga o que o site guardou neste aparelho (menos opiniões ainda não enviadas) e reabre */
   window.colaboraRecomeca=function(){
+    if(window.colaboraExcluido) return;
     window.colaboraZeraTentativas();
     [window.localStorage,window.sessionStorage].forEach(function(cx){
       try{ Object.keys(cx).forEach(function(k){ if(/^colabora/i.test(k)&&k!=='colabora-opinioes-pendentes') cx.removeItem(k); }); }catch(e){}
@@ -6840,7 +6841,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
     tEnvio=setTimeout(enviaAgora,900);
   }
   function enviaAgora(){
-    if(!uid||!pronto||aplicando||!window.ColaboraFav||!window.ColaboraFav.lerTudo) return Promise.resolve();
+    if(window.colaboraExcluido||!uid||!pronto||aplicando||!window.ColaboraFav||!window.ColaboraFav.lerTudo) return Promise.resolve();
     var corpo=recorta(window.ColaboraFav.lerTudo());
     corpo.atualizadoEm=fsMod.serverTimestamp();
     var dono=uid, copia=recorta(corpo);
@@ -7053,6 +7054,8 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
     async function tenta(nome,fn){ try{ await fn(); }catch(e){ falhas.push(nome); } }
     /* 1) fichas: some o nome e o vínculo, a ficha continua no site */
     var ids=Object.keys(fichas||{});
+    /* 0) antes de tudo, avisa o aparelho do professor, para ele parar de gravar */
+    if(mail){ try{ await window.colaboraMarcaExclusao(mail,true); }catch(e){ return {ok:false,falhas:['aviso ao professor (publique as regras novas)']}; } }
     for(var i=0;i<ids.length;i++){
       await tenta('ficha '+ids[i],function(){ return fsMod.updateDoc(fsMod.doc(db,'atividades',ids[i]),{autor:'Professor da rede',autorUid:fsMod.deleteField(),autorEmail:fsMod.deleteField()}); });
     }
@@ -7125,11 +7128,21 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
     }),10000,function(){ window.colaboraAutFalhou=true; return false; });   /* falhou ler a lista (rede): não conta como "e-mail não cadastrado" */
   };
   window.colaboraLeLista=function(){ return fsMod.getDocFromServer(refLista).then(function(sn){ return (sn.exists()&&sn.data().emails)||[]; }); };
-  window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
+  /* ---- AVISO DE EXCLUSÃO: "excluidos/{e-mail}" avisa o aparelho do professor que a conta foi apagada ---- */
+  window.colaboraMarcaExclusao=function(mail,pedido){
+    mail=String(mail||'').toLowerCase(); if(!mail) return Promise.resolve();
+    return fsMod.setDoc(fsMod.doc(db,'excluidos',mail),{email:mail,pedido:!!pedido,em:fsMod.serverTimestamp()});
+  };
+  window.colaboraGravaLista=function(l){
+    return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}).then(function(){
+      /* quem está (de novo) na lista não pode continuar marcado como excluído */
+      (l||[]).forEach(function(m){ fsMod.deleteDoc(fsMod.doc(db,'excluidos',String(m).toLowerCase())).catch(function(){}); });
+    });
+  };
   /* ---- PRESENÇA: cada professor logado grava "presenca/{e-mail}" com a hora, a cada 20 s. O administrador lê. ---- */
   var ADM_MAIL='dhuardogrdb@gmail.com', timerPres=null, mailPres=null;
   function batePresenca(){
-    if(!mailPres||document.hidden) return;
+    if(window.colaboraExcluido||!mailPres||document.hidden) return;
     var ref=fsMod.doc(db,'presenca',mailPres), base={email:mailPres,visto:fsMod.serverTimestamp()}, u=auth.currentUser;
     fsMod.setDoc(ref,Object.assign({nome:String((u&&u.displayName)||'').slice(0,120),foto:String((u&&u.photoURL)||'')},base),{merge:true})
       .catch(function(){ return fsMod.setDoc(ref,base); }).catch(function(){});
@@ -7382,7 +7395,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   /* com o app aberto: conta apagada ou e-mail tirado da lista faz recomeçar. Só age quando o Firebase responde (sem internet, nada muda) */
   var conferindo=false;
   async function confereAcesso(){
-    var u=auth.currentUser; if(!u||conferindo||document.hidden) return;
+    var u=auth.currentUser; if(window.colaboraExcluido||!u||conferindo||document.hidden) return;
     conferindo=true;
     try{
       if(await recomecaSeSumiu(u)) return;
@@ -7400,9 +7413,61 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   window.addEventListener('online',confereAcesso);
   setInterval(confereAcesso,60000);
 
+  /* ===== CONTA EXCLUÍDA: aviso que cobre o site e limpa este navegador ===== */
+  var ouveExclusao=null;
+  function telaExcluida(pedido){
+    if(window.colaboraExcluido) return;
+    window.colaboraExcluido=true;                       /* a partir daqui nada mais é enviado para a nuvem */
+    clearTimeout(tEnvio); clearInterval(timerPres); mailPres=null;
+    if(window._colaboraOuvinte){ window._colaboraOuvinte(); window._colaboraOuvinte=null; }
+    var d=document.createElement('div'); d.id='conta-excluida';
+    d.setAttribute('role','alertdialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','ce-tit');
+    d.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,8,6,.86);touch-action:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+    d.innerHTML='<div style="width:min(100%,440px);max-height:100%;overflow:auto;box-sizing:border-box;background:#fff;border-radius:28px;padding:30px 22px;text-align:center;color:#333;border-top:10px solid #c62828">'
+      +'<svg viewBox="0 0 100 90" width="112" height="101" aria-hidden="true"><path d="M50 6 95 84H5Z" fill="#d32f2f" stroke="#d32f2f" stroke-width="9" stroke-linejoin="round"/><path d="M50 32v25" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="72" r="6" fill="#fff"/></svg>'
+      +'<p style="margin:14px 0 4px;font-weight:800;color:#c62828;letter-spacing:.12em">ATENÇÃO</p>'
+      +'<h2 id="ce-tit" style="margin:0 0 10px;font-size:1.45rem;line-height:1.25">'+(pedido?'Seu pedido foi confirmado. Sua conta foi excluída.':'Sua conta foi excluída pelo administrador.')+'</h2>'
+      +'<p style="margin:0 0 22px;font-size:1rem;line-height:1.45">Toque no botão para sair e apagar o que o site guardou neste navegador.</p>'
+      +'<button type="button" style="width:100%;padding:16px;border:0;border-radius:999px;background:#c62828;color:#fff;font:800 1.05rem/1 system-ui,sans-serif;cursor:pointer">Sair e apagar tudo</button></div>';
+    ['touchstart','touchmove','touchend','pointerdown','pointermove','pointerup','keydown','wheel'].forEach(function(n){ d.addEventListener(n,function(e){ e.stopPropagation(); }); });
+    document.documentElement.appendChild(d);
+    document.body.inert=true;
+    /* o botão "voltar" do celular não tira o aviso */
+    try{ history.pushState(null,'',location.href); window.addEventListener('popstate',function(){ history.pushState(null,'',location.href); }); }catch(e){}
+    var bt=d.querySelector('button'); bt.focus();
+    bt.addEventListener('click',function(){ bt.disabled=true; bt.textContent='Apagando...'; apagaTudoDoNavegador(); });
+  }
+  async function apagaTudoDoNavegador(){
+    function espera(p){ return Promise.race([Promise.resolve(p).catch(function(){}),new Promise(function(ok){ setTimeout(ok,3000); })]); }
+    var u=auth.currentUser;
+    if(u){ await espera(u.delete()); await espera(authMod.signOut(auth)); }   /* apaga o login no Firebase, se ele ainda permitir */
+    try{ Storage.prototype.setItem=function(){}; localStorage.clear(); sessionStorage.clear(); }catch(e){}
+    try{
+      var nomes=['colaboraProf.planos','firebaseLocalStorageDb'];
+      if(indexedDB.databases) (await indexedDB.databases()).forEach(function(b){ if(b.name&&nomes.indexOf(b.name)<0) nomes.push(b.name); });
+      await Promise.all(nomes.map(function(n){ return espera(new Promise(function(ok){ var r=indexedDB.deleteDatabase(n); r.onsuccess=r.onerror=ok; })); }));
+    }catch(e){}
+    try{ await espera(caches.keys().then(function(k){ return Promise.all(k.map(function(n){ return caches.delete(n); })); })); }catch(e){}
+    try{ await espera(navigator.serviceWorker.getRegistrations().then(function(r){ return Promise.all(r.map(function(x){ return x.unregister(); })); })); }catch(e){}
+    try{ document.cookie.split(';').forEach(function(c){ var n=c.split('=')[0].trim(); if(n) document.cookie=n+'=;max-age=0;path=/'; }); }catch(e){}
+    location.replace(location.pathname);
+  }
+  /* confere ao abrir o site e continua escutando enquanto ele está aberto */
+  async function vigiaExclusao(u){
+    var mail=String(u.email||'').toLowerCase(); if(!mail||mail===ADM_MAIL) return false;
+    var ref=fsMod.doc(db,'excluidos',mail);
+    var sn=await comLimite(fsMod.getDocFromServer(ref),8000,function(){ return null; });
+    if(sn&&sn.exists()){ telaExcluida(sn.data().pedido); return true; }
+    if(ouveExclusao) ouveExclusao();
+    ouveExclusao=fsMod.onSnapshot(ref,function(s){ if(s.exists()&&!s.metadata.fromCache) telaExcluida(s.data().pedido); },function(){});
+    return false;
+  }
+
   /* ---- vale para entrada, saída e para quem volta ao site já logado ---- */
   authMod.onAuthStateChanged(auth,async function(u){
+    if(window.colaboraExcluido) return;
     if(!u){
+      if(ouveExclusao){ ouveExclusao(); ouveExclusao=null; }
       if(window.colaboraPortaFecha) window.colaboraPortaFecha();   /* sem login de verdade: a porta fecha */
       if(window.colaboraTrava) window.colaboraTrava.logada(false);
       if(window.colaboraMostraConta) window.colaboraMostraConta(null);
@@ -7413,6 +7478,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
       await aoSair();
       return;
     }
+    if(await vigiaExclusao(u)) return;
     if(await recomecaSeSumiu(u)) return;
     if(window.colaboraMostraConta) window.colaboraMostraConta(dados(u));
     /* há um usuário logado: só libera a porta se o e-mail for administrador ou participante autorizado */
