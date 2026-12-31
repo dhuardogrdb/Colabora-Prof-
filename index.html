@@ -311,7 +311,6 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
   .lg-conta-foto img{width:100%;height:100%;object-fit:cover;display:block}
   .lg-conta b{display:block;font:700 1rem/1.2 system-ui,sans-serif;color:#2f2f2f}
   .lg-conta span.lg-mail{display:block;font:400 .88rem/1.3 system-ui,sans-serif;color:#6b5a45;overflow-wrap:anywhere}
-  .lg-exemplo{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;background:rgba(232,89,12,.12);color:#c2410c;font:600 .72rem/1.5 system-ui,sans-serif}
   .lg-ok{width:100%;min-height:48px;padding:10px 18px;background:linear-gradient(135deg,#15a3a5,#0f8b8d);border:0;border-radius:999px;color:#fff;cursor:pointer;font:700 1.05rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 8px 18px rgba(15,139,141,.28)}
   .lg-ok:active{transform:scale(.97)}
   .lg-sec{display:block;width:100%;min-height:42px;margin-top:8px;padding:8px 14px;background:none;border:1.5px solid rgba(15,139,141,.4);border-radius:999px;color:#0f6b6d;cursor:pointer;font:600 .92rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif}
@@ -2038,7 +2037,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
 </div></div>
 <script>
 /* ===== PORTA DE ENTRADA DOS PARTICIPANTES (fase de teste) =====
-   Coloque aqui, em minúsculas, os e-mails dos 12 participantes. Lista vazia = sem conferência (modo demonstração). */
+   Coloque aqui, em minúsculas, os e-mails dos 12 participantes. Lista vazia = só administradores entram. */
 window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com" */];
 (function(){
   var g=document.getElementById('gate'), CH='colabora-participante';
@@ -2379,7 +2378,7 @@ window.COLABORA_PARTICIPANTES=[/* "professor1@gmail.com", "professor2@gmail.com"
       <div class="lg-passo" id="lg-p2">
         <h2>Confirme sua conta Google</h2>
         <p>É esta a conta que você quer conectar ao Colabora, Prof?</p>
-        <div class="lg-conta"><span class="lg-conta-foto" id="lg-conta-foto" aria-hidden="true">E</span><div><b id="lg-conta-nome">Sua conta Google</b><span class="lg-mail" id="lg-conta-mail">seu.email@gmail.com</span><span class="lg-exemplo" id="lg-exemplo">exemplo da tela</span></div></div>
+        <div class="lg-conta"><span class="lg-conta-foto" id="lg-conta-foto" aria-hidden="true">E</span><div><b id="lg-conta-nome">Sua conta Google</b><span class="lg-mail" id="lg-conta-mail"></span></div></div>
         <button class="lg-ok" id="lg-confirma" type="button">Confirmar</button>
         <button class="lg-sec" id="lg-troca" type="button">Usar outra conta</button>
       </div>
@@ -6549,9 +6548,8 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
 
   /* ---- PONTOS DE LIGAÇÃO COM O FIREBASE ----
      Quando o login de verdade existir, troque colaboraLoginGoogle por signInWithPopup (Google) e devolva
-     uma Promise com {nome, email, foto}. colaboraSair deve chamar signOut. Enquanto não, mostra uma conta de exemplo. */
-  var DEMO=!window.colaboraLoginGoogle;
-  window.colaboraLoginGoogle=window.colaboraLoginGoogle||function(){ return Promise.resolve({nome:'Sua conta Google',email:'seu.email@gmail.com',foto:''}); };
+     uma Promise com {nome, email, foto}. colaboraSair deve chamar signOut. Sem conexão, o login é recusado. */
+  window.colaboraLoginGoogle=window.colaboraLoginGoogle||function(){ return Promise.reject(new Error('sem conexão')); };
   window.colaboraSair=window.colaboraSair||function(){ return Promise.resolve(); };
 
   function passo(n){ for(var i=0;i<passos.length;i++) passos[i].classList.toggle('on',i===n-1); }
@@ -6574,7 +6572,6 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   function fotoConta(c){
     var el=$('lg-conta-foto'); if(c.foto){ el.innerHTML='<img alt="" src="'+esc(c.foto)+'" referrerpolicy="no-referrer">'; } else { el.textContent=inicialDe(c); }
     $('lg-conta-nome').textContent=c.nome||'Conta Google'; $('lg-conta-mail').textContent=c.email||'';
-    $('lg-exemplo').style.display=DEMO?'inline-block':'none';
   }
   window.colaboraMostraConta=function(c){ conta=c||null; iconeTopo(conta); if(conta) cartaoConta(conta); };
 
@@ -6598,7 +6595,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   (function(){
     var msg=$('lg-msg-dir'), conf=$('lg-conf'), bCopia=$('lg-copia'), bDes=$('lg-desiste');
     function fala(t,erro){ msg.textContent=t||''; msg.className='lg-msg-dir'+(erro?' erro':''); }
-    function pronto(){ return typeof window.colaboraCopiaDados==='function' && typeof window.colaboraPedeSaida==='function' && !DEMO; }
+    function pronto(){ return typeof window.colaboraCopiaDados==='function' && typeof window.colaboraPedeSaida==='function' ; }
     /* se já existe pedido de saída, mostra isso em vez do botão */
     function confereJaPediu(){
       if(!pronto()||!window.colaboraTemPedidoSaida) return;
@@ -7122,7 +7119,6 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
     window.colaboraAutFalhou=false;
     return comLimite(fsMod.getDoc(refLista).then(function(sn){
       var L=(sn.exists()&&sn.data().emails)||[];
-      if(!L.length) return true;
       return L.indexOf(String(mail||'').toLowerCase())>=0;
     }),10000,function(){ window.colaboraAutFalhou=true; return false; });   /* falhou ler a lista (rede): não conta como "e-mail não cadastrado" */
   };
@@ -7387,7 +7383,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
       var mail=String(u.email||'').toLowerCase(); if(mail==='dhuardogrdb@gmail.com') return;
       var L=await fsMod.getDocFromServer(fsMod.doc(db,'config','participantes'));
       var lista=(L.exists()&&L.data().emails)||[];
-      if(!lista.length||lista.indexOf(mail)>=0) return;
+      if(lista.indexOf(mail)>=0) return;
       if((await fsMod.getDocFromServer(fsMod.doc(db,'administradores',mail))).exists()) return;
       try{ await authMod.signOut(auth); }catch(e){}
       window.colaboraRecomeca();
@@ -7420,6 +7416,12 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
       var okPart=okAdm||await window.colaboraEmailAutorizado(mailU);
       if(okPart){ try{ localStorage.setItem('colabora-participante',localStorage.getItem('colabora-participante')||JSON.stringify({codigo:null,aceiteEm:new Date().toISOString()})); }catch(e){} window.colaboraConecta(true); }
       else {
+        var jaEntrava=false; try{ jaEntrava=!!localStorage.getItem('colabora-participante'); }catch(e){}
+        if(jaEntrava&&!window.colaboraAutFalhou){
+          try{ if(window.colaboraAvisaTentativa) await window.colaboraAvisaTentativa(dados(u)); }catch(e){}
+          try{ await authMod.signOut(auth); }catch(e){}
+          window.colaboraRecomeca(); return;
+        }
         if(window.colaboraPortaFecha) window.colaboraPortaFecha();
         try{ if(window.colaboraAvisaTentativa) await window.colaboraAvisaTentativa(dados(u)); }catch(e){}   /* avisa o administrador enquanto ainda está logado */
         try{ await authMod.signOut(auth); }catch(e){}
@@ -7702,8 +7704,6 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
   mo.observe(corpo,{childList:true});
   window.addEventListener('load',function(){ aplica(liberada); });
 
-  /* ---- modo de teste, sem Firebase: #avaliacao-teste mostra a avaliação liberada ---- */
-  if(location.hash==='#avaliacao-teste') aplica(true);
 
   /* ---------- tempo: contas do período de uso ---------- */
   function hojeISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
@@ -9877,20 +9877,7 @@ html.dz-arrasta *,html.dz-arrasta *::before,html.dz-arrasta *::after{animation-p
 #ger .ger-topo{background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.8)!important;box-shadow:0 4px 14px rgba(20,80,80,.12)!important}
 @media(prefers-reduced-motion:reduce){.fv-selo .fv-st,.fv-selo .fv-raio{animation:none}}
 </style>
-<script>
-/* PRÉVIA NO CLAUDE: entra sem login só quando o arquivo é aberto na prévia. No site publicado (github.io) esta parte não faz nada. */
-(function(){
-  var h=location.hostname;
-  if(/\.github\.io$/.test(h)) return;
-  var conecta=window.colaboraConecta;
-  conecta(true);
-  setTimeout(function(){ conecta(false); },4000);
-  window.colaboraConecta=function(){};
-  window.colaboraPortaFecha=window.colaboraPortaLibera=window.colaboraGateAviso=function(){};
-  var g=document.getElementById('gate');
-  if(g) g.remove();
-})();
-</script>
+
 <!-- Meus planos e calendário: o calendário agora é acessado por Meus planos; Favoritos fica só com os favoritos -->
 <style>
 #fav:not(.como-planos) .fav-seletor{display:none!important}
