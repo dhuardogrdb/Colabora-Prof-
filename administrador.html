@@ -1299,6 +1299,80 @@ body.embutido .tt-aviso{display:none!important}
     });
   };
 
+  /* administrador: acompanha os pedidos de saída em tempo real; devolve a função que desliga a escuta */
+  window.colaboraOuveSaidas=function(cb){
+    return fsMod.onSnapshot(fsMod.collection(db,'saidas'),function(q){
+      var l=[]; q.forEach(function(d){
+        var x=d.data(), t=(x.pediuEm&&x.pediuEm.toMillis)?x.pediuEm.toMillis():Date.now();
+        l.push({uid:String(x.uid||d.id),email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t});
+      });
+      l.sort(function(a,b){ return b.quando-a.quando; }); cb(l);
+    },function(){ /* sem permissão ou sem rede: nada a mostrar */ });
+  };
+  /* administrador: conta quantas fichas antigas parecem ser do professor (só pelo texto do autor), para mostrar antes de confirmar */
+  window.colaboraFichasDoProfessor=async function(uid,nome,email){
+    var achadas={};
+    function norm(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+    try{
+      var q1=await fsMod.getDocs(fsMod.query(fsMod.collection(db,'atividades'),fsMod.where('autorUid','==',uid)));
+      q1.forEach(function(d){ achadas[d.id]='certa'; });
+    }catch(e){}
+    try{
+      var todas=await fsMod.getDocs(fsMod.collection(db,'atividades')), alvo=norm(nome);
+      todas.forEach(function(d){
+        if(achadas[d.id]) return;
+        var x=d.data()||{}; if(x.autorUid) return;                 /* ficha nova de outra pessoa: não mexe */
+        if(alvo && norm(x.autor)===alvo) achadas[d.id]='provavel'; /* ficha antiga: só pelo nome do Google */
+      });
+    }catch(e){}
+    return achadas;
+  };
+  /* administrador: CONFIRMA a saída. Apaga os dados pessoais e troca a autoria das fichas por "Professor da rede". As fichas ficam. */
+  window.colaboraConfirmaSaida=async function(o,fichas){
+    var uid=String(o.uid||''), mail=String(o.email||'').toLowerCase(), falhas=[];
+    if(!uid) throw new Error('sem uid');
+    async function tenta(nome,fn){ try{ await fn(); }catch(e){ falhas.push(nome); } }
+    /* 1) fichas: some o nome e o vínculo, a ficha continua no site */
+    var ids=Object.keys(fichas||{});
+    for(var i=0;i<ids.length;i++){
+      await tenta('ficha '+ids[i],function(){ return fsMod.updateDoc(fsMod.doc(db,'atividades',ids[i]),{autor:'Professor da rede',autorUid:fsMod.deleteField(),autorEmail:fsMod.deleteField()}); });
+    }
+    /* 2) dados pessoais do professor */
+    await tenta('favoritos',function(){ return fsMod.deleteDoc(refUsuario(uid)); });
+      await tenta('semaula',async function(){ var q=await fsMod.getDocs(fsMod.query(fsMod.collection(db,'semaula'),fsMod.where('uid','==',uid))); await Promise.all(q.docs.map(function(d){ return fsMod.deleteDoc(d.ref); })); });
+    await tenta('avaliacao',function(){ return fsMod.deleteDoc(fsMod.doc(db,'avaliacoes',uid)); });
+    await tenta('concluiram',function(){ return fsMod.deleteDoc(fsMod.doc(db,'concluiram',uid)); });
+    if(mail){
+      await tenta('concluiram por e-mail',async function(){
+        var q=await fsMod.getDocs(fsMod.query(fsMod.collection(db,'concluiram'),fsMod.where('email','==',mail)));
+        var p=[]; q.forEach(function(d){ p.push(fsMod.deleteDoc(d.ref)); }); await Promise.all(p);
+      });
+      await tenta('presenca',function(){ return fsMod.deleteDoc(fsMod.doc(db,'presenca',mail)); });
+      await tenta('tentativas',function(){ return fsMod.deleteDoc(fsMod.doc(db,'tentativas',mail)); });
+      /* sai da lista de e-mails autorizados */
+      await tenta('lista de participantes',async function(){
+        var sn=await fsMod.getDoc(refLista); var L=((sn.exists()&&sn.data().emails)||[]).filter(function(x){ return x!==mail; });
+        await fsMod.setDoc(refLista,{emails:L,atualizadoEm:new Date().toISOString()});
+      });
+    }
+    /* 3) por último: o código P1, P2... e o próprio pedido (só se tudo acima deu certo, para poder tentar de novo) */
+    if(falhas.length) return {ok:false,falhas:falhas};
+    await tenta('participante',function(){ return fsMod.deleteDoc(fsMod.doc(db,'participantes',uid)); });
+    await tenta('pedido',function(){ return fsMod.deleteDoc(fsMod.doc(db,'saidas',uid)); });
+    return {ok:!falhas.length,falhas:falhas,fichas:ids.length};
+  };
+  /* administrador: dispensa o pedido sem apagar nada (o professor mudou de ideia) */
+  window.colaboraDispensaSaida=function(uid){ return fsMod.deleteDoc(fsMod.doc(db,'saidas',String(uid||''))); };
+  window.colaboraLeSaidas=function(){
+    return fsMod.getDocsFromServer(fsMod.collection(db,'saidas')).then(function(q){
+      var l=[]; q.forEach(function(d){
+        var x=d.data(), t=(x.pediuEm&&x.pediuEm.toMillis)?x.pediuEm.toMillis():Date.now();
+        l.push({uid:String(x.uid||d.id),email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t});
+      });
+      return l.sort(function(a,b){ return b.quando-a.quando; });
+    });
+  };
+
   /* ---- vale para entrada, saída e para quem volta ao site já logado ---- */
   authMod.onAuthStateChanged(auth,async function(u){
     if(!u){
@@ -1308,6 +1382,8 @@ body.embutido .tt-aviso{display:none!important}
       if(window.colaboraAdmin) window.colaboraAdmin(false);
       if(window._colaboraOuveTent){ window._colaboraOuveTent(); window._colaboraOuveTent=null; }
       if(window.colaboraAplicaTentativas) window.colaboraAplicaTentativas([]);
+      if(window._colaboraOuveSaida){ window._colaboraOuveSaida(); window._colaboraOuveSaida=null; }
+      if(window.colaboraAplicaSaidas) window.colaboraAplicaSaidas([]);
       if(window.colaboraPresencaDesliga) window.colaboraPresencaDesliga();
       await aoSair();
       return;
@@ -1335,6 +1411,8 @@ body.embutido .tt-aviso{display:none!important}
     if(window.colaboraAdmin) window.colaboraAdmin(ehAdmin);
     if(window._colaboraOuveTent){ window._colaboraOuveTent(); window._colaboraOuveTent=null; }
     if(ehAdmin&&window.colaboraOuveTentativas){ window._colaboraOuveTent=window.colaboraOuveTentativas(function(l){ if(window.colaboraAplicaTentativas) window.colaboraAplicaTentativas(l); }); }
+    if(window._colaboraOuveSaida){ window._colaboraOuveSaida(); window._colaboraOuveSaida=null; }
+    if(ehAdmin&&window.colaboraOuveSaidas){ window._colaboraOuveSaida=window.colaboraOuveSaidas(function(l){ if(window.colaboraAplicaSaidas) window.colaboraAplicaSaidas(l); }); }
     if(!ehAdmin&&window.colaboraPresencaLiga) window.colaboraPresencaLiga(u.email);
   });
 })();
