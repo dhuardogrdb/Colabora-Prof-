@@ -844,8 +844,8 @@ body.embutido .tt-aviso{display:none!important}
         var sm=document.createElement('small'); sm.className=on?'on':''; sm.textContent=on?'Online agora':'Não está online';
         tx.appendChild(em); tx.appendChild(sm); quem.appendChild(bola); quem.appendChild(tx);
         var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
-        b.addEventListener('click',function(){ confirmar(li,'Quer mesmo apagar este participante?',m,function(){ salva(lista.filter(function(x){return x!==m;}),'Removido.'); }); });
-        li.appendChild(quem); botaoDados(li,m); li.appendChild(b); ul.appendChild(li); });
+        b.addEventListener('click',function(){ confirmar(li,'Apagar este participante e todos os dados dele? Não dá para desfazer. As fichas ficam.',m,function(){ apagaDados(m); }); });
+        li.appendChild(quem); li.appendChild(b); ul.appendChild(li); });
       /* registros que existem no Firebase mas estão fora da lista */
       contas.filter(function(m){ return lista.indexOf(m)<0&&!ehAdm(m); }).forEach(function(m){
         var li=document.createElement('li'), tx=document.createElement('span'), em=document.createElement('span'), sm=document.createElement('small');
@@ -1207,14 +1207,17 @@ body.embutido .tt-aviso{display:none!important}
   window.colaboraLeHorarios=function(){
     return Promise.all([
       fsMod.getDocsFromServer(fsMod.collectionGroup(db,'dados')),
-      fsMod.getDocsFromServer(fsMod.collection(db,'participantes')).catch(function(){ return null; })
+      fsMod.getDocsFromServer(fsMod.collection(db,'participantes')),
+      window.colaboraLeLista()
     ]).then(function(r){
+      var ativos=r[2].map(function(m){ return String(m).toLowerCase(); });
       var nomes={}; if(r[1]) r[1].forEach(function(d){ var x=d.data(); nomes[d.id]={nome:String(x.nome||''),email:String(x.email||'')}; });
       var l=[];
       r[0].forEach(function(d){
         if(d.id!=='favoritos') return;
         var pai=d.ref.parent&&d.ref.parent.parent; if(!pai) return;
         var x=d.data()||{}, n=nomes[pai.id]||{};
+        if(ativos.indexOf(String(n.email||'').toLowerCase())<0) return;   /* só quem está na lista de participantes */
         l.push({uid:pai.id,nome:n.nome||'',email:n.email||'',rotina:x.rotina||{},turmas:x.turmas||[]});
       });
       return l;
