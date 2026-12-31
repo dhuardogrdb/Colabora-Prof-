@@ -9446,6 +9446,8 @@ html.dz-arrasta *,html.dz-arrasta *::before,html.dz-arrasta *::after{animation-p
   function toca(e){ if(e){ e.click(); return true; } return false; }
   /* faz uma etapa de volta; devolve false quando já está no Início */
   function volta(){
+    /* foto ampliada: o voltar fecha só a foto, em qualquer tela */
+    var fg=el('foto-grande'); if(fg){ fg.remove(); return true; }
     /* plano aberto a partir do calendário: fecha só o plano (antes dele, a janelinha de PDF/imprimir) */
     var cp=el('cp-leitor');
     if(cp){
@@ -10035,7 +10037,7 @@ button.mc-add{background:#d3f1ea!important;color:#0f8b8d;font:800 1.9rem/1 sans-
 window.addEventListener('click',function(e){
   var c=e.target.closest&&e.target.closest('.mc-foto,.fv-img'), img=c&&c.querySelector('img'); if(!img) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  var v=document.createElement('div'); v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','Foto ampliada');
+  var v=document.createElement('div'); v.id='foto-grande'; v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','Foto ampliada');
   v.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(6,45,48,.8)';
   v.innerHTML='<div style="position:relative;width:100%;max-width:520px;padding:10px;border-radius:22px;background:#fff"><img alt="Foto da atividade" referrerpolicy="no-referrer" style="display:block;width:100%;max-height:75vh;object-fit:contain;border-radius:14px"><button type="button" aria-label="Fechar" style="position:absolute;top:-14px;right:-8px;width:44px;height:44px;border:2px solid #9fdcd5;border-radius:50%;background:#fff;color:#0a5a5c;font:700 1.1rem sans-serif">✕</button></div>';
   v.querySelector('img').src=img.src;
