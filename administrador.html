@@ -317,7 +317,21 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .hr-grade{display:grid;grid-template-columns:auto repeat(5,1fr);gap:3px;font:600 .72rem/1.2 system-ui,sans-serif}
 .hr-grade div{padding:5px 3px;border-radius:7px;text-align:center;background:#f3f8f7;color:#0a5a5c;overflow-wrap:anywhere}
 .hr-grade .c{background:transparent;color:#5b8f8d;font-weight:700}
-.hr-grade .l{background:#fff1e4;color:#b8470a}
+/* turma marcada: mesmo verde-água usado no app do professor */
+.hr-grade .t{background:#f3faf9;color:#0a5a5c;box-shadow:inset 0 0 0 1.5px #d9ecea;font-weight:700}
+/* horário de planejamento: roxo, igual ao destacado para o professor */
+.hr-grade .p{background:#f6efff;color:#6b2fb3;box-shadow:inset 0 0 0 1.5px #e3d6f7;font-weight:700}
+/* horário vago (nada marcado ainda): cinza neutro */
+.hr-grade .l{background:#f1f1f1;color:#8a8a8a}
+/* dia sem aula (feriado/emenda cancelados pelo professor) */
+.hr-grade .x{background:#fff1e4;color:#b8470a}
+.hr-leg-cores{display:flex;flex-wrap:wrap;gap:10px 16px;margin:8px 0 0;font:600 .76rem/1.3 system-ui,sans-serif;color:#5b6b6a}
+.hr-leg-cores span{display:inline-flex;align-items:center;gap:6px}
+.hr-leg-cores i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.hr-leg-cores .t i{background:#0f8b8d}
+.hr-leg-cores .p i{background:#6b2fb3}
+.hr-leg-cores .l i{background:#b3b3b3}
+.hr-leg-cores .x i{background:#b8470a}
 .hr-leg{margin:8px 0 0;font:600 .76rem/1.3 system-ui,sans-serif;color:#8a7a62}
 </style>
 <style>
@@ -1271,7 +1285,7 @@ window.colaboraBolaFoto=function(classe,o){
         var pai=d.ref.parent&&d.ref.parent.parent; if(!pai) return;
         var x=d.data()||{}, n=nomes[pai.id]||{};
         if(ativos.indexOf(String(n.email||'').toLowerCase())<0) return;   /* só quem está na lista de participantes */
-        l.push({uid:pai.id,nome:n.nome||'',email:n.email||'',rotina:x.rotina||{},turmas:x.turmas||[]});
+        l.push({uid:pai.id,nome:n.nome||'',email:n.email||'',rotina:x.rotina||{},turmas:x.turmas||[],plano:x.plan||{},cancelados:x.cancelados||{}});
       });
       return l;
     });
@@ -2468,16 +2482,25 @@ window.colaboraBolaFoto=function(classe,o){
       var g=document.createElement('div'); g.className='hr-grade'; g.appendChild(div('c',''));
       DIAS.forEach(function(d){ g.appendChild(div('c',d)); });
       var temAlgo=false;
+      var plano=p.plano||{};
       for(var b=0;b<4;b++){
         g.appendChild(div('c',BL[b]));
         for(var d=0;d<5;d++){
           var v=bloco(p.rotina&&p.rotina[d]&&p.rotina[d][b]);
+          var ehPlano=!v&&!!plano[d+'-'+b];
           if(v) temAlgo=true;
-          g.appendChild(v?div('',v):div('l','livre'));
+          if(ehPlano){ temAlgo=true; g.appendChild(div('p','Planejamento')); }
+          else if(v) g.appendChild(div('t',v));
+          else g.appendChild(div('l','vago'));
         }
       }
       if(!temAlgo){ var s=document.createElement('p'); s.className='hr-leg'; s.textContent='Ainda não montou o horário semanal.'; w.appendChild(s); }
-      else { w.appendChild(g); var lg=document.createElement('p'); lg.className='hr-leg'; lg.textContent='"livre" = aula sem turma marcada (possível horário de planejamento).'; w.appendChild(lg); }
+      else {
+        w.appendChild(g);
+        var lg=document.createElement('div'); lg.className='hr-leg-cores';
+        lg.innerHTML='<span class="t"><i></i>Turma marcada</span><span class="p"><i></i>Planejamento</span><span class="l"><i></i>Vago (nada marcado ainda)</span>';
+        w.appendChild(lg);
+      }
       return w;
     }
     var ultima=null;
