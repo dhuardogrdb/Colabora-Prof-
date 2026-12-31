@@ -7128,7 +7128,9 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   var ADM_MAIL='dhuardogrdb@gmail.com', timerPres=null, mailPres=null;
   function batePresenca(){
     if(!mailPres||document.hidden) return;
-    fsMod.setDoc(fsMod.doc(db,'presenca',mailPres),{email:mailPres,visto:fsMod.serverTimestamp()}).catch(function(){});
+    var ref=fsMod.doc(db,'presenca',mailPres), base={email:mailPres,visto:fsMod.serverTimestamp()}, u=auth.currentUser;
+    fsMod.setDoc(ref,Object.assign({nome:String((u&&u.displayName)||'').slice(0,120),foto:String((u&&u.photoURL)||'')},base),{merge:true})
+      .catch(function(){ return fsMod.setDoc(ref,base); }).catch(function(){});
   }
   window.colaboraPresencaLiga=function(mail){
     mail=String(mail||'').toLowerCase(); if(!mail||mail===ADM_MAIL) return;
@@ -7136,7 +7138,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   };
   window.colaboraPresencaDesliga=function(){
     var m=mailPres; mailPres=null; clearInterval(timerPres);
-    if(m) fsMod.setDoc(fsMod.doc(db,'presenca',m),{email:m,visto:fsMod.Timestamp.fromMillis(0)}).catch(function(){});
+    if(m) fsMod.setDoc(fsMod.doc(db,'presenca',m),{email:m,visto:fsMod.Timestamp.fromMillis(0)},{merge:true}).catch(function(){});
   };
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) batePresenca(); });
   window.addEventListener('online',batePresenca);

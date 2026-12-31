@@ -653,6 +653,38 @@ body.embutido .tt-aviso{display:none!important}
 #ger .lib-av .lav-tit{white-space:normal}
 #ger .ger-corpo details>summary>svg:last-child{margin-left:auto!important}
 </style>
+<style>
+/* professores participantes: foto com anel verde quando está online */
+#ger .pt-lista{gap:8px}
+#ger .pt-lista li{padding:10px 12px;background:#fff;border:1.5px solid rgba(15,139,141,.16);border-radius:16px}
+#ger .pt-quem{gap:12px}
+#ger .pt-foto{position:relative;flex:0 0 auto;width:44px;height:44px;margin:3px;display:grid;place-items:center;border-radius:50%;background:#e3f4f2;color:#0a5a5c;font:700 1.15rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 2px #fff,0 0 0 4px #d8d1c5}
+#ger .pt-foto img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#ger .pt-foto.on{box-shadow:0 0 0 2px #fff,0 0 0 5px #2e9e5b}
+#ger .pt-foto.on::after{content:"";position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#2e9e5b}
+#ger .pt-dados{min-width:0;overflow-wrap:anywhere}
+#ger .pt-dados b{display:block;font:700 .98rem/1.25 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#2f2a22}
+#ger .pt-mail{display:block;font:500 .78rem/1.3 system-ui,sans-serif;color:#7a6a52}
+</style>
+<script>
+/* foto do Google igual à dos participantes; sem foto, fica a inicial do nome */
+window.colaboraBolaFoto=function(classe,o){
+  var perfil=(window.colaboraPerfis||{})[o.email]||{}, foto=o.foto||perfil.foto||'';
+  var b=document.createElement('span'); b.className=classe; b.setAttribute('aria-hidden','true');
+  b.textContent=(String(o.nome||perfil.nome||o.email||'?').trim().charAt(0)||'?').toUpperCase();
+  if(/^https:/.test(foto)){ var img=document.createElement('img'); img.alt=''; img.referrerPolicy='no-referrer'; img.onerror=function(){ this.remove(); }; img.src=foto; b.appendChild(img); }
+  return b;
+};
+</script>
+<style>
+#ger .tt-ini,#ger .sd-ini{position:relative;width:44px;height:44px;margin:3px;box-shadow:0 0 0 2px #fff,0 0 0 4px #d8d1c5}
+#ger .tt-ini img,#ger .sd-ini img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#ger .hr-topo{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#ger .hr-topo>div{min-width:0;overflow-wrap:anywhere}
+#ger .hr-mail{margin-bottom:0}
+#ger .hr-foto{position:relative;flex:0 0 auto;width:44px;height:44px;margin:3px;display:grid;place-items:center;border-radius:50%;background:#e3f4f2;color:#0a5a5c;font:700 1.15rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 0 0 4px #d8d1c5}
+#ger .hr-foto img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+</style>
 </head>
 <body>
 <section class="ger aberto" id="ger" role="main" aria-label="Gerenciar o site">
@@ -839,10 +871,13 @@ body.embutido .tt-aviso{display:none!important}
       ordem.forEach(function(x){ var m=x.m, i=x.i, on=estaOnline(m);
         var li=document.createElement('li');
         var quem=document.createElement('span'); quem.className='pt-quem';
-        var bola=document.createElement('i'); bola.className='pt-bola'+(on?' on':''); bola.setAttribute('aria-hidden','true');
-        var tx=document.createElement('span'); var em=document.createElement('span'); em.textContent=m;
+        var perfil=(window.colaboraPerfis||{})[m]||{};
+        var bola=document.createElement('i'); bola.className='pt-foto'+(on?' on':''); bola.setAttribute('aria-hidden','true');
+        bola.textContent=(perfil.nome||m).charAt(0).toUpperCase();
+        if(/^https:/.test(perfil.foto||'')){ var img=document.createElement('img'); img.alt=''; img.referrerPolicy='no-referrer'; img.onerror=function(){ this.remove(); }; img.src=perfil.foto; bola.appendChild(img); }
+        var tx=document.createElement('span'); tx.className='pt-dados'; var em=document.createElement('b'); em.textContent=perfil.nome||m;
         var sm=document.createElement('small'); sm.className=on?'on':''; sm.textContent=on?'Online agora':'Não está online';
-        tx.appendChild(em); tx.appendChild(sm); quem.appendChild(bola); quem.appendChild(tx);
+        tx.appendChild(em); if(perfil.nome){ var ml=document.createElement('span'); ml.className='pt-mail'; ml.textContent=m; tx.appendChild(ml); } tx.appendChild(sm); quem.appendChild(bola); quem.appendChild(tx);
         var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
         b.addEventListener('click',function(){ confirmar(li,'Apagar este participante e todos os dados dele? Não dá para desfazer. As fichas ficam.',m,function(){ apagaDados(m); }); });
         li.appendChild(quem); li.appendChild(b); ul.appendChild(li); });
@@ -956,7 +991,7 @@ body.embutido .tt-aviso{display:none!important}
       var pContas=window.colaboraLeContas?window.colaboraLeContas().catch(function(){ return contas; }):Promise.resolve(contas);
       Promise.all([window.colaboraLeLista(),pPres,pAdm,pContas]).then(function(r){
         lendo=false; jaLeu=true; tent=0;
-        if(!ocupadoGravando&&!confirmando){ admins=(r[2]||[]).filter(function(x){return x!==ADMIN_EMAIL;}); lista=r[0]; presenca=r[1]||{}; contas=r[3]||[]; desenhaAdm(); desenha(); }
+        if(!ocupadoGravando&&!confirmando){ admins=(r[2]||[]).filter(function(x){return x!==ADMIN_EMAIL;}); lista=r[0]; presenca=r[1]||{}; contas=r[3]||[]; desenhaAdm(); desenha(); var pf=JSON.stringify(window.colaboraPerfis||{}); if(pf!==window.colaboraPerfisAntes){ window.colaboraPerfisAntes=pf; window.dispatchEvent(new Event('colabora-perfis')); } }
         admBox.hidden=!principal; admUl.hidden=!principal; if(!principal) fechaNovo();
         if(window.colaboraEmailAtual&&admMailEl){ var em=window.colaboraEmailAtual(); if(em){ admMailEl.textContent=em; d.querySelector('#pt-ad-mini').textContent=em; } }
         status('ok');
@@ -1165,7 +1200,7 @@ body.embutido .tt-aviso{display:none!important}
   /* administrador: devolve {e-mail: milissegundos da última vez visto} */
   window.colaboraLePresenca=function(){
     return fsMod.getDocsFromServer(fsMod.collection(db,'presenca')).then(function(q){
-      var o={}; q.forEach(function(d){ var v=d.data().visto; o[d.id]=(v&&v.toMillis)?v.toMillis():0; }); return o;
+      var o={}, f={}; q.forEach(function(d){ var x=d.data(), v=x.visto; o[d.id]=(v&&v.toMillis)?v.toMillis():0; f[d.id]={nome:String(x.nome||''),foto:String(x.foto||'')}; }); window.colaboraPerfis=f; return o;
     });
   };
   /* administrador: devolve as opiniões que os professores enviaram (Mais > Opinião), da mais nova para a mais antiga */
@@ -1268,7 +1303,7 @@ body.embutido .tt-aviso{display:none!important}
     return fsMod.onSnapshot(fsMod.collection(db,'tentativas'),function(q){
       var l=[]; q.forEach(function(d){
         var x=d.data(), t=(x.ultima&&x.ultima.toMillis)?x.ultima.toMillis():Date.now();
-        l.push({email:String(x.email||d.id).toLowerCase(),nome:String(x.nome||''),qtd:Number(x.qtd)||1,quando:t});
+        l.push({email:String(x.email||d.id).toLowerCase(),nome:String(x.nome||''),qtd:Number(x.qtd)||1,quando:t,foto:String(x.foto||'')});
       });
       l.sort(function(a,b){ return b.quando-a.quando; }); cb(l);
     },function(){ /* sem permissão ou sem rede: nada a mostrar */ });
@@ -1304,7 +1339,7 @@ body.embutido .tt-aviso{display:none!important}
     return fsMod.onSnapshot(fsMod.collection(db,'saidas'),function(q){
       var l=[]; q.forEach(function(d){
         var x=d.data(), t=(x.pediuEm&&x.pediuEm.toMillis)?x.pediuEm.toMillis():Date.now();
-        l.push({uid:String(x.uid||d.id),email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t});
+        l.push({uid:String(x.uid||d.id),email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t,foto:String(x.foto||'')});
       });
       l.sort(function(a,b){ return b.quando-a.quando; }); cb(l);
     },function(){ /* sem permissão ou sem rede: nada a mostrar */ });
@@ -1367,7 +1402,7 @@ body.embutido .tt-aviso{display:none!important}
     return fsMod.getDocsFromServer(fsMod.collection(db,'saidas')).then(function(q){
       var l=[]; q.forEach(function(d){
         var x=d.data(), t=(x.pediuEm&&x.pediuEm.toMillis)?x.pediuEm.toMillis():Date.now();
-        l.push({uid:String(x.uid||d.id),email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t});
+        l.push({uid:String(x.uid||d.id),email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t,foto:String(x.foto||'')});
       });
       return l.sort(function(a,b){ return b.quando-a.quando; });
     });
@@ -1677,7 +1712,7 @@ body.embutido .tt-aviso{display:none!important}
   window.colaboraLeConcluidos=function(){
     return fs.getDocsFromServer(fs.collection(db,'concluiram')).then(function(q){
       var l=[]; q.forEach(function(d){ var x=d.data(), t=(x.criadoEm&&x.criadoEm.toMillis)?x.criadoEm.toMillis():0;
-        l.push({id:d.id,email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t}); });
+        l.push({id:d.id,email:String(x.email||'').toLowerCase(),nome:String(x.nome||''),quando:t,foto:String(x.foto||'')}); });
       return l;
     });
   };
@@ -1850,7 +1885,7 @@ body.embutido .tt-aviso{display:none!important}
     lista.forEach(function(o){
       var li=document.createElement('li'); li.className='tt-item';
       var q=document.createElement('div'); q.className='tt-quem';
-      var ini=document.createElement('span'); ini.className='tt-ini'; ini.setAttribute('aria-hidden','true'); ini.textContent=String(o.nome||o.email||'?').trim().charAt(0)||'?';
+      var ini=window.colaboraBolaFoto('tt-ini',o);
       var tx=document.createElement('span'); tx.className='tt-txt';
       if(o.nome){ var n=document.createElement('span'); n.className='tt-nome'; n.textContent=o.nome; tx.appendChild(n); }
       var m=document.createElement('span'); m.className=o.nome?'tt-mail':'tt-nome'; m.textContent=o.email; tx.appendChild(m);   /* textContent: nada que vem do banco vira código */
@@ -1888,6 +1923,7 @@ body.embutido .tt-aviso{display:none!important}
   };
 
   /* ---------- monta o cartão (entre o cartão do administrador e a lista de professores) ---------- */
+  window.addEventListener('colabora-perfis',function(){ if(ulEl&&!Object.keys(estado).length) desenha(); });
   function monta(tent){
     var c=$('ger-corpo'); if(!c||$('tt-box')) return;
     var alvo=$('pt-prof');
@@ -1947,7 +1983,7 @@ body.embutido .tt-aviso{display:none!important}
     lista.forEach(function(o){
       var li=document.createElement('li'); li.className='sd-item';
       var q=document.createElement('div'); q.className='sd-quem';
-      var ini=document.createElement('span'); ini.className='sd-ini'; ini.setAttribute('aria-hidden','true'); ini.textContent=String(o.nome||o.email||'?').trim().charAt(0)||'?';
+      var ini=window.colaboraBolaFoto('sd-ini',o);
       var tx=document.createElement('span'); tx.className='sd-txt';
       var n=document.createElement('span'); n.className='sd-nome'; n.textContent=o.nome||o.email; tx.appendChild(n);   /* textContent: nada que vem do banco vira código */
       if(o.nome){ var m=document.createElement('span'); m.className='sd-mail'; m.textContent=o.email; tx.appendChild(m); }
@@ -1975,6 +2011,7 @@ body.embutido .tt-aviso{display:none!important}
   }
 
   /* chamado pelo login do administrador a cada mudança em "saidas" */
+  window.addEventListener('colabora-perfis',function(){ if(!Object.keys(estado).length) desenha(); });
   window.colaboraAplicaSaidas=function(l){ lista=l||[]; desenha(); };
 
   function monta(tent){
@@ -2401,8 +2438,13 @@ body.embutido .tt-aviso{display:none!important}
     function div(cls,txt){ var d=document.createElement('div'); if(cls) d.className=cls; d.textContent=txt; return d; }
     function card(p){
       var w=document.createElement('div'); w.className='hr-prof';
-      var n=document.createElement('p'); n.className='hr-nome'; n.textContent=p.nome||p.email||'(sem nome)'; w.appendChild(n);
-      if(p.nome&&p.email){ var m=document.createElement('p'); m.className='hr-mail'; m.textContent=p.email; w.appendChild(m); }
+      var mail=String(p.email||'').toLowerCase(), perfil=(window.colaboraPerfis||{})[mail]||{}, nome=p.nome||perfil.nome||'';
+      var topo=document.createElement('div'); topo.className='hr-topo';
+      topo.appendChild(window.colaboraBolaFoto('hr-foto',{nome:nome,email:mail}));
+      var tx=document.createElement('div');
+      var n=document.createElement('p'); n.className='hr-nome'; n.textContent=nome||p.email||'(sem nome)'; tx.appendChild(n);
+      if(nome&&p.email){ var m=document.createElement('p'); m.className='hr-mail'; m.textContent=p.email; tx.appendChild(m); }
+      topo.appendChild(tx); w.appendChild(topo);
       var g=document.createElement('div'); g.className='hr-grade'; g.appendChild(div('c',''));
       DIAS.forEach(function(d){ g.appendChild(div('c',d)); });
       var temAlgo=false;
@@ -2418,7 +2460,10 @@ body.embutido .tt-aviso{display:none!important}
       else { w.appendChild(g); var lg=document.createElement('p'); lg.className='hr-leg'; lg.textContent='"livre" = aula sem turma marcada (possível horário de planejamento).'; w.appendChild(lg); }
       return w;
     }
+    var ultima=null;
+    window.addEventListener('colabora-perfis',function(){ if(ultima) desenha(ultima); });
     function desenha(l){
+      ultima=l;
       l.sort(function(a,b){ return (a.nome||a.email).localeCompare(b.nome||b.email,'pt-BR'); });
       lista.innerHTML=''; num.textContent=String(l.length); num.hidden=!l.length;
       if(!l.length){ msg('Nenhum professor salvou horário ainda.'); return; }
