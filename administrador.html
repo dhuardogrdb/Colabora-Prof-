@@ -332,6 +332,19 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .hr-leg-cores .p i{background:#6b2fb3}
 .hr-leg-cores .l i{background:#b3b3b3}
 .hr-leg-cores .x i{background:#b8470a}
+.fmt-box{margin:40px 0 0;padding:12px 14px;background:#fff6f5;border:1.5px solid #f3b9ae;border-radius:14px}
+.fmt-box h4{margin:0 0 4px;font:700 1rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#9c2b1b}
+.fmt-box p{margin:0 0 10px;font:600 .82rem/1.35 system-ui,sans-serif;color:#6b4a44}
+.fmt-box label{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;font:600 .82rem/1.3 system-ui,sans-serif;color:#6b4a44}
+.fmt-box input[type=text]{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px 12px;border:1.5px solid #e0a79c;border-radius:10px;font:600 .9rem system-ui,sans-serif}
+.fmt-bt{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#c0392b;color:#fff;font:700 .92rem "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer}
+.fmt-alerta{display:block;width:100%;min-height:56px;font-size:1.05rem;animation:fmt-pulsa 1.4s ease-in-out infinite}
+.fmt-alerta[hidden]{display:none}
+@keyframes fmt-pulsa{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.65);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(192,57,43,0);transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.fmt-alerta{animation:none}}
+.fmt-canc{background:#6f6f6f}
+.fmt-bt:disabled{opacity:.5;cursor:default}
+.fmt-info{margin-top:10px;font:700 .82rem/1.3 system-ui,sans-serif;color:#9c2b1b}
 .hr-leg{margin:8px 0 0;font:600 .76rem/1.3 system-ui,sans-serif;color:#8a7a62}
 </style>
 <style>
@@ -760,6 +773,7 @@ window.colaboraBolaFoto=function(classe,o){
     colaboraApagaOpiniao:function(){ return ok(); },
     colaboraApagaFicha:function(){ return ok(); },
     colaboraApagaTentativa:function(){ return ok(); },
+    colaboraFormatarTudo:function(){ lista=[]; return ok([]); },
     colaboraFichasDoProfessor:function(){ return ok({f1:'certa',f2:'provavel'}); },
     colaboraConfirmaSaida:function(){ return ok({ok:true,falhas:[],fichas:2}); },
     colaboraDispensaSaida:function(){ return ok(); },
@@ -1195,6 +1209,41 @@ window.colaboraBolaFoto=function(classe,o){
     }
     for(var j=0;j<refs.length;j++) await fsMod.deleteDoc(refs[j]);
     for(var k=0;k<uids.length;k++) await fsMod.deleteDoc(ref('participantes',uids[k]));   /* por último: se algo falhar, dá para tentar de novo */
+  };
+  /* FORMATAR PARA A PESQUISA: apaga todos os professores e os dados deles e reinicia a numeração em P1.
+     PRESERVA as fichas (coleção "atividades") e os administradores. Não desfaz. Devolve a lista do que falhou. */
+  window.colaboraFormatarTudo=async function(progresso){
+    if(!window.colaboraEhPrincipal||!window.colaboraEhPrincipal()) throw new Error('só o administrador principal');
+    var avisa=typeof progresso==='function'?progresso:function(){};
+    var falhas=[], emails={}, uids={};
+    function falhou(n){ if(falhas.indexOf(n)<0) falhas.push(n); }
+    async function le(){ var c=[].slice.call(arguments); return (await fsMod.getDocsFromServer(fsMod.collection.apply(null,[db].concat(c)))).docs; }
+    function junta(m){ m=String(m||'').toLowerCase(); if(m) emails[m]=1; }
+    async function apaga(nome,docs){ for(var d of docs){ try{ await fsMod.deleteDoc(d.ref); }catch(e){ falhou(nome); } } }
+    /* 1) anota quem existe (se não conseguir ler, para antes de apagar qualquer coisa) */
+    avisa('Conferindo quem está cadastrado...');
+    var sn=await fsMod.getDocFromServer(refLista); ((sn.exists()&&sn.data().emails)||[]).forEach(junta);
+    for(var p of await le('participantes')){ uids[p.id]=1; junta(p.data().email); }
+    /* 2) fecha a porta: esvazia a lista e avisa o aparelho de cada professor */
+    await fsMod.setDoc(refLista,{emails:[],atualizadoEm:new Date().toISOString()});
+    for(var m of Object.keys(emails)){ try{ await window.colaboraMarcaExclusao(m,false); }catch(e){ falhou('excluidos'); } }
+    /* 3) apaga as coleções de dados */
+    var nomes=['concluiram','avaliacoes','saidas','presenca','tentativas','opinioes','favoritos','eventos','semaula','variacoes','denuncias','denuncias_variacoes'];
+    for(var n of nomes){
+      avisa('Apagando: '+n+'...');
+      try{ var docs=await le(n); if(n==='concluiram'||n==='avaliacoes'||n==='saidas') docs.forEach(function(d){ uids[d.id]=1; }); await apaga(n,docs); }catch(e){ falhou(n); }
+    }
+    avisa('Apagando horários, planos e favoritos...');
+    for(var u of Object.keys(uids)){
+      for(var sub of ['dados','planos','estilos']){ try{ await apaga('usuarios',await le('usuarios',u,sub)); }catch(e){ falhou('usuarios'); } }
+    }
+    /* 4) participantes por último; a contagem só volta a zero se todos saíram */
+    try{ await apaga('participantes',await le('participantes')); }catch(e){ falhou('participantes'); }
+    if(falhas.indexOf('participantes')<0){ try{ await fsMod.setDoc(fsMod.doc(db,'config','contador'),{ultimo:0}); }catch(e){ falhou('contador P1'); } }
+    /* 5) avaliação fechada, período zerado, fichas sem marca de denúncia (o conteúdo fica) */
+    try{ await window.colaboraGravaAvaliacao(false); await window.colaboraLimpaPeriodo(); }catch(e){ falhou('período da avaliação'); }
+    try{ for(var f of await le('atividades')){ if(f.data().denuncias) await fsMod.updateDoc(f.ref,{denuncias:0}); } }catch(e){ falhou('denúncias nas fichas'); }
+    return falhas;
   };
   /* ---- AVISO DE EXCLUSÃO: "excluidos/{e-mail}" avisa o aparelho do professor que a conta foi apagada ---- */
   window.colaboraMarcaExclusao=function(mail,pedido){
@@ -2453,6 +2502,38 @@ window.colaboraBolaFoto=function(classe,o){
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
   window.addEventListener('load',function(){ setTimeout(monta,600); });
+})();
+</script>
+<script>
+/* Espaço exclusivo, no fim da Área do administrador, só para o administrador principal: zerar antes de iniciar a pesquisa. */
+(function(){
+  function monta(t){
+    var c=document.getElementById('pt-admin'); if(document.getElementById('fmt-box')) return;
+    if(!c||typeof window.colaboraFormatarTudo!=='function'||!window.colaboraEhPrincipal||!window.colaboraEhPrincipal()){ setTimeout(function(){ monta(t+1); },t<120?500:3000); return; }
+    var box=document.createElement('section'); box.className='fmt-box'; box.id='fmt-box';
+    box.innerHTML='<h4>⚠️ Atenção: iniciar a pesquisa</h4><p>Este botão apaga todos os professores, contas de teste e os dados deles. O próximo professor a entrar será o <b>P1</b>.</p><p>Ficam as fichas e os administradores. <b>Não dá para desfazer.</b></p>'
+      +'<button type="button" class="fmt-bt fmt-alerta" id="fmt-ir">Formatar a plataforma</button>'
+      +'<div id="fmt-passo2" hidden><label for="fmt-confirma">Para confirmar, digite APAGAR TUDO</label><input type="text" id="fmt-confirma" autocomplete="off" autocapitalize="characters"><button type="button" class="fmt-bt" id="fmt-ok" disabled>Apagar tudo agora</button> <button type="button" class="fmt-bt fmt-canc" id="fmt-canc">Cancelar</button></div>'
+      +'<div class="fmt-info" id="fmt-info" role="status" aria-live="polite"></div>';
+    c.appendChild(box);
+    function q(i){ return box.querySelector('#'+i); }
+    var ir=q('fmt-ir'), p2=q('fmt-passo2'), inp=q('fmt-confirma'), ok=q('fmt-ok'), canc=q('fmt-canc'), info=q('fmt-info');
+    function certo(){ return inp.value.trim().toUpperCase()==='APAGAR TUDO'; }
+    ir.onclick=function(){ ir.hidden=true; p2.hidden=false; inp.value=''; ok.disabled=true; info.textContent=''; inp.focus(); };
+    canc.onclick=function(){ p2.hidden=true; ir.hidden=false; };
+    inp.oninput=function(){ ok.disabled=!certo(); };
+    ok.onclick=function(){
+      if(!certo()) return;
+      ok.disabled=canc.disabled=true;
+      window.colaboraFormatarTudo(function(txt){ info.textContent=txt; }).then(function(f){
+        canc.disabled=false;
+        if(f.length){ ok.disabled=false; info.textContent='Atenção: não terminou. Falhou em: '+f.join(', ')+'. Confira a internet e as regras do Firestore e tente de novo. Não inicie a pesquisa ainda.'; return; }
+        p2.hidden=true; info.textContent=window.COLABORA_MODO_TESTE?'Modo teste: nada foi apagado de verdade.':'Pronto! Tudo zerado. A página vai recarregar.';
+        if(!window.COLABORA_MODO_TESTE) setTimeout(function(){ location.reload(); },2500);
+      }).catch(function(){ canc.disabled=false; ok.disabled=false; info.textContent='Não consegui formatar. Confira a internet e se você está logado como administrador principal.'; });
+    };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ monta(0); }); else monta(0);
 })();
 </script>
 <script>
