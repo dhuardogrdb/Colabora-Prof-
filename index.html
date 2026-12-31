@@ -1725,25 +1725,26 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(
   /* conta as aberturas seguidas que ficaram só carregando: a 1ª + 3 atualizações */
   try{ n=(parseInt(localStorage.getItem(TENT),10)||0)+1; localStorage.setItem(TENT,String(n)); }catch(e){}
   window.colaboraZeraTentativas=function(){ n=0; clearTimeout(tv); v.hidden=true; try{ localStorage.removeItem(TENT); }catch(e){} };
+  /* começa do zero: apaga o que o site guardou neste aparelho (menos opiniões ainda não enviadas) e reabre */
+  window.colaboraRecomeca=function(){
+    window.colaboraZeraTentativas();
+    [window.localStorage,window.sessionStorage].forEach(function(cx){
+      try{ Object.keys(cx).forEach(function(k){ if(/^colabora/i.test(k)&&k!=='colabora-opinioes-pendentes') cx.removeItem(k); }); }catch(e){}
+    });
+    try{ localStorage.setItem('colabora-sair','1'); }catch(e){}   /* a conta do Google é desconectada na reabertura */
+    location.replace(location.pathname+location.search);
+  };
   window.colaboraConecta=function(liga){
     clearTimeout(t); clearTimeout(tv); c.classList.toggle('ok',!liga);
     var l=document.getElementById('cn-lento'), b=c.querySelector('button[onclick]'); l.hidden=b.hidden=v.hidden=true;
     if(liga){
       t=setTimeout(function(){ l.hidden=b.hidden=false; },20000);
-      if(n>=4) tv=setTimeout(function(){ v.hidden=false; },6000);
+      tv=setTimeout(function(){ v.hidden=false; },n>=4?6000:25000);
     }
   };
   v.querySelector('button').addEventListener('click',function(){
     var bt=this; bt.disabled=true; bt.querySelector('b').textContent='Saindo da conta...'; bt.querySelector('small').textContent='Só um instante';
-    window.colaboraZeraTentativas();
-    setTimeout(function(){
-      /* começa do zero: apaga o que o site guardou neste aparelho (menos opiniões ainda não enviadas) */
-      [window.localStorage,window.sessionStorage].forEach(function(cx){
-        try{ Object.keys(cx).forEach(function(k){ if(/^colabora/i.test(k)&&k!=='colabora-opinioes-pendentes') cx.removeItem(k); }); }catch(e){}
-      });
-      try{ localStorage.setItem('colabora-sair','1'); }catch(e){}   /* a conta do Google é desconectada na reabertura */
-      location.replace(location.pathname+location.search);
-    },1200);
+    setTimeout(window.colaboraRecomeca,1200);
   });
   window.colaboraConecta(true);
 })();
@@ -7001,8 +7002,20 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   reenvia();
 
   /* ---- login e saída de verdade (a janelinha de login já chama estes nomes) ---- */
+  /* nenhuma espera do Firebase pode deixar o professor preso: passou do tempo, segue com o valor reserva */
+  function comLimite(p,ms,reserva){
+    return new Promise(function(ok){
+      var t=setTimeout(function(){ ok(reserva()); },ms);
+      p.then(function(v){ clearTimeout(t); ok(v); },function(){ clearTimeout(t); ok(reserva()); });
+    });
+  }
   window.colaboraLoginGoogle=function(){
-    return authMod.signInWithPopup(auth,provedor).then(function(r){ return dados(r.user); });
+    var antes=auth.currentUser&&auth.currentUser.uid;
+    return authMod.signInWithPopup(auth,provedor).then(function(r){
+      /* mesma conta que já estava presa: o Firebase não avisa de novo, então reabre o site */
+      if(antes&&antes===r.user.uid) location.reload();
+      return dados(r.user);
+    });
   };
   window.colaboraSair=function(){ return authMod.signOut(auth); };
   /* ---- DIREITOS DO PROFESSOR (LGPD) ----
@@ -7107,11 +7120,11 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   window.colaboraEmailAutorizado=function(mail){
     var u=auth.currentUser;
     window.colaboraAutFalhou=false;
-    return fsMod.getDoc(refLista).then(function(sn){
+    return comLimite(fsMod.getDoc(refLista).then(function(sn){
       var L=(sn.exists()&&sn.data().emails)||[];
       if(!L.length) return true;
       return L.indexOf(String(mail||'').toLowerCase())>=0;
-    }).catch(function(){ window.colaboraAutFalhou=true; return false; });   /* falhou ler a lista (rede): não conta como "e-mail não cadastrado" */
+    }),10000,function(){ window.colaboraAutFalhou=true; return false; });   /* falhou ler a lista (rede): não conta como "e-mail não cadastrado" */
   };
   window.colaboraLeLista=function(){ return fsMod.getDocFromServer(refLista).then(function(sn){ return (sn.exists()&&sn.data().emails)||[]; }); };
   window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
@@ -7170,7 +7183,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   window.colaboraEhAdmin=function(mail){
     mail=String(mail||'').toLowerCase(); if(!mail) return Promise.resolve(false);
     if(mail===ADM_MAIL) return Promise.resolve(true);
-    return fsMod.getDoc(admRef(mail)).then(function(s){ return s.exists(); }).catch(function(){ return false; });
+    return comLimite(fsMod.getDoc(admRef(mail)).then(function(s){ return s.exists(); }),8000,function(){ return false; });
   };
   /* administrador: horários (rotina) de cada professor. Lê usuarios/{uid}/dados/favoritos de todos e cruza com participantes/{uid} para o nome */
   window.colaboraLeHorarios=function(){
@@ -7311,11 +7324,11 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   window.colaboraAvisaTentativa=function(c){
     var u=auth.currentUser, mail=String((c&&c.email)||(u&&u.email)||'').toLowerCase();
     if(!u||!mail||window.colaboraAutFalhou) return Promise.resolve();
-    if(tentVoando[mail]) return tentVoando[mail];
+    if(tentVoando[mail]) return comLimite(tentVoando[mail],6000,function(){});
     tentVoando[mail]=fsMod.setDoc(fsMod.doc(db,'tentativas',mail),{
       email:mail, nome:String((c&&c.nome)||u.displayName||'').slice(0,120), ultima:fsMod.serverTimestamp(), qtd:fsMod.increment(1)
     },{merge:true}).catch(function(){}).then(function(){ setTimeout(function(){ delete tentVoando[mail]; },15000); });
-    return tentVoando[mail];
+    return comLimite(tentVoando[mail],6000,function(){});
   };
   /* administrador: acompanha as tentativas em tempo real; devolve a função que desliga a escuta */
   window.colaboraOuveTentativas=function(cb){
@@ -7353,6 +7366,38 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
     });
   };
 
+  /* ---- a conta guardada no celular ainda existe no Firebase? Falta de internet NÃO conta como conta apagada ---- */
+  var SUMIU=/user-not-found|user-token-expired|invalid-user-token|user-disabled/;
+  function contaSumiu(u){
+    return comLimite(u.reload().then(function(){ return false; },function(e){ return SUMIU.test(String(e&&e.code)); }),8000,function(){ return false; });
+  }
+  async function recomecaSeSumiu(u){
+    if(!u||!(await contaSumiu(u))) return false;
+    try{ await authMod.signOut(auth); }catch(e){}
+    window.colaboraRecomeca();
+    return true;
+  }
+  /* com o app aberto: conta apagada ou e-mail tirado da lista faz recomeçar. Só age quando o Firebase responde (sem internet, nada muda) */
+  var conferindo=false;
+  async function confereAcesso(){
+    var u=auth.currentUser; if(!u||conferindo||document.hidden) return;
+    conferindo=true;
+    try{
+      if(await recomecaSeSumiu(u)) return;
+      var mail=String(u.email||'').toLowerCase(); if(mail==='dhuardogrdb@gmail.com') return;
+      var L=await fsMod.getDocFromServer(fsMod.doc(db,'config','participantes'));
+      var lista=(L.exists()&&L.data().emails)||[];
+      if(!lista.length||lista.indexOf(mail)>=0) return;
+      if((await fsMod.getDocFromServer(fsMod.doc(db,'administradores',mail))).exists()) return;
+      try{ await authMod.signOut(auth); }catch(e){}
+      window.colaboraRecomeca();
+    }catch(e){} finally{ conferindo=false; }
+  }
+  ['visibilitychange','hashchange'].forEach(function(n){ (n==='hashchange'?window:document).addEventListener(n,confereAcesso); });
+  window.addEventListener('focus',confereAcesso);
+  window.addEventListener('online',confereAcesso);
+  setInterval(confereAcesso,60000);
+
   /* ---- vale para entrada, saída e para quem volta ao site já logado ---- */
   authMod.onAuthStateChanged(auth,async function(u){
     if(!u){
@@ -7366,6 +7411,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
       await aoSair();
       return;
     }
+    if(await recomecaSeSumiu(u)) return;
     if(window.colaboraMostraConta) window.colaboraMostraConta(dados(u));
     /* há um usuário logado: só libera a porta se o e-mail for administrador ou participante autorizado */
     try{
@@ -7381,7 +7427,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
         return;
       }
     }catch(e){ if(window.colaboraPortaFecha) window.colaboraPortaFecha(); return; }
-    await aoEntrar(u);
+    await comLimite(aoEntrar(u),10000,function(){});   /* se os dados demorarem, entra assim mesmo e eles chegam depois */
     if(window.colaboraTrava) window.colaboraTrava.logada(true);   /* libera os favoritos só depois dos dados chegarem */
     if(window.colaboraPortaLibera) window.colaboraPortaLibera(u.displayName||'');
     var ehAdmin=false;
@@ -8711,7 +8757,12 @@ body:has(.lg-fundo.aberto) #atz-faixa.on{display:none!important}
   if(!('serviceWorker' in navigator)) return;
   var faixa=document.getElementById('atz-faixa'), ok=document.getElementById('atz-ok'), x=document.getElementById('atz-x');
   var espera=null, recarregou=false;
-  function mostra(sw){ espera=sw; if(faixa) faixa.classList.add('on'); }
+  function mostra(sw){
+    espera=sw;
+    /* logo na abertura, atualiza sozinho; com o app já em uso, só mostra a faixa */
+    if(performance.now()<8000){ sw.postMessage({tipo:'PULAR_ESPERA'}); return; }
+    if(faixa) faixa.classList.add('on');
+  }
   function observa(reg){
     if(reg.waiting && navigator.serviceWorker.controller) mostra(reg.waiting);
     reg.addEventListener('updatefound',function(){
