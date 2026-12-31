@@ -2745,7 +2745,7 @@ body{padding-left:16px;padding-right:16px}.dica{left:16px;right:16px}
 </style></head><body><main>
 <div class="topo"><span class="pasta-caixa" aria-hidden="true"><svg class="pasta" viewBox="12 16.5 108 96"><path fill="#ec9512" d="M18 34q0-8 8-8h24q5 0 8 5l3 5h44q9 0 9 9v48q0 8-8 8H26q-8 0-8-8z"/><path fill="#ffbe3c" d="M15 50q0-7 8-7h86q8 0 7 8l-6 45q-1 7-9 7H27q-8 0-9-8z"/><path class="coracao" fill="#fff6dd" d="M65 87C43 73 53 58 65 68c12-10 22 5 0 19z"/></svg></span><div><h1>Meus Planos</h1><p>Seu espaço para organizar e consultar seus planos de aula</p></div></div>
 <div class="linha"><label class="busca"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar planejamentos"></label>
-<button type="button" id="abreFiltros" class="bt-topo" aria-expanded="false" aria-controls="painelF"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg><span>Filtros</span></button><button id="abreOrdem" type="button" class="bt-topo" aria-label="Ordenar a lista" aria-expanded="false" aria-controls="ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4 9l4-4 4 4M16 5v14M12 15l4 4 4-4"/></svg><span>Ordenar</span></button><div id="ordem" hidden><p>Ordenar por</p><button data-o="recentes" aria-pressed="true"><span>Últimos salvos<small>O que você salvou por último aparece primeiro</small></span></button><button data-o="data" aria-pressed="false"><span>Data da aula<small>Da data mais recente para a mais antiga</small></span></button></div></div>
+<button type="button" id="abreFiltros" class="bt-topo" aria-expanded="false" aria-controls="painelF"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg><span>Filtros</span></button><button id="abreOrdem" type="button" class="bt-topo" aria-label="Ordenar a lista" aria-expanded="false" aria-controls="ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4 9l4-4 4 4M16 5v14M12 15l4 4 4-4"/></svg><span>Ordenar</span></button><div id="ordem" hidden><p>Ordenar por</p><button data-o="recentes" aria-pressed="true"><span>Arquivos recentes<small>Os que você criou ou mudou por último vêm primeiro</small></span></button><button data-o="data" aria-pressed="false"><span>Calendário invertido<small>Do último dia para o primeiro</small></span></button><button data-o="cal" aria-pressed="false"><span>Ordem do calendário<small>Do primeiro dia para o último</small></span></button></div></div>
 <div class="filtros" id="painelF" hidden><button data-f="data" aria-pressed="false"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Por data<small>Consultar por dia</small></button><button data-f="turma" aria-pressed="false"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M6 20c0-8 12-8 12 0"/><circle cx="4.5" cy="10" r="2"/><circle cx="19.5" cy="10" r="2"/><path d="M1.5 18c0-3 2-4 4-4M22.5 18c0-3-2-4-4-4"/></svg>Por turma<small>Ver por grupo</small></button><button data-f="periodo" aria-pressed="false"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V20l-4-2v-5.500z"/></svg>Por período<small>Semana ou mês</small></button><button id="tudo" aria-pressed="true"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Todos os planos<small>Minha biblioteca</small></button></div>
 <div id="opc"></div>
 <div id="lista" aria-live="polite"></div>
@@ -2775,6 +2775,7 @@ function filtrados(){
     if(q&&sem([p.titulo,p.turma,br(p.data)].join(' ')).indexOf(q)<0)return false;
     if(!valor)return true;
     if(filtro==='data')return p.data===valor;
+    if(valor.slice(0,2)==='m:')return String(p.data).indexOf(valor.slice(2))===0;
     if(filtro==='turma'){var ts=lerTurmas(p.turma),v=valor.split('|');if(v[0]==='?')return !ts;return !!ts&&ts.some(function(t){return t.b===v[0]&&(!v[1]||t.l===v[1])})}
     return p.data>=iso(ini)&&p.data<=iso(fim);
   });
@@ -2807,7 +2808,11 @@ function opcoes(){
   document.querySelectorAll('[data-f]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===filtro)});
   $('tudo').setAttribute('aria-pressed',!filtro&&!$('busca').value);
   function escolha(v,t){var b=el('button',t,'acao');b.setAttribute('aria-pressed',valor===v);b.onclick=function(){valor=v;desenha()};o.appendChild(b)}
-  if(filtro==='periodo'){escolha('semana','Esta semana');escolha('mes','Este mês')}
+  if(filtro==='periodo'){escolha('semana','Esta semana');escolha('mes','Este mês');
+    /* um botão para cada mês que tem plano salvo */
+    planos.map(function(p){return String(p.data||'').slice(0,7)}).filter(function(m,i,a){return m&&a.indexOf(m)===i}).sort().forEach(function(m){
+      var t=new Date(m+'-01T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});escolha('m:'+m,t.charAt(0).toUpperCase()+t.slice(1));
+    });}
   if(filtro==='turma')opcoesTurma(o,escolha);
   if(filtro==='data'){
     var c=el('div');c.id='cal';
@@ -2827,7 +2832,7 @@ function desenha(){
   opcoes();$('abreFiltros').classList.toggle('ativo',!!filtro);
   var l=filtrados(),ul=$('lista');ul.textContent='';
   /* recentes: o que o professor salvou por último; cronológica: segue o calendário */
-  l.sort(function(a,b){return ordem==='data'?b.data.localeCompare(a.data)||b.salvo-a.salvo:b.salvo-a.salvo});
+  l.sort(function(a,b){return ordem==='cal'?a.data.localeCompare(b.data)||a.salvo-b.salvo:ordem==='data'?b.data.localeCompare(a.data)||b.salvo-a.salvo:b.salvo-a.salvo});
   l.forEach(function(p){
     var it=el('div','','item'),d=new Date(p.data+'T12:00'),noCal=!!p.data&&d.getDay()>0&&d.getDay()<6&&parent!==window,dia=el('div','',noCal?'dia ir':'dia');
     if(marcando){var c=el('input');c.type='checkbox';c.checked=!!marcados[p.id];c.setAttribute('aria-label','Selecionar '+p.titulo);c.onchange=function(){marcados[p.id]=c.checked;botao()};it.appendChild(c)}
