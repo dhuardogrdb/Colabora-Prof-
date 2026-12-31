@@ -7085,10 +7085,12 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
 
   window.colaboraPedeSaida=function(){
     var u=auth.currentUser; if(!u) return Promise.reject(new Error('sem login'));
-    return fsMod.setDoc(fsMod.doc(db,'saidas',u.uid),{
+    var ref=fsMod.doc(db,'saidas',u.uid), base={
       uid:u.uid, email:String(u.email||'').toLowerCase(), nome:String(u.displayName||'').slice(0,120),
       pediuEm:fsMod.serverTimestamp(), situacao:'pendente'
-    });
+    };
+    /* com a foto do Google; se as regras recusarem o campo, grava sem ela */
+    return fsMod.setDoc(ref,Object.assign({foto:String(u.photoURL||'')},base)).catch(function(){ return fsMod.setDoc(ref,base); });
   };
   window.colaboraTemPedidoSaida=function(){
     var u=auth.currentUser; if(!u) return Promise.resolve(false);
@@ -7323,9 +7325,11 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
     var u=auth.currentUser, mail=String((c&&c.email)||(u&&u.email)||'').toLowerCase();
     if(!u||!mail||window.colaboraAutFalhou) return Promise.resolve();
     if(tentVoando[mail]) return comLimite(tentVoando[mail],6000,function(){});
-    tentVoando[mail]=fsMod.setDoc(fsMod.doc(db,'tentativas',mail),{
+    var ref=fsMod.doc(db,'tentativas',mail), base={
       email:mail, nome:String((c&&c.nome)||u.displayName||'').slice(0,120), ultima:fsMod.serverTimestamp(), qtd:fsMod.increment(1)
-    },{merge:true}).catch(function(){}).then(function(){ setTimeout(function(){ delete tentVoando[mail]; },15000); });
+    };
+    tentVoando[mail]=fsMod.setDoc(ref,Object.assign({foto:String((c&&c.foto)||u.photoURL||'')},base),{merge:true})
+      .catch(function(){ return fsMod.setDoc(ref,base,{merge:true}); }).catch(function(){}).then(function(){ setTimeout(function(){ delete tentVoando[mail]; },15000); });
     return comLimite(tentVoando[mail],6000,function(){});
   };
   /* administrador: acompanha as tentativas em tempo real; devolve a função que desliga a escuta */

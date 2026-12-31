@@ -678,7 +678,8 @@ window.colaboraBolaFoto=function(classe,o){
 </script>
 <style>
 #ger .tt-ini,#ger .sd-ini{position:relative;width:44px;height:44px;margin:3px;box-shadow:0 0 0 2px #fff,0 0 0 4px #d8d1c5}
-#ger .tt-ini img,#ger .sd-ini img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#ger .ac-av-ini{position:relative}
+#ger .tt-ini img,#ger .sd-ini img,#ger .ac-av-ini img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
 #ger .hr-topo{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 #ger .hr-topo>div{min-width:0;overflow-wrap:anywhere}
 #ger .hr-mail{margin-bottom:0}
@@ -1182,18 +1183,24 @@ window.colaboraBolaFoto=function(classe,o){
   };
   window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
   /* ---- PRESENÇA: cada professor logado grava "presenca/{e-mail}" com a hora, a cada 20 s. O administrador lê. ---- */
-  var ADM_MAIL='dhuardogrdb@gmail.com', timerPres=null, mailPres=null;
+  var ADM_MAIL='dhuardogrdb@gmail.com', timerPres=null, mailPres=null, perfilPres={};
+  /* nome e foto da conta Google; se as regras do Firestore recusarem esses campos, grava sem eles para nada parar */
+  function perfilConta(){ var u=auth.currentUser; return u?{nome:String(u.displayName||'').slice(0,120),foto:String(u.photoURL||'')}:{}; }
+  function gravaComPerfil(ref,base,perfil,opc){
+    var grava=function(o){ return opc?fsMod.setDoc(ref,o,opc):fsMod.setDoc(ref,o); };
+    return grava(Object.assign({},base,perfil)).catch(function(){ return grava(base); });
+  }
   function batePresenca(){
     if(!mailPres||document.hidden) return;
-    fsMod.setDoc(fsMod.doc(db,'presenca',mailPres),{email:mailPres,visto:fsMod.serverTimestamp()}).catch(function(){});
+    gravaComPerfil(fsMod.doc(db,'presenca',mailPres),{email:mailPres,visto:fsMod.serverTimestamp()},perfilPres).catch(function(){});
   }
   window.colaboraPresencaLiga=function(mail){
     mail=String(mail||'').toLowerCase(); if(!mail||mail===ADM_MAIL) return;
-    mailPres=mail; clearInterval(timerPres); batePresenca(); timerPres=setInterval(batePresenca,20000);
+    mailPres=mail; perfilPres=perfilConta(); clearInterval(timerPres); batePresenca(); timerPres=setInterval(batePresenca,20000);
   };
   window.colaboraPresencaDesliga=function(){
     var m=mailPres; mailPres=null; clearInterval(timerPres);
-    if(m) fsMod.setDoc(fsMod.doc(db,'presenca',m),{email:m,visto:fsMod.Timestamp.fromMillis(0)}).catch(function(){});
+    if(m) gravaComPerfil(fsMod.doc(db,'presenca',m),{email:m,visto:fsMod.Timestamp.fromMillis(0)},perfilPres).catch(function(){});
   };
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) batePresenca(); });
   window.addEventListener('online',batePresenca);
@@ -1293,9 +1300,9 @@ window.colaboraBolaFoto=function(classe,o){
     var u=auth.currentUser, mail=String((c&&c.email)||(u&&u.email)||'').toLowerCase();
     if(!u||!mail||window.colaboraAutFalhou) return Promise.resolve();
     if(tentVoando[mail]) return tentVoando[mail];
-    tentVoando[mail]=fsMod.setDoc(fsMod.doc(db,'tentativas',mail),{
+    tentVoando[mail]=gravaComPerfil(fsMod.doc(db,'tentativas',mail),{
       email:mail, nome:String((c&&c.nome)||u.displayName||'').slice(0,120), ultima:fsMod.serverTimestamp(), qtd:fsMod.increment(1)
-    },{merge:true}).catch(function(){}).then(function(){ setTimeout(function(){ delete tentVoando[mail]; },15000); });
+    },{foto:String((c&&c.foto)||u.photoURL||'')},{merge:true}).catch(function(){}).then(function(){ setTimeout(function(){ delete tentVoando[mail]; },15000); });
     return tentVoando[mail];
   };
   /* administrador: acompanha as tentativas em tempo real; devolve a função que desliga a escuta */
@@ -2260,10 +2267,9 @@ window.colaboraBolaFoto=function(classe,o){
       if(!ms) return '';
       try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
     }
-    function inicial(s){ s=String(s||'').trim(); return s?s.charAt(0):'?'; }
     function item(o,falta){
       var li=document.createElement('li'); li.className='ac-item'+(falta?' falta':'');
-      var ini=document.createElement('span'); ini.className='ac-av-ini'; ini.setAttribute('aria-hidden','true'); ini.textContent=inicial(o.nome||o.email);
+      var ini=window.colaboraBolaFoto('ac-av-ini',o);
       var q=document.createElement('span'); q.className='ac-quem';
       if(o.nome){ var n=document.createElement('span'); n.className='ac-nome'; n.textContent=o.nome; q.appendChild(n); }
       var m=document.createElement('span'); m.className=o.nome?'ac-mail':'ac-nome'; m.textContent=o.email; q.appendChild(m);   /* textContent: nada do que vem do banco vira código */
@@ -2348,6 +2354,7 @@ window.colaboraBolaFoto=function(classe,o){
         .then(function(){ lendo=false; bt.disabled=false; });
     }
     bt.addEventListener('click',le);
+    window.addEventListener('colabora-perfis',function(){ if(!document.querySelector('.ac-conf')) le(); });   /* redesenha quando as fotos chegam */
     /* carrega sozinho: assim os bonequinhos da ficha "Avaliação da experiência" aparecem sem ninguém tocar em Atualizar */
     window.colaboraCarregaAcompanhamento=le;
     (function(){ var tent=0; (function tenta(){ if(typeof window.colaboraLeConcluidos==='function'){ le(); } else if(tent++<40){ setTimeout(tenta,500); } })(); })();
