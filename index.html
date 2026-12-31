@@ -7122,7 +7122,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
   window.colaboraEmailAutorizado=function(mail){
     var u=auth.currentUser;
     window.colaboraAutFalhou=false;
-    return comLimite(fsMod.getDoc(refLista).then(function(sn){
+    return comLimite(fsMod.getDocFromServer(refLista).catch(function(){ return fsMod.getDoc(refLista); }).then(function(sn){
       var L=(sn.exists()&&sn.data().emails)||[];
       return L.indexOf(String(mail||'').toLowerCase())>=0;
     }),10000,function(){ window.colaboraAutFalhou=true; return false; });   /* falhou ler a lista (rede): não conta como "e-mail não cadastrado" */
@@ -7363,7 +7363,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
       var L=((sn.exists()&&sn.data().emails)||[]).slice();
       if(troca) L=L.filter(function(x){ return x!==troca; });
       if(L.indexOf(novo)<0) L.push(novo);
-      return fsMod.setDoc(refLista,{emails:L,atualizadoEm:new Date().toISOString()});
+      return fsMod.deleteDoc(fsMod.doc(db,'excluidos',novo)).catch(function(){}).then(function(){ return fsMod.setDoc(refLista,{emails:L,atualizadoEm:new Date().toISOString()}); });
     }).then(function(){ return window.colaboraApagaTentativa(novo); });
   };
   window.colaboraRegistraParticipante=function(c){
@@ -7404,8 +7404,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
       var lista=(L.exists()&&L.data().emails)||[];
       if(lista.indexOf(mail)>=0) return;
       if((await fsMod.getDocFromServer(fsMod.doc(db,'administradores',mail))).exists()) return;
-      try{ await authMod.signOut(auth); }catch(e){}
-      window.colaboraRecomeca();
+      await mostraExcluida(mail);
     }catch(e){} finally{ conferindo=false; }
   }
   ['visibilitychange','hashchange'].forEach(function(n){ (n==='hashchange'?window:document).addEventListener(n,confereAcesso); });
@@ -7426,9 +7425,9 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
     d.innerHTML='<div style="width:min(100%,440px);max-height:100%;overflow:auto;box-sizing:border-box;background:#fff;border-radius:28px;padding:30px 22px;text-align:center;color:#333;border-top:10px solid #c62828">'
       +'<svg viewBox="0 0 100 90" width="112" height="101" aria-hidden="true"><path d="M50 6 95 84H5Z" fill="#d32f2f" stroke="#d32f2f" stroke-width="9" stroke-linejoin="round"/><path d="M50 32v25" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="72" r="6" fill="#fff"/></svg>'
       +'<p style="margin:14px 0 4px;font-weight:800;color:#c62828;letter-spacing:.12em">ATENÇÃO</p>'
-      +'<h2 id="ce-tit" style="margin:0 0 10px;font-size:1.45rem;line-height:1.25">'+(pedido?'Seu pedido foi confirmado. Sua conta foi excluída.':'Sua conta foi excluída pelo administrador.')+'</h2>'
-      +'<p style="margin:0 0 22px;font-size:1rem;line-height:1.45">Toque no botão para sair e apagar o que o site guardou neste navegador.</p>'
-      +'<button type="button" style="width:100%;padding:16px;border:0;border-radius:999px;background:#c62828;color:#fff;font:800 1.05rem/1 system-ui,sans-serif;cursor:pointer">Sair e apagar tudo</button></div>';
+      +'<h2 id="ce-tit" style="margin:0 0 10px;font-size:1.45rem;line-height:1.25">'+(pedido?'Pedido aceito: sua conta foi excluída.':'Sua conta foi excluída pelo administrador.')+'</h2>'
+      +'<p style="margin:0 0 22px;font-size:1rem;line-height:1.45">Para navegar no site novamente, vá para a tela de login e reinicie o seu cadastro. Se você não queria que isso acontecesse, envie um novo pedido por lá.</p>'
+      +'<button type="button" style="width:100%;padding:16px;border:0;border-radius:999px;background:#c62828;color:#fff;font:800 1.05rem/1 system-ui,sans-serif;cursor:pointer">Ir para a tela de login</button></div>';
     ['touchstart','touchmove','touchend','pointerdown','pointermove','pointerup','keydown','wheel'].forEach(function(n){ d.addEventListener(n,function(e){ e.stopPropagation(); }); });
     document.documentElement.appendChild(d);
     document.body.inert=true;
@@ -7453,13 +7452,26 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
     location.replace(location.pathname);
   }
   /* confere ao abrir o site e continua escutando enquanto ele está aberto */
+  async function mostraExcluida(mail){
+    var sn=await comLimite(fsMod.getDoc(fsMod.doc(db,'excluidos',mail)),5000,function(){ return null; });
+    telaExcluida(!!(sn&&sn.exists()&&sn.data().pedido));
+  }
+  async function marcaVale(mail,dado){
+    try{
+      var l=await fsMod.getDocFromServer(fsMod.doc(db,'config','participantes')), x=(l.exists()&&l.data())||{};
+      if((x.emails||[]).indexOf(mail)<0) return true;
+      return !(dado.em&&Date.parse(x.atualizadoEm)>dado.em.toMillis());
+    }catch(e){ return true; }
+  }
   async function vigiaExclusao(u){
     var mail=String(u.email||'').toLowerCase(); if(!mail||mail===ADM_MAIL) return false;
     var ref=fsMod.doc(db,'excluidos',mail);
+    /* aparelho sem acesso anterior: é um pedido novo, segue o caminho normal */
+    try{ if(!localStorage.getItem('colabora-participante')) return false; }catch(e){}
     var sn=await comLimite(fsMod.getDocFromServer(ref),8000,function(){ return null; });
-    if(sn&&sn.exists()){ telaExcluida(sn.data().pedido); return true; }
+    if(sn&&sn.exists()&&await marcaVale(mail,sn.data())){ telaExcluida(sn.data().pedido); return true; }
     if(ouveExclusao) ouveExclusao();
-    ouveExclusao=fsMod.onSnapshot(ref,function(s){ if(s.exists()&&!s.metadata.fromCache) telaExcluida(s.data().pedido); },function(){});
+    ouveExclusao=fsMod.onSnapshot(ref,function(s){ if(s.exists()&&!s.metadata.fromCache) marcaVale(mail,s.data()).then(function(v){ if(v) telaExcluida(s.data().pedido); }); },function(){});
     return false;
   }
 
@@ -7490,9 +7502,7 @@ f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.prev
       else {
         var jaEntrava=false; try{ jaEntrava=!!localStorage.getItem('colabora-participante'); }catch(e){}
         if(jaEntrava&&!window.colaboraAutFalhou){
-          try{ if(window.colaboraAvisaTentativa) await window.colaboraAvisaTentativa(dados(u)); }catch(e){}
-          try{ await authMod.signOut(auth); }catch(e){}
-          window.colaboraRecomeca(); return;
+          await mostraExcluida(mailU); return;
         }
         if(window.colaboraPortaFecha) window.colaboraPortaFecha();
         try{ if(window.colaboraAvisaTentativa) await window.colaboraAvisaTentativa(dados(u)); }catch(e){}   /* avisa o administrador enquanto ainda está logado */
