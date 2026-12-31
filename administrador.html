@@ -645,10 +645,10 @@ body.embutido .tt-aviso{display:none!important}
 /* Mensagens: o número volta ao verde-azulado original */
 #ger .ms-det .ms-num{background:#0f8b8d}
 /* Avaliação da experiência: roxo claro quando alguém já avaliou ou já pode liberar */
-#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode){background:#f6f0ff;border-color:rgba(168,85,247,.55)}
-#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode)>summary,#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) .lav-tit{color:#7e22ce}
-#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) .lav-ico,#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) summary .lav-prof.ok,#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) summary .lav-num{color:#a855f7}
-#ger .lib-av:has(.lav-prof.ok,.lav-badge.pode) .lav-badge{background:rgba(168,85,247,.16);color:#7e22ce}
+#ger .lib-av.ligada{background:#f6f0ff;border-color:rgba(168,85,247,.55)}
+#ger .lib-av.ligada>summary,#ger .lib-av.ligada .lav-tit{color:#7e22ce}
+#ger .lib-av.ligada .lav-ico,#ger .lib-av.ligada summary .lav-prof.ok,#ger .lib-av.ligada summary .lav-num{color:#a855f7}
+#ger .lib-av.ligada .lav-badge{background:rgba(168,85,247,.16);color:#7e22ce}
 /* título da avaliação inteiro e setinhas sempre à direita */
 #ger .lib-av .lav-tit{white-space:normal}
 #ger .ger-corpo details>summary>svg:last-child{margin-left:auto!important}
@@ -798,7 +798,7 @@ body.embutido .tt-aviso{display:none!important}
   function monta(){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('pt-box')) return;
     var d=document.createElement('div'); d.className='pt-box'; d.id='pt-box';
-    d.innerHTML='<div class="pt-admin" id="pt-admin"><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail" id="pt-ad-mail">dhuardogrdb@gmail.com</p>'
+    d.innerHTML='<div class="pt-admin mini" id="pt-admin"><button type="button" class="pt-ad-resumo" id="pt-ad-resumo" aria-expanded="false"><em aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#0a6466" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="esc-corpo"><path fill="#fff" d="M24 5l15 5.500V22c0 10-6.500 17-15 21-8.500-4-15-11-15-21V10.500z"/><path class="esc-visto" pathLength="100" d="M16.500 23.500l5.500 5.500 10-11"/></g></svg></em><span><b>Área do administrador</b><small id="pt-ad-mini">dhuardogrdb@gmail.com</small></span><i aria-hidden="true">▾</i></button><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail" id="pt-ad-mail">dhuardogrdb@gmail.com</p>'
       +'<div class="pt-ad-linha"><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p><button class="pt-ad-mais" id="pt-adm-mais" type="button" hidden aria-expanded="false" aria-label="Adicionar outro administrador">+</button></div>'
       +'<div class="pt-ad-novo" id="pt-adm-novo" hidden><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="e-mail do outro administrador" autocomplete="off" autocapitalize="none"><button class="pt-add pt-add-adm" id="pt-adm-add" type="button">Adicionar</button></div></div>'
       +'<div class="pt-ad-info" id="pt-adm-info" role="status" aria-live="polite"></div>'
@@ -845,9 +845,29 @@ body.embutido .tt-aviso{display:none!important}
         tx.appendChild(em); tx.appendChild(sm); quem.appendChild(bola); quem.appendChild(tx);
         var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Remover '+m); b.textContent='×';
         b.addEventListener('click',function(){ confirmar(li,'Quer mesmo apagar este participante?',m,function(){ salva(lista.filter(function(x){return x!==m;}),'Removido.'); }); });
-        li.appendChild(quem); li.appendChild(b); ul.appendChild(li); });
+        li.appendChild(quem); botaoDados(li,m); li.appendChild(b); ul.appendChild(li); });
+      /* registros que existem no Firebase mas estão fora da lista */
+      contas.filter(function(m){ return lista.indexOf(m)<0&&!ehAdm(m); }).forEach(function(m){
+        var li=document.createElement('li'), tx=document.createElement('span'), em=document.createElement('span'), sm=document.createElement('small');
+        tx.className='pt-quem'; em.textContent=m; sm.textContent='Fora da lista, mas ainda tem registro no Firebase';
+        var col=document.createElement('span'); col.appendChild(em); col.appendChild(sm); tx.appendChild(col); li.appendChild(tx); botaoDados(li,m); ul.appendChild(li);
+      });
       var np=ordem.length, on=ordem.filter(function(x){return estaOnline(x.m);}).length;
       info(np===0?'Nenhum professor cadastrado ainda.':np+(np===1?' professor':' professores')+' · '+on+' online');
+    }
+    function botaoDados(li,m){
+      var b=document.createElement('button'); b.type='button'; b.textContent='Apagar dados';
+      b.style.cssText='width:auto;height:auto;flex:0 0 auto;padding:8px 12px;border:1.5px solid #b03a2e;border-radius:999px;background:#fff;color:#b03a2e;font:700 .78rem/1 system-ui,sans-serif;cursor:pointer';
+      b.addEventListener('click',function(){ confirmar(li,'Apagar todos os dados e remover o acesso? As fichas ficam.',m,function(){ apagaDados(m); }); });
+      li.appendChild(b);
+    }
+    function apagaDados(m){
+      if(typeof window.colaboraApagaDados!=='function'){ info('O Firebase ainda está conectando. Tente de novo.',true); return; }
+      info('Apagando os dados...'); ocupadoGravando=true;
+      var nova=lista.filter(function(x){return x!==m;});
+      window.colaboraGravaLista(nova).then(function(){ lista=nova; return window.colaboraApagaDados(m); })
+        .then(function(){ contas=contas.filter(function(x){return x!==m;}); ocupadoGravando=false; desenha(); info('Dados apagados. As fichas foram mantidas.'); agenda(INTERVALO); })
+        .catch(function(){ ocupadoGravando=false; desenha(); info('Não consegui apagar tudo. Confira a internet e as regras do Firestore.',true); agenda(INTERVALO); });
     }
     function salva(nova,ok){
       if(typeof window.colaboraGravaLista!=='function'){ info('O Firebase ainda está conectando. Espere alguns segundos e toque de novo.',true); return; }
@@ -865,7 +885,7 @@ body.embutido .tt-aviso{display:none!important}
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-add').click(); } });
     /* ---- administradores extras (só o administrador principal vê e mexe neste cartão) ---- */
     var admBox=d.querySelector('#pt-adm-mais'), novoBox=d.querySelector('#pt-adm-novo'), admUl=d.querySelector('#pt-adm-lista'), admInf=d.querySelector('#pt-adm-info'), admInp=d.querySelector('#pt-adm-email'), admMailEl=d.querySelector('#pt-ad-mail');
-    var admins=[];
+    var admins=[], contas=[];
     function admInfo(t,e){ admInf.textContent=t; admInf.className='pt-ad-info'+(e?' erro':''); }
     function ehAdm(m){ return m===ADMIN_EMAIL||admins.indexOf(m)>=0; }
     function desenhaAdm(){
@@ -900,6 +920,11 @@ body.embutido .tt-aviso{display:none!important}
     });
     admInp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); d.querySelector('#pt-adm-add').click(); } });
     desenhaAdm();
+    var resumo=d.querySelector('#pt-ad-resumo');
+    resumo.addEventListener('click',function(){
+      var mini=d.querySelector('#pt-admin').classList.toggle('mini');
+      resumo.setAttribute('aria-expanded',mini?'false':'true'); resumo.querySelector('i').textContent=mini?'▾':'▴';
+    });
 
     /* ---- carregamento com atualização automática: nunca precisa sair e entrar no site ---- */
     var st=d.querySelector('#pt-status'), presenca={}, ONLINE_MS=60000;
@@ -928,11 +953,12 @@ body.embutido .tt-aviso{display:none!important}
       var pPres=(typeof window.colaboraLePresenca==='function')?window.colaboraLePresenca().catch(function(){ return presenca; }):Promise.resolve(presenca);
       var principal=!!(window.colaboraEhPrincipal&&window.colaboraEhPrincipal());
       var pAdm=(principal&&window.colaboraLeAdmins)?window.colaboraLeAdmins().catch(function(){ return admins; }):Promise.resolve(admins);
-      Promise.all([window.colaboraLeLista(),pPres,pAdm]).then(function(r){
+      var pContas=window.colaboraLeContas?window.colaboraLeContas().catch(function(){ return contas; }):Promise.resolve(contas);
+      Promise.all([window.colaboraLeLista(),pPres,pAdm,pContas]).then(function(r){
         lendo=false; jaLeu=true; tent=0;
-        if(!ocupadoGravando&&!confirmando){ admins=(r[2]||[]).filter(function(x){return x!==ADMIN_EMAIL;}); lista=r[0]; presenca=r[1]||{}; desenhaAdm(); desenha(); }
+        if(!ocupadoGravando&&!confirmando){ admins=(r[2]||[]).filter(function(x){return x!==ADMIN_EMAIL;}); lista=r[0]; presenca=r[1]||{}; contas=r[3]||[]; desenhaAdm(); desenha(); }
         admBox.hidden=!principal; admUl.hidden=!principal; if(!principal) fechaNovo();
-        if(window.colaboraEmailAtual&&admMailEl){ var em=window.colaboraEmailAtual(); if(em) admMailEl.textContent=em; }
+        if(window.colaboraEmailAtual&&admMailEl){ var em=window.colaboraEmailAtual(); if(em){ admMailEl.textContent=em; d.querySelector('#pt-ad-mini').textContent=em; } }
         status('ok');
         agenda(INTERVALO);
       }).catch(function(){
@@ -1094,11 +1120,31 @@ body.embutido .tt-aviso{display:none!important}
     window.colaboraAutFalhou=false;
     return fsMod.getDoc(refLista).then(function(sn){
       var L=(sn.exists()&&sn.data().emails)||[];
-      if(!L.length) return true;
+      if(!L.length) return false;   /* lista vazia: ninguém entra (o administrador já passa antes) */
       return L.indexOf(String(mail||'').toLowerCase())>=0;
     }).catch(function(){ window.colaboraAutFalhou=true; return false; });   /* falhou ler a lista (rede): não conta como "e-mail não cadastrado" */
   };
   window.colaboraLeLista=function(){ return fsMod.getDocFromServer(refLista).then(function(sn){ return (sn.exists()&&sn.data().emails)||[]; }); };
+  window.colaboraLeContas=function(){ return fsMod.getDocsFromServer(fsMod.collection(db,'participantes')).then(function(q){ var a=[]; q.forEach(function(d){ var m=String(d.data().email||'').toLowerCase(); if(m&&a.indexOf(m)<0) a.push(m); }); return a; }); };
+  /* apaga os dados pessoais de um professor. NÃO mexe na coleção "atividades" (fichas). */
+  window.colaboraApagaDados=async function(mail){
+    mail=String(mail||'').toLowerCase();
+    var col=function(n){ return fsMod.collection(db,n); }, ref=function(){ return fsMod.doc.apply(null,[db].concat([].slice.call(arguments))); };
+    var todos=await fsMod.getDocsFromServer(col('participantes')), uids=[];
+    todos.forEach(function(d){ if(String(d.data().email||'').toLowerCase()===mail) uids.push(d.id); });
+    var refs=[ref('presenca',mail),ref('tentativas',mail)];
+    async function acha(nome,campo,valor){ var q=await fsMod.getDocsFromServer(fsMod.query(col(nome),fsMod.where(campo,'==',valor))); q.forEach(function(d){ refs.push(d.ref); }); }
+    await acha('concluiram','email',mail); await acha('opinioes','email',mail);
+    for(var i=0;i<uids.length;i++){
+      var u=uids[i];
+      refs.push(ref('usuarios',u,'dados','favoritos'),ref('avaliacoes',u),ref('concluiram',u),ref('saidas',u));
+      await acha('opinioes','uid',u);
+      for(var n of ['favoritos','eventos','semaula','variacoes','denuncias','denuncias_variacoes']) await acha(n,'uid',u);
+      for(var sub of ['planos','estilos']){ var q=await fsMod.getDocsFromServer(fsMod.collection(db,'usuarios',u,sub)); q.forEach(function(d){ refs.push(d.ref); }); }
+    }
+    for(var j=0;j<refs.length;j++) await fsMod.deleteDoc(refs[j]);
+    for(var k=0;k<uids.length;k++) await fsMod.deleteDoc(ref('participantes',uids[k]));   /* por último: se algo falhar, dá para tentar de novo */
+  };
   window.colaboraGravaLista=function(l){ return fsMod.setDoc(refLista,{emails:l,atualizadoEm:new Date().toISOString()}); };
   /* ---- PRESENÇA: cada professor logado grava "presenca/{e-mail}" com a hora, a cada 20 s. O administrador lê. ---- */
   var ADM_MAIL='dhuardogrdb@gmail.com', timerPres=null, mailPres=null;
@@ -2263,7 +2309,7 @@ body.embutido .tt-aviso{display:none!important}
   function monta(){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('hr-box')) return;
     var box=document.createElement('div'); box.className='ms-box hr-box'; box.id='hr-box';
-    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="ms-tit">Horários</span><span class="ms-num" id="hr-num" hidden></span>'
+    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="ms-tit">Horário semanal dos participantes</span><span class="ms-num" id="hr-num" hidden></span>'
       +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
       +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="hr-info" role="status" aria-live="polite"></div><button class="ms-atualiza" id="hr-atualiza" type="button">Atualizar</button></div><div id="hr-lista"></div></div></details>';
     var ref=document.getElementById('ms-box');
@@ -2446,5 +2492,77 @@ body.embutido .tt-aviso{display:none!important}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(espera,50); }); else espera();
 })();
 </script>
+<style>
+/* ===== painel no estilo de "Meus favoritos" ===== */
+#ger .ger-corpo .pt-box{display:flex;flex-direction:column;gap:12px}
+#ger .ger-corpo .pt-box .pt-admin,#ger .ger-corpo .pt-prof,#ger .ger-corpo .lib-av,#ger .ger-corpo .ms-det,#ger .ger-corpo .tt-box,#ger .ger-corpo .sd-box,#ger .ger-corpo .fd-det,#ger .ger-corpo .ac-av{
+  background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 4px 14px rgba(20,80,80,.12)}
+#ger .ger-corpo details>summary{min-height:66px;padding:12px 16px;gap:12px;font-size:1.08rem}
+#ger .ger-corpo details>summary>svg:first-child{flex:0 0 auto;width:42px!important;height:42px!important;padding:9px;box-sizing:border-box;border-radius:14px;background:#d3f1ea}
+#ger .ger-corpo details .lav-tit{font-size:1.08rem}
+#ger .ger-corpo .pt-box .pt-admin{margin:0;padding:14px;border-radius:24px;color:#063b40;overflow:hidden}
+#ger .pt-box .pt-admin::before,#ger .pt-box .pt-admin::after,#ger .pt-admin .pt-ad-tag,#ger .pt-admin .pt-ad-titulo,#ger .pt-admin .pt-ad-mail{display:none}
+#ger .pt-box .pt-admin .pt-ad-resumo{display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:0;border:0;background:none;text-align:left;color:#063b40;cursor:pointer}
+.pt-ad-resumo em{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:20px;background:#b4e3d8;box-shadow:inset 0 0 0 2px rgba(15,139,141,.35);color:#0a6466}
+.pt-ad-resumo em svg{width:38px;height:38px}
+.pt-ad-resumo>span{flex:1 1 auto;min-width:0}
+.pt-ad-resumo b{display:block;font:700 1.45rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+.pt-ad-resumo small{display:block;margin-top:4px;font:500 .84rem/1.3 system-ui,sans-serif;color:#2c3a4a;overflow-wrap:anywhere}
+.pt-ad-resumo i{font-style:normal;color:#0f8b8d}
+#ger .pt-box .pt-admin.mini>:not(.pt-ad-resumo){display:none}
+#ger .pt-admin .pt-ad-nota,#ger .pt-admin .pt-ad-info{color:#2c3a4a}
+#ger .pt-admin .pt-ad-info.erro{color:#b3281a}
+#ger .pt-admin .pt-ad-lista li{background:#eef9f6;border-color:rgba(15,139,141,.2);color:#063b40}
+#ger .pt-admin .pt-ad-lista li small{color:#b8470a}
+#ger .pt-admin .pt-ad-lista button{background:#d3f1ea;color:#063b40}
+#ger .pt-admin .pt-ad-lista .pt-conf-q{color:#063b40}
+#ger .pt-admin .pt-ad-lista .pt-conf-b .sim{background:#ffd166;color:#3b2800}
+#ger .pt-admin #pt-adm-email{border:1.5px solid rgba(15,139,141,.35)}
+</style>
+<style>
+/* escudo animado, como a estrela dos favoritos */
+.pt-ad-resumo em svg{overflow:visible}
+.pt-ad-resumo em svg{width:54px;height:54px}
+.esc-selo{transform-origin:37px 37px;animation:escPulsa 3.5s ease-in-out infinite}
+@keyframes escPulsa{0%,45%,100%{transform:none}55%{transform:scale(1.18)}65%{transform:scale(1)}}
+.esc-corpo{transform-origin:24px 40px;animation:escSalta 3.5s ease-in-out infinite}
+.esc-visto{stroke-dasharray:100;animation:escVisto 3.5s ease infinite}
+.esc-raios{fill:#f29a0c;transform-origin:24px 24px;opacity:0;animation:escRaios 3.5s ease-out infinite}
+@keyframes escSalta{0%,50%,100%{transform:none}8%{transform:scale(1.12,.88)}20%{transform:translateY(-2px) rotate(-5deg)}30%{transform:translateY(-2px) rotate(5deg)}40%{transform:scale(1.08,.92)}}
+@keyframes escVisto{0%{stroke-dashoffset:100}25%,100%{stroke-dashoffset:0}}
+@keyframes escRaios{0%,18%{opacity:0;transform:scale(.7)}28%{opacity:1;transform:scale(1)}48%,100%{opacity:0;transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.esc-corpo,.esc-visto,.esc-raios,.esc-selo{animation:none}}
+</style>
+<style>
+/* vidro fosco igual ao de "Meus favoritos" */
+#ger .ger-corpo .pt-box .pt-admin,#ger .ger-corpo .pt-prof,#ger .ger-corpo .lib-av,#ger .ger-corpo .ms-det,#ger .ger-corpo .tt-box,#ger .ger-corpo .sd-box,#ger .ger-corpo .fd-det,#ger .ger-corpo .ac-av,#ger .ger-corpo #dados-link{
+  background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 4px 14px rgba(20,80,80,.1)!important}
+.pt-ad-resumo em{width:86px;height:86px;border-radius:24px;box-shadow:inset 0 0 0 2px rgba(15,139,141,.35),0 3px 8px rgba(15,100,100,.18)}
+.pt-ad-resumo em svg{width:58px;height:58px}
+.pt-ad-resumo b{font-size:1.5rem;color:#063b40}
+</style>
+<style>
+/* avaliação: roxo só quando está ativada, também no vidro */
+#ger .ger-corpo .lib-av.ligada{background:rgba(243,232,255,.6)!important;border-color:rgba(168,85,247,.55)!important}
+</style>
+<script>
+/* ordem: professores participantes, horários, avaliação da experiência */
+(function(){
+  function ordena(){
+    var ant=document.getElementById('pt-prof'); if(!ant) return;
+    ['hr-box','lib-av'].forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      if(ant.nextElementSibling!==el) ant.parentNode.insertBefore(el,ant.nextSibling);
+      ant=el;
+    });
+  }
+  var c=document.getElementById('ger')||document.body;
+  if(window.MutationObserver) new MutationObserver(ordena).observe(c,{childList:true,subtree:true});
+  ordena();
+})();
+</script>
+<style>
+#ger .hr-box .ms-tit{white-space:normal;overflow:visible;line-height:1.2}
+</style>
 </body>
 </html>
