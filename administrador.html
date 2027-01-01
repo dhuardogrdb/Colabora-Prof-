@@ -910,7 +910,7 @@ window.colaboraBolaFoto=function(classe,o){
       +'<div class="pt-ad-novo" id="pt-adm-novo" hidden><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="e-mail do outro administrador" autocomplete="off" autocapitalize="none"><button class="pt-add pt-add-adm" id="pt-adm-add" type="button">Adicionar</button></div></div>'
       +'<div class="pt-ad-info" id="pt-adm-info" role="status" aria-live="polite"></div>'
       +'<ul class="pt-ad-lista" id="pt-adm-lista"></ul></div>'
-      +'<details class="pt-prof pt-aba" id="pt-prof"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Professores participantes</span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pt-aba-corpo"><button class="pt-ad-largo" id="pt-prof-mais" type="button" aria-expanded="false"><span class="pt-largo-mais" aria-hidden="true">+</span><span>Adicionar novos participantes</span></button>'
+      +'<details class="pt-prof pt-aba" id="pt-prof"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Professores participantes</span><span class="pt-on" id="pt-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/><circle class="pt-on-bola" cx="19.5" cy="12" r="4"/></svg><span id="pt-on-txt"></span></span><svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pt-aba-corpo"><button class="pt-ad-largo" id="pt-prof-mais" type="button" aria-expanded="false"><span class="pt-largo-mais" aria-hidden="true">+</span><span>Adicionar novos participantes</span></button>'
       +'<div class="pt-ad-novo" id="pt-prof-novo" hidden><p>Só os e-mails desta lista conseguem entrar na plataforma. Digite o e-mail do Google do professor e toque em Adicionar.</p>'
       +'<div class="pt-linha"><input type="email" id="pt-email" placeholder="professor@gmail.com" autocomplete="off" autocapitalize="none"><button class="pt-add" id="pt-add" type="button">Adicionar</button></div></div>'
       +'<div class="pt-prof-rot pt-lista-rot">Lista de professores participantes</div>'
@@ -968,6 +968,18 @@ window.colaboraBolaFoto=function(classe,o){
       var np=ordem.length, on=ordem.filter(function(x){return estaOnline(x.m);}).length;
       var nc=ordem.filter(function(x){return cods[x.m];}).length;
       info(np===0?'Nenhum professor cadastrado ainda.':np+(np===1?' professor cadastrado':' professores cadastrados')+' · '+nc+' com código · '+on+' online');
+      avisaOnline(ordem.filter(function(x){return estaOnline(x.m);}).map(function(x){return x.m;}));
+    }
+    /* quem entrou ou saiu desde a última vez vale como notificação, até a ficha ser aberta */
+    var antes='';
+    function avisaOnline(quem){
+      var agora=quem.slice().sort().join(), det=d.querySelector('#pt-prof')||document.getElementById('pt-prof'), n=quem.length;
+      if(!det) return;
+      det.querySelector('#pt-on').classList.toggle('tem',n>0);
+      det.querySelector('#pt-on-txt').textContent=n===0?'Nenhum online':n+(n===1?' professor online':' professores online');
+      if(agora!==antes&&!det.open) det.classList.add('novo');
+      antes=agora;
+      if(!det.dataset.ouve){ det.dataset.ouve='1'; det.addEventListener('toggle',function(){ if(det.open) det.classList.remove('novo'); }); }
     }
     function botaoDados(li,m){
       var b=document.createElement('button'); b.type='button'; b.textContent='Apagar dados';
@@ -1686,14 +1698,14 @@ window.colaboraBolaFoto=function(classe,o){
   function resumo(){
     var b=document.getElementById('lav-badge'), sub=document.getElementById('lav-sub'); if(!b||!sub) return;
     var f=fase(), L=limites(), txt, cls, base;
-    if(liberada){ txt='Liberada'; cls='lib'; base='Visível para todos os professores'; }
-    else if(f==='fim'){ txt='Pode liberar'; cls='pode'; base='O período de uso terminou'; }
+    if(liberada){ txt='Ativada'; cls='lib'; base='Visível para todos os professores'; }
+    else if(f==='fim'){ txt='Pode ativar'; cls='pode'; base='O período de uso terminou'; }
     else if(f==='andando'){
       var p=partes(L.fim.getTime()-Date.now());
       txt=p.d>=1?(p.d===1?'Falta 1 dia':'Faltam '+p.d+' dias'):'Falta menos de 1 dia'; cls='cont'; base='Professores ainda no período de uso';
     }
     else if(f==='antes'){ var q=partes(L.ini.getTime()-Date.now()); txt='Começa em '+plural(q.d+1,'dia','dias'); cls='cont'; base='Período de uso ainda não comecou'; }
-    else { txt='Escondida'; cls=''; base='Defina o período de uso dos professores'; }
+    else { txt='Desativada'; cls=''; base='Defina o período de uso dos professores'; }
     b.textContent=txt; b.className='lav-badge'+(cls?' '+cls:'');
     desenhaProfs(sub);
   }
@@ -1805,12 +1817,12 @@ window.colaboraBolaFoto=function(classe,o){
   };
 
   /* ---------- a janela única dentro de "Gerenciar" ---------- */
-  var ICO='<svg class="lav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 11l2 2 4-4M9 17h6"/></svg>';
+  var ICO='<svg class="lav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 17h6"/><path class="an-visto" pathLength="1" d="M9 11l2 2 4-4"/></svg>';
   var SETA='<svg class="lav-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   function montaPainel(){
     var conteudo=document.getElementById('ger-conteudo'); if(!conteudo||document.getElementById('lib-av')) return;
     var d=document.createElement('details'); d.className='lib-av'; d.id='lib-av';
-    d.innerHTML='<summary>'+ICO+'<span class="lav-tt"><span class="lav-tit">Avaliação da experiência</span><span class="lav-sub" id="lav-sub"></span></span><span class="lav-badge" id="lav-badge">Escondida</span>'+SETA+'</summary>'
+    d.innerHTML='<summary>'+ICO+'<span class="lav-tt"><span class="lav-tit">Avaliação da experiência</span><span class="lav-sub" id="lav-sub"></span></span><span class="lav-badge" id="lav-badge">Desativada</span>'+SETA+'</summary>'
       +'<div class="lav-corpo" id="lib-av-corpo">'
       +'<div class="lav-bloco"><div class="lib-av-linha"><h4 class="lav-h4">Liberar a avaliação</h4>'
       +'<button class="lib-chave" type="button" role="switch" aria-checked="false" aria-label="Liberar a avaliação da experiência"></button></div>'
@@ -1828,7 +1840,7 @@ window.colaboraBolaFoto=function(classe,o){
       }
       ch.disabled=true; msg.classList.remove('erro'); msg.textContent='Salvando...';
       window.colaboraGravaAvaliacao(novo).then(function(){
-        aplica(novo); msg.textContent=novo?'Pronto! A avaliação está liberada para todos.':'Pronto! A avaliação voltou a ficar escondida.';
+        aplica(novo); msg.textContent=novo?'Pronto! A avaliação está ativada para todos.':'Pronto! A avaliação está desativada.';
       }).catch(function(){
         msg.classList.add('erro'); msg.textContent='Não consegui salvar. Confira a internet e se você está logado como administrador.';
       }).then(function(){ ch.disabled=false; });
@@ -1922,7 +1934,9 @@ window.colaboraBolaFoto=function(classe,o){
           var f=s.exists()?s.data():null;
           por[id].sort(function(a,b){ return b.quando-a.quando; });
           return {id:id,existe:!!f,titulo:f?String(f.titulo||''):'(ficha já apagada)',autor:f?String(f.autor||''):'',
-                  seq:f?String(f.seq||''):'',curtidas:f?(+f.curtidas||0):0,denuncias:por[id]};
+                  seq:f?String(f.seq||''):'',curtidas:f?(+f.curtidas||0):0,denuncias:por[id],
+                  descricao:f?String(f.descricao||''):'',
+                  foto:f?([].concat(f.imagem||f.foto||f.fotos||[]).filter(function(x){ return typeof x==='string'&&/^(https?:\/\/|data:image\/)/i.test(x); })[0]||''):''};
         });
       })).then(function(l){ l.sort(function(a,b){ return b.denuncias.length-a.denuncias.length; }); return l; });
     });
@@ -2192,7 +2206,7 @@ window.colaboraBolaFoto=function(classe,o){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('ms-box')) return;
     var box=document.createElement('div'); box.className='ms-box'; box.id='ms-box';
     box.innerHTML='<details class="ms-det" id="ms-det"><summary>'
-      +'<svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg>'
+      +'<svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z"/><path class="an-l1" pathLength="1" d="M8.5 11h7"/><path class="an-l2" pathLength="1" d="M8.5 14h4.5"/></svg>'
       +'<span class="ms-tit">Mensagens</span><span class="ms-num" id="ms-num" hidden></span>'
       +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
       +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="ms-info" role="status" aria-live="polite"></div>'
@@ -2203,6 +2217,15 @@ window.colaboraBolaFoto=function(classe,o){
         ul=box.querySelector('#ms-lista'), bt=box.querySelector('#ms-atualiza'), lendo=false;
 
     function msg(t,erro){ info.textContent=t; info.className='ms-info'+(erro?' erro':''); }
+    /* muitas mensagens: mostra 5 por vez */
+    var limite=5, mais=document.createElement('button'); mais.type='button'; mais.className='ms-mais'; mais.hidden=true; ul.after(mais);
+    function pagina(){
+      var itens=ul.querySelectorAll('.ms-item'), resta=Math.max(0,itens.length-limite);
+      itens.forEach(function(li,i){ li.hidden=i>=limite; });
+      mais.hidden=!resta; mais.textContent='Mostrar mais ('+resta+(resta===1?' restante)':' restantes)');
+    }
+    mais.addEventListener('click',function(){ limite+=5; pagina(); });
+    new MutationObserver(pagina).observe(ul,{childList:true});
     function quando(ms){
       if(!ms) return 'Sem data';
       try{ return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
@@ -2217,10 +2240,10 @@ window.colaboraBolaFoto=function(classe,o){
       msg(l.length===1?'1 mensagem, da mais nova para a mais antiga':l.length+' mensagens, da mais nova para a mais antiga');
       l.forEach(function(m){
         var li=document.createElement('li'); li.className='ms-item';
+        var h=document.createElement('p'); h.className='ms-titulo'; h.textContent=m.origem==='pedido-reavaliacao'?'Pedido de nova avaliação':m.origem==='gamificacao'?'Sugestão de jogo':'Mensagem';
         var d=document.createElement('p'); d.className='ms-data'; d.textContent=quando(m.quando);
         var t=document.createElement('p'); t.className='ms-txt'; t.textContent=m.texto;   /* textContent: o que o professor escreve nunca vira código */
-        if(m.origem==='gamificacao'){ var sg=document.createElement('p'); sg.textContent='🎮 Sugestão de jogo (Gamificação)'; sg.style.cssText='display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;background:#fdece0;color:#b8470a;font:700 .8rem/1.4 system-ui,sans-serif'; li.appendChild(sg); }
-        li.appendChild(d); li.appendChild(t);
+        li.appendChild(h); li.appendChild(d); li.appendChild(t);
         var rod=document.createElement('div'); rod.className='ms-rodape';
         var ehPedido=(m.origem==='pedido-reavaliacao');
         if(ehPedido){
@@ -2231,7 +2254,7 @@ window.colaboraBolaFoto=function(classe,o){
             var q2=document.createElement('span'); q2.className='ms-conf-q'; q2.textContent='Liberar a avaliação para '+(m.email||'esta pessoa')+'? A resposta anterior será apagada.';
             var s2=document.createElement('button'); s2.type='button'; s2.className='ms-conf-b sim'; s2.textContent='Sim, autorizar';
             var n3=document.createElement('button'); n3.type='button'; n3.className='ms-conf-b nao'; n3.textContent='Não';
-            n3.addEventListener('click',function(){ rodAut.innerHTML=''; rodAut.appendChild(au); rodAut.appendChild(ap); });
+            n3.addEventListener('click',function(){ rodAut.innerHTML=''; rodAut.appendChild(au); });
             s2.addEventListener('click',function(){
               if(typeof window.colaboraAutorizaReavaliacao!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
               s2.disabled=true; n3.disabled=true;
@@ -2250,14 +2273,14 @@ window.colaboraBolaFoto=function(classe,o){
           });
           rod.appendChild(au);
         }
-        var ap=document.createElement('button'); ap.type='button'; ap.className='ms-apaga'; ap.textContent='Já li, apagar';
+        var ap=document.createElement('button'); ap.type='button'; ap.className='ms-apaga'; ap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Já li</span>';
         ap.setAttribute('aria-label','Apagar esta mensagem, já foi lida');
         ap.addEventListener('click',function(){
           rod.innerHTML='';
           var q=document.createElement('span'); q.className='ms-conf-q'; q.textContent='Apagar esta mensagem?';
           var sim=document.createElement('button'); sim.type='button'; sim.className='ms-conf-b sim'; sim.textContent='Sim';
           var nao=document.createElement('button'); nao.type='button'; nao.className='ms-conf-b nao'; nao.textContent='Não';
-          nao.addEventListener('click',function(){ rod.innerHTML=''; rod.appendChild(ap); });
+          nao.addEventListener('click',function(){ rod.innerHTML=''; if(ehPedido) rod.appendChild(au); });
           sim.addEventListener('click',function(){
             if(typeof window.colaboraApagaOpiniao!=='function'){ msg('O Firebase ainda está conectando. Tente de novo.',true); return; }
             sim.disabled=true; nao.disabled=true;
@@ -2274,7 +2297,13 @@ window.colaboraBolaFoto=function(classe,o){
           });
           rod.appendChild(q); rod.appendChild(sim); rod.appendChild(nao);
         });
-        rod.appendChild(ap); li.appendChild(rod); ul.appendChild(li);
+        if(t.textContent.length>100||t.textContent.split('\n').length>2){
+          t.classList.add('curta');
+          var ver=document.createElement('button'); ver.type='button'; ver.className='ms-ver'; ver.textContent='Ler tudo';
+          (function(t,ver){ ver.addEventListener('click',function(){ ver.textContent=t.classList.toggle('curta')?'Ler tudo':'Mostrar menos'; }); })(t,ver);
+          li.appendChild(ver);
+        }
+        li.appendChild(rod); li.appendChild(ap); ul.appendChild(li);
       });
     }
     function le(){
@@ -2323,34 +2352,41 @@ window.colaboraBolaFoto=function(classe,o){
     function item(f){
       var n=f.denuncias.length, fora=n>=LIMITE;
       var li=document.createElement('li'); li.className='fd-item'+(fora?' fora':'');
+      var ficha=document.createElement('div'); ficha.className='fd-ficha';
+      var foto=document.createElement('div'); foto.className='fd-foto';
+      var BAND='<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3" fill="none"/><path d="M5 4h13l-3 4.5 3 4.5H5z"/></svg>';
+      if(f.foto){ var im=document.createElement('img'); im.alt=''; im.onerror=function(){ foto.innerHTML=BAND; }; im.src=f.foto; foto.appendChild(im); } else foto.innerHTML=BAND;
+      var txt=document.createElement('div'); txt.className='fd-txt';
+      var faixa=document.createElement('div'); faixa.className='fd-faixa'; faixa.innerHTML=BAND+'<b>'+n+'</b><span>'+(n===1?'denúncia':'denúncias')+'</span>';
       var t=document.createElement('p'); t.className='fd-tit'; t.textContent=f.titulo||'(sem título)';   /* textContent: nada do que vem do banco vira código */
       var m=document.createElement('p'); m.className='fd-meta';
-      var tg=document.createElement('span'); tg.className='fd-tag'; tg.textContent=n+(n===1?' denúncia':' denúncias'); m.appendChild(tg);
-      var st=document.createElement('span'); st.className='fd-tag'+(fora?'':' ok'); st.textContent=!f.existe?'ficha já apagada':(fora?'fora da vitrine':'ainda na vitrine'); m.appendChild(st);
+            var st=document.createElement('span'); st.className='fd-tag'+(fora?'':' ok'); st.textContent=!f.existe?'ficha já apagada':(fora?'fora da vitrine':'ainda na vitrine'); m.appendChild(st);
       var extra=[]; if(f.autor) extra.push('por '+f.autor); extra.push(f.curtidas+(f.curtidas===1?' coração':' corações'));
       m.appendChild(document.createTextNode(extra.join(' · ')));
-      li.appendChild(t); li.appendChild(m);
+      txt.appendChild(t);
+      if(f.descricao){ var ds=document.createElement('p'); ds.className='fd-desc'; ds.textContent=f.descricao; txt.appendChild(ds); }
+      ficha.appendChild(foto); ficha.appendChild(txt); ficha.appendChild(faixa); li.appendChild(ficha); li.appendChild(m);
       var q=document.createElement('ul'); q.className='fd-quem';
       f.denuncias.forEach(function(d){ var r=document.createElement('li'); r.textContent=(d.email||'(sem e-mail)')+' '; var s=document.createElement('span'); s.textContent='· '+quando(d.quando); r.appendChild(s); q.appendChild(r); });
-      li.appendChild(q);
+      var det2=document.createElement('details'); det2.className='fd-ver'; var sm=document.createElement('summary'); sm.textContent='Ver quem denunciou'; det2.appendChild(sm); det2.appendChild(q); li.appendChild(det2);
 
       var rod=document.createElement('div'); rod.className='fd-rodape'; li.appendChild(rod);
       function botoes(){
-        rod.innerHTML='';
+        rod.innerHTML=''; rod.classList.remove('conf');
         if(f.existe){
-          var lib=document.createElement('button'); lib.type='button'; lib.className='fd-b'; lib.textContent='Está tudo certo, liberar';
-          lib.addEventListener('click',function(){ confirma('Liberar a ficha? As denúncias dela serão apagadas e ela volta para a vitrine.','Sim, liberar',function(){ return window.colaboraLimpaDenuncias(f); },'Ficha liberada e denúncias apagadas.'); });
+          var lib=document.createElement('button'); lib.type='button'; lib.className='fd-b'; lib.textContent='Manter atividade';
+          lib.addEventListener('click',function(){ confirma('Manter a atividade? As denúncias serão apagadas e ela fica na vitrine.','Sim, manter',function(){ return window.colaboraLimpaDenuncias(f); },'Atividade mantida e denúncias apagadas.'); });
           rod.appendChild(lib);
         }
-        var ap=document.createElement('button'); ap.type='button'; ap.className='fd-b apaga'; ap.textContent=f.existe?'Apagar a ficha':'Limpar denúncias';
+        var ap=document.createElement('button'); ap.type='button'; ap.className='fd-b apaga'; ap.textContent=f.existe?'Apagar':'Limpar denúncias';
         ap.addEventListener('click',function(){
-          if(f.existe) confirma('Apagar esta ficha de vez'+(f.seq?' (e as outras da mesma sequência)':'')+'? Não tem como desfazer.','Sim, apagar',function(){ return window.colaboraApagaFicha(f); },'Ficha apagada.');
+          if(f.existe) confirma('Essa atividade foi denunciada. Você quer mesmo apagar'+(f.seq?' ela e as outras da mesma sequência':'')+'? Não tem como desfazer.','Sim, apagar',function(){ return window.colaboraApagaFicha(f); },'Ficha apagada.');
           else confirma('Apagar os registros de denúncia desta ficha?','Sim, limpar',function(){ return window.colaboraLimpaRegistros(f.id); },'Registros apagados.');
         });
         rod.appendChild(ap);
       }
       function confirma(pergunta,rotuloSim,acao,ok){
-        rod.innerHTML='';
+        rod.innerHTML=''; rod.classList.add('conf');
         var q2=document.createElement('span'); q2.className='fd-conf-q'; q2.textContent=pergunta;
         var sim=document.createElement('button'); sim.type='button'; sim.className='fd-conf-b sim'; sim.textContent=rotuloSim;
         var nao=document.createElement('button'); nao.type='button'; nao.className='fd-conf-b nao'; nao.textContent='Não';
@@ -2626,7 +2662,7 @@ window.colaboraBolaFoto=function(classe,o){
   function monta(){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('hr-box')) return;
     var box=document.createElement('div'); box.className='ms-box hr-box'; box.id='hr-box';
-    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="ms-tit">Horário semanal dos participantes</span><span class="ms-num" id="hr-num" hidden></span>'
+    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/><path class="an-folha" d="M5.5 11.8h13v6.4a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/></svg><span class="ms-tit">Horário semanal dos participantes</span><span class="ms-num" id="hr-num" hidden></span>'
       +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
       +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="hr-info" role="status" aria-live="polite"></div><button class="ms-atualiza" id="hr-atualiza" type="button">Atualizar</button></div><div id="hr-lista"></div></div></details>';
     var ref=document.getElementById('ms-box');
@@ -2670,20 +2706,20 @@ window.colaboraBolaFoto=function(classe,o){
       var corpo=document.createElement('div'); corpo.className='hr-det'; w.appendChild(corpo);
       function mostra(a){ abertos[mail]=a; corpo.hidden=!a; w.classList.toggle('aberto',a); topo.setAttribute('aria-expanded',a?'true':'false'); }
       topo.addEventListener('click',function(){ mostra(corpo.hidden); });
-      var plano=p.plano||{}, temAlgo=false;
+      var plano=p.plano||{}, temAlgo=false, cheios=0;
       var g=document.createElement('div'); g.className='hr-mini'; g.appendChild(div('',''));
       DIAS.forEach(function(d){ g.appendChild(div('d',d)); });
       for(var b=0;b<4;b++){
-        g.appendChild(div('d',BL[b].replace(' e ','·')));
+        g.appendChild(div('d',BL[b]));
         for(var d=0;d<5;d++){
           var v=bloco(p.rotina&&p.rotina[d]&&p.rotina[d][b]), pl=!v&&!!plano[d+'-'+b];
-          if(v||pl) temAlgo=true;
-          var c=div(pl?'p':v?'t':'',pl?'Plan.':v.replace(/Inf\.\s*/g,''));
+          if(v||pl){ temAlgo=true; cheios++; }
+          var c=div(pl?'p':v?'t':'v',pl?'Plan.':v);
           c.setAttribute('aria-label',DIAS[d]+', '+BL[b]+': '+(pl?'planejamento':v||'vago'));
           g.appendChild(c);
         }
       }
-      if(temAlgo) corpo.appendChild(g); else corpo.appendChild(div('hr-vazio','Ainda não montou o horário semanal.'));
+      if(temAlgo){ corpo.appendChild(g); corpo.appendChild(div('hr-total',cheios+' de 20 blocos preenchidos')); } else corpo.appendChild(div('hr-vazio','Ainda não montou o horário semanal.'));
       var texto='Oi'+(nome?', '+nome.split(' ')[0]:'')+'! Quando puder, no seu planejamento, entre no Colabora, Prof para ver e usar as atividades. Obrigado! Eduardo';
       var bts=div('hr-bts','');
       function link(rot,href){ var a=document.createElement('a'); a.textContent=rot; a.href=href; a.target='_blank'; a.rel='noopener'; bts.appendChild(a); }
@@ -2785,7 +2821,7 @@ window.colaboraBolaFoto=function(classe,o){
     var linha=pt.parentNode, corpoPt=linha.parentNode;
     corpoPt.insertBefore(barra(linha,botao('pt-atualiza',function(){ if(window.colaboraRecarregaProf) window.colaboraRecarregaProf(); })),corpoPt.firstChild);
     var lista=$('pt-lista'); corpoPt.insertBefore($('pt-prof-mais'),lista.nextSibling); corpoPt.insertBefore($('pt-prof-novo'),$('pt-prof-mais').nextSibling);
-    var acb=ac.querySelector('.ac-barra'); acb.classList.add('pad-barra'); corpo.insertBefore(acb,corpo.firstChild);
+    var acb=ac.querySelector('.ac-barra'); acb.classList.add('pad-barra'); acb.style.margin='10px 6px'; corpo.insertBefore(acb,ac);   /* entre a contagem e "Quem já avaliou" */
     ['ms','fd','hr'].forEach(function(k){ var b=$(k+'-atualiza'); b.parentNode.classList.add('pad-barra'); });
     setInterval(auto,60000);
   }
@@ -2971,6 +3007,117 @@ window.colaboraBolaFoto=function(classe,o){
 .hr-vazio{font:500 .85rem system-ui,sans-serif;color:#7a6a52}
 .hr-bts{display:flex;justify-content:flex-end;gap:18px;margin-top:10px}
 .hr-bts a{padding:8px 2px;font:700 .85rem system-ui,sans-serif;color:#0f8b8d;text-decoration:none}
+</style>
+<style>
+/* grade do horário no mesmo estilo da tela do professor */
+#ger .hr-mini{gap:6px}
+#ger .hr-mini div{min-height:54px;border-radius:14px;border:2px solid transparent;box-sizing:border-box;padding:2px;line-height:1.15}
+#ger .hr-mini div:first-child,#ger .hr-mini .d{min-height:24px;border:0;background:none;color:#3d4b4a;white-space:nowrap}
+#ger .hr-mini .t{background:#0d6668;color:#fff}
+#ger .hr-mini .p{background:#eadcf8;border-color:#8a55c9;color:#4b1d8f}
+#ger .hr-mini .v{background:none;border:2px dashed #b5c5c4}
+.hr-total{margin-top:10px;text-align:center;font:700 .95rem/1.3 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#17302f}
+</style>
+<style>
+/* animação só quando a aba tem notificação */
+#ger details:has(>summary :is(.tt-num,.sd-num,.ms-num,.fd-num):not([hidden]):not(:empty))>summary>svg:first-child,
+#ger #lib-av:has(.lav-badge.pode)>summary>svg:first-child{animation:aviso-icone 2.4s ease-in-out infinite}
+#ger details>summary :is(.tt-num,.sd-num,.ms-num,.fd-num):not([hidden]):not(:empty),
+#ger #lib-av .lav-badge.pode{animation:aviso-numero 1.2s ease-in-out infinite}
+@keyframes aviso-icone{0%,55%,100%{transform:none}62%{transform:rotate(-14deg) scale(1.08)}70%{transform:rotate(12deg) scale(1.08)}78%{transform:rotate(-8deg)}86%{transform:rotate(5deg)}}
+@keyframes aviso-numero{50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){#ger details>summary>svg:first-child,#ger details>summary :is(.tt-num,.sd-num,.ms-num,.fd-num,.lav-badge){animation:none!important}}
+</style>
+<style>
+/* ===== animação de cada ícone: a cada 7s, só com notificação ===== */
+#ger details>summary>svg:first-child{animation:none!important;overflow:hidden}
+#ger .fd-det .fd-pano{animation:none}
+#ger details:has(>summary .tt-num:not([hidden]):not(:empty))>summary>svg:first-child path:nth-child(n+2){animation:an-entra 7s ease-in-out infinite}
+@keyframes an-entra{0%,26%,100%{transform:none}4%{transform:translateX(-3px)}9%,17%{transform:translateX(2px)}13%,21%{transform:translateX(-1px)}}
+#ger details:has(>summary .sd-num:not([hidden]):not(:empty))>summary>svg:first-child path:nth-child(n+2){animation:an-sai 7s ease-in-out infinite}
+@keyframes an-sai{0%,30%,100%{transform:none;opacity:1}5%{transform:translateX(-4px);opacity:1}16%{transform:translateX(5px);opacity:0}17%{transform:translateX(-4px);opacity:0}}
+.an-folha{fill:#fff;stroke-width:1.4;opacity:0;transform-box:fill-box;transform-origin:50% 0}
+#ger details:has(>summary .ms-num:not([hidden]):not(:empty))>summary>svg:first-child .an-folha{animation:an-vira 7s ease-in-out infinite}
+@keyframes an-vira{0%{opacity:0;transform:none}3%,10%{opacity:1;transform:none}22%{opacity:1;transform:scaleY(0) skewX(-14deg)}23%,100%{opacity:0;transform:none}}
+.an-visto,.an-l1,.an-l2{stroke-dasharray:1 2}
+#ger #lib-av:has(.lav-badge.pode)>summary>svg:first-child .an-visto{animation:an-risca 7s ease-in-out infinite}
+@keyframes an-risca{0%{stroke-dashoffset:0;opacity:1}2%{stroke-dashoffset:0;opacity:0}3%{stroke-dashoffset:1;opacity:0}5%{stroke-dashoffset:1;opacity:1}20%,100%{stroke-dashoffset:0;opacity:1}}
+#ger details:has(>summary .ms-num:not([hidden]):not(:empty))>summary>svg:first-child .an-l1{animation:an-l1 7s linear infinite}
+#ger details:has(>summary .ms-num:not([hidden]):not(:empty))>summary>svg:first-child .an-l2{animation:an-l2 7s linear infinite}
+@keyframes an-l1{0%{stroke-dashoffset:1;opacity:0}2%{stroke-dashoffset:1;opacity:1}16%,100%{stroke-dashoffset:0;opacity:1}}
+@keyframes an-l2{0%,16%{stroke-dashoffset:1;opacity:0}18%{stroke-dashoffset:1;opacity:1}28%,100%{stroke-dashoffset:0;opacity:1}}
+#ger details:has(>summary .fd-num:not([hidden]):not(:empty))>summary>svg:first-child .fd-pano{animation:an-onda 7s ease-in-out infinite}
+@keyframes an-onda{0%,30%,100%{transform:none}4%,18%{transform:skewY(-9deg) scaleX(.9)}11%,25%{transform:skewY(9deg) scaleX(.92)}}
+/* avaliação com a mesma cor das outras fichas */
+#ger .ger-corpo #lib-av.lib-av{background:rgba(255,255,255,.55)!important;border-color:rgba(255,255,255,.8)!important}
+#ger #lib-av>summary,#ger #lib-av .lav-tit,#ger #lib-av .lav-ico{color:#0a5a5c!important}
+@media (prefers-reduced-motion:reduce){#ger details>summary>svg:first-child *{animation:none!important}}
+</style>
+<style>
+/* contador de professores online no canto da ficha */
+#ger #pt-prof>summary>span:first-of-type{white-space:normal}
+#ger #pt-prof>summary>.pt-on{display:flex;flex:0 0 auto;align-items:center;gap:6px;max-width:46%;margin-left:auto;white-space:normal;font:700 .74rem/1.2 system-ui,sans-serif;color:#6b5a45}
+#pt-on:has(#pt-on-txt:empty){display:none!important}
+.pt-on svg{flex:0 0 auto;width:28px;height:28px}
+.pt-on-bola{fill:#a9a39a;stroke:#fff;stroke-width:1.5}
+.pt-on.tem{color:#1d7a45!important}
+.pt-on.tem .pt-on-bola{fill:#2e9e5b}
+#ger #pt-prof>summary>svg:last-child{margin-left:0!important}
+/* alguém entrou ou saiu: os bonequinhos se juntam a cada 7s */
+#ger #pt-prof.novo>summary>svg:first-child>:nth-child(-n+2){animation:an-frente 7s ease-in-out infinite}
+#ger #pt-prof.novo>summary>svg:first-child>:nth-child(3){animation:an-tras 7s ease-in-out infinite}
+@keyframes an-frente{0%,30%,100%{transform:none}8%,12%{transform:translateX(-4px)}}
+@keyframes an-tras{0%,30%,100%{transform:none}8%,12%{transform:translateX(5px)}}
+</style>
+<style>
+/* notificações sempre à direita, logo antes da setinha */
+#ger .ger-corpo details>summary>span:first-of-type{flex:1 1 auto!important;min-width:0}
+#ger .ger-corpo details>summary>:is(.tt-num,.sd-num,.ms-num,.fd-num){margin-left:auto}
+</style>
+<style>
+/* ===== cartões de mensagem ===== */
+#ger .ger-corpo .ms-lista .ms-item{display:grid;grid-template-columns:minmax(0,1fr) 78px;grid-auto-rows:max-content;margin:12px 0 0;padding:0;border-radius:20px;border:1px solid rgba(15,139,141,.12);box-shadow:0 5px 14px rgba(20,80,80,.12)}
+#ger .ger-corpo .ms-lista .ms-item[hidden]{display:none}
+#ger .ger-corpo .ms-lista .ms-item::before{top:14px;bottom:14px;width:6px;border-radius:0 6px 6px 0;background:#0f8b8d}
+#ger .ms-item>:not(.ms-apaga){grid-column:1;margin:0;padding:0 14px 0 18px}
+#ger .ms-item>.ms-titulo{padding-top:14px;font:700 1.08rem/1.25 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0a5a5c}
+#ger .ms-item>.ms-data{padding-top:2px;padding-bottom:8px}
+#ger .ms-item>.ms-txt.curta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:0;margin:0 14px 0 18px}
+#ger .ms-item>.ms-ver{justify-self:start;min-height:36px;border:0;background:none;color:#0f8b8d;font:700 .85rem system-ui,sans-serif;cursor:pointer}
+#ger .ms-item>.ms-rodape{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;padding-top:8px;padding-bottom:14px}
+#ger .ms-item>.ms-apaga{grid-column:2;grid-row:1/span 5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;min-height:100%;padding:8px;border:0;border-radius:0;background:linear-gradient(160deg,#ff7a2f,#e8590c);color:#fff;font:700 .95rem "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer}
+#ger .ms-apaga svg{width:28px;height:28px}
+.ms-mais{display:block;width:100%;min-height:46px;margin-top:12px;border:1.5px solid rgba(15,139,141,.35);border-radius:999px;background:#fff;color:#0a5a5c;font:700 .95rem "Fredoka","Trebuchet MS",system-ui,sans-serif;cursor:pointer}
+.ms-mais[hidden]{display:none}
+</style>
+<style>
+#ger .fd-det .fd-item{padding:0 0 12px;border-radius:20px;overflow:hidden;background:#fff;border:1.5px solid rgba(214,58,38,.22);box-shadow:0 10px 22px -14px rgba(150,40,20,.55)}
+.fd-ficha{display:flex;align-items:stretch;gap:12px;padding-left:12px;min-height:108px;background:#fff6f3}
+.fd-foto{flex:0 0 76px;height:76px;align-self:center;display:grid;place-items:center;border-radius:16px;overflow:hidden;background:#fde3dc;color:#d63a26}
+.fd-foto img{width:100%;height:100%;object-fit:cover}
+.fd-foto svg{width:32px;height:32px}
+.fd-txt{flex:1;min-width:0;align-self:center;padding:10px 0}
+#ger .fd-txt .fd-tit{margin:0 0 3px;font:700 1.05rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d}
+.fd-desc{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 .9rem/1.35 system-ui,sans-serif;color:#3d3326}
+.fd-faixa{flex:0 0 66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;background:linear-gradient(180deg,#e4573f,#c0392b);font:600 .68rem/1.1 "Fredoka",system-ui,sans-serif}
+.fd-faixa svg{width:22px;height:22px}
+.fd-faixa b{font-size:1.35rem}
+#ger .fd-item .fd-meta,.fd-ver,#ger .fd-item .fd-rodape{margin:10px 12px 0}
+.fd-ver summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font:700 .85rem system-ui,sans-serif;color:#0a5a5c;text-decoration:underline}
+.fd-ver .fd-quem{overflow-wrap:anywhere}
+#ger .fd-item .fd-rodape .fd-b{flex:1;min-height:44px;font-family:"Fredoka",system-ui,sans-serif;font-size:.95rem}
+#ger .fd-item .fd-rodape .fd-b.apaga{background:#c0392b;border-color:#c0392b;color:#fff}
+#ger .fd-item .fd-rodape.conf{padding:12px;border-radius:16px;background:#fdecea;justify-content:center}
+.fd-rodape.conf .fd-conf-q{text-align:center;font-family:"Fredoka",system-ui,sans-serif;font-size:1rem}
+.fd-rodape.conf .fd-conf-b{flex:1;height:44px}
+</style>
+<style>
+/* avaliação ativada: roxo só no fundo e no quadradinho do ícone; os dados mantêm as próprias cores */
+#ger .ger-corpo #lib-av.lib-av.ligada{background:#f6f0ff!important;border-color:rgba(147,51,234,.45)!important}
+#ger .ger-corpo #lib-av.lib-av.ligada >summary>svg:first-child{background:#e9d5ff!important;color:#7e22ce!important}
+</style>
+<style>
+#ger #ac-av .ac-chip.fal{background:rgba(192,57,43,.12);color:#b3261e}
 </style>
 </body>
 </html>
