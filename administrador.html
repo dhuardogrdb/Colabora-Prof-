@@ -941,7 +941,7 @@ window.colaboraBolaFoto=function(classe,o){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('pt-box')) return;
     var d=document.createElement('div'); d.className='pt-box'; d.id='pt-box';
     d.innerHTML='<div class="pt-admin mini" id="pt-admin"><button type="button" class="pt-ad-resumo" id="pt-ad-resumo" aria-expanded="false"><em aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#0a6466" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="esc-corpo"><path fill="#fff" d="M24 5l15 5.500V22c0 10-6.500 17-15 21-8.500-4-15-11-15-21V10.500z"/><path class="esc-visto" pathLength="100" d="M16.500 23.500l5.500 5.500 10-11"/></g></svg></em><span><b>Área do administrador</b><small id="pt-ad-mini">dhuardogrdb@gmail.com</small></span><i aria-hidden="true">▾</i></button><span class="pt-ad-tag">Administrador</span><h3 class="pt-ad-titulo">Você é o administrador</h3><p class="pt-ad-mail" id="pt-ad-mail">dhuardogrdb@gmail.com</p>'
-      +'<div class="pt-ad-linha"><p class="pt-ad-nota">Esta área é só sua. Você não conta como participante da pesquisa.</p><button class="pt-ad-mais" id="pt-adm-mais" type="button" hidden aria-expanded="false" aria-label="Adicionar outro administrador">+</button></div>'
+      +'<div class="pt-ad-linha"><button class="pt-ad-largo" id="pt-adm-mais" type="button" hidden aria-expanded="false"><span class="pt-largo-mais" aria-hidden="true">+</span><span>Adicionar outro administrador</span></button></div>'
       +'<div class="pt-ad-novo" id="pt-adm-novo" hidden><div class="pt-linha"><input type="email" id="pt-adm-email" placeholder="e-mail do outro administrador" autocomplete="off" autocapitalize="none"><button class="pt-add pt-add-adm" id="pt-adm-add" type="button">Adicionar</button></div></div>'
       +'<div class="pt-ad-info" id="pt-adm-info" role="status" aria-live="polite"></div>'
       +'<ul class="pt-ad-lista" id="pt-adm-lista"></ul></div>'
@@ -3359,5 +3359,13 @@ html body .ger-corpo .sd-box .sd-acoes .sd-bt:first-child{background:#0f8b8d;bor
 html body .ger-corpo .sd-box .sd-acoes .sd-bt.apaga{background:#c0452c;border-color:#c0452c;color:#fff}
 </style>
 <style id="cp-cabecalho">html body header.ger-topo{box-sizing:border-box;height:calc(50px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0 14px;gap:0;background:linear-gradient(180deg,#bfece8 0,#bfece8 env(safe-area-inset-top,0px),rgba(236,250,246,.96) 100%);border-bottom:1px solid rgba(15,139,141,.16);box-shadow:none}.ger-topo .cp-marca{display:inline-flex;gap:.28em;padding:6px 0;font:700 1.15rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;text-decoration:none;white-space:nowrap}.cm-v{color:#0f8b8d}.cm-l{color:#e8590c}html body header b.cm-v,html body header b.cm-l{font-weight:900!important}.ger-topo .cp-sep{width:1.5px;height:22px;margin:0 9px;background:rgba(15,139,141,.22)}html body header.ger-topo h2{min-width:0;white-space:nowrap;font:600 1.1rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif!important;color:#0a5a5c!important;letter-spacing:0}.ger-topo .ger-voltar{margin-left:auto}@media(max-width:380px){.ger-topo .cp-marca{font-size:1.02rem}html body header.ger-topo h2{font-size:.98rem!important}}</style>
+<style>
+/* aba do administrador: só tons de verde */
+#ger .pt-admin .pt-ad-linha{display:block;margin-top:12px}
+#ger .pt-admin .pt-ad-largo{margin:0}
+#ger .pt-admin .pt-ad-largo[hidden]{display:none}
+#ger .pt-admin .pt-add.pt-add-adm,#ger .pt-admin .pt-ad-lista .pt-conf-b .sim{background:#0f8b8d;color:#fff}
+#ger .pt-admin .pt-ad-lista li small{color:#0a6466}
+</style>
 </body>
 </html>
