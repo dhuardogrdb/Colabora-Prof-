@@ -1383,9 +1383,22 @@ window.colaboraBolaFoto=function(classe,o){
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) batePresenca(); });
   window.addEventListener('online',batePresenca);
   /* administrador: devolve {e-mail: milissegundos da última vez visto} */
+  /* nome e foto são gravados pelo index; as outras telas podem regravar a presença sem eles.
+     O administrador guarda os últimos recebidos e só os troca quando chegam dados novos. */
+  function guardaPerfis(f){
+    var CH='colabora-adm-perfis', antes={}, agora={};
+    try{ antes=JSON.parse(localStorage.getItem(CH)||'{}')||{}; }catch(e){}
+    Object.keys(f).forEach(function(m){
+      var v=antes[m]||{};
+      f[m].nome=f[m].nome||v.nome||''; f[m].foto=f[m].foto||v.foto||'';
+      if(f[m].nome||f[m].foto) agora[m]={nome:f[m].nome,foto:f[m].foto};
+    });
+    try{ localStorage.setItem(CH,JSON.stringify(agora)); }catch(e){}
+    return f;
+  }
   window.colaboraLePresenca=function(){
     return fsMod.getDocsFromServer(fsMod.collection(db,'presenca')).then(function(q){
-      var o={}, f={}; q.forEach(function(d){ var x=d.data(), v=x.visto; o[d.id]=(v&&v.toMillis)?v.toMillis():0; f[d.id]={nome:String(x.nome||''),foto:String(x.foto||''),tela:String(x.tela||''),caminho:[].concat(x.caminho||[]),registro:[].concat(x.registro||[])}; }); window.colaboraPerfis=f; return o;
+      var o={}, f={}; q.forEach(function(d){ var x=d.data(), v=x.visto; o[d.id]=(v&&v.toMillis)?v.toMillis():0; f[d.id]={nome:String(x.nome||''),foto:String(x.foto||''),tela:String(x.tela||''),caminho:[].concat(x.caminho||[]),registro:[].concat(x.registro||[])}; }); window.colaboraPerfis=guardaPerfis(f); return o;
     });
   };
   /* administrador: devolve as opiniões que os professores enviaram (Mais > Opinião), da mais nova para a mais antiga */
