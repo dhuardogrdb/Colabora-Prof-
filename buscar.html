@@ -2139,4 +2139,46 @@ $("#lista").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.
 .cmpD button[data-a="img"]{background:#0f8b8d;color:#fff}
 .cmpD button[data-a="fecha"]{border:0;background:none}
 </style>
+<script type="module">
+/* Registro de navegação da pesquisa: grava em presenca/{e-mail} só para participantes (quem tem código P1, P2...) */
+(async function(){
+  try{
+    var TELA='Buscar atividade', G='https://www.gstatic.com/firebasejs/10.12.2/';
+    var cfg=(await import('./firebase-config.js')).firebaseConfig;
+    var appMod=await import(G+'firebase-app.js'), authMod=await import(G+'firebase-auth.js'), fs=await import(G+'firebase-firestore.js');
+    var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
+    var auth=authMod.getAuth(app), db=fs.getFirestore(app), timer=null, mail='', enviando=false;
+    function le(k){ try{ return JSON.parse(localStorage.getItem(k)||'[]'); }catch(e){ return []; } }
+    function guarda(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+    function anota(){
+      var c=le('colabora_caminho:'+mail), u=c[c.length-1];
+      if(u&&u.t===TELA&&Date.now()-u.h<1800000) return;
+      var x={t:TELA,h:Date.now()}; c.push(x); guarda('colabora_caminho:'+mail,c.slice(-12));
+      var f=le('colabora_fila:'+mail); f.push(x); guarda('colabora_fila:'+mail,f);
+    }
+    function bate(){
+      if(!mail||document.hidden) return;
+      var m=mail, ref=fs.doc(db,'presenca',m), base={email:m,visto:fs.serverTimestamp()}, c=le('colabora_caminho:'+m), f=le('colabora_fila:'+m);
+      fs.setDoc(ref,Object.assign(c.length?{tela:c[c.length-1].t,caminho:c}:{},base),{merge:true})
+        .catch(function(){ return fs.setDoc(ref,base,{merge:true}); }).catch(function(){});
+      if(f.length&&!enviando){
+        enviando=true;
+        fs.setDoc(ref,{registro:fs.arrayUnion.apply(null,f)},{merge:true})
+          .then(function(){ guarda('colabora_fila:'+m,le('colabora_fila:'+m).slice(f.length)); })
+          .catch(function(){}).then(function(){ enviando=false; });
+      }
+    }
+    authMod.onAuthStateChanged(auth,function(u){
+      clearInterval(timer); mail='';
+      if(!u||!u.email) return;
+      fs.getDoc(fs.doc(db,'participantes',u.uid)).then(function(s){
+        if(!s.exists()) return;
+        mail=u.email.toLowerCase(); anota(); bate(); timer=setInterval(bate,20000);
+      }).catch(function(){});
+    });
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden&&mail){ anota(); bate(); } });
+    window.addEventListener('online',bate);
+  }catch(e){ console.warn('registro de navegação desligado',e); }
+})();
+</script>
 </body></html>

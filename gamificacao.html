@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <title>Gamificação Pedagógica · Colabora, Prof</title>
-<meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="theme-color" content="#fffaf3"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="theme-color" content="#bfece8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:search" content="Formulário do Colabora, Prof para professores compartilharem uma atividade ou sequência didática, com céu ilustrado, cabeçalho fosco fixo e barra de progresso. Funciona como uma ficha de atividade pedagógica, parecida com um formulário de cadastro de práticas de ensino.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">
 
@@ -2101,5 +2101,57 @@ jan.addEventListener('close',()=>{ desliga(); confere(); });
   window.addEventListener('load',inicia);
 })();
 </script>
+<script type="module">
+/* Registro de navegação da pesquisa: grava em presenca/{e-mail} só para participantes (quem tem código P1, P2...) */
+(async function(){
+  try{
+    var TELA='Gamificação', G='https://www.gstatic.com/firebasejs/10.12.2/';
+    var cfg=(await import('./firebase-config.js')).firebaseConfig;
+    var appMod=await import(G+'firebase-app.js'), authMod=await import(G+'firebase-auth.js'), fs=await import(G+'firebase-firestore.js');
+    var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
+    var auth=authMod.getAuth(app), db=fs.getFirestore(app), timer=null, mail='', enviando=false;
+    function le(k){ try{ return JSON.parse(localStorage.getItem(k)||'[]'); }catch(e){ return []; } }
+    function guarda(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+    function anota(){
+      var c=le('colabora_caminho:'+mail), u=c[c.length-1];
+      if(u&&u.t===TELA&&Date.now()-u.h<1800000) return;
+      var x={t:TELA,h:Date.now()}; c.push(x); guarda('colabora_caminho:'+mail,c.slice(-12));
+      var f=le('colabora_fila:'+mail); f.push(x); guarda('colabora_fila:'+mail,f);
+    }
+    function bate(){
+      if(!mail||document.hidden) return;
+      var m=mail, ref=fs.doc(db,'presenca',m), base={email:m,visto:fs.serverTimestamp()}, c=le('colabora_caminho:'+m), f=le('colabora_fila:'+m);
+      fs.setDoc(ref,Object.assign(c.length?{tela:c[c.length-1].t,caminho:c}:{},base),{merge:true})
+        .catch(function(){ return fs.setDoc(ref,base,{merge:true}); }).catch(function(){});
+      if(f.length&&!enviando){
+        enviando=true;
+        fs.setDoc(ref,{registro:fs.arrayUnion.apply(null,f)},{merge:true})
+          .then(function(){ guarda('colabora_fila:'+m,le('colabora_fila:'+m).slice(f.length)); })
+          .catch(function(){}).then(function(){ enviando=false; });
+      }
+    }
+    authMod.onAuthStateChanged(auth,function(u){
+      clearInterval(timer); mail='';
+      if(!u||!u.email) return;
+      fs.getDoc(fs.doc(db,'participantes',u.uid)).then(function(s){
+        if(!s.exists()) return;
+        mail=u.email.toLowerCase(); anota(); bate(); timer=setInterval(bate,20000);
+      }).catch(function(){});
+    });
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden&&mail){ anota(); bate(); } });
+    window.addEventListener('online',bate);
+  }catch(e){ console.warn('registro de navegação desligado',e); }
+})();
+</script>
+<style>
+/* cabeçalho igual ao do buscar.html */
+html body .cp-topo{top:0!important;box-sizing:border-box;height:auto!important;min-height:calc(50px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0 14px!important;background:linear-gradient(180deg,#bfece8 0,#bfece8 env(safe-area-inset-top,0px),rgba(236,250,246,.96) 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:1px solid rgba(15,139,141,.16)!important;box-shadow:0 6px 18px rgba(15,139,141,.10)!important}
+html body .cp-topo .cp-linha{display:flex;align-items:center;gap:4px;min-height:49px;max-width:none}
+html body .cp-topo .cp-marca{flex:none;font:700 1.15rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif!important;padding:6px 0;white-space:nowrap}
+html body .cp-topo .cp-marca b{font-weight:900!important}
+html body .cp-topo .cp-sep{flex:none;width:1.5px;height:22px;margin:0 7px;background:rgba(15,139,141,.45)}
+html body .cp-topo .cp-ttl{margin:0;min-width:0;font:600 1.1rem/1.1 "Fredoka","Trebuchet MS",system-ui,sans-serif!important;color:#0a5a5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){html body .cp-topo .cp-marca{font-size:1.02rem!important}html body .cp-topo .cp-ttl{font-size:.95rem!important}}
+</style>
 </body>
 </html>
