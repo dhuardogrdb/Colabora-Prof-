@@ -250,6 +250,8 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .ms-det>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:54px;padding:12px 16px;font:700 1.08rem/1.2 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#0f8b8d;-webkit-tap-highlight-color:transparent;user-select:none}
 .ms-det>summary::-webkit-details-marker{display:none}
 .ms-ico{flex:0 0 auto;width:24px;height:24px;display:block}
+.ms-num-bt{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ms-num-bt:active{transform:scale(.92)}
 .ms-num{margin-left:auto;min-width:26px;padding:2px 9px;border-radius:999px;background:#0f8b8d;color:#fff;font:700 .85rem/1.5 system-ui,sans-serif;text-align:center}
 .ms-num[hidden]{display:none}
 .ms-seta{flex:0 0 auto;width:20px;height:20px;display:block;transition:transform .25s ease}
@@ -994,16 +996,14 @@ window.colaboraBolaFoto=function(classe,o){
         cd.title=cods[m]?'Código na pesquisa':'Recebe o código no primeiro acesso';
         li.appendChild(quem); li.appendChild(cd); li.appendChild(b); ul.appendChild(li);
         painelCaminho(li,quem,m,on,perfil); });
-      botaoRegistro(ul,cods);
       /* registros que existem no Firebase mas estão fora da lista */
       contas.filter(function(m){ return lista.indexOf(m)<0&&!ehAdm(m); }).forEach(function(m){
         var li=document.createElement('li'), tx=document.createElement('span'), em=document.createElement('span'), sm=document.createElement('small');
         tx.className='pt-quem'; em.textContent=m; sm.textContent='Fora da lista, mas ainda tem registro no Firebase';
         var col=document.createElement('span'); col.appendChild(em); col.appendChild(sm); tx.appendChild(col); li.appendChild(tx); botaoDados(li,m); ul.appendChild(li);
       });
-      var np=ordem.length, on=ordem.filter(function(x){return estaOnline(x.m);}).length;
-      var nc=ordem.filter(function(x){return cods[x.m];}).length;
-      info(np===0?'Nenhum professor cadastrado ainda.':np+(np===1?' professor cadastrado':' professores cadastrados')+' · '+nc+' com código · '+on+' online');
+      var np=ordem.length;
+      info(np===0?'Nenhum professor cadastrado ainda.':'');
       avisaOnline(ordem.filter(function(x){return estaOnline(x.m);}).map(function(x){return x.m;}));
     }
     /* tocar no professor abre o caminho dele */
@@ -1024,16 +1024,6 @@ window.colaboraBolaFoto=function(classe,o){
       function troca(){ p.hidden=!p.hidden; abertos[m]=!p.hidden; quem.setAttribute('aria-expanded',String(!p.hidden)); }
       quem.addEventListener('click',troca);
       quem.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); troca(); } });
-    }
-    /* planilha com todo o registro, só com o código (sem nome nem e-mail) */
-    function botaoRegistro(ul,cods){
-      var bt=document.getElementById('pt-registro');
-      if(!bt){ bt=document.createElement('button'); bt.type='button'; bt.id='pt-registro'; bt.className='lav-bt'; bt.style.cssText='display:block;width:100%;margin-top:12px'; bt.textContent='Baixar registro de navegação'; ul.parentNode.insertBefore(bt,ul.nextSibling); }
-      bt.onclick=function(){
-        var linhas=['codigo;data;hora;tela'], per=window.colaboraPerfis||{};
-        Object.keys(per).forEach(function(m){ if(!cods[m]) return; (per[m].registro||[]).slice().sort(function(a,b){ return a.h-b.h; }).forEach(function(x){ var d=new Date(x.h); linhas.push([cods[m],d.toLocaleDateString('pt-BR'),d.toLocaleTimeString('pt-BR'),x.t].join(';')); }); });
-        var k=document.createElement('a'); k.href=URL.createObjectURL(new Blob(['\ufeff'+linhas.join('\n')],{type:'text/csv;charset=utf-8'})); k.download='registro-navegacao.csv'; document.body.appendChild(k); k.click(); k.remove();
-      };
     }
     /* quem entrou ou saiu desde a última vez vale como notificação, até a ficha ser aberta */
     var antes='';
@@ -2405,14 +2395,13 @@ window.colaboraBolaFoto=function(classe,o){
     var box=document.createElement('div'); box.className='ms-box'; box.id='ms-box';
     box.innerHTML='<details class="ms-det" id="ms-det"><summary>'
       +'<svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z"/><path class="an-l1" pathLength="1" d="M8.5 11h7"/><path class="an-l2" pathLength="1" d="M8.5 14h4.5"/></svg>'
-      +'<span class="ms-tit">Mensagens</span><span class="ms-num" id="ms-num" hidden></span>'
+      +'<span class="ms-tit">Mensagens</span><span class="ms-num ms-num-bt" id="ms-num" tabindex="0" role="button" aria-label="Atualizar mensagens" hidden></span>'
       +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
-      +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="ms-info" role="status" aria-live="polite"></div>'
-      +'<button class="ms-atualiza" id="ms-atualiza" type="button">Atualizar</button></div><ul class="ms-lista" id="ms-lista"></ul></div></details>';
+      +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="ms-info" role="status" aria-live="polite"></div></div><ul class="ms-lista" id="ms-lista"></ul></div></details>';
     c.appendChild(box);
 
     var det=box.querySelector('#ms-det'), num=box.querySelector('#ms-num'), info=box.querySelector('#ms-info'),
-        ul=box.querySelector('#ms-lista'), bt=box.querySelector('#ms-atualiza'), lendo=false;
+        ul=box.querySelector('#ms-lista'), lendo=false;
 
     function msg(t,erro){ info.textContent=t; info.className='ms-info'+(erro?' erro':''); }
     /* muitas mensagens: mostra 5 por vez */
@@ -2507,16 +2496,19 @@ window.colaboraBolaFoto=function(classe,o){
     function le(){
       if(lendo) return;
       if(typeof window.colaboraLeOpinioes!=='function'){ msg('As mensagens só aparecem no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; bt.disabled=true; msg('Carregando...');
+      lendo=true; msg('Carregando...');
       window.colaboraLeOpinioes().then(desenha).catch(function(){
         msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler a coleção "opinioes".',true);
-      }).then(function(){ lendo=false; bt.disabled=false; });
+      }).then(function(){ lendo=false; });
     }
-    bt.addEventListener('click',le);
     det.addEventListener('toggle',function(){ if(det.open) le(); });
+    /* a notificação no canto já serve de botão de atualizar (clicar nela não abre/fecha o painel) */
+    num.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); le(); });
+    num.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); ev.stopPropagation(); le(); } });
     /* ao abrir o painel Gerenciar, já lê para mostrar quantas mensagens existem na bolinha */
     var pg=document.getElementById('ger');
     if(pg&&window.MutationObserver) new MutationObserver(function(){ if(pg.classList.contains('aberto')) le(); }).observe(pg,{attributes:true,attributeFilter:['class']});
+    window.colaboraAtualizaMsgs=le;
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
 })();
@@ -2529,15 +2521,14 @@ window.colaboraBolaFoto=function(classe,o){
     var box=document.createElement('div'); box.className='fd-box'; box.id='fd-box';
     box.innerHTML='<details class="fd-det" id="fd-det"><summary>'
       +'<svg class="fd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3"/><path class="fd-pano" d="M5 4h13l-3 4.5 3 4.5H5z" fill="currentColor"/></svg>'
-      +'<span>Fichas denunciadas</span><span class="fd-num" id="fd-num" hidden></span>'
+      +'<span>Fichas denunciadas</span><span class="fd-num ms-num-bt" id="fd-num" tabindex="0" role="button" aria-label="Atualizar fichas denunciadas" hidden></span>'
       +'<svg class="fd-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
-      +'<div class="fd-corpo"><div class="fd-barra"><div class="fd-info" id="fd-info" role="status" aria-live="polite"></div>'
-      +'<button class="fd-atualiza" id="fd-atualiza" type="button">Atualizar</button></div><ul class="fd-lista" id="fd-lista"></ul></div></details>';
+      +'<div class="fd-corpo"><div class="fd-barra"><div class="fd-info" id="fd-info" role="status" aria-live="polite"></div></div><ul class="fd-lista" id="fd-lista"></ul></div></details>';
     var ref=document.getElementById('ms-box');
     if(ref&&ref.parentNode===c) c.insertBefore(box,ref); else c.appendChild(box);
 
     var det=box.querySelector('#fd-det'), num=box.querySelector('#fd-num'), info=box.querySelector('#fd-info'),
-        ul=box.querySelector('#fd-lista'), bt=box.querySelector('#fd-atualiza'), lendo=false;
+        ul=box.querySelector('#fd-lista'), lendo=false;
 
     function msg(t,erro){ info.textContent=t; info.className='fd-info'+(erro?' erro':''); }
     function quando(ms){
@@ -2612,16 +2603,19 @@ window.colaboraBolaFoto=function(classe,o){
     function le(){
       if(lendo) return;
       if(typeof window.colaboraLeDenunciadas!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; bt.disabled=true; msg('Carregando...');
+      lendo=true; msg('Carregando...');
       window.colaboraLeDenunciadas().then(desenha).catch(function(){
         msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler "denuncias" e "atividades".',true);
-      }).then(function(){ lendo=false; bt.disabled=false; });
+      }).then(function(){ lendo=false; });
     }
-    bt.addEventListener('click',le);
     det.addEventListener('toggle',function(){ if(det.open) le(); });
+    /* a bolinha vermelha já serve de botão de atualizar (clicar nela não abre/fecha o painel) */
+    num.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); le(); });
+    num.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); ev.stopPropagation(); le(); } });
     /* ao abrir o painel Gerenciar, já lê para mostrar na bolinha vermelha quantas fichas foram denunciadas */
     var pg=document.getElementById('ger');
     if(pg&&window.MutationObserver) new MutationObserver(function(){ if(pg.classList.contains('aberto')) le(); }).observe(pg,{attributes:true,attributeFilter:['class']});
+    window.colaboraAtualizaFichas=le;
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
   window.addEventListener('load',function(){ setTimeout(monta,700); });
@@ -2860,12 +2854,12 @@ window.colaboraBolaFoto=function(classe,o){
   function monta(){
     var c=document.getElementById('ger-corpo'); if(!c||document.getElementById('hr-box')) return;
     var box=document.createElement('div'); box.className='ms-box hr-box'; box.id='hr-box';
-    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/><path class="an-folha" d="M5.5 11.8h13v6.4a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/></svg><span class="ms-tit">Horário semanal dos participantes</span><span class="ms-num" id="hr-num" hidden></span>'
+    box.innerHTML='<details class="ms-det" id="hr-det"><summary><svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/><path class="an-folha" d="M5.5 11.8h13v6.4a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/></svg><span class="ms-tit">Horário semanal dos participantes</span><span class="ms-num ms-num-bt" id="hr-num" tabindex="0" role="button" aria-label="Atualizar horário semanal" hidden></span>'
       +'<svg class="ms-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
-      +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="hr-info" role="status" aria-live="polite"></div><button class="ms-atualiza" id="hr-atualiza" type="button">Atualizar</button></div><div id="hr-lista"></div></div></details>';
+      +'<div class="ms-corpo"><div class="ms-barra"><div class="ms-info" id="hr-info" role="status" aria-live="polite"></div></div><div id="hr-lista"></div></div></details>';
     var ref=document.getElementById('ms-box');
     if(ref&&ref.parentNode===c) c.insertBefore(box,ref); else c.appendChild(box);
-    var det=box.querySelector('#hr-det'), num=box.querySelector('#hr-num'), info=box.querySelector('#hr-info'), lista=box.querySelector('#hr-lista'), bt=box.querySelector('#hr-atualiza'), lendo=false;
+    var det=box.querySelector('#hr-det'), num=box.querySelector('#hr-num'), info=box.querySelector('#hr-info'), lista=box.querySelector('#hr-lista'), lendo=false;
     function msg(t,erro){ info.textContent=t; info.className='ms-info'+(erro?' erro':''); }
     function bloco(v){ return String(v||'').split('|').filter(Boolean).join(', '); }
     function div(cls,txt){ var d=document.createElement('div'); if(cls) d.className=cls; d.textContent=txt; return d; }
@@ -2940,13 +2934,16 @@ window.colaboraBolaFoto=function(classe,o){
     function le(){
       if(lendo) return;
       if(typeof window.colaboraLeHorarios!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; bt.disabled=true; msg('Carregando...');
+      lendo=true; msg('Carregando...');
       var pl=window.colaboraLeLembretes?window.colaboraLeLembretes().catch(function(){ return null; }):Promise.resolve(null);
       Promise.all([window.colaboraLeHorarios(),pl]).then(function(r){ lembretes=r[1]; desenha(r[0]); }).catch(function(){ msg('Não consegui ler. Confira a internet e se as regras do Firestore deixam o administrador ler os dados dos professores.',true); })
-        .then(function(){ lendo=false; bt.disabled=false; });
+        .then(function(){ lendo=false; });
     }
-    bt.addEventListener('click',le);
     det.addEventListener('toggle',function(){ if(det.open) le(); });
+    /* a bolinha com o número já serve de botão de atualizar (clicar nela não abre/fecha o painel) */
+    num.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); le(); });
+    num.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); ev.stopPropagation(); le(); } });
+    window.colaboraAtualizaHorarios=le;
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monta); else monta();
   window.addEventListener('load',function(){ setTimeout(monta,900); });
@@ -3013,20 +3010,26 @@ window.colaboraBolaFoto=function(classe,o){
   var tent=0;
   function arruma(){
     var tt=$('tt-info'), sd=$('sd-info'), pt=$('pt-info'), ac=$('ac-av'), corpo=$('lib-av-corpo');
-    if(!(tt&&sd&&pt&&ac&&corpo&&$('ms-atualiza')&&$('fd-atualiza')&&$('hr-atualiza'))){ if(tent++<60) setTimeout(arruma,300); return; }
+    if(!(tt&&sd&&pt&&ac&&corpo&&$('ms-det')&&$('fd-det')&&$('hr-det')&&$('pt-on'))){ if(tent++<60) setTimeout(arruma,300); return; }
     var p=tt.parentNode; p.insertBefore(barra(tt,botao('tt-atualiza',leTentativas)),p.firstChild);
     p=sd.parentNode; p.insertBefore(barra(sd,botao('sd-atualiza',leSaidas)),p.firstChild);
     var linha=pt.parentNode, corpoPt=linha.parentNode;
-    corpoPt.insertBefore(barra(linha,botao('pt-atualiza',function(){ if(window.colaboraRecarregaProf) window.colaboraRecarregaProf(); })),corpoPt.firstChild);
     var lista=$('pt-lista'); corpoPt.insertBefore($('pt-prof-mais'),lista.nextSibling); corpoPt.insertBefore($('pt-prof-novo'),$('pt-prof-mais').nextSibling);
     var acb=ac.querySelector('.ac-barra'); acb.classList.add('pad-barra'); acb.style.margin='10px 6px'; corpo.insertBefore(acb,ac);   /* entre a contagem e "Quem já avaliou" */
-    ['ms','fd','hr'].forEach(function(k){ var b=$(k+'-atualiza'); b.parentNode.classList.add('pad-barra'); });
+    /* a bolinha "professores online" já serve de botão de atualizar (clicar nela não abre/fecha o painel) */
+    var on=$('pt-on'); on.classList.add('ms-num-bt'); on.setAttribute('tabindex','0'); on.setAttribute('role','button'); on.setAttribute('aria-label','Atualizar professores participantes');
+    function atualizaProf(ev){ if(ev){ ev.preventDefault(); ev.stopPropagation(); } if(window.colaboraRecarregaProf) window.colaboraRecarregaProf(); }
+    on.addEventListener('click',atualizaProf);
+    on.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' ') atualizaProf(ev); });
     setInterval(auto,60000);
   }
   /* atualiza sozinho (só com a tela visível e sem nenhuma confirmação aberta) */
   function auto(){
     if(document.hidden||document.querySelector('.ms-conf-q,.fd-conf-q')) return;
-    ['ms-atualiza','fd-atualiza','hr-atualiza','pt-atualiza'].forEach(function(i){ var b=$(i); if(b&&!b.disabled) b.click(); });
+    if(typeof window.colaboraAtualizaMsgs==='function') window.colaboraAtualizaMsgs();
+    if(typeof window.colaboraAtualizaFichas==='function') window.colaboraAtualizaFichas();
+    if(typeof window.colaboraAtualizaHorarios==='function') window.colaboraAtualizaHorarios();
+    if(typeof window.colaboraRecarregaProf==='function') window.colaboraRecarregaProf();
     if(typeof window.colaboraLeSaidas==='function') leSaidas();
   }
   document.addEventListener('DOMContentLoaded',arruma);
