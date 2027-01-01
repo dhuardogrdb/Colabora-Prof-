@@ -2754,7 +2754,11 @@ window.colaboraBolaFoto=function(classe,o){
     }
     function celula(t){ t=(t==null?'':String(t)); return /[";\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; }
     function montaCsv(respostas){
-      var linhas=respostas.map(function(r){ var o={}; achata(r.dados,'',o); return o; });
+      var anon=0;
+      var linhas=respostas.map(function(r){ var d=r.dados||{}, o={};
+        o.Participante=d.anonimo?'Professor anônimo '+(++anon):(d.nome||'Sem nome registrado');
+        o['Código']=d.anonimo?(r.id||''):'';
+        var resto=Object.assign({},d); delete resto.nome; delete resto.anonimo; achata(resto,'',o); return o; });
       var cols=[], vistos={};
       linhas.forEach(function(o){ Object.keys(o).forEach(function(k){ if(!vistos[k]){ vistos[k]=1; cols.push(k); } }); });
       var out=[cols.map(celula).join(';')];

@@ -384,7 +384,7 @@ main{position:relative;z-index:1}
         <input id="nome" type="text" maxlength="80" autocomplete="name" placeholder="Seu nome completo" aria-label="Seu nome completo">
         <p class="nota">Seu nome serve só para o pesquisador saber quem concluiu. Ele fica guardado à parte e não é ligado às suas respostas: o pesquisador não sabe quais respostas foram suas, e o nome não aparece em nenhuma página pública.</p>
       </div>
-      <p class="nota" id="nota-anonimo" hidden>Tudo bem responder sem se identificar. Suas respostas entram na pesquisa do mesmo jeito e ninguém sabe quais foram as suas. O pesquisador só fica sabendo, pelo e-mail da sua conta, que você concluiu a avaliação, para poder combinar a entrevista.</p>
+      <p class="nota" id="nota-anonimo" hidden>Tudo bem responder sem se identificar. Suas respostas são salvas sem o seu nome e sem o seu e-mail. O pesquisador só fica sabendo, pelo e-mail da sua conta, que você concluiu a avaliação, para poder combinar a entrevista.</p>
     </div>
 
     <div class="parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/></svg><span>Parte 1 · Sobre a plataforma</span></div>
@@ -491,6 +491,11 @@ document.addEventListener('click',function(e){
   if(g.getAttribute('data-k')==='__id'){
     var quer=b.getAttribute('data-i')==='0';
     $('caixa-nome').hidden=!quer; $('nota-anonimo').hidden=quer;
+      /* identificado: traz o nome do login; anônimo: apaga o nome da tela */
+      var reg=$('rec-nome').dataset.nome||'';
+      if(quer&&!$('nome').value) $('nome').value=reg;
+      if(!quer) $('nome').value='';
+      $('rec-nome').textContent=quer?reg:'';
     if(quer) setTimeout(function(){ try{ $('nome').focus({preventScroll:true}); }catch(x){} },60);
   }
   progresso();
@@ -589,7 +594,7 @@ function decide(){
   document.getElementById('conta-aval').hidden=false;
   document.getElementById('conta-aval-mail').textContent=usuario.email||'sua conta';
   var nomeReg=String(usuario.displayName||'').trim();   /* nome registrado na conta do Google */
-  document.getElementById('rec-nome').textContent=nomeReg;
+  document.getElementById('rec-nome').textContent=document.getElementById('rec-nome').dataset.nome=nomeReg;
   if(jaRespondeu()){ document.getElementById('fim-texto').textContent='Você já respondeu à avaliação. Muito obrigado!'; document.getElementById('reav').hidden=false; window.tela('t-fim'); return; }
   if(liberada===false && !teste){ window.tela('t-bloqueio'); return; }
   /* login confirmado e pode responder: antes do formulário, um pedido carinhoso para preencher com calma.
@@ -739,7 +744,9 @@ async function grava(resp,nome){
   if(!u||!usuario||!autorizado||u.uid!==usuario.uid){ var er=new Error('sem-login'); er.code='sem-login'; throw er; }
   var fs=nuvem.fs, db=nuvem.db;
   /* o id do documento é o uid: cada participante tem uma avaliação só (reenviar não duplica) */
-  await fs.setDoc(fs.doc(db,'avaliacoes',u.uid),Object.assign({},resp,{criadoEm:fs.serverTimestamp()}));
+  /* anônimo: código aleatório, sem nome, e-mail ou horário. Identificado: o uid, com o nome. */
+  if(nome) await fs.setDoc(fs.doc(db,'avaliacoes',u.uid),Object.assign({},resp,{anonimo:false,nome:nome,criadoEm:fs.serverTimestamp()}));
+  else await fs.setDoc(fs.doc(db,'avaliacoes',idAleatorio()),Object.assign({},resp,{anonimo:true}));
   /* REGISTRO DE CONCLUSÃO (para o pesquisador saber quem já pode ser entrevistado): só e-mail e data. NENHUMA resposta vai aqui.
      A coleção "concluiram" não tem ligação com "avaliacoes": o id é o uid, mas as respostas ficam sem e-mail e sem nome. */
   try{ await fs.setDoc(fs.doc(db,'concluiram',u.uid),{email:String(u.email||'').toLowerCase(),nome:nome||'',criadoEm:fs.serverTimestamp()}); }catch(e){ /* a resposta já foi; o registro de conclusão é só o aviso */ }
