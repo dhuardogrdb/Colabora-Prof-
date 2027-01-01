@@ -2496,7 +2496,7 @@ window.colaboraBolaFoto=function(classe,o){
     function le(){
       if(lendo) return;
       if(typeof window.colaboraLeOpinioes!=='function'){ msg('As mensagens só aparecem no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; msg('Carregando...');
+      lendo=true; if(!le.ja){ le.ja=1; msg('Carregando...'); }   /* só na primeira vez */
       window.colaboraLeOpinioes().then(desenha).catch(function(){
         msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler a coleção "opinioes".',true);
       }).then(function(){ lendo=false; });
@@ -2603,7 +2603,7 @@ window.colaboraBolaFoto=function(classe,o){
     function le(){
       if(lendo) return;
       if(typeof window.colaboraLeDenunciadas!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; msg('Carregando...');
+      lendo=true; if(!le.ja){ le.ja=1; msg('Carregando...'); }   /* só na primeira vez */
       window.colaboraLeDenunciadas().then(desenha).catch(function(){
         msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler "denuncias" e "atividades".',true);
       }).then(function(){ lendo=false; });
@@ -2938,7 +2938,7 @@ window.colaboraBolaFoto=function(classe,o){
     function le(){
       if(lendo) return;
       if(typeof window.colaboraLeHorarios!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; msg('Carregando...');
+      lendo=true; if(!le.ja){ le.ja=1; msg('Carregando...'); }   /* só na primeira vez */
       var pl=window.colaboraLeLembretes?window.colaboraLeLembretes().catch(function(){ return null; }):Promise.resolve(null);
       Promise.all([window.colaboraLeHorarios(),pl]).then(function(r){ lembretes=r[1]; desenha(r[0]); }).catch(function(){ msg('Não consegui ler. Confira a internet e se as regras do Firestore deixam o administrador ler os dados dos professores.',true); })
         .then(function(){ lendo=false; });
