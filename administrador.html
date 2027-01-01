@@ -2726,7 +2726,7 @@ window.colaboraBolaFoto=function(classe,o){
     function le(){
       if(lendo) return;
       if(typeof window.colaboraLeConcluidos!=='function'){ msg('Isto só aparece no site publicado, ligado ao Firebase.',true); return; }
-      lendo=true; bt.disabled=true; msg('Carregando...');
+      lendo=true; bt.disabled=true;   /* atualiza em silêncio */
       var pLista=(typeof window.colaboraLeLista==='function')?window.colaboraLeLista().catch(function(){ return []; }):Promise.resolve([]);
       Promise.all([window.colaboraLeConcluidos(),pLista]).then(function(r){ desenha(r[0],r[1]||[]); })
         .catch(function(){ msg('Não consegui ler agora. Confira a internet e se as regras do Firestore deixam o administrador ler "concluiram".',true); })
