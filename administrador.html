@@ -2709,7 +2709,7 @@ window.colaboraBolaFoto=function(classe,o){
       if(!temLista) vazio(ulFal,'Cadastre os e-mails dos professores em "Professores participantes" para ver quem falta.');
       else if(!faltam.length) vazio(ulFal,'Todos os participantes já avaliaram. 🎉');
       else faltam.forEach(function(m){ ulFal.appendChild(item({email:m},true)); });
-      msg(n===0?'':'Atualizado agora há pouco');
+      msg('');
       window._lavN=n; window._lavTotal=total;
       window._lavResumo=total?(n+' de '+total+' já avaliaram'):(n===1?'1 já avaliou':n+' já avaliaram');   /* aparece na linha de resumo da janela fechada */
       if(window.colaboraAtualizaResumoAv) window.colaboraAtualizaResumoAv();
@@ -3366,6 +3366,11 @@ html body .ger-corpo .sd-box .sd-acoes .sd-bt.apaga{background:#c0452c;border-co
 #ger .pt-admin .pt-ad-largo[hidden]{display:none}
 #ger .pt-admin .pt-add.pt-add-adm,#ger .pt-admin .pt-ad-lista .pt-conf-b .sim{background:#0f8b8d;color:#fff}
 #ger .pt-admin .pt-ad-lista li small{color:#0a6466}
+</style>
+<style>
+/* avaliação: atualiza sozinha; a barra só aparece quando há um aviso */
+#ger #ac-atualiza{display:none!important}
+#ger .ac-barra:has(#ac-info:empty){display:none!important}
 </style>
 </body>
 </html>
