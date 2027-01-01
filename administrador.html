@@ -161,6 +161,26 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .lav-form input,.lav-form select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid rgba(15,139,141,.3);border-radius:12px;background:#fff;color:#2f2a22;font:500 1rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .lav-form input:focus,.lav-form select:focus{outline:3px solid rgba(15,139,141,.3);outline-offset:1px}
 
+/* ampulheta grande ao lado do período de uso */
+.lav-duo{display:grid;grid-template-columns:clamp(74px,22%,104px) minmax(0,1fr);gap:12px;align-items:stretch}
+.lav-col{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.lav-caixa{position:relative;flex:1;min-height:112px;max-height:180px}
+.lav-vidro{position:absolute;inset:0;width:100%;height:100%}
+.lav-duo .lav-amp{display:none}
+.lav-vidro .fio{stroke-dasharray:5 4;animation:lav-cai .45s linear infinite}
+.lav-vidro .grao{animation:lav-grao .75s ease-out infinite;opacity:0}
+.lav-vidro{filter:drop-shadow(0 4px 6px rgba(80,50,10,.18))}
+.lav-vidro.entra{animation:lav-vira 1.1s cubic-bezier(.3,1.25,.5,1) both}
+.lav-vidro .luz{animation:lav-luz 2.6s ease-in-out infinite;transform-origin:0 0;opacity:0}
+.lav-vidro .varre{animation:lav-varre 4s ease-in-out infinite;opacity:.35}
+@keyframes lav-vira{from{transform:rotate(-180deg) scale(.8)}to{transform:none}}
+@keyframes lav-luz{0%,60%,100%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.1)}}
+@keyframes lav-varre{0%,35%{transform:translateX(-10px) skewX(-18deg)}80%,100%{transform:translateX(260px) skewX(-18deg)}}
+@keyframes lav-cai{to{stroke-dashoffset:-9}}
+@keyframes lav-grao{0%{opacity:1;transform:translate(0,0)}55%{transform:translate(calc(var(--x)*.6),var(--y))}100%{opacity:0;transform:translate(var(--x),0)}}
+@media (max-width:560px){.lav-duo .lav-rel{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.lav-vidro,.lav-vidro *{animation:none!important}}
+
 /* chave de liberar */
 .lib-av-linha{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .lib-av-linha .lav-h4{margin:0}
@@ -172,6 +192,11 @@ body.sem-avaliacao #btn-avaliar{display:none!important}
 .lib-av.ligada .lib-chave{background:#0f8b8d}
 .lib-av.ligada .lib-chave::after{transform:translateX(24px)}
 .lib-chave[disabled]{opacity:.55}
+.lav-auto{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font:600 .8rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0a5a5c;text-align:right}
+.lib-av .lib-chave.lib-auto{background:#c9c2b6}
+.lib-av .lib-chave.lib-auto::after{transform:none}
+.lib-av .lib-chave.lib-auto[aria-checked="true"]{background:#0f8b8d}
+.lib-av .lib-chave.lib-auto[aria-checked="true"]::after{transform:translateX(24px)}
 .lib-av-msg{min-height:1.2em;margin-top:8px;font:400 .85rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b5a45}
 .lib-av-msg.erro{color:#b71c1c}
 .lib-av-msg:empty{display:none}
@@ -758,6 +783,17 @@ window.colaboraBolaFoto=function(classe,o){
 #ger .hr-mail{margin-bottom:0}
 #ger .hr-foto{position:relative;flex:0 0 auto;width:44px;height:44px;margin:3px;display:grid;place-items:center;border-radius:50%;background:#e3f4f2;color:#0a5a5c;font:700 1.15rem/1 "Fredoka","Trebuchet MS",system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 0 0 4px #d8d1c5}
 #ger .hr-foto img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+</style>
+<style>
+/* chave principal: larga, com o estado escrito na parte branca */
+#lib-av .lib-av-linha{flex-wrap:nowrap}
+#lib-av .lib-av-linha .lav-h4{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lib-av .lav-estado{order:1;flex:1 1 auto;min-width:0;margin:0 10px 0 auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 .82rem/1.15 "Fredoka","Trebuchet MS",system-ui,sans-serif;color:#5f5548}
+#lib-av .lib-chave:not(.lib-auto){order:2}
+#lib-av .lav-estado.lig{color:#1d7a45}
+#lib-av .lib-chave:not(.lib-auto){width:58px;height:34px;margin:0;background:#c9c2b6}
+#lib-av .lib-chave:not(.lib-auto)[aria-checked="true"]{background:#1d7a45}
+@media (max-width:360px){#lib-av .lav-estado{display:none}}
 </style>
 </head>
 <body>
@@ -1670,17 +1706,20 @@ window.colaboraBolaFoto=function(classe,o){
   var corpo=document.body;
   var periodo={inicio:null,semanas:null};   /* período de uso: data de início (aaaa-mm-dd) e quantas semanas */
   var editando=false, zerando=false, faseAtual='';
+  var automatica=true, avisoVisto=false, carregado=false, ultimaTentativa=0;
   var AMPULHETA='<svg class="lav-amp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12"/><path d="M7.5 3v3.5c0 2 1.6 3.4 3.2 4.6.8.6 1.3.9 1.3.9s.5-.3 1.3-.9c1.6-1.2 3.2-2.6 3.2-4.6V3"/><path d="M7.5 21v-3.5c0-2 1.6-3.4 3.2-4.6.8-.6 1.3-.9 1.3-.9s.5.3 1.3.9c1.6 1.2 3.2 2.6 3.2 4.6V21"/></svg>';
 
   /* ---------- aplica "liberada": mostra ou esconde o botão da tela inicial, o item do menu e acerta a chave ---------- */
   function aplica(v){
     liberada=(v===true);
+    if(document.getElementById('lav-tempo')&&!editando&&!zerando) desenhaTempo();
     corpo.classList.toggle('sem-avaliacao',!liberada);
     var item=document.querySelector('.cm-item[data-k="avaliar"]'); if(item) item.hidden=!liberada;
     var painel=document.getElementById('lib-av');
     if(painel){
       painel.classList.toggle('ligada',liberada);
       var ch=painel.querySelector('.lib-chave'); if(ch){ ch.setAttribute('aria-checked',liberada?'true':'false'); }
+      var est=document.getElementById('lav-estado'); if(est){ est.textContent=liberada?'Liberada ✓':'Não liberada'; est.classList.toggle('lig',liberada); }
     }
     resumo();
   }
@@ -1698,7 +1737,11 @@ window.colaboraBolaFoto=function(classe,o){
 
   /* ---------- tempo: contas do período de uso ---------- */
   function hojeISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  var liberadaEm=null;
+  /* depois de liberada, a contagem passa a ser o prazo de 1 semana para responder */
+  function noPrazo(){ return liberada&&!!liberadaEm&&!isNaN(Date.parse(liberadaEm)); }
   function limites(){
+    if(noPrazo()){ var a=new Date(liberadaEm), z=new Date(a); z.setDate(z.getDate()+7); return {ini:a,fim:z}; }
     if(!periodo.inicio||!periodo.semanas) return null;
     var p=String(periodo.inicio).split('-'); if(p.length!==3) return null;
     var ini=new Date(+p[0],+p[1]-1,+p[2],0,0,0), fim=new Date(ini); fim.setDate(fim.getDate()+periodo.semanas*7);
@@ -1738,6 +1781,7 @@ window.colaboraBolaFoto=function(classe,o){
 
   /* ---------- resumo da janela fechada: selo + linha de baixo ---------- */
   function resumo(){
+    avisaFim();
     var b=document.getElementById('lav-badge'), sub=document.getElementById('lav-sub'); if(!b||!sub) return;
     var f=fase(), L=limites(), txt, cls, base;
     if(liberada){ txt='Ativada'; cls='lib'; base='Visível para todos os professores'; }
@@ -1763,6 +1807,8 @@ window.colaboraBolaFoto=function(classe,o){
       fala('Para valer para todos, o Firebase precisa estar configurado. Por enquanto só mudou neste aparelho.',true); return;
     }
     fala('Salvando...');
+    /* toda contagem nova já começa com a liberação automática ativada */
+    if(!periodo.inicio){ automatica=true; if(window.colaboraGravaAutomatica) window.colaboraGravaAutomatica(true).catch(function(){}); }
     window.colaboraGravaPeriodo(ini,sem).then(function(){
       periodo={inicio:ini,semanas:sem}; editando=false; desenhaTempo(); fala('Pronto! A contagem regressiva comecou.');
     }).catch(function(){ fala('Não consegui salvar. Confira a internet e se você está logado como administrador.',true); });
@@ -1792,6 +1838,37 @@ window.colaboraBolaFoto=function(classe,o){
     f.appendChild(ac); bloco.appendChild(f);
   }
 
+  var VIDRO='<svg class="lav-vidro" viewBox="0 0 180 304" role="img"><defs><linearGradient id="lav-mad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f3f1c"/><stop offset="0.35" stop-color="#c07c40"/><stop offset="0.7" stop-color="#9a5a28"/><stop offset="1" stop-color="#5f3416"/></linearGradient><linearGradient id="lav-ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset="0.5" stop-color="#f5b83d"/><stop offset="1" stop-color="#d98a1c"/></linearGradient><linearGradient id="lav-cristal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfe6e8"/><stop offset="0.3" stop-color="#f6ffff"/><stop offset="0.75" stop-color="#e3f6f6"/><stop offset="1" stop-color="#a9dcdf"/></linearGradient><clipPath id="lav-cima"><path d="M34 34H146C146 94 101 122 94 152H86C79 122 34 94 34 34Z"/></clipPath><clipPath id="lav-baixo"><path d="M86 152H94C101 182 146 210 146 270H34C34 210 79 182 86 152Z"/></clipPath><clipPath id="lav-todo"><path d="M34 34H146C146 94 101 122 94 152C101 182 146 210 146 270H34C34 210 79 182 86 152C79 122 34 94 34 34Z"/></clipPath></defs><ellipse cx="90" cy="298" rx="80" ry="6" fill="#503209" opacity=".14"/><g fill="url(#lav-mad)"><rect x="19" y="26" width="9" height="252" rx="4"/><rect x="152" y="26" width="9" height="252" rx="4"/></g><path d="M34 34H146C146 94 101 122 94 152C101 182 146 210 146 270H34C34 210 79 182 86 152C79 122 34 94 34 34Z" fill="url(#lav-cristal)"/><g clip-path="url(#lav-cima)"><path id="lav-areia-c" fill="url(#lav-ouro)"/></g><g clip-path="url(#lav-baixo)"><path id="lav-areia-b" fill="url(#lav-ouro)"/></g><g id="lav-queda"><path class="fio" fill="none" stroke="#f0a92e" stroke-width="4" stroke-linecap="round"/><g fill="#eea429"><circle class="grao" r="2.4" style="--x:-22px;--y:-12px;animation-delay:0s"/><circle class="grao" r="2" style="--x:18px;--y:-16px;animation-delay:0.15s"/><circle class="grao" r="1.8" style="--x:-10px;--y:-20px;animation-delay:0.3s"/><circle class="grao" r="2.2" style="--x:26px;--y:-7px;animation-delay:0.45s"/><circle class="grao" r="1.5" style="--x:-28px;--y:-5px;animation-delay:0.6s"/><circle class="grao" r="1.7" style="--x:9px;--y:-22px;animation-delay:0.7s"/></g></g><g clip-path="url(#lav-todo)"><rect class="varre" x="0" y="0" width="26" height="304" fill="#fff"/></g><path d="M34 34H146C146 94 101 122 94 152C101 182 146 210 146 270H34C34 210 79 182 86 152C79 122 34 94 34 34Z" fill="none" stroke="#0f8b8d" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 46C48 82 62 100 78 114M46 258C48 228 58 214 72 202" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/><rect x="12" y="10" width="156" height="24" rx="11" fill="url(#lav-mad)"/><path d="M24 16H156" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/><circle cx="26" cy="24" r="3.5" fill="#f6cf6a"/><circle cx="154" cy="24" r="3.5" fill="#f6cf6a"/><rect x="12" y="270" width="156" height="24" rx="11" fill="url(#lav-mad)"/><path d="M24 276H156" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/><circle cx="26" cy="284" r="3.5" fill="#f6cf6a"/><circle cx="154" cy="284" r="3.5" fill="#f6cf6a"/><g transform="translate(124 64) scale(1.2)"><path class="luz" style="animation-delay:0s" d="M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z" fill="#fff"/></g><g transform="translate(64 250) scale(0.9)"><path class="luz" style="animation-delay:0.9s" d="M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z" fill="#fff"/></g><g transform="translate(118 232) scale(0.7)"><path class="luz" style="animation-delay:1.7s" d="M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z" fill="#fff"/></g></svg>';
+
+  /* parte do período que já passou, de 0 a 1 */
+  function passou(){
+    var f=fase(), L=limites();
+    if(f==='fim') return 1;
+    if(f!=='andando') return 0;
+    return Math.max(0,Math.min(1,(Date.now()-L.ini.getTime())/(L.fim.getTime()-L.ini.getTime())));
+  }
+  function areia(){
+    var c=document.getElementById('lav-areia-c'); if(!c) return;
+    var p=passou(), corre=fase()==='andando'&&p<1;
+    /* a altura segue o formato do vidro, para a quantidade de areia parecer proporcional */
+    var yc=152-118*Math.pow(1-p,.6), hb=122*(1-Math.pow(1-p,.6)), yb=274-hb, m=Math.min(14,hb*.6);
+    c.setAttribute('d',p<1?'M20 '+yc+'Q90 '+(yc+(corre?10:0))+' 160 '+yc+'V156H20Z':'');
+    document.getElementById('lav-areia-b').setAttribute('d',p>0?'M20 '+(yb+m*.5)+'Q90 '+(yb-m*1.5)+' 160 '+(yb+m*.5)+'V280H20Z':'');
+    var q=document.getElementById('lav-queda'), topo=yb-m*.5;
+    q.style.display=corre?'':'none';
+    q.querySelector('.fio').setAttribute('d','M90 150V'+topo);
+    [].forEach.call(q.querySelectorAll('.grao'),function(g){ g.setAttribute('cx',90); g.setAttribute('cy',topo); });
+    var n=Math.floor(p*100);
+    c.ownerSVGElement.setAttribute('aria-label','Ampulheta: '+n+'% do período já passou');
+  }
+  var virou=false;
+  function poeAmpulheta(bloco){
+    var duo=document.createElement('div'), dir=document.createElement('div'); duo.className='lav-duo';
+    while(bloco.firstChild) dir.appendChild(bloco.firstChild);
+    duo.innerHTML='<div class="lav-col"><div class="lav-caixa">'+VIDRO+'</div></div>'; duo.appendChild(dir); bloco.appendChild(duo); areia();
+    if(!virou&&duo.offsetParent){ virou=true; duo.querySelector('svg').classList.add('entra'); }
+  }
+
   function desenhaTempo(){
     var bloco=document.getElementById('lav-tempo'); if(!bloco) return;
     bloco.innerHTML=''; bloco.className='lav-bloco';
@@ -1803,14 +1880,14 @@ window.colaboraBolaFoto=function(classe,o){
 
     if(f==='nenhum'||editando){
       titulo('Período de uso');
-      formulario(bloco,f!=='nenhum'); resumo(); return;
+      formulario(bloco,f!=='nenhum'); poeAmpulheta(bloco); resumo(); return;
     }
 
     if(f==='fim'){
       bloco.classList.add('pronto');
-      titulo('Período de uso terminou');
+      titulo(noPrazo()?'Prazo para responder terminou':'Período de uso terminou');
     } else {
-      titulo('Período de uso');
+      titulo(noPrazo()?'Prazo para responder':'Período de uso');
       var rel=document.createElement('div'); rel.className='lav-rel'; rel.setAttribute('role','timer'); rel.setAttribute('aria-label','Contagem regressiva');
       [['d','dias'],['h','horas'],['m','min'],['s','seg']].forEach(function(u){
         var c=document.createElement('div'); c.className='lav-un'; var b=document.createElement('b'); b.id='lav-u-'+u[0]; b.textContent='0'; var s=document.createElement('span'); s.textContent=u[1]; c.appendChild(b); c.appendChild(s); rel.appendChild(c);
@@ -1826,15 +1903,17 @@ window.colaboraBolaFoto=function(classe,o){
       var q=document.createElement('span'); q.className='lav-conf'; q.appendChild(document.createTextNode('Zerar a contagem?'));
       q.appendChild(mkBt('Sim','sim',zeraPeriodo)); q.appendChild(mkBt('Não','',function(){ zerando=false; desenhaTempo(); }));
       ac.appendChild(q);
-    } else {
+    } else if(!noPrazo()){
       ac.appendChild(mkBt('Mudar período','',function(){ editando=true; desenhaTempo(); }));
       ac.appendChild(mkBt('Zerar','perigo',function(){ zerando=true; desenhaTempo(); }));
     }
+    if(!zerando&&!liberada&&(f==='andando'||f==='antes')) ac.appendChild(chaveAuto());
     bloco.appendChild(ac);
-    tick(); resumo();
+    poeAmpulheta(bloco); tick(); resumo();
   }
 
   function tick(){
+    autoLibera(); avisaFim();
     var f=fase(), L=limites();
     if(f!==faseAtual){ if(!editando&&!zerando) desenhaTempo(); else { faseAtual=f; resumo(); } return; }
     if(f==='andando'||f==='antes'){
@@ -1844,17 +1923,57 @@ window.colaboraBolaFoto=function(classe,o){
       if(f==='andando'){
         var tot=L.fim.getTime()-L.ini.getTime(), pct=Math.max(0,Math.min(100,(Date.now()-L.ini.getTime())/tot*100));
         var bar=document.getElementById('lav-pr'); if(bar) bar.style.width=pct.toFixed(1)+'%';
-        var dt=document.getElementById('lav-dt'); if(dt) dt.textContent=plural(periodo.semanas,'semana','semanas')+' de uso · '+Math.floor(pct)+'% do período já passou';
+        var dt=document.getElementById('lav-dt'); if(dt) dt.textContent=noPrazo()?'1 semana para preencher a avaliação':plural(periodo.semanas,'semana','semanas')+' de uso · depois, 1 semana para avaliar';
       }
     }
+    areia();
     if(typeof p==='undefined'||p.s===0) resumo();
   }
   setInterval(function(){ if(!document.hidden) tick(); },1000);
 
+  function gravaAuto(v){
+    if(typeof window.colaboraGravaAutomatica!=='function'){ automatica=v; desenhaTempo(); return Promise.resolve(); }
+    return window.colaboraGravaAutomatica(v).then(function(){ automatica=v; ultimaTentativa=0; desenhaTempo(); },
+      function(e){ fala('Não consegui salvar. Confira a internet e o login de administrador.',true); throw e; });
+  }
+  /* chavinha ao lado de "Mudar período" e "Zerar" */
+  function chaveAuto(){
+    var w=document.createElement('span'); w.className='lav-auto';
+    var t=document.createElement('span'); t.textContent='Liberação automática '+(automatica?'ativada':'desativada');
+    var b=document.createElement('button'); b.type='button'; b.className='lib-chave lib-auto'; b.setAttribute('role','switch');
+    b.setAttribute('aria-checked',automatica?'true':'false'); b.setAttribute('aria-label','Liberação automática');
+    b.addEventListener('click',function(){ b.disabled=true; gravaAuto(!automatica).catch(function(){ b.disabled=false; }); });
+    w.appendChild(t); w.appendChild(b); return w;
+  }
+  /* fim do cronômetro sem liberação automática: só avisa o administrador */
+  function avisaFim(){
+    var a=document.getElementById('lav-aviso-fim'), painel=document.getElementById('lib-av');
+    var mostra=carregado&&!avisoVisto&&!liberada&&!automatica&&fase()==='fim'&&!!painel&&!!painel.offsetParent;
+    if(!mostra){ if(a) a.remove(); return; }
+    if(a) return;
+    a=document.createElement('button'); a.type='button'; a.id='lav-aviso-fim'; a.className='tt-aviso on';
+    a.style.top='auto'; a.style.bottom='max(16px,env(safe-area-inset-bottom))';
+    a.innerHTML='<span><b>Chegou ao final do cronômetro</b>Libere a avaliação da experiência do usuário.</span><i>Ver</i>';
+    a.addEventListener('click',function(){ avisoVisto=true; a.remove(); painel.open=true; painel.scrollIntoView({behavior:'smooth',block:'start'}); });
+    document.body.appendChild(a);
+  }
+  /* liberação automática: terminou o período de uso, libera e começa o prazo de 1 semana (contado do fim do período) */
+  function autoLibera(){
+    if(!automatica||!carregado||liberada||editando||zerando||fase()!=='fim') return;
+    if(typeof window.colaboraGravaAvaliacao!=='function'||Date.now()-ultimaTentativa<60000) return;
+    ultimaTentativa=Date.now();
+    var fim=limites().fim.toISOString();
+    window.colaboraGravaAvaliacao(true,fim).then(function(){
+      liberadaEm=fim; aplica(true); fala('Liberada automaticamente. Começou o prazo de 7 dias.');
+    }).catch(function(){ fala('Não consegui liberar automaticamente. Confira a internet e o login de administrador.',true); });
+  }
+
   /* chamado quando chegam os dados do Firebase (config/avaliacao) */
   window.colaboraAplicaPeriodo=function(dados){
+    liberadaEm=dados&&dados.liberadaEm?String(dados.liberadaEm):null;
     var ini=dados&&dados.inicioUso?String(dados.inicioUso):null, sem=dados&&dados.semanas?Number(dados.semanas):null;
     periodo=(ini&&sem)?{inicio:ini,semanas:sem}:{inicio:null,semanas:null};
+    automatica=!(dados&&dados.automatica===false); carregado=true;
     if(!editando&&!zerando) desenhaTempo(); else resumo();
   };
 
@@ -1867,6 +1986,7 @@ window.colaboraBolaFoto=function(classe,o){
     d.innerHTML='<summary>'+ICO+'<span class="lav-tt"><span class="lav-tit">Avaliação da experiência</span><span class="lav-sub" id="lav-sub"></span></span><span class="lav-badge" id="lav-badge">Desativada</span>'+SETA+'</summary>'
       +'<div class="lav-corpo" id="lib-av-corpo">'
       +'<div class="lav-bloco"><div class="lib-av-linha"><h4 class="lav-h4">Liberar a avaliação</h4>'
+      +'<span class="lav-estado" id="lav-estado">Não liberada</span>'
       +'<button class="lib-chave" type="button" role="switch" aria-checked="false" aria-label="Liberar a avaliação da experiência"></button></div>'
       +'<div class="lib-av-msg" id="lav-msg" role="status" aria-live="polite"></div></div>'
       +'<div class="lav-bloco" id="lav-tempo"></div>'
@@ -1889,6 +2009,9 @@ window.colaboraBolaFoto=function(classe,o){
     }
     ch.addEventListener('click',function(){
       var novo=!liberada, f=fase();
+      /* desligar depois do fim da contagem desliga também a automática, senão ligaria de novo sozinha */
+      var per=periodo.inicio?new Date(periodo.inicio+'T00:00:00'):null; if(per) per.setDate(per.getDate()+periodo.semanas*7);
+      if(!novo&&automatica&&per&&Date.now()>=per.getTime()){ gravaAuto(false).then(function(){ grava(false); },function(){}); return; }
       /* ligar antes de o período acabar pede uma confirmação */
       if(novo&&(f==='andando'||f==='antes')){
         var L=limites(), p=partes(L.fim.getTime()-Date.now());
@@ -1916,7 +2039,8 @@ window.colaboraBolaFoto=function(classe,o){
   var appMod=await import(G+'firebase-app.js'), fs=await import(G+'firebase-firestore.js');
   var app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(cfg); }
   var db=fs.getFirestore(app), ref=fs.doc(db,'config','avaliacao');
-  window.colaboraGravaAvaliacao=function(v){ return fs.setDoc(ref,{liberada:v===true,atualizadoEm:new Date().toISOString()},{merge:true}); };
+  window.colaboraGravaAvaliacao=function(v,desde){ var t=new Date().toISOString(); return fs.setDoc(ref,{liberada:v===true,liberadaEm:v===true?(desde||t):fs.deleteField(),atualizadoEm:t},{merge:true}); };
+  window.colaboraGravaAutomatica=function(v){ return fs.setDoc(ref,{automatica:v===true,atualizadoEm:new Date().toISOString()},{merge:true}); };
   /* período de uso (contagem regressiva): "inicioUso" (aaaa-mm-dd) e "semanas" no mesmo documento config/avaliacao */
   window.colaboraGravaPeriodo=function(ini,sem){ return fs.setDoc(ref,{inicioUso:String(ini),semanas:Number(sem),atualizadoEm:new Date().toISOString()},{merge:true}); };
   window.colaboraLimpaPeriodo=function(){ return fs.setDoc(ref,{inicioUso:fs.deleteField(),semanas:fs.deleteField(),atualizadoEm:new Date().toISOString()},{merge:true}); };
